@@ -5518,6 +5518,12 @@ declare module 'gexplorer/widgets' {
 //     Dragging (a button held, or an HTML drag such as files) and resting on an edge for a moment scrolls that
 //     way, faster the longer it stays (2026-11-04); your own #before / #after edges get it too.
 //     :page-ratio (0.8) and :min-page-step (px, 80): how far a click scrolls.
+//     THE SCROLL HANDLE (NEW GEM Shell 2026-12-13), either axis, on by default: a handle over the far edge (the right
+//     one; the bottom one sideways) that takes no room. It shows while the area scrolls (the strips' arrows, the wheel,
+//     the keys, your code) and fades a moment after, and while the pointer is where a scrollbar would be: there it
+//     widens, drags, and a press beside it moves a page (held: page after page); the wheel over it scrolls the area.
+//     :handle="false" keeps the arrows only (a short strip, a bar of chips). Its look is the theme's (Appearance:
+//     Panes & path bar > Scroll handles; the chrome skin's scroll-handle slots), the same in GEM Shell and in widgets.
 //     The ref's el is the scrolling element: center an item with el.scrollTo({ left, behavior }).
 //
 //   <gex-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Shell 2026-11-16)
@@ -5548,6 +5554,8 @@ declare module 'vue' {
             enabled?: boolean; fill?: boolean; maxHeight?: number; minRows?: number; minHeight?: number
             // NEW (2026-11-03): sideways, floating edges, the page step
             axis?: 'y' | 'x'; edges?: 'strip' | 'overlay'; pageRatio?: number; minPageStep?: number
+            /** NEW (GEM Shell 2026-12-13): the scroll handle (default true); false: the arrows only. */
+            handle?: boolean
         }>
         // NEW (GEM Shell 2026-11-16): the shell's tab strip (README "Tabs")
         'gex-tab-strip': import('vue').DefineComponent<{
