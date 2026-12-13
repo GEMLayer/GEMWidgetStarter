@@ -40,6 +40,10 @@
 // widgets/<type>/skins/<file>.skin.css (the <style skin> language; its first comment may say "Skin: <name>" and
 // "Author: <name>") is built into widgets/<type>/skins/<Name>.<type>.gemskin beside it, on every build: a skin to import
 // (GEM Shell's Skins page), written as CSS. It may play the default skin's keyframes. A mistake stops the build.
+// NEW (2026-12-13): A THEME'S SKINS. widgets/<type>/theme-skins/<id>.skin.css, the same language, is a skin a GEM Shell
+// built-in theme ships (its id: the file's name): built into dist/theme-skins/<id>.gemskin, never beside its source nor
+// installed with the widget. It goes into GEM Shell's Defaults/themes/<theme>/skins/<id>.gemskin (copied by hand), and
+// GEM Shell installs it with that theme (Core/SkinLibrary.cs, "skins a built-in theme ships").
 //
 // SKIPPED (2026-11-14, widgets.skip.json): the widgets it lists (deprecated ones, test copies) are left out of --all
 // (build, typecheck) and of npm run check:px. Each can still be built by name.
@@ -393,8 +397,10 @@ function skinWatch(dir) {
             const assets = path.join(dir, 'skin-assets')
             if (fs.existsSync(assets)) for (const f of fs.readdirSync(assets)) this.addWatchFile(path.join(assets, f))
             // NEW (P1): the skin files
-            const skinsDir = path.join(dir, 'skins')
-            if (fs.existsSync(skinsDir)) for (const f of fs.readdirSync(skinsDir)) if (f.endsWith('.skin.css')) this.addWatchFile(path.join(skinsDir, f))
+            for (const sub of ['skins', 'theme-skins']) {   // CHANGED (2026-12-13): and a theme's
+                const skinsDir = path.join(dir, sub)
+                if (fs.existsSync(skinsDir)) for (const f of fs.readdirSync(skinsDir)) if (f.endsWith('.skin.css')) this.addWatchFile(path.join(skinsDir, f))
+            }
         },
     }
 }
@@ -495,7 +501,9 @@ async function build(type, { watch = false, install: doInstall = true, sourcemap
                     log(`${type}: default skin: ${built.slots} slot(s), ${built.colours} colour(s), ${built.variants} variant(s), ${built.pictures} picture(s)${built.fonts ? `, ${built.fonts} font(s)` : ''}`)   // (T3) fonts
                 }
                 // NEW (2026-12-01, P1): its skin files (skins/*.skin.css), each a .gemskin beside it
-                const skinsDir = path.join(dir, 'skins')
+                // CHANGED (2026-12-13): and a theme's (theme-skins/*.skin.css), each into dist/theme-skins/<id>.gemskin
+                for (const [sub, outDir] of [['skins', null], ['theme-skins', path.join(ROOT, 'dist', 'theme-skins')]]) {
+                const skinsDir = path.join(dir, sub)
                 if (fs.existsSync(skinsDir)) {
                     const d = looks.declarations()
                     const defaultKeyframes = looks.blocks().flatMap(b => [...b.content.matchAll(/@keyframes\s+([a-z][a-z0-9-]*)/g)].map(m => m[1]))
@@ -505,14 +513,17 @@ async function build(type, { watch = false, install: doInstall = true, sourcemap
                             one = buildSkinFile({ dir, type, file: path.join(skinsDir, f), manifest, defaultKeyframes, root: ROOT, baseBlocks: looks.blocks(),
                                 customize: { values: d?.values ?? new Map(), groups: d?.groups ?? new Set(), problems: [] } })
                         } catch (e) {
-                            if (e instanceof DefaultSkinError) fail(`${type}: skins/${f}:\n${e.message}`)
+                            if (e instanceof DefaultSkinError) fail(`${type}: ${sub}/${f}:\n${e.message}`)
                             throw e
                         }
                         if (!one) continue
-                        const out = path.join(skinsDir, `${one.name.replace(/[\\/:*?"<>|]+/g, '-')}.${type}.gemskin`)
+                        if (outDir) fs.mkdirSync(outDir, { recursive: true })
+                        const out = outDir ? path.join(outDir, `${one.id}.gemskin`)
+                            : path.join(skinsDir, `${one.name.replace(/[\\/:*?"<>|]+/g, '-')}.${type}.gemskin`)
                         fs.writeFileSync(out, one.file)
-                        log(`${type}: skin "${one.name}": ${rel(out)} (${one.slots} slot(s), ${one.colours} colour(s), ${one.pictures} picture(s)${one.fonts ? `, ${one.fonts} font(s)` : ''})`)
+                        log(`${type}: ${outDir ? 'theme ' : ''}skin "${one.name}": ${rel(out)} (${one.slots} slot(s), ${one.colours} colour(s), ${one.pictures} picture(s)${one.fonts ? `, ${one.fonts} font(s)` : ''})`)
                     }
+                }
                 }
                 const { file, extra } = writeReview({ root: ROOT, review: checked, bundle, version: declaredVersion(dir) })
                 for (const f of extra) log(`${type}: warning ${f.rule}: ${f.text.slice(0, 160)}`)

@@ -1,17 +1,19 @@
-/* Skin: Matrix wake
+/* Skin: Simulation
    Author: GEM
 
-   The Clock 0.11.5's matrix renderer, rebuilt as a plain GEM Shell skin (claude/plan-2026-12-01-proof-skins.md, P5).
+   The Simulation theme's clock (GEM Shell ships it with that theme: Defaults/themes/simulation/skins/simulation.gemskin;
+   built from here into dist/theme-skins/simulation.gemskin). Was "Matrix wake", the Clock 0.11.5's rain renderer
+   rebuilt as a plain GEM Shell skin (claude/plan-2026-12-01-proof-skins.md, P5).
    Three layers of falling code behind the digits, each a picture that repeats every 384 px down and is moved down by
    exactly that much on a loop (no seam), each at its own speed: the far one small, dim and slow, the near one large and
-   quick. A head glyph near white, a bright one under it, the rest of a streak fading up; half the glyphs mirrored, as in
-   the film. A dark glass plate keeps the digits readable; a digit that changes lights up white and settles.
-   The pictures (skin-assets/matrix-rain-*.png) are made by skin-assets/matrix-rain.py from Noto Sans CJK's half-width
-   katakana (SIL OFL 1.1). */
+   quick. A head glyph near white, a bright one under it, the rest of a streak fading up; half the glyphs mirrored. A
+   dark glass plate keeps the digits readable; a digit that changes lights up white and settles.
+   The pictures (skin-assets/simulation-rain-*.png) are made by skin-assets/simulation-rain.py from Noto Sans CJK's
+   half-width katakana (SIL OFL 1.1). */
 
 @variant face digital;
 
-/* ── The clock's colours (0.11.5's matrix set) ── */
+/* ── The clock's colours (0.11.5's rain set) ── */
 :root {
     --my-face-bg: linear-gradient(180deg, #020804 0%, #000000 100%);
     --my-panel: #031008d9;
@@ -44,7 +46,7 @@ panel::before {
     height: 768px;
     -gem-offset: 0 -384px;
     z-index: -1;
-    background-image: url(skin-assets/matrix-rain-far.png);
+    background-image: url(skin-assets/simulation-rain-far.png);
     opacity: 45%;
     animation: fall 15s linear infinite;
 }
@@ -56,7 +58,7 @@ panel::after {
     height: 768px;
     -gem-offset: 0 -384px;
     z-index: -1;
-    background-image: url(skin-assets/matrix-rain-mid.png);
+    background-image: url(skin-assets/simulation-rain-mid.png);
     opacity: 70%;
     animation: fall 9s linear infinite;
 }
@@ -82,7 +84,7 @@ digits::before {
     height: 768px;
     -gem-offset: 0 -464px;
     z-index: -1;
-    background-image: url(skin-assets/matrix-rain-near.png);
+    background-image: url(skin-assets/simulation-rain-near.png);
     opacity: 90%;
     animation: fall 5.5s linear infinite, glint 1.7s steps(1, end) infinite;
 }

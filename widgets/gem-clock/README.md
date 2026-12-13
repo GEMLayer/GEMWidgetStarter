@@ -42,9 +42,11 @@ decorations (an inline element takes no transform nor perspective). **Departure 
 is back as a skin: split-flap cards on a black board, and on a change the old card's top half falls over the hinge.
 It carries DejaVu Sans Condensed (`skin-assets/DejaVuSansCondensed.ttf`, Bitstream Vera licence).
 
-**Matrix wake** (`skins/matrix-wake.skin.css`, P5) is back too: three layers of falling code behind a dark glass plate,
-each at its own speed, and a changing digit lights up white. Its pictures (`skin-assets/matrix-rain-*.png`) are made by
-`skin-assets/matrix-rain.py` (Pillow, Noto Sans CJK's half-width katakana, SIL OFL 1.1).
+**Simulation** (was Matrix wake; `theme-skins/simulation.skin.css`, P5) is the Simulation theme's clock: GEM Shell ships it
+with that theme (2026-12-13), so it is built into `dist/theme-skins/simulation.gemskin`, not beside the skins to import.
+Three layers of falling code behind a dark glass plate, each at its own speed, and a changing digit lights up white. Its
+pictures (`skin-assets/simulation-rain-*.png`) are made by `skin-assets/simulation-rain.py` (Pillow, Noto Sans CJK's
+half-width katakana, SIL OFL 1.1).
 
 ## 0.17.1 — the lower half across (2026-12-01)
 

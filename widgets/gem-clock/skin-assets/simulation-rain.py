@@ -1,6 +1,6 @@
-# skin-assets/matrix-rain.py (run from skin-assets: python matrix-rain.py; needs Pillow and Noto Sans CJK).
-# python matrix-rain.py --wallpaper <width> <height>: a still wallpaper made the same way (yours to ship).
-# Matrix rain layers for the Clock's "Matrix wake" skin: periodic vertically (period P), so a decoration moved down by
+# skin-assets/simulation-rain.py (run from skin-assets: python simulation-rain.py; needs Pillow and Noto Sans CJK).
+# python simulation-rain.py --wallpaper <width> <height>: a still wallpaper made the same way (yours to ship).
+# Rain layers for the Clock's "Simulation" skin (the Simulation theme's): periodic vertically (period P), so a decoration moved down by
 # exactly P px loops without a seam. Each column holds a few streaks: a near-white head, bright green next, fading up.
 import random
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -53,7 +53,7 @@ def layer(seed, size, pitch, streaks, trail, head_alpha, body_alpha, out):
 
 import sys
 if len(sys.argv) == 4 and sys.argv[1] == '--wallpaper':
-    # A still wallpaper of your own (python matrix-rain.py --wallpaper 2560 1440): the three layers' look on black, made
+    # A still wallpaper of your own (python simulation-rain.py --wallpaper 2560 1440): the three layers' look on black, made
     # here from the font, nothing downloaded (free to ship with a theme).
     WW, WH = int(sys.argv[2]), int(sys.argv[3])
     W, P = WW, WH                                    # one tile the size of the screen (no loop needed)
@@ -70,9 +70,9 @@ if len(sys.argv) == 4 and sys.argv[1] == '--wallpaper':
         im.putalpha(im.getchannel('A').point(lambda a, k=alpha: int(a * k)))
         bg.alpha_composite(im)
     import os; os.remove('wallpaper-layer.png')
-    bg.convert('RGB').save(f'matrix-wallpaper-{WW}x{WH}.png', optimize=True)
-    print(f'matrix-wallpaper-{WW}x{WH}.png')
+    bg.convert('RGB').save(f'simulation-wallpaper-{WW}x{WH}.png', optimize=True)
+    print(f'simulation-wallpaper-{WW}x{WH}.png')
 else:
-    layer(11, 11, 13, (1, 2), (6, 16), 200, 170, 'matrix-rain-far.png')
-    layer(23, 15, 22, (1, 2), (5, 13), 235, 205, 'matrix-rain-mid.png')
-    layer(37, 20, 34, (1, 1), (4, 10), 255, 230, 'matrix-rain-near.png')
+    layer(11, 11, 13, (1, 2), (6, 16), 200, 170, 'simulation-rain-far.png')
+    layer(23, 15, 22, (1, 2), (5, 13), 235, 205, 'simulation-rain-mid.png')
+    layer(37, 20, 34, (1, 1), (4, 10), 255, 230, 'simulation-rain-near.png')
