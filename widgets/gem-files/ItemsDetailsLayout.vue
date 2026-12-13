@@ -395,6 +395,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
               role="option"
               :aria-selected="isSelected(i) ? 'true' : 'false'"
               :data-gem-state="rowState(i)"
+              :data-gem-key="rowAt(i)!.Name"
               :data-path="rowAt(i)!.FullPath"
               :data-index="i"
               :data-kind="rowAt(i)!.Kind"

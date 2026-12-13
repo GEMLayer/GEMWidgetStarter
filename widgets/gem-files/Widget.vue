@@ -833,6 +833,69 @@ function emitSelectionChanged() {
   emit('event', { type: 'selectionChanged', payload })
 }
 
+/* -----------------------------------------------
+   0.20.0 (2026-12-13): MOMENTS (GEM Shell's ui.moment): what just happened, on the rows it happened to; the skin
+   decides what shows (Widget.vue's <style skin>: picked, fresh, renamed). The rows are virtual, so nothing here is
+   tied to a row appearing (scrolling would replay it): each moment is raised when the thing happened, on the rows
+   on screen then, keyed by name (the rows' data-gem-key).
+   - picked: rows that just became selected (not those scrolled into view already selected);
+   - fresh: rows that came with a refresh of the same folder (a paste, a new folder, a download finishing): when the
+     folder grew, the names now on screen that weren't before, as many as it grew by at most (a deletion or the
+     first read never glows);
+   - renamed: the row a rename just landed on.
+------------------------------------------------ */
+const MOMENT_MAX = 24
+const canMoment = typeof (ui as any).moment === 'function'
+function raiseMoment(name: 'picked' | 'fresh' | 'renamed', keys: string[]) {
+  if (!canMoment || !keys.length || keys.length > MOMENT_MAX) return
+  void nextTick(() => { try { (ui as any).moment(name, { keys }) } catch { /* an older GEM Shell: no moment */ } })
+}
+function namesOnScreen(selectedOnly = false): Set<string> {
+  const out = new Set<string>()
+  for (const i of itemIndices.value) {
+    const e = rowAt(i)
+    if (e && (!selectedOnly || selection.isSelected(i))) out.add(e.Name)
+  }
+  return out
+}
+
+// picked: the selected rows on screen, kept current as the list scrolls (silently), compared when the selection changes
+let selectedShown = new Set<string>()
+watch(itemIndices, () => { selectedShown = namesOnScreen(true) })
+selection.subscribe(() => {
+  const now = namesOnScreen(true)
+  const picked = [...now].filter(n => !selectedShown.has(n))
+  selectedShown = now
+  raiseMoment('picked', picked)
+})
+
+// fresh: the folder's last version (its total, the names on screen), and what a grown version may bring
+let shownFolder = ''
+let shownTotal = -1
+let shownNames = new Set<string>()
+let pendingFresh: { budget: number; before: Set<string>; until: number } | null = null
+watch(() => listing.snapshot.value.version, () => {
+  const s = listing.snapshot.value
+  if (s.partial || s.status === 'error' || s.version === 0) return
+  const folder = normalizeDir(s.basePath || '')
+  if (folder !== shownFolder) { shownFolder = folder; shownTotal = s.total; pendingFresh = null; return }
+  if (shownTotal >= 0 && s.total > shownTotal) pendingFresh = { budget: s.total - shownTotal, before: shownNames, until: Date.now() + 3000 }
+  shownTotal = s.total
+})
+watch([itemIndices, () => listing.snapshot.value.rowsTick], () => {
+  const now = namesOnScreen()
+  if (pendingFresh) {
+    if (Date.now() > pendingFresh.until) pendingFresh = null
+    else {
+      const fresh = [...now].filter(n => !pendingFresh!.before.has(n))
+      if (!fresh.length) return            // the new version's rows haven't arrived yet
+      if (fresh.length <= pendingFresh.budget) raiseMoment('fresh', fresh)
+      pendingFresh = null
+    }
+  }
+  shownNames = now
+})
+
 /** Ctrl+A: "all" (any size); actions get it as a backend selection reference. */
 function selectAllItems() {
   selection.selectAll()
@@ -1524,7 +1587,7 @@ async function handleRenameCommit(oldPath: string, newName: string): Promise<voi
   try {
     const res: any = await fsRename?.(oldPath, newPath)
     if (res && res.ok === false) throw new Error(res.error || 'Rename failed')
-    await revealName(newName, { reload: true })
+    if (await revealName(newName, { reload: true })) raiseMoment('renamed', [newName])   // 0.20.0: the moment
   } catch (err: any) {
     console.error('[items] Rename failed:', err)
     const missing = /not.?found|no longer exists|cannot find/i.test(String(err?.message ?? err))
@@ -2723,8 +2786,8 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 
 @slot pane "GEM Files" states(drop "Files dragged over");
 @slot list "File list" states(details "Details layout");
-@slot row "Rows (List, Details)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here");
-@slot cell "Cells (Icons, Media)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here");
+@slot row "Rows (List, Details)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here", picked "Just selected", fresh "Just arrived", renamed "Just renamed");
+@slot cell "Cells (Icons, Media)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here", picked "Just selected", fresh "Just arrived", renamed "Just renamed");
 @slot icon "Icons";
 @slot thumb "Thumbnails (Media)";
 @slot name "Names";
@@ -2772,19 +2835,26 @@ list:details { border-top-width: 0px; border-bottom-width: 0px; }
 row { background-color: var(--my-row); border: 1px solid var(--my-line); transition: 120ms ease-out; }
 row:hover { -gem-tint: mix(var(--my-text) 4%, transparent); }
 row:selected { box-shadow: inset 0 0 0 2px var(--my-accent); }
-row:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); }
+row:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); animation: files-drop 700ms ease-in-out infinite alternate; }
+row:picked { animation: files-pick 240ms ease-out; }
+row:fresh { animation: files-fresh 1400ms ease-out; }
 
 cell { border: 1px solid #00000000; transition: 120ms ease-out; }
 cell:hover { -gem-tint: mix(var(--my-text) 6%, transparent); border-color: mix(var(--my-text) 8%, transparent); }
 cell:selected { background-color: mix(var(--my-accent) 18%, transparent); box-shadow: inset 0 0 0 1px mix(var(--my-accent) 70%, transparent); }
-cell:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); }
+cell:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); animation: files-drop 700ms ease-in-out infinite alternate; }
+cell:picked { animation: files-pick-cell 220ms ease-out; }
+cell:fresh { animation: files-fresh-cell 1400ms ease-out; }
 
+icon { transition: opacity 180ms ease-out; }
 icon:cut { opacity: 50%; }
-thumb { border-radius: 3px; background-color: mix(var(--my-text) 4%, transparent); box-shadow: 0 1px 4px #00000073, 0 0 0 1px #ffffff0f; }
-name { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo), 0 0 6px mix(var(--my-halo) 60%, transparent); }
+thumb { border-radius: 3px; background-color: mix(var(--my-text) 4%, transparent); box-shadow: 0 1px 4px #00000073, 0 0 0 1px #ffffff0f; transition: translate 160ms ease-out, box-shadow 160ms ease-out; }
+thumb:hover { translate: 0px -2px; box-shadow: 0 5px 12px #00000080, 0 0 0 1px #ffffff17; }
+name { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo), 0 0 6px mix(var(--my-halo) 60%, transparent); transition: opacity 180ms ease-out; }
 name:cut { opacity: 50%; }
+name:renamed { animation: files-renamed 1200ms ease-out; }
 name:hidden { font-style: italic; }
-detail { opacity: 90%; }
+detail { opacity: 90%; transition: opacity 180ms ease-out; }
 detail:cut { opacity: 50%; }
 badge { background-color: var(--my-row); color: var(--my-accent); border-radius: 3px; }
 hidden-badge { background-color: var(--my-row); color: var(--my-muted); border-radius: 3px; }
@@ -2796,7 +2866,7 @@ column-head { font-weight: 600; }
 marquee { background-color: mix(var(--my-accent) 18%, transparent); border: 1px solid var(--my-accent); border-radius: 4px; }
 reading { background-color: mix(var(--my-row) 88%, transparent); border: 1px solid var(--my-line); border-radius: 99px; box-shadow: 0 2px 8px #00000059; }
 
-chip { background-color: mix(var(--my-accent) 14%, var(--my-row)); border: 1px solid mix(var(--my-accent) 55%, transparent); border-radius: 99px; box-shadow: 0 2px 8px #00000059; }
+chip { animation: files-chip-in 200ms ease-out; background-color: mix(var(--my-accent) 14%, var(--my-row)); border: 1px solid mix(var(--my-accent) 55%, transparent); border-radius: 99px; box-shadow: 0 2px 8px #00000059; }
 chip-mark { color: var(--my-accent); }
 chip-clear { opacity: 75%; }
 chip-clear:hover { opacity: 100%; color: var(--my-accent); }
@@ -2848,6 +2918,14 @@ quiet-button { border: 1px solid #00000000; border-radius: 4px; color: var(--my-
 quiet-button:hover { color: var(--my-accent); }
 quiet-button.delete:hover { color: var(--my-danger); border-color: mix(var(--my-danger) 40%, transparent); }
 
+/* 0.20.0: motion. The moments (picked, fresh, renamed) are raised by the widget when they happen, never on scroll. */
+@keyframes files-pick { from { box-shadow: inset 0 0 0 0px var(--my-accent), 0 0 0 3px mix(var(--my-accent) 40%, transparent); } to { box-shadow: inset 0 0 0 2px var(--my-accent), 0 0 0 0px mix(var(--my-accent) 0%, transparent); } }
+@keyframes files-pick-cell { from { scale: 96%; } to { scale: 100%; } }
+@keyframes files-fresh { from { background-color: mix(var(--my-accent) 30%, var(--my-row)); } to { background-color: var(--my-row); } }
+@keyframes files-fresh-cell { 0% { background-color: mix(var(--my-accent) 28%, transparent); scale: 94%; } 25% { scale: 100%; } 100% { background-color: mix(var(--my-accent) 0%, transparent); scale: 100%; } }
+@keyframes files-renamed { from { text-shadow: 0 0 2px var(--my-accent), 0 0 8px var(--my-accent); } to { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo); } }
+@keyframes files-drop { from { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); } to { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 7px mix(var(--my-accent) 12%, transparent); } }
+@keyframes files-chip-in { from { scale: 85%; opacity: 0%; } to { scale: 100%; opacity: 100%; } }
 @keyframes files-notice-in { from { opacity: 0%; translate: 0px 6px; } to { opacity: 100%; translate: 0px 0px; } }
 @keyframes files-reading { from { opacity: 35%; } to { opacity: 80%; } }
 </style>

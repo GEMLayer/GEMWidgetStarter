@@ -154,6 +154,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
           role="option"
           :aria-selected="isSelected(i) ? 'true' : 'false'"
           :data-gem-state="rowState(i)"
+          :data-gem-key="rowAt(i)!.Name"
           :data-path="rowAt(i)!.FullPath"
           :data-index="i"
           :data-kind="rowAt(i)!.Kind"
@@ -167,6 +168,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
               v-if="media && thumbOf?.(rowAt(i)!)"
               class="thumb"
               data-gem-skin="thumb"
+              data-gem-skin-decor
               :src="thumbOf!(rowAt(i)!)"
               alt=""
               decoding="async"
