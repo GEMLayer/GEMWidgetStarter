@@ -1597,7 +1597,9 @@ declare module 'gexplorer/widgets' {
     /** 2026-12-08: `certificate` true: the page failed because its certificate did (an expired one, a wrong site...). */
     /** 2026-12-09: `superseded` true: a newer load of the page began before this one ended (a Back, a site's own
      *  redirect): its error isn't the page's failure. */
-    export type WebLoaded = { ok: boolean; error: string; status: number; certificate?: boolean; superseded?: boolean }
+    export type WebLoaded = { ok: boolean; error: string; status: number; certificate?: boolean; superseded?: boolean
+        /** NEW (GEM Shell 2026-12-12): the load turned into a download; the page shown is still the one before (ok: true). */
+        download?: boolean }
     /** 2026-12-05: how a web page's colour scheme is chosen (WebSurface.setScheme). */
     export type WebScheme = 'theme' | 'light' | 'dark'
     /** 2026-12-05: a page recoloured to fit the theme, and its overrides (WebSurface.recolour). */
@@ -4074,14 +4076,27 @@ declare module 'gexplorer/widgets' {
         requiresRestore?: boolean
         /** Keep this recoverable job across a normal app close and reclaim it automatically at the next launch. Requires `recovery: 'resume'` and a card. */
         restartOnLaunch?: boolean
-        /** Closing GEM Shell ends it without a question: false only for now. */
-        blocksClose?: false
+        /**
+         * GEM Shell 2026-12-12: true, and while a job of this kind runs, closing GEM Shell asks about it (Keep running
+         * in the background / Stop and close), as for file copies and downloads: the window hides and GEM Shell waits
+         * for it, and Windows' shutdown is held up. Only for a kind that runs in a worker (`worker`), whose work goes
+         * on at full speed while the window is hidden; a kind without one is refused (a warning, false). One such job
+         * per widget at a time. Stop and close (or Windows ending the session) stops it: with `recovery`, it comes
+         * back after a smooth restart or the session's end. Default false: closing ends it without a question.
+         */
+        blocksClose?: boolean
     }
     export interface WidgetJob {
         readonly id: string
         readonly kind: string
         /** Updates the card title and, while relevant, a reason to confirm before quitting GEM Shell. */
         update(patch: { title?: string; closeWarning?: string | null }): void
+        /**
+         * GEM Shell 2026-12-12: the operations tray's flap grows and flashes a moment (a result worth a look). At most
+         * once every 30 s and 5 times in 10 min per widget; false when it isn't done (the limit, the tray already
+         * open, the job ended). For a job that needs the user, attention(true) instead.
+         */
+        announce(): boolean
         /**
          * Keeps a handle from this instance's sdk.audio() or sdk.video() alive until the job ends,
          * then releases it (a held video keeps playing, parked, while the widget is unmounted).
@@ -4165,7 +4180,8 @@ declare module 'gexplorer/widgets' {
 
     export interface WidgetJobs {
         /** Starts a job of a declared kind, or returns this instance's running one. <params>: what it is (plain data, at most 16 KB), kept for its recovery. */
-        ensure(kind: string, opts: { title: string; params?: unknown; state?: unknown }): WidgetJob
+        /** GEM Shell 2026-12-12: `announce`, the tray's flap draws attention as it starts (as job.announce(); not for one already running). */
+        ensure(kind: string, opts: { title: string; params?: unknown; state?: unknown; announce?: boolean }): WidgetJob
         /** This instance's running job of <kind>, or null. */
         current(kind: string): WidgetJob | null
         /**

@@ -150,7 +150,8 @@ function onLoaded(l: WebLoaded) {
     // ConnectionAborted) is no failure, and the newer one is still loading
     if (l.superseded) return
     loading.value = false
-    if (l.ok) { cancelFailure(); return }
+    // CHANGED (2026-12-12): a link that turned into a download leaves the page as it was (its message, if shown, goes)
+    if (l.ok) { cancelFailure(); if (l.download) failure.value = null; return }
     if (l.error === 'OperationCanceled') return   // cancelled: another page took its place
     // NEW (2026-12-09, Guillaume: the message flashed for half a second on Back, on the New York Times): the page's next
     // load often starts just after the old one ended aborted; the message waits FAILURE_GRACE_MS and goes if one does

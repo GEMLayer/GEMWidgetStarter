@@ -925,7 +925,7 @@ sdk.jobs!().whenPending('scan', p => p.resume())         // resumed with its sav
 - `job` in the worker: `params`, `state`, `title`, `stopped` / `onStop`, `paused` / `pausable(fn)`, `checkpoint`,
   `update({ title })`, `progress(done, total, label?)`, `attention(on)`, `post(message)`, `end()`.
 - What ends the job (its card's Stop, `end()`, your widget removed, GEM Shell closing) stops the worker: `job.stopped`
-  turns true, and the worker is ended 2 s later.
+  turns true, and the worker is ended 2 s later. GEM Shell closing doesn't, unless you ask (`blocksClose`, below).
 - `job.hold(worker)` keeps one of your `sdk.workers()` running until a job ends (instead of ending it on unmount).
 - **Your documents:** `import { store } from 'gexplorer/worker'`; `store.read(name)` / `store.write(name, data)` are
   your `sdk.configRead` / `configWrite`. A job's worker saves what it found even with no copy of your widget on
@@ -940,6 +940,18 @@ sdk.jobs!().whenPending('scan', p => p.resume())         // resumed with its sav
 - **One per widget** (`jobs: { scan: { …, scope: 'widget' } }`): one running job of the kind for every copy of your
   widget (placed in two hub tabs, a grid and a sidebar): `ensure()` and `current()` from any copy find it. Right for
   work on documents every copy shares (a library's details). Default `'owner'`: one per copy.
+- **Hold GEM Shell's close** (GEM Shell 2026-12-12): `jobs: { scan: { …, worker: 'scan', blocksClose: true } }`. While
+  the job runs, closing GEM Shell asks about it, as it does for file copies and downloads: **Keep running in the
+  background** (the window hides, the job goes on at full speed in its worker, GEM Shell exits when it's done and
+  says how it went) or **Stop and close**. Windows' shutdown is held up meanwhile, with its title as the reason. For
+  long work the user expects to finish (a big scan, an export), not for something that never ends. Only for a kind
+  with `worker` (one without is refused with a warning: code on the page slows down while the window is hidden). One
+  such job per widget at a time. Stopped by the close, a kind with `recovery` comes back after a smooth restart or the
+  end of the session, as after a crash.
+- **Draw attention to the tray** (GEM Shell 2026-12-12): `ensure('scan', { title, announce: true })` makes the
+  operations tray's flap grow and flash a moment as the job starts; `job.announce()` does it later (a result worth a
+  look). At most once every 30 s and 5 times in 10 min per widget (beyond that it does nothing and returns `false`).
+  It's a nudge; for a job that needs the user, `job.attention(true)`.
 
 ## Settings
 
