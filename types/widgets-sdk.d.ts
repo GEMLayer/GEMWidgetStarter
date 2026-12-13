@@ -2853,6 +2853,25 @@ declare module 'gexplorer/widgets' {
          * replaces them as a new version. Absent = false.
          */
         readonly partial?: boolean
+        /**
+         * NEW (2026-12-13): what a refresh of the same folder changed, by name, for the version it came with
+         * (`changes.version === version`; an older version's are stale). Comes after the folder changed on disk
+         * (another app, or yours) or a Refresh; never on a first read, a sort or another folder. Absent: not known
+         * (an older GEM Shell, a folder over a million rows).
+         */
+        readonly changes?: ListingChanges | null
+    }
+    /**
+     * NEW (2026-12-13): a refresh's changes, by name. A rename is an added and a removed row of the same kind, size and
+     * modified time, the only ones alike on each side (renames by any app). Each list holds 256 names at most
+     * (`truncated` beyond).
+     */
+    export interface ListingChanges {
+        readonly version: number
+        readonly added: readonly string[]
+        readonly removed: readonly string[]
+        readonly renamed: ReadonlyArray<readonly [from: string, to: string]>
+        readonly truncated: boolean
     }
     export type ListingListener = (snapshot: ListingSnapshot) => void
     export interface ListingSource {

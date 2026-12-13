@@ -845,6 +845,9 @@ function emitSelectionChanged() {
      folder grew, the names now on screen that weren't before, as many as it grew by at most (a deletion or the
      first read never glows);
    - renamed: the row a rename just landed on.
+   0.22.0: GEM Shell's listing says what a refresh changed (snapshot.changes, for its version): arrivals and renames
+   are exact, also another app's, and those off screen glow when scrolled to within 4 s (once each). Without it (an
+   older GEM Shell), the 0.20.0 guess below.
 ------------------------------------------------ */
 const MOMENT_MAX = 24
 const canMoment = typeof (ui as any).moment === 'function'
@@ -876,16 +879,39 @@ let shownFolder = ''
 let shownTotal = -1
 let shownNames = new Set<string>()
 let pendingFresh: { budget: number; before: Set<string>; until: number } | null = null
+// 0.22.0: what the refresh changed, from GEM Shell (exact), raised as the rows come on screen
+const EXACT_MS = 4000
+let exact: { fresh: Set<string>; renamed: Set<string>; until: number } | null = null
+const ownRenames = new Map<string, number>()   // names our own rename just glowed (raised once only)
 watch(() => listing.snapshot.value.version, () => {
   const s = listing.snapshot.value
   if (s.partial || s.status === 'error' || s.version === 0) return
   const folder = normalizeDir(s.basePath || '')
-  if (folder !== shownFolder) { shownFolder = folder; shownTotal = s.total; pendingFresh = null; return }
+  if (folder !== shownFolder) { shownFolder = folder; shownTotal = s.total; pendingFresh = null; exact = null; return }
+  const c = s.changes
+  if (c && c.version === s.version) {
+    exact = { fresh: new Set(c.added), renamed: new Set(c.renamed.map(r => r[1])), until: Date.now() + EXACT_MS }
+    pendingFresh = null
+    shownTotal = s.total
+    return
+  }
   if (shownTotal >= 0 && s.total > shownTotal) pendingFresh = { budget: s.total - shownTotal, before: shownNames, until: Date.now() + 3000 }
   shownTotal = s.total
 })
 watch([itemIndices, () => listing.snapshot.value.rowsTick], () => {
   const now = namesOnScreen()
+  if (exact) {
+    if (Date.now() > exact.until) exact = null
+    else {
+      const fresh = [...now].filter(n => exact!.fresh.has(n))
+      const renamed = [...now].filter(n => exact!.renamed.has(n) && !((ownRenames.get(n) ?? 0) > Date.now() - EXACT_MS))
+      for (const n of fresh) exact.fresh.delete(n)
+      for (const n of now) exact.renamed.delete(n)
+      raiseMoment('fresh', fresh)
+      raiseMoment('renamed', renamed)
+      if (!exact.fresh.size && !exact.renamed.size) exact = null
+    }
+  }
   if (pendingFresh) {
     if (Date.now() > pendingFresh.until) pendingFresh = null
     else {
@@ -1589,7 +1615,7 @@ async function handleRenameCommit(oldPath: string, newName: string): Promise<voi
   try {
     const res: any = await fsRename?.(oldPath, newPath)
     if (res && res.ok === false) throw new Error(res.error || 'Rename failed')
-    if (await revealName(newName, { reload: true })) raiseMoment('renamed', [newName])   // 0.20.0: the moment
+    if (await revealName(newName, { reload: true })) { ownRenames.set(newName, Date.now()); raiseMoment('renamed', [newName]) }   // 0.20.0: the moment; (0.22.0) not again from the listing's changes
   } catch (err: any) {
     console.error('[items] Rename failed:', err)
     const missing = /not.?found|no longer exists|cannot find/i.test(String(err?.message ?? err))
