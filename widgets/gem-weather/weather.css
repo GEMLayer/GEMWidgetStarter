@@ -6,6 +6,7 @@
   position: relative;
   isolation: isolate;
   color: var(--my-text);
+  --wx-muted: var(--my-muted);   /* 2.3.0: its secondary text: the theme's, or the sky's (below) */
   background: var(--my-base);   /* glass-capable: its fill stays here */
   font:
     14px/1.4 var(--gex-font, "Segoe UI", sans-serif);
@@ -18,6 +19,13 @@
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
+}
+
+/* 2.3.0 (2026-12-13): over the sky (the backdrop), the text is the skin's sky colours, not the theme's: the sky is the
+   same picture in every theme, so a light theme's dark text sat on a night sky. Without the backdrop: the theme's. */
+.weather.atmosphere {
+  color: var(--my-sky-text);
+  --wx-muted: var(--my-sky-muted);
 }
 .weather.is-flipping {
   overflow: hidden;
@@ -69,7 +77,7 @@ h2 {
 }
 .muted,
 .facts {
-  color: var(--my-muted);
+  color: var(--wx-muted);
 }
 .view-heading {
   display: flex;
@@ -346,7 +354,7 @@ h2 {
   font-size: 0.55em;
   font-weight: 500;
   margin-left: 1px;
-  color: var(--my-muted);
+  color: var(--wx-muted);
 }
 .strip-place {
   display: flex;
@@ -370,7 +378,7 @@ h2 {
 }
 .strip-sub {
   font-size: 12px;
-  color: var(--my-muted);
+  color: var(--wx-muted);
 }
 .strip-days {
   display: flex;
@@ -386,7 +394,7 @@ h2 {
   white-space: nowrap;
 }
 .strip-day-name {
-  color: var(--my-muted);
+  color: var(--wx-muted);
 }
 .strip .strip-day-icon {
   width: 1.3em;    /* 1.5.2: from the text size (was 18px) */
@@ -438,7 +446,7 @@ h2 {
 .strip-low {
   margin-left: 4px;
   font-weight: 400;
-  color: var(--my-muted);
+  color: var(--wx-muted);
 }
 /* Tiny (toolbar at its lowest): one text line (the strip's state "tiny"; its chips' look: the skin's strip-day:tiny) */
 .strip[data-gem-state~="tiny"] .strip-sub {

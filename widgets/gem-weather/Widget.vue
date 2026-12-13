@@ -487,6 +487,7 @@ onBeforeUnmount(() => {
     :data-scene="scene"
     data-gem-skin="panel"
     :data-gem-state="weatherState"
+    v-gem-values="{ backdrop: atmosphere }"
     aria-label="Weather"
   >
     <!-- 2.0.0 (2026-12-01): the sky, its skin's: its far and near layers (sky's ::before and ::after), what falls or
@@ -821,6 +822,16 @@ onBeforeUnmount(() => {
     rain "Rain icon": decor #429bd0 on(base);
     alert "Alert": control #e7b34f on(base);
     on-alert "Text on the alert": #1b1200 on(alert);
+    /* 2.3.0: over the sky (the backdrop), which is the same picture in every theme: its own colours, not the theme's */
+    sky-text "Text over the sky": #ffffff;
+    sky-muted "Secondary text over the sky": #ffffffc2;
+    sky-panel "Panels over the sky": #0a16305c;
+    sky-ink "Text on a light chip over the sky": #10203f;
+}
+
+/* 2.3.0: the backdrop shown or not, a state of every slot (:backdrop) */
+@values weather-sky "Sky" {
+    backdrop "The sky behind it": yes/no;
 }
 
 /* Its slots, and its states: the weather now and the night, on the widget's root (every slot inside follows them) */
@@ -868,6 +879,18 @@ alert { background-color: var(--my-alert); color: var(--my-on-alert); border-rad
 alert:hover { background-color: mix(var(--my-alert) 75%, #ffffff); }
 alert:disabled { opacity: 60%; }
 
+/* 2.3.0: the same boxes over the sky, in the sky's colours */
+switch:backdrop { background-color: var(--my-sky-panel); }
+switch-button:selected:backdrop { background-color: var(--my-sky-text); color: var(--my-sky-ink); }
+switch-button.single:backdrop { background-color: var(--my-sky-text); color: var(--my-sky-ink); }
+source:backdrop { color: var(--my-sky-muted); }
+forecast-panel:backdrop { background-color: var(--my-sky-panel); }
+day:hover:backdrop { background-color: mix(var(--my-sky-panel) 70%, var(--my-sky-text)); }
+day:selected:backdrop { background-color: mix(var(--my-sky-panel) 80%, var(--my-sky-text)); }
+strip-button:hover:backdrop { background-color: var(--my-sky-panel); }
+strip-day:backdrop { background-color: var(--my-sky-panel); }
+strip-day:tiny:backdrop { background-color: none; }
+
 /* ── The sky: the moves (one period each: no seam) ── */
 @keyframes drift { from { translate: 0 0; } to { translate: -512px 0; } }
 @keyframes rain-far { from { translate: 0 0; } to { translate: -54px 300px; } }
@@ -877,6 +900,9 @@ alert:disabled { opacity: 60%; }
 @keyframes rays { from { rotate: 0deg; } to { rotate: 30deg; } }   /* one ray's turn (12 rays): a loop without a jump */
 @keyframes twinkle { 0%, 100% { opacity: 100%; } 40% { opacity: 70%; } 55% { opacity: 95%; } 80% { opacity: 75%; } }
 @keyframes flash { 0%, 84%, 87%, 89.5%, 100% { opacity: 0%; } 85% { opacity: 75%; } 86% { opacity: 20%; } 88% { opacity: 45%; } }
+
+/* Before the weather is known (or unknown weather): a calm grey-blue, so the sky's text reads from the start */
+sky { background-image: linear-gradient(180deg, #46627f 0%, #64809d 100%); }
 
 /* Clear: a blue sky, the sun's glow in the corner, its rays turning slowly */
 sky:sun { background-image: radial-gradient(ellipse at 88% 0%, #fff3c8aa 0%, #ffd57a55 18%, #ffd57a00 45%), linear-gradient(180deg, #3d7fc2 0%, #6aa9de 60%, #9cc8ea 100%); }
