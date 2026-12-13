@@ -1109,6 +1109,7 @@ To look native and follow the user's theme, use these public variables (with a f
 | `--gex-border` | lines and frames |
 | `--gex-accent`, `--gex-accent-fg` | the accent (selection, primary buttons); text on it |
 | `--gex-danger` | something destructive or wrong |
+| `--gex-text-halo` | (2026-12-13) behind text drawn over a picture: black or white, whichever stands out from the theme's text, at 80 % (a `text-shadow`: GEM Files' names over a wallpaper) |
 | `--gex-font`, `--gex-font-mono` | the interface font (yours by default); a monospace one |
 | `--gex-widget-bg`, `--gex-widget-backdrop` | your widget's own background and its backdrop filter (the surface and none today; transparent / glass once hubs get wallpapers) |
 | `--gex-px` | one px at 100 % Text size (above) |

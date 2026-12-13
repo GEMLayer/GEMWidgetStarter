@@ -288,6 +288,9 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
 
 /* A cell: icon on top, the name centred under it (two lines' room, always) */
 .row {
+  /* 0.20.1: a cell is a button: no browser fill under the skin's (0.19.0 lost it: light tiles behind the icons) */
+  background: transparent;
+  border: 0;
   color: inherit;
   border-radius: var(--local-radius, 8px);
   display: flex;

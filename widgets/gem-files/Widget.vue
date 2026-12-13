@@ -2464,7 +2464,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     ref="rootEl"
     class="items-root"
     data-gem-skin="pane"
-    :data-gem-state="isDropActive ? 'drop' : undefined"
+    :data-gem-state="isDropActive ? 'receiving' : undefined"
     @contextmenu="openContextMenu"
     :class="{
       dragging: isDragging,
@@ -2778,13 +2778,13 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     line "Row borders": decor theme(border);
     separator "Lines": decor theme(border);
     accent "Accent": control theme(accent);
-    halo "Names' halo": decor theme(bg);
+    halo "Names' halo": decor var(--gex-text-halo);   /* 0.20.2: black or white against the theme's text (GEM Shell 2026-12-13); was the theme's bg, which a wallpaper theme takes from the picture */
     warning "Warnings": theme(warning);
     danger "Errors": theme(danger);
     success "Good": theme(success);
 }
 
-@slot pane "GEM Files" states(drop "Files dragged over");
+@slot pane "GEM Files" states(receiving "Files dragged over");   /* 0.20.1: was drop, which every row took from it */
 @slot list "File list" states(details "Details layout");
 @slot row "Rows (List, Details)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here", picked "Just selected", fresh "Just arrived", renamed "Just renamed");
 @slot cell "Cells (Icons, Media)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here", picked "Just selected", fresh "Just arrived", renamed "Just renamed");
@@ -2827,7 +2827,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 @slot quiet-button "File types: small buttons";
 @slot quiet-button.delete "File types: Delete";
 
-pane:drop { outline: 2px dashed mix(var(--my-text) 40%, transparent); outline-offset: -2px; }
+pane:receiving { outline: 2px dashed mix(var(--my-text) 40%, transparent); outline-offset: -2px; }
 
 list { border-top: 1px solid var(--my-separator); border-bottom: 1px solid var(--my-separator); }
 list:details { border-top-width: 0px; border-bottom-width: 0px; }
@@ -2850,7 +2850,7 @@ icon { transition: opacity 180ms ease-out; }
 icon:cut { opacity: 50%; }
 thumb { border-radius: 3px; background-color: mix(var(--my-text) 4%, transparent); box-shadow: 0 1px 4px #00000073, 0 0 0 1px #ffffff0f; transition: translate 160ms ease-out, box-shadow 160ms ease-out; }
 thumb:hover { translate: 0px -2px; box-shadow: 0 5px 12px #00000080, 0 0 0 1px #ffffff17; }
-name { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo), 0 0 6px mix(var(--my-halo) 60%, transparent); transition: opacity 180ms ease-out; }
+name { text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); transition: opacity 180ms ease-out; }
 name:cut { opacity: 50%; }
 name:renamed { animation: files-renamed 1200ms ease-out; }
 name:hidden { font-style: italic; }
@@ -2882,9 +2882,9 @@ notice { animation: files-notice-in 220ms ease-out; }
 notice-icon { opacity: 70%; text-shadow: 0 0 6px var(--my-halo); }
 notice-icon:loading { animation: files-reading 1100ms ease-in-out infinite alternate; }
 notice-icon:error { opacity: 85%; }
-notice-title { font-weight: 600; text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
+notice-title { font-weight: 600; text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); }
 notice-title:error { color: var(--my-danger); }
-notice-hint { color: var(--my-muted); text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
+notice-hint { color: var(--my-muted); text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); }
 
 /* 0.19.1: the Properties window, the Permissions tab, the people picker, the File types panel */
 heading { color: mix(var(--my-text) 62%, transparent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
@@ -2923,7 +2923,7 @@ quiet-button.delete:hover { color: var(--my-danger); border-color: mix(var(--my-
 @keyframes files-pick-cell { from { scale: 96%; } to { scale: 100%; } }
 @keyframes files-fresh { from { background-color: mix(var(--my-accent) 30%, var(--my-row)); } to { background-color: var(--my-row); } }
 @keyframes files-fresh-cell { 0% { background-color: mix(var(--my-accent) 28%, transparent); scale: 94%; } 25% { scale: 100%; } 100% { background-color: mix(var(--my-accent) 0%, transparent); scale: 100%; } }
-@keyframes files-renamed { from { text-shadow: 0 0 2px var(--my-accent), 0 0 8px var(--my-accent); } to { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo); } }
+@keyframes files-renamed { from { text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-accent), 0 0 4px var(--my-accent), 0 0 9px var(--my-accent); } to { text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); } }
 @keyframes files-drop { from { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); } to { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 7px mix(var(--my-accent) 12%, transparent); } }
 @keyframes files-chip-in { from { scale: 85%; opacity: 0%; } to { scale: 100%; opacity: 100%; } }
 @keyframes files-notice-in { from { opacity: 0%; translate: 0px 6px; } to { opacity: 100%; translate: 0px 0px; } }
