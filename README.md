@@ -105,7 +105,7 @@ Where a widget can be placed comes from its `entry.ts` `contexts`: `grid` (a hub
 - **A navigable widget declares `role: 'navigable'` (2026-11-06)**: a folder of its own the user drives like a pane's
   (a console). Below, "A navigable widget".
 - **The file explorer is a pane (2026-10-29).** Whichever widget is GEM Shell's explorer (today the
-  GExplorer, `items`; the goal is that a better one can replace it) works in panes only: a folder tab, a
+  GEM Files, `gem-files`; the goal is that a better one can replace it) works in panes only: a folder tab, a
   hub's grid, the file dialog. Its navigation (its own Back / Forward / Up, the path bar, other widgets
   opening a folder in "the focused pane") and its focus (its keys, the pane GEM Shell aims at) are a
   pane's. The shell never offers it for the sidebar or the toolbar, whatever its `contexts` say, and

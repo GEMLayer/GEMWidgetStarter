@@ -279,7 +279,7 @@ export function skinFileText(skin: LibrarySkin, pictureData: Record<string, stri
   const values: Partial<Record<SkinKey, string>> = {}
   for (const key of SKIN_KEYS) if (skin.values[key] !== undefined) values[key] = skin.values[key]
   const pictures = Object.fromEntries(Object.entries(pictureData).filter(([n, d]) => SKIN_PICTURE_NAME.test(n) && PICTURE_DATA.test(d)).slice(0, MAX_SKIN_PICTURES).map(([n, d]) => [n, { data: d }]))
-  const doc = { format: SKIN_FORMAT, skin: gemSkinHeader('library-store', 1, ['game-library', 'media-library']), id: skin.id, name: skin.name, ...(skin.author ? { author: skin.author } : {}), values, ...(Object.keys(pictures).length ? { pictures } : {}) }
+  const doc = { format: SKIN_FORMAT, skin: gemSkinHeader('library-store', 1, ['gem-game-shop', 'gem-video-club']), id: skin.id, name: skin.name, ...(skin.author ? { author: skin.author } : {}), values, ...(Object.keys(pictures).length ? { pictures } : {}) }
   return JSON.stringify(doc, null, 2) + '\n'
 }
 
