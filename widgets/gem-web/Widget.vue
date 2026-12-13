@@ -25,6 +25,17 @@ import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 const sdk = inject<WidgetSdk>('widgetSdk')
 const frame = ref<HTMLElement | null>(null)
 
+// 0.2.1 (2026-12-13, Guillaume: the Skins page's stage showed no page): IN A PREVIEW (Appearance's, Add widget's, the
+// Skins page's stage), no page is loaded: previews never reach the network (GEM Shell's rule: looking costs nothing),
+// and a page is a native window that can't be scaled into a stage. GEM Web draws a sketch of a page instead, its
+// loading line breathing every few seconds, so its skin can be seen.
+const preview = !!sdk?.inPreview?.()
+const SAMPLE_RESULTS = [
+    { title: 'GEM Shell: widgets, hubs and skins', lines: [92, 70] },
+    { title: 'Making a skin for GEM Navigator', lines: [86, 58] },
+    { title: 'Themes from your wallpaper', lines: [90, 64] },
+]
+
 const loading = ref(false)
 const failure = ref<{ url: string; message: string } | null>(null)
 
@@ -77,7 +88,16 @@ function ensureSurface(url: string): Promise<boolean> {
     return creating
 }
 
+// The sample's loading line: on 1.8 s, off 2.6 s
+let sampleTimer: ReturnType<typeof setTimeout> | null = null
+function sampleLoad(on: boolean) {
+    loading.value = on
+    sampleTimer = setTimeout(() => sampleLoad(!on), on ? 1800 : 2600)
+}
+if (preview) sampleLoad(true)
+
 onBeforeUnmount(() => {
+    if (sampleTimer) clearTimeout(sampleTimer)
     cancelFailure()
     for (const off of offs) off()
     surface?.dispose()
@@ -87,6 +107,7 @@ onBeforeUnmount(() => {
 // ── GEM Navigator gives a location ──
 
 async function applyExternalCwd(locator: string, opts?: { select?: string; step?: 'go' | 'back' | 'forward' }) {
+    if (preview) { current = locator; return }   // 0.2.1: a preview loads no page (its sketch shows)
     if (!locator || !isWeb(locator)) return
     if (surface && same(locator, current) && !failure.value) return   // already there (our own report coming back)
     failure.value = null
@@ -220,7 +241,17 @@ async function retry() {
 <template>
     <div class="gem-web">
         <div class="loading-line" data-gem-skin="loading-line" :data-gem-state="loading ? 'loading' : undefined" aria-hidden="true"></div>
-        <div v-show="!failure" ref="frame" class="page"></div>
+        <div v-show="!failure" ref="frame" class="page">
+            <!-- 0.2.1: in a preview, a sketch of a page (a site's content: not GEM Web's skin) -->
+            <div v-if="preview" class="sample" aria-label="An example page">
+                <div class="sample-bar"><i class="sample-logo"></i><i class="sample-line" style="width: 22%"></i><i class="sample-line sample-right" style="width: 12%"></i></div>
+                <div class="sample-search"><span>gem shell skins</span></div>
+                <div v-for="r in SAMPLE_RESULTS" :key="r.title" class="sample-result">
+                    <span class="sample-title">{{ r.title }}</span>
+                    <i v-for="(w, i) in r.lines" :key="i" class="sample-line" :style="{ width: w + '%' }"></i>
+                </div>
+            </div>
+        </div>
         <NavNotice v-if="failureNotice" class="web-notice" :notice="failureNotice" />
     </div>
 </template>
@@ -244,6 +275,27 @@ async function retry() {
     min-height: 0;
     position: relative;
 }
+
+/* 0.2.1: the preview's sketch of a page (a site's own look: plain theme colours, never a skin's) */
+.sample {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 8%;
+    background: var(--gex-bg, #1e1e1e);
+    color: var(--gex-fg, #eee);
+    font-size: 12px;
+}
+.sample-bar { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gex-border, #444); }
+.sample-logo { width: 18px; height: 18px; border-radius: 50%; background: var(--gex-accent, #4ea1ff); opacity: .8; }
+.sample-right { margin-left: auto; }
+.sample-line { display: block; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--gex-fg, #eee) 18%, transparent); }
+.sample-search { align-self: center; width: min(70%, 420px); padding: 6px 14px; border: 1px solid var(--gex-border, #444); border-radius: 999px; color: var(--gex-fg-muted, #999); }
+.sample-result { display: flex; flex-direction: column; gap: 5px; max-width: 560px; }
+.sample-title { color: var(--gex-accent, #4ea1ff); font-weight: 600; }
 
 /* 0.2.0: "Couldn't open this page" is navigator-ui's NavNotice, in the page's place */
 .web-notice {
