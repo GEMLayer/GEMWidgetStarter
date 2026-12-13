@@ -80,6 +80,13 @@ function iconIsImg(e: ListingEntry): boolean {
 function keyOf(i: number): string {
   return props.rowAt(i)?.Name ?? `\u0000placeholder:${i}`
 }
+/** 0.19.0: the cell's states for its skin (Widget.vue's <style skin>): cut, hidden, the drop's target folder. */
+function rowState(i: number): string | undefined {
+  const r = props.rowAt(i)
+  if (!r) return undefined
+  return [props.isCut?.(r) ? 'cut' : '', r.Hidden ? 'hidden' : '', r.FullPath === props.folderDropTarget ? 'drop' : '']
+    .filter(Boolean).join(' ') || undefined
+}
 
 const inColumns = computed(() => props.order === 'columns')
 const lanes = computed(() => Math.max(1, props.columns))
@@ -135,29 +142,31 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
       class="grid-cells"
       :ref="bindRows"
       :style="cellsStyle"
+      role="listbox"
+      aria-multiselectable="true"
+      aria-label="Files"
     >
       <template v-for="i in indices" :key="keyOf(i)">
         <button
           v-if="rowAt(i)"
           class="row"
+          data-gem-skin="cell"
+          role="option"
+          :aria-selected="isSelected(i) ? 'true' : 'false'"
+          :data-gem-state="rowState(i)"
           :data-path="rowAt(i)!.FullPath"
           :data-index="i"
           :data-kind="rowAt(i)!.Kind"
-          :class="{
-            selected: isSelected(i),
-            cut: isCut?.(rowAt(i)!) ?? false,
-            'is-hidden': !!rowAt(i)!.Hidden,
-            'folder-drop-target': rowAt(i)!.FullPath === props.folderDropTarget,
-          }"
           @pointerdown.stop="(ev) => emit('rowDown', { index: i, ev })"
           @pointermove.stop="(ev) => emit('rowMove', { x: ev.clientX, y: ev.clientY })"
           @click.stop.prevent="() => emit('rowUp', { index: i })"
           @dblclick.stop.prevent="() => emit('dblclick', { index: i })"
         >
-          <div class="icon">
+          <div class="icon" data-gem-skin="icon">
             <img
               v-if="media && thumbOf?.(rowAt(i)!)"
               class="thumb"
+              data-gem-skin="thumb"
               :src="thumbOf!(rowAt(i)!)"
               alt=""
               decoding="async"
@@ -166,13 +175,14 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
             />
             <img v-else-if="iconIsImg(rowAt(i)!)" class="sys" :src="iconOf(rowAt(i)!)" alt="" />
             <span v-else class="sys">{{ iconOf(rowAt(i)!) }}</span>
-            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" title="Opens in the system's file manager, not GEM Shell">↗</span>
-            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
-            <span v-if="rowAt(i)!.Hidden" class="hid-badge" :class="{ protected: !!rowAt(i)!.System }" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
+            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Shell">↗</span>
+            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
+            <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
           </div>
           <!-- data-rename-row: the rename box covers the name, not the whole cell (2026-10-27) -->
           <div
             class="name"
+            data-gem-skin="name"
             data-rename-row
             :title="rowAt(i)!.Name"
             :data-rename-id="rowAt(i)!.FullPath"
@@ -180,7 +190,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
             :data-widget-id="sourceId"
           >{{ rowAt(i)!.Name }}</div>
         </button>
-        <div v-else class="row placeholder" :data-index="i" aria-hidden="true">
+        <div v-else class="row placeholder" data-gem-skin="cell" :data-index="i" aria-hidden="true">
           <div class="icon" />
           <div class="name">&nbsp;</div>
         </div>
@@ -188,7 +198,8 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
     </div>
 
     <!-- Cell-height probe for useVirtualList -->
-    <div class="row sizer" :ref="bindSizer" aria-hidden="true" :style="sizerStyle">
+    <!-- 0.19.0: the cell's slot too, so a skin's border is measured -->
+    <div class="row sizer" data-gem-skin="cell" :ref="bindSizer" aria-hidden="true" :style="sizerStyle">
       <div class="icon" />
       <div class="name">X</div>
     </div>
@@ -196,12 +207,8 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
 </template>
 
 <style scoped>
-.row.folder-drop-target {
-  /* Inset ring in accent color — matches .row.selected but distinct */
-  box-shadow: inset 0 0 0 2px var(--gex-accent, #4ea1ff),
-              inset 0 0 0 4px color-mix(in oklab, var(--gex-accent, #4ea1ff) 25%, transparent) !important;
-  background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 10%, transparent) !important;
-}
+/* 0.19.0 (2026-12-13): the look (hover, selected, cut, the drop target, the thumbnail's frame, badges' colours,
+   hidden's italics, the names' halo) is the skin's: Widget.vue's <style skin>. Here: the structure. */
 
 /* ================ GRID CONTAINER ================ */
 .grid-root {
@@ -235,11 +242,6 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   line-height: 1;
 }
 
-/* 0.8.6: cut (on the clipboard to be moved): its content faded, the row's highlight kept */
-.row.cut > * {
-  opacity: 0.5;
-}
-
 /* A folder shortcut that opens outside GEM Shell (shortcuts:probe opensElsewhere, 2026-10-18) */
 /* 0.8.9: a GEM Shell shortcut's folder count (the ↗ badge's place and look, a number) */
 .lnk-panes {
@@ -255,9 +257,6 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   font-size: max(10px, calc(var(--sys-icon-px, 48px) * 0.22));
   line-height: 1;
   padding: 1px 2px;
-  border-radius: 3px;
-  background: var(--items-bg, #111);
-  color: var(--gex-accent, #4ea1ff);
   pointer-events: auto;
 }
 
@@ -283,15 +282,10 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   max-height: 100%;
   width: auto;
   height: auto;
-  border-radius: 3px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06);
-  background: color-mix(in oklab, var(--gex-fg, #fff) 4%, transparent);
 }
 
 /* A cell: icon on top, the name centred under it (two lines' room, always) */
 .row {
-  border: 1px solid transparent;
-  background: transparent;
   color: inherit;
   border-radius: var(--local-radius, 8px);
   display: flex;
@@ -307,20 +301,9 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   text-align: center;
   cursor: var(--gex-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
 }
-.row:not(.placeholder):hover {
-  background: color-mix(in oklab, var(--gex-fg, #fff) 6%, transparent);
-  border-color: color-mix(in oklab, var(--gex-fg, #fff) 8%, transparent);
-}
-
 .row:focus,
 .row:focus-visible {
   outline: none !important;
-}
-
-
-.row.selected {
-  background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--gex-accent, #4ea1ff) 70%, transparent) !important;
 }
 
 /* Two lines, then an ellipsis; the room is kept for one-line names so every cell is as tall */
@@ -347,11 +330,6 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   font-size: 0.55em;
   line-height: 1;
   padding: 1px 2px;
-  border-radius: 3px;
-  background: var(--items-bg, #111);
-  color: var(--gex-fg-muted, #9aa4ae);
   pointer-events: auto;
 }
-.hid-badge.protected { color: var(--warning, #e0a800); }
-.row.is-hidden .name, .cell.is-hidden .name { font-style: italic; }
 </style>

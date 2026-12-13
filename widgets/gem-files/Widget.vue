@@ -2257,24 +2257,65 @@ async function restoreView(v: SavedView) {
 /* -----------------------------------------------
    Status line
 ------------------------------------------------ */
-const statusText = computed(() => {
+/*
+ * 0.19.0 (2026-12-13): THE NOTICE. One panel in the middle of the pane, for what has no rows: an empty folder (it
+ * looked as if nothing had loaded), nothing matching the filter (with Clear filter), a folder that can't be read
+ * (with Ask again / Try again where that helps), and a slow first read (after 300 ms only, so a quick folder never
+ * flashes it). Its look is the skin's (slot notice, states empty / no-match / error / loading).
+ */
+type Notice = {
+  kind: 'empty' | 'no-match' | 'error' | 'loading'
+  icon: string
+  title: string
+  hint?: string
+  action?: { label: string; run: () => void }
+}
+const LOADING_NOTICE_MS = 300
+const slowRead = ref(false)
+let slowReadTimer: ReturnType<typeof setTimeout> | null = null
+const firstRead = computed(() => {
   const s = listing.snapshot.value
-  if (!merged.value.rpath) return '(no path)'
+  return s.status === 'loading' && s.total === 0
+})
+watch(firstRead, (now) => {
+  if (slowReadTimer) { clearTimeout(slowReadTimer); slowReadTimer = null }
+  slowRead.value = false
+  if (now) slowReadTimer = setTimeout(() => { slowReadTimer = null; slowRead.value = true }, LOADING_NOTICE_MS)
+}, { immediate: true })
+onBeforeUnmount(() => { if (slowReadTimer) clearTimeout(slowReadTimer) })
+
+const notice = computed<Notice | null>(() => {
+  const s = listing.snapshot.value
+  if (!merged.value.rpath) return { kind: 'empty', icon: '📁', title: 'No folder to show' }
   if (s.status === 'error') {
+    const askAgain = { label: 'Ask again', run: () => refresh({ user: true }) }
     switch (s.error?.code) {
-      case 'E_ACCESS_DENIED': return 'Access to this folder was denied. Refresh (right-click → Refresh) to ask for access again.'
-      case 'E_NOT_FOUND': return 'This folder no longer exists.'
-      case 'E_NO_MEDIA': return 'No disc in this drive. Insert one: it opens by itself.'
-      case 'E_LINK_BROKEN': return 'This link points to a folder that no longer exists.'
-      default: return s.error?.message || 'The folder could not be read.'
+      case 'E_ACCESS_DENIED':
+        return { kind: 'error', icon: '🔒', title: 'Access to this folder was denied', hint: 'GEM Shell can ask for access again.', action: askAgain }
+      case 'E_NOT_FOUND':
+        return { kind: 'error', icon: '🗂', title: 'This folder no longer exists', hint: 'It was moved, renamed or deleted.' }
+      case 'E_NO_MEDIA':
+        return { kind: 'error', icon: '💿', title: 'No disc in this drive', hint: 'Insert one: it opens by itself.' }
+      case 'E_LINK_BROKEN':
+        return { kind: 'error', icon: '🔗', title: 'This link points to a folder that no longer exists' }
+      default:
+        return { kind: 'error', icon: '⚠', title: 'The folder could not be read', hint: s.error?.message || undefined, action: { label: 'Try again', run: () => refresh({ user: true }) } }
     }
   }
-  if (s.status === 'loading' && s.total === 0) {
-    return s.progress ? `Reading folder… ${s.progress.scanned.toLocaleString()} items` : 'Loading…'
+  if (firstRead.value) {
+    if (!slowRead.value) return null
+    return { kind: 'loading', icon: '📂', title: 'Reading the folder…', hint: s.progress ? `${s.progress.scanned.toLocaleString()} items so far` : undefined }
   }
-  return ''
+  if (s.status === 'loading' || s.total > 0) return null
+  // Read, and nothing shown
+  if (inDialog.value && activeFilter.value?.exts?.length) {
+    return { kind: 'no-match', icon: '📂', title: 'No files of these types here', hint: 'Folders still show: open one to look inside.' }
+  }
+  if (!inDialog.value && isFiltering(effectiveQuickFilter.value)) {
+    return { kind: 'no-match', icon: '⏷', title: 'Nothing here matches the filter', action: { label: 'Clear filter', run: () => setFilter(NO_FILTER) } }
+  }
+  return { kind: 'empty', icon: '📂', title: 'This folder is empty', hint: inDialog.value ? undefined : 'Drop files here, or right-click ▸ New.' }
 })
-const statusIsError = computed(() => listing.snapshot.value.status === 'error')
 
 /** A folder shown for the first time, rows appearing as they are read (disk order). */
 const readingText = computed(() => {
@@ -2284,13 +2325,10 @@ const readingText = computed(() => {
 
 /* -----------------------------------------------
    Theme
+   0.19.0 (2026-12-13): the colours are the skin's (@colours files, var(--my-…)): the theme's in every theme, a
+   skin's or the user's when they change them. The `theme` prop (--items-border / fg / bg / header-sep) is no
+   longer read: nothing passed it.
 ------------------------------------------------ */
-const hostVars = computed(() => ({
-  '--items-border':     props.theme?.border    || 'var(--gex-border, #555)',
-  '--items-fg':         props.theme?.fg        || 'var(--gex-fg, #eee)',
-  '--items-bg':         props.theme?.bg        || 'var(--gex-surface, transparent)',
-  '--items-header-sep': props.theme?.headerSep || 'rgba(255,255,255,.22)',
-}) as Record<string, string>)
 
 /* -----------------------------------------------
    Messages / lifecycle
@@ -2362,12 +2400,12 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   <div
     ref="rootEl"
     class="items-root"
+    data-gem-skin="pane"
+    :data-gem-state="isDropActive ? 'drop' : undefined"
     @contextmenu="openContextMenu"
-    :style="hostVars"
     :class="{
       dragging: isDragging,
       'drag-selecting': marqueeActive,
-      'drop-active': isDropActive,
     }"
     @focusin="onRootFocusIn"
   >
@@ -2387,13 +2425,13 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     <span ref="viewAnchor" class="items-view-anchor" aria-hidden="true"></span>
     <!-- 0.17.0 (#16): one chip per part of the filter (Show, Type), each with its menu (▾) and its ✕ -->
     <div v-if="chips.length" ref="filterChip" class="items-filter-chips" role="status" aria-label="Filter">
-      <div v-for="chip in chips" :key="chip.part" class="items-filter-chip">
-        <button type="button" class="items-filter-chip-open"
+      <div v-for="chip in chips" :key="chip.part" class="items-filter-chip" data-gem-skin="chip">
+        <button type="button" class="items-filter-chip-open" data-gem-skin="chip-open"
                 v-gex-tooltip="{ content: chip.title, detail: chip.part === 'type' ? 'Click to choose the types (several at once).' : 'Click to change what is shown.', command: 'filter' }"
                 @click.stop="openChipMenu(chip.part, $event.currentTarget as HTMLElement)">
-          <span aria-hidden="true">⏷</span>{{ chip.label }}
+          <span data-gem-skin="chip-mark" data-gem-skin-decor aria-hidden="true">⏷</span>{{ chip.label }}
         </button>
-        <button type="button" class="items-filter-chip-clear" :aria-label="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`" :title="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`"
+        <button type="button" class="items-filter-chip-clear" data-gem-skin="chip-clear" :aria-label="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`" :title="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`"
                 @click.stop="setFilter(clearPart(quickFilter, chip.part))">✕</button>
       </div>
     </div>
@@ -2401,7 +2439,9 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     <!-- Focusable scroller; captures keyboard for every layout -->
     <div
       class="items-scroll-container"
-      :class="{ 'is-details': layout === 'details', 'is-columns': arrange === 'columns' }"
+      data-gem-skin="list"
+      :data-gem-state="layout === 'details' ? 'details' : undefined"
+      :class="{ 'is-columns': arrange === 'columns' }"
       ref="scrollEl"
       tabindex="0"
       @keydown="onKeyDown"
@@ -2419,6 +2459,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
       <div
         v-if="layout !== 'details' && marqueeRect && (marqueeRect.w > 0 || marqueeRect.h > 0)"
         class="marquee"
+        data-gem-skin="marquee"
         :style="{
           left: marqueeRect.x + 'px',
           top: marqueeRect.y + 'px',
@@ -2426,9 +2467,6 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
           height: marqueeRect.h + 'px'
         }"
       />
-
-      <!-- Rows stay mounted while re-listing; only an empty view shows a message. -->
-      <div v-if="statusText" :class="statusIsError ? 'err' : 'msg'">{{ statusText }}</div>
 
       <!-- DETAILS VIEW -->
       <ItemsDetailsLayout
@@ -2525,21 +2563,29 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
       />
     </div>
 
+    <!-- 0.19.0: the notice (an empty folder, no match, an error, a slow read), over the list's middle. Rows stay mounted
+         while re-listing: it shows only when there are none. Click-through but for its button. -->
+    <div v-if="notice" :key="notice.kind + notice.title" class="items-notice" data-gem-skin="notice" :data-gem-state="notice.kind"
+         :role="notice.kind === 'error' ? 'alert' : 'status'" aria-live="polite">
+      <span class="items-notice-icon" data-gem-skin="notice-icon" aria-hidden="true">{{ notice.icon }}</span>
+      <strong class="items-notice-title" data-gem-skin="notice-title">{{ notice.title }}</strong>
+      <span v-if="notice.hint" class="items-notice-hint" data-gem-skin="notice-hint">{{ notice.hint }}</span>
+      <button v-if="notice.action" type="button" class="items-notice-action" @click.stop="notice.action?.run()">{{ notice.action.label }}</button>
+    </div>
+
     <!-- Floats over the rows (never moves them) until the sorted order arrives -->
-    <div v-if="readingText" class="items-reading" role="status" aria-live="polite">{{ readingText }}</div>
+    <div v-if="readingText" class="items-reading" data-gem-skin="reading" role="status" aria-live="polite">{{ readingText }}</div>
   </div>
 </template>
 
 <style scoped>
-.items-root.drop-active {
-  outline: 2px dashed rgba(255, 255, 255, 0.4);
-  outline-offset: -2px;
-}
+/* 0.19.0 (2026-12-13): GEM Files' look is its skin's (the <style skin> block below): colours, borders, fills,
+   states, the names' halo, the notice. Here: the structure. */
 
-/* ================= THEME / ROOT ================= */
+/* ================= ROOT ================= */
 .items-root{
   font-size:var(--font-md);
-  color:var(--items-fg);
+  color:var(--my-text);
   --local-font-sm:calc(1em * .85);
   --local-font-md:1em;
   --local-font-lg:calc(1em * 1.15);
@@ -2549,9 +2595,6 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   /* gutters for marquee space inside the scroller */
   --items-gutter-left: 5%;
   --items-gutter-right: 5%;
-
-  /* column separator color */
-  --items-col-sep: color-mix(in oklab, var(--gex-fg, #fff) 12%, transparent);
 
   /* Alignment hooks (app can override per-widget via CSS vars) */
   --items-row-text-align: left;
@@ -2575,8 +2618,6 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   padding-inline: var(--items-gutter-left, 5%) var(--items-gutter-right, 5%);
   z-index:1;
   outline:none;
-  border-top: 1px solid var(--items-header-sep);
-  border-bottom: 1px solid var(--items-header-sep);
   border-radius: var(--local-radius);
 }
 .items-scroll-container:hover{ overscroll-behavior:contain; }
@@ -2587,11 +2628,9 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   padding-inline: 0;
 }
 
-.items-scroll-container.is-details{
-  overflow: hidden;            /* the Details layout scrolls its own rows */
+.items-scroll-container[data-gem-state~="details"]{
+  overflow: hidden;            /* the Details layout scrolls its own rows (0.19.0: its lines are the skin's) */
   padding: 0;
-  border-top: 0;
-  border-bottom: 0;
 }
 
 .marquee{
@@ -2599,17 +2638,31 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   box-sizing: border-box;
   pointer-events: none;
   z-index: 2;
-  border: 1px solid var(--gex-accent,#4ea1ff);
-  background: color-mix(in oklab, var(--gex-accent,#4ea1ff) 18%, transparent);
-  border-radius: 4px;
 }
 
 .items-root.dragging{ user-select:none; }
 
 .drag-selecting { user-select: none; }
 
-/* ================ Messages ================ */
-.msg,.err{ padding:var(--space-md); font-size:var(--local-font-md); }
+/* ================ The notice (0.19.0) ================ */
+.items-notice{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:var(--space-md);
+  box-sizing:border-box;
+  text-align:center;
+  pointer-events:none;
+}
+.items-notice-icon{ font-size:calc(var(--base-font-size, 14px) * 2.6); line-height:1; margin-bottom:4px; }
+.items-notice-title{ font-size:var(--local-font-lg); max-width:28em; }
+.items-notice-hint{ font-size:var(--local-font-sm); max-width:32em; }
+.items-notice-action{ margin-top:8px; pointer-events:auto; }
 
 /* "Reading… N items · unsorted": over the rows, bottom right, no layout effect */
 .items-reading{
@@ -2619,13 +2672,8 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   z-index:2;
   pointer-events:none;
   padding:4px 10px;
-  border-radius:999px;
   font-size:var(--local-font-sm);
-  background:color-mix(in oklab, var(--gex-surface, #1a1a1a) 88%, transparent);
-  border:1px solid var(--items-border);
-  box-shadow:0 2px 8px rgba(0,0,0,.35);
 }
-.err{ color:#f77; }
 
 /* Sort and filter (2026-10-27) */
 .items-view-anchor{ position:absolute; top:4px; right:12px; width:1px; height:1px; pointer-events:none; }
@@ -2644,15 +2692,113 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   align-items:center;
   min-width:0;
   max-width:100%;
-  border:1px solid color-mix(in oklab, var(--gex-accent,#4ea1ff) 55%, transparent);
-  border-radius:999px;
-  background:color-mix(in oklab, var(--gex-accent,#4ea1ff) 14%, var(--gex-surface,#1a1a1a));
-  box-shadow:0 2px 8px rgba(0,0,0,.35);
   font-size:var(--local-font-sm);
 }
 .items-filter-chip button{ border:0; background:transparent; color:inherit; cursor:pointer; font:inherit; }
 .items-filter-chip-open{ display:flex; gap:5px; align-items:center; min-width:0; padding:3px 4px 3px 10px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.items-filter-chip-open span{ color:var(--gex-accent,#4ea1ff); font-size:.85em; }
-.items-filter-chip-clear{ padding:3px 9px 3px 5px; opacity:.75; }
-.items-filter-chip-clear:hover{ opacity:1; color:var(--gex-accent,#4ea1ff); }
-</style>
+.items-filter-chip-open span{ font-size:.85em; }
+.items-filter-chip-clear{ padding:3px 9px 3px 5px; }
+</style>
+
+<style skin>
+/* 0.19.0 (2026-12-13; GEM Shell's claude/shell-changes-2026-12-13-gem-files-0190.md): GEM Files' look, its default skin. The pane
+   (files dragged over it), the list's lines, the rows (List, Details) and the cells (Icons, Media) with their states
+   (selected, cut, hidden, the folder a drop goes into), icons, thumbnails, names, the badges, the Details header and
+   its quiet columns, the marquee, the reading badge, the filter chips, the pager, and the notice (an empty folder,
+   nothing matching, an error, a slow read). Its colours are the theme's in every theme (they were written for a dark
+   one). New: the names' halo (a soft edge in the pane's background colour, so a name stays readable over a picture
+   and is invisible over a plain fill), a hover on rows, the notice. */
+@colours files "GEM Files" {
+    text "Text": theme(fg);
+    muted "Quiet text": theme(muted);
+    row "Rows": fill var(--gex-surface);
+    line "Row borders": decor theme(border);
+    separator "Lines": decor theme(border);
+    accent "Accent": control theme(accent);
+    halo "Names' halo": decor theme(bg);
+    warning "Protected files": theme(warning);
+    danger "Errors": theme(danger);
+}
+
+@slot pane "GEM Files" states(drop "Files dragged over");
+@slot list "File list" states(details "Details layout");
+@slot row "Rows (List, Details)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here");
+@slot cell "Cells (Icons, Media)" states(cut "Cut", hidden "Hidden file", drop "Drop goes here");
+@slot icon "Icons";
+@slot thumb "Thumbnails (Media)";
+@slot name "Names";
+@slot detail "Details: type, size, date";
+@slot badge "Shortcut badges";
+@slot hidden-badge "Hidden badge" states(protected "Protected system file");
+@slot header "Details: header";
+@slot column-head "Details: column titles";
+@slot marquee "Selection rectangle";
+@slot reading "Reading badge";
+@slot chip "Filter chips";
+@slot chip-open "Filter chip: its menu";
+@slot chip-mark "Filter chip: ⏷";
+@slot chip-clear "Filter chip: clear";
+@slot pager-button "Pager buttons";
+@slot pager-field "Pager: page" states(editing "Typing a page");
+@slot pager-input "Pager: page number";
+@slot pager-badge "Pager: folded";
+@slot notice "Message" states(empty "Empty folder", no-match "Nothing matches", error "Can't open", loading "Reading");
+@slot notice-icon "Message: picture";
+@slot notice-title "Message: title";
+@slot notice-hint "Message: hint";
+
+pane:drop { outline: 2px dashed mix(var(--my-text) 40%, transparent); outline-offset: -2px; }
+
+list { border-top: 1px solid var(--my-separator); border-bottom: 1px solid var(--my-separator); }
+list:details { border-top-width: 0px; border-bottom-width: 0px; }
+
+row { background-color: var(--my-row); border: 1px solid var(--my-line); transition: 120ms ease-out; }
+row:hover { -gem-tint: mix(var(--my-text) 4%, transparent); }
+row:selected { box-shadow: inset 0 0 0 2px var(--my-accent); }
+row:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); }
+
+cell { border: 1px solid #00000000; transition: 120ms ease-out; }
+cell:hover { -gem-tint: mix(var(--my-text) 6%, transparent); border-color: mix(var(--my-text) 8%, transparent); }
+cell:selected { background-color: mix(var(--my-accent) 18%, transparent); box-shadow: inset 0 0 0 1px mix(var(--my-accent) 70%, transparent); }
+cell:drop { -gem-tint: mix(var(--my-accent) 10%, transparent); box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); }
+
+icon:cut { opacity: 50%; }
+thumb { border-radius: 3px; background-color: mix(var(--my-text) 4%, transparent); box-shadow: 0 1px 4px #00000073, 0 0 0 1px #ffffff0f; }
+name { text-shadow: 0 0 1px var(--my-halo), 0 0 3px var(--my-halo), 0 0 6px mix(var(--my-halo) 60%, transparent); }
+name:cut { opacity: 50%; }
+name:hidden { font-style: italic; }
+detail { opacity: 90%; }
+detail:cut { opacity: 50%; }
+badge { background-color: var(--my-row); color: var(--my-accent); border-radius: 3px; }
+hidden-badge { background-color: var(--my-row); color: var(--my-muted); border-radius: 3px; }
+hidden-badge:protected { color: var(--my-warning); }
+
+header { background-color: var(--my-row); }
+column-head { font-weight: 600; }
+
+marquee { background-color: mix(var(--my-accent) 18%, transparent); border: 1px solid var(--my-accent); border-radius: 4px; }
+reading { background-color: mix(var(--my-row) 88%, transparent); border: 1px solid var(--my-line); border-radius: 99px; box-shadow: 0 2px 8px #00000059; }
+
+chip { background-color: mix(var(--my-accent) 14%, var(--my-row)); border: 1px solid mix(var(--my-accent) 55%, transparent); border-radius: 99px; box-shadow: 0 2px 8px #00000059; }
+chip-mark { color: var(--my-accent); }
+chip-clear { opacity: 75%; }
+chip-clear:hover { opacity: 100%; color: var(--my-accent); }
+
+pager-button { background-color: theme(bg); border: 1px solid var(--my-line); border-radius: 6px; color: var(--my-text); }
+pager-button:hover { border-color: var(--my-accent); }
+pager-button:disabled { opacity: 45%; }
+pager-field { background-color: theme(bg); border: 1px solid var(--my-line); border-radius: 6px; color: var(--my-text); }
+pager-field:editing { border-color: var(--my-accent); }
+pager-badge { background-color: mix(theme(bg) 80%, transparent); border: 1px solid mix(var(--my-line) 70%, transparent); border-radius: 10px; opacity: 80%; }
+
+notice { animation: files-notice-in 220ms ease-out; }
+notice-icon { opacity: 70%; text-shadow: 0 0 6px var(--my-halo); }
+notice-icon:loading { animation: files-reading 1100ms ease-in-out infinite alternate; }
+notice-icon:error { opacity: 85%; }
+notice-title { font-weight: 600; text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
+notice-title:error { color: var(--my-danger); }
+notice-hint { color: var(--my-muted); text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
+
+@keyframes files-notice-in { from { opacity: 0%; translate: 0px 6px; } to { opacity: 100%; translate: 0px 0px; } }
+@keyframes files-reading { from { opacity: 35%; } to { opacity: 80%; } }
+</style>

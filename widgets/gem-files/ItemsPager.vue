@@ -102,35 +102,35 @@ defineExpose({ focusInput })
 <template>
   <div class="pager" :class="{ compact: !expanded }" role="navigation" aria-label="Pages">
     <template v-if="expanded">
-      <button class="pg pg-b" type="button" :disabled="atStart"
+      <button class="pg pg-b" data-gem-skin="pager-button" type="button" :disabled="atStart"
               v-gex-tooltip="{ content: `Back ${jump} pages`, detail: 'Double-click: first page' }"
               @click="onJump(-1)" @dblclick="onEdge(-1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2" width="1.6" height="8" rx=".5" /><path d="M10 2.2v7.6L4.4 6z" /></svg>
       </button>
-      <button class="pg pg-a" type="button" :disabled="atStart"
+      <button class="pg pg-a" data-gem-skin="pager-button" type="button" :disabled="atStart"
               v-gex-tooltip="'Previous page'" @click="go(page - 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8.6 2.2v7.6L2.6 6z" /></svg>
       </button>
 
-      <label class="pg-field" v-gex-tooltip="{ content: 'Page', detail: 'Type a page and press Enter · ↑/↓ or the wheel to step' }">
-        <input ref="inputEl" v-model="draft" class="pg-input" type="text" inputmode="numeric"
+      <label class="pg-field" data-gem-skin="pager-field" :data-gem-state="editing ? 'editing' : undefined" v-gex-tooltip="{ content: 'Page', detail: 'Type a page and press Enter · ↑/↓ or the wheel to step' }">
+        <input ref="inputEl" v-model="draft" class="pg-input" data-gem-skin="pager-input" type="text" inputmode="numeric"
                :style="{ width: `${digits + 1}ch` }" aria-label="Page"
                @keydown="onFieldKey" @wheel.prevent="onFieldWheel" @focus="onFocus" @blur="onBlur" />
         <span class="pg-total">/ {{ pageCount.toLocaleString() }}</span>
       </label>
 
-      <button class="pg pg-a" type="button" :disabled="atEnd"
+      <button class="pg pg-a" data-gem-skin="pager-button" type="button" :disabled="atEnd"
               v-gex-tooltip="'Next page'" @click="go(page + 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.4 2.2v7.6l6-3.8z" /></svg>
       </button>
-      <button class="pg pg-b" type="button" :disabled="atEnd"
+      <button class="pg pg-b" data-gem-skin="pager-button" type="button" :disabled="atEnd"
               v-gex-tooltip="{ content: `Forward ${jump} pages`, detail: 'Double-click: last page' }"
               @click="onJump(1)" @dblclick="onEdge(1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2.2v7.6L7.6 6z" /><rect x="8.9" y="2" width="1.6" height="8" rx=".5" /></svg>
       </button>
     </template>
 
-    <span v-else class="pg-badge">{{ (page + 1).toLocaleString() }} / {{ pageCount.toLocaleString() }}</span>
+    <span v-else class="pg-badge" data-gem-skin="pager-badge">{{ (page + 1).toLocaleString() }} / {{ pageCount.toLocaleString() }}</span>
   </div>
 </template>
 
@@ -142,16 +142,13 @@ defineExpose({ focusInput })
   user-select: none;
 }
 
+/* 0.19.0 (2026-12-13): borders, fills, colours and the badge's look are the skin's (Widget.vue's <style skin>). */
 .pg {
   height: 24px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--gex-border, #666);
-  border-radius: 6px;
-  background: var(--gex-bg, #1b1b1b);
-  color: var(--gex-fg, #eee);
   cursor: pointer;
 }
 
@@ -160,8 +157,7 @@ defineExpose({ focusInput })
 .pg-b { width: 20px; }
 .pg-b svg { width: 11px; height: 11px; }
 
-.pg:hover:not(:disabled) { border-color: var(--gex-accent, #4ea1ff); }
-.pg:disabled { opacity: .45; cursor: default; }
+.pg:disabled { cursor: default; }
 
 .pg-field {
   height: 24px;
@@ -169,14 +165,8 @@ defineExpose({ focusInput })
   align-items: center;
   gap: 4px;
   padding: 0 6px;
-  border: 1px solid var(--gex-border, #666);
-  border-radius: 6px;
-  background: var(--gex-bg, #1b1b1b);
-  color: var(--gex-fg, #eee);
   cursor: text;
 }
-
-.pg-field:focus-within { border-color: var(--gex-accent, #4ea1ff); }
 
 .pg-input {
   min-width: 2ch;
@@ -199,11 +189,7 @@ defineExpose({ focusInput })
 /* Compact: a passive badge (the host keeps it click-through) */
 .pg-badge {
   padding: 1px 8px;
-  border-radius: 10px;
-  background: color-mix(in oklab, var(--gex-bg, #1b1b1b) 80%, transparent);
-  border: 1px solid color-mix(in oklab, var(--gex-border, #666) 70%, transparent);
   font-size: .85em;
-  opacity: .8;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }

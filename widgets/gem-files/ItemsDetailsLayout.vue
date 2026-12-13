@@ -218,6 +218,13 @@ function modLabel(e: any) {
 function keyOf(i: number): string {
   return props.rowAt(i)?.Name ?? `\u0000placeholder:${i}`
 }
+/** 0.19.0: the row's states for its skin (Widget.vue's <style skin>): cut, hidden, the drop's target folder. */
+function rowState(i: number): string | undefined {
+  const r = props.rowAt(i)
+  if (!r) return undefined
+  return [props.isCut?.(r) ? 'cut' : '', r.Hidden ? 'hidden' : '', r.FullPath === props.folderDropTarget ? 'drop' : '']
+    .filter(Boolean).join(' ') || undefined
+}
 
 function normalizeWeights(o: DetailWeights): DetailWeights {
   const sum = Math.max(1, o.name + o.ext + o.size + o.mod)
@@ -344,11 +351,12 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   >
     <!-- Header OUTSIDE the scroll container -->
     <div class="details-header" ref="headerEl">
-      <div class="details-header-inner" @contextmenu.prevent.stop="(ev) => emit('headerMenu', ev)">
+      <div class="details-header-inner" data-gem-skin="header" @contextmenu.prevent.stop="(ev) => emit('headerMenu', ev)">
         <button
           v-for="col in fit.visible"
           :key="col"
           :class="['th', `th-${col}`]"
+          data-gem-skin="column-head"
           :title="col === 'name' ? 'Right-click to choose the columns' : undefined"
           @click="onHeaderClickFiltered(col === 'mod' ? 'modified' : col, $event)"
         >
@@ -373,23 +381,24 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
       <div
         v-if="marqueeRect"
         class="marquee"
+        data-gem-skin="marquee"
         :style="{ left: marqueeRect.x + 'px', top: marqueeRect.y + 'px', width: marqueeRect.w + 'px', height: marqueeRect.h + 'px' }"
       />
 
       <div class="details-pad" ref="padEl" :style="{ height: totalHeight + 'px' }">
-        <div class="details-grid" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }">
+        <div class="details-grid" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }" role="listbox" aria-multiselectable="true" aria-label="Files">
           <template v-for="i in indices" :key="keyOf(i)">
             <button
               v-if="rowAt(i)"
               class="row"
+              data-gem-skin="row"
+              role="option"
+              :aria-selected="isSelected(i) ? 'true' : 'false'"
+              :data-gem-state="rowState(i)"
               :data-path="rowAt(i)!.FullPath"
               :data-index="i"
               :data-kind="rowAt(i)!.Kind"
               :class="{
-                selected:             isSelected(i),
-                cut:                  isCut?.(rowAt(i)!) ?? false,
-                'is-hidden': !!rowAt(i)!.Hidden,
-                'folder-drop-target': rowAt(i)!.FullPath === props.folderDropTarget,
                 'vfs-ghost':          rowAt(i)!.Meta?.blobState === 'ghost',
                 'vfs-fetching':       rowAt(i)!.Meta?.blobState === 'fetching',
                 'vfs-unseeded':       rowAt(i)!.Meta?.blobState === 'unseeded',
@@ -402,12 +411,12 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
             >
               <!-- Name cell -->
               <div class="td td-name" :title="rowAt(i)!.Name">
-                <span class="icon">
+                <span class="icon" data-gem-skin="icon">
                   <img v-if="iconIsImg(rowAt(i)!)" :src="iconSrc(rowAt(i)!)" alt="" />
                   <span v-else>{{ iconText(rowAt(i)!) }}</span>
-                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" title="Opens in the system's file manager, not GEM Shell">↗</span>
-                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
-                  <span v-if="rowAt(i)!.Hidden" class="hid-badge" :class="{ protected: !!rowAt(i)!.System }" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
+                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Shell">↗</span>
+                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
+                  <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
                 </span>
 
                 <!-- VFS state badge — only rendered when provider declares one.
@@ -422,6 +431,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 
                 <span
                   class="name"
+                  data-gem-skin="name"
                   :class="{ 'vfs-dim-name': entryDimName(rowAt(i)!) }"
                   :data-rename-id="rowAt(i)!.FullPath"
                   :data-rename-value="rowAt(i)!.Name"
@@ -429,17 +439,17 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
                 >{{ rowAt(i)!.Name }}</span>
               </div>
 
-              <div v-if="shown.ext" class="td td-ext"  :title="rowAt(i)!.Ext">{{ rowAt(i)!.Ext }}</div>
-              <div v-if="shown.size" class="td td-size" :title="sizeLabel(rowAt(i)!)">
+              <div v-if="shown.ext" class="td td-ext" data-gem-skin="detail" :title="rowAt(i)!.Ext">{{ rowAt(i)!.Ext }}</div>
+              <div v-if="shown.size" class="td td-size" data-gem-skin="detail" :title="sizeLabel(rowAt(i)!)">
                 <span class="num">{{ sizeParts(rowAt(i)!.Size).num }}</span>
                 <span class="unit">{{ sizeParts(rowAt(i)!.Size).unit }}</span>
               </div>
-              <div v-if="shown.mod" class="td td-mod" :title="modLabel(rowAt(i)!)">
+              <div v-if="shown.mod" class="td td-mod" data-gem-skin="detail" :title="modLabel(rowAt(i)!)">
                 <span class="date">{{ modParts(rowAt(i)!.ModifiedAt).date }}</span>
                 <span class="time">{{ modParts(rowAt(i)!.ModifiedAt).time }}</span>
               </div>
             </button>
-            <div v-else class="row placeholder" :data-index="i" aria-hidden="true">
+            <div v-else class="row placeholder" data-gem-skin="row" :data-index="i" aria-hidden="true">
               <div class="td td-name"><span class="icon" /><span class="name">&nbsp;</span></div>
               <div v-if="shown.ext" class="td td-ext" /><div v-if="shown.size" class="td td-size" /><div v-if="shown.mod" class="td td-mod" />
             </div>
@@ -448,7 +458,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 
         <!-- Row-height probe for useVirtualList (same classes as a row, never visible) -->
         <div class="details-grid sizer-grid" aria-hidden="true">
-          <div class="row sizer" :ref="bindSizer">
+          <div class="row sizer" data-gem-skin="row" :ref="bindSizer">   <!-- 0.19.0: the row's slot: a skin's border is measured -->
             <div class="td td-name"><span class="icon" /><span class="name">X</span></div>
             <div v-if="shown.ext" class="td td-ext">X</div><div v-if="shown.size" class="td td-size">X</div><div v-if="shown.mod" class="td td-mod">X</div>
           </div>
@@ -459,11 +469,9 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 </template>
 
 <style scoped>
-.row.folder-drop-target {
-  box-shadow: inset 0 0 0 2px var(--gex-accent, #4ea1ff),
-              inset 0 0 0 4px color-mix(in oklab, var(--gex-accent, #4ea1ff) 25%, transparent) !important;
-  background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 10%, transparent) !important;
-}
+/* 0.19.0 (2026-12-13): the look (the header's fill, the column titles' weight, rows' borders and fills, selected,
+   cut, the drop target, badges' colours, hidden's italics, the other columns' quiet text, the marquee) is the skin's:
+   Widget.vue's <style skin>. Here: the structure, and the lines between columns in the skin's colours. */
 
 /* ── VFS state CSS hooks ──────────────────────────────────────────────────────
    Opacity and cursor come from :style binding (entryStyle), not here.
@@ -486,8 +494,8 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   font-weight:     600;
   flex-shrink:     0;
   margin-right:    3px;
-  background:      color-mix(in oklab, var(--gex-accent, #4ea1ff) 15%, transparent);
-  color:           var(--gex-accent, #4ea1ff);
+  background:      color-mix(in oklab, var(--my-accent) 15%, transparent);
+  color:           var(--my-accent);
   user-select:     none;
   cursor:          default;
 }
@@ -543,15 +551,14 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   align-items: center;
   padding: 0 var(--padX);
   min-width: 0;
-  background: var(--items-header-bg, var(--gex-surface, #222));
-  border: 1px solid transparent;   /* as wide as a row: rows have a 1px border */
+  border: 1px solid transparent;   /* as wide as a row: rows have a 1px border (0.19.0: the skin's may differ) */
   border-radius: var(--local-radius);
   box-sizing: border-box;
   overflow: visible;
 }
 
 .details-header-inner > .th + .th {
-  border-left: 1px solid var(--items-col-sep);
+  border-left: 1px solid color-mix(in oklab, var(--my-text) 12%, transparent);
   padding-left: var(--space-xs);
 }
 
@@ -564,7 +571,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   background: transparent;
   border: 0;
   color: inherit;
-  font-weight: 600;
   min-width: 0;
   cursor: pointer;
 }
@@ -580,11 +586,11 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 .resize-handle::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
   transform: translateX(-0.5px); width: 1px;
-  background: color-mix(in oklab, var(--gex-fg, #fff) 28%, transparent);
+  background: color-mix(in oklab, var(--my-text) 28%, transparent);
 }
 
 .th:hover .resize-handle::after {
-  background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 55%, transparent);
+  background: color-mix(in oklab, var(--my-accent) 55%, transparent);
 }
 
 .details-scroll {
@@ -608,8 +614,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   grid-template-columns: var(--cols);
   gap: var(--gap);
   align-items: center;
-  border: 1px solid var(--items-border);
-  background: var(--items-bg);
   color: inherit;
   border-radius: var(--local-radius);
   min-height: calc(var(--base-font-size) * 2.4);
@@ -635,17 +639,16 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 .placeholder { opacity: 0.35; }
 
 .row:focus, .row:focus-visible { outline: none !important; }
-.row.selected { box-shadow: inset 0 0 0 2px var(--gex-accent, #4ea1ff) !important; }
 
 .td-name { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 
 .td-ext, .td-size, .td-mod {
-  opacity: 0.9; white-space: nowrap; overflow: hidden;
+  white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; font-size: var(--local-font-sm);
 }
 
 .details-grid .row > .td + .td {
-  border-left: 1px solid var(--items-col-sep);
+  border-left: 1px solid color-mix(in oklab, var(--my-text) 12%, transparent);
   padding-left: var(--space-xs);
 }
 
@@ -656,11 +659,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 }
 
 /* A folder shortcut that opens outside GEM Shell (shortcuts:probe opensElsewhere, 2026-10-18) */
-/* 0.8.6: cut (on the clipboard to be moved): its content faded, the row's highlight kept */
-.row.cut > * {
-  opacity: 0.5;
-}
-
 /* 0.8.9: a GEM Shell shortcut's folder count (the ↗ badge's place and look, a number) */
 .lnk-panes {
   min-width: 1.1em;
@@ -675,9 +673,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   font-size: 0.6em;
   line-height: 1;
   padding: 1px 2px;
-  border-radius: 3px;
-  background: var(--items-bg, #111);
-  color: var(--gex-accent, #4ea1ff);
   pointer-events: auto;
 }
 
@@ -698,9 +693,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 
 .marquee {
   position: absolute; box-sizing: border-box; pointer-events: none; z-index: 2;
-  border: 1px solid var(--gex-accent, #4ea1ff);
-  background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 18%, transparent);
-  border-radius: 4px;
 }
 
 /* 0.11.1: hidden files (and protected system files: hidden AND system), shown when the user shows them
@@ -713,11 +705,6 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   font-size: 0.55em;
   line-height: 1;
   padding: 1px 2px;
-  border-radius: 3px;
-  background: var(--items-bg, #111);
-  color: var(--gex-fg-muted, #9aa4ae);
   pointer-events: auto;
 }
-.hid-badge.protected { color: var(--warning, #e0a800); }
-.row.is-hidden .name, .cell.is-hidden .name { font-style: italic; }
 </style>
