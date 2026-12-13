@@ -565,7 +565,7 @@ onBeforeUnmount(() => {
           <!-- 0.16.0: the name is part of the window's draft (Save in the footer) -->
           <dt><label :for="nameId">Name</label></dt>
           <dd>
-            <input v-if="canRename" :id="nameId" class="ipw-name" :class="{ bad: !!nameProblem }" type="text" spellcheck="false"
+            <input v-if="canRename" :id="nameId" class="ipw-name" data-gem-skin="name-field" data-gem-skin-kind="field" :data-gem-state="nameProblem ? 'bad' : undefined" type="text" spellcheck="false"
                    :value="nameShown" :maxlength="isDrive ? (volume?.labelRules?.maxLength ?? 32) : 255"
                    :placeholder="isDrive ? 'No name' : ''" :aria-invalid="!!nameProblem || undefined"
                    @input="onNameInput" @focus="onNameFocus" />
@@ -649,7 +649,7 @@ onBeforeUnmount(() => {
       <p v-if="isDrive && volumeError" class="ipw-error">{{ volumeError }}</p>
 
       <section v-if="item.attributes && !isDrive">
-        <h3>Attributes</h3>
+        <h3 data-gem-skin="heading">Attributes</h3>
         <div class="ipw-checks">
           <label v-if="isFile" class="ipw-check" title="Programs may read it but not change it">
             <input type="checkbox" :checked="attrShown('readOnly')" :disabled="!canEdit || attrBusy" @change="setAttr('readOnly', $event)" />
@@ -685,7 +685,7 @@ onBeforeUnmount(() => {
           <template v-if="optimization?.avgFragmentsPerFile && volume.kind !== 'ssd'"><dt>Fragments per file</dt><dd>{{ (optimization.avgFragmentsPerFile ?? 1).toLocaleString(undefined, { maximumFractionDigits: 2 }) }} on average</dd></template>
         </dl>
         <template v-if="featureWords.length">
-          <h3>Its file system supports</h3>
+          <h3 data-gem-skin="heading">Its file system supports</h3>
           <p>{{ featureWords.join(', ') }}</p>
         </template>
       </section>
@@ -695,7 +695,7 @@ onBeforeUnmount(() => {
           <template v-for="[k, v] in mediaRows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>
         </dl>
         <template v-if="probeRows.length">
-          <h4>Streams</h4>
+          <h4 data-gem-skin="subheading">Streams</h4>
           <dl class="ipw-rows">
             <template v-for="[k, v] in probeRows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>
           </dl>
@@ -756,7 +756,7 @@ onBeforeUnmount(() => {
     <!-- ── Several items ────────────────────────────────────────────────── -->
     <template v-else>
       <section>
-        <h3>Selection</h3>
+        <h3 data-gem-skin="heading">Selection</h3>
         <dl class="ipw-rows">
           <dt>Items</dt><dd class="ipw-strong">{{ count.toLocaleString() }}</dd>
           <dt>Files</dt><dd>{{ totals.files.toLocaleString() }}</dd>
@@ -773,70 +773,59 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+/* 0.19.1 (2026-12-13): the skin's colours (var(--my-…): the theme's in every theme; they were written for a dark one).
+   Its buttons, fields, checkboxes and tabs are GEM Shell's controls (gem-button, gem-field, gem-check, gem-tab); the
+   headings and the name field are GEM Files' slots (Widget.vue's <style skin>). Here: the structure. */
 .ipw {
-  --ipw-muted: color-mix(in oklab, var(--gex-fg, #e8e8e8) 55%, transparent);
   display: flex; flex-direction: column; gap: 14px;
   padding: 10px 14px 14px; box-sizing: border-box;
-  color: var(--gex-fg, #e8e8e8); font-size: var(--local-font-sm, 12px);
+  color: var(--my-text); font-size: var(--local-font-sm, 12px);
 }
 .ipw section { display: flex; flex-direction: column; gap: 6px; }
 /* 0.12.1: the tabs */
 .ipw-tabs { margin: -2px 0 -4px; }   /* 0.16.9: GEM Shell's tab strip (section look) */
-.ipw h3 { margin: 0; color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 62%, transparent); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.ipw h4 { margin: 4px 0 0; color: var(--ipw-muted); font-size: 11px; font-weight: 600; }
+.ipw h3 { margin: 0; font-size: 10px; }
+.ipw h4 { margin: 4px 0 0; font-size: 11px; }
 .ipw p { margin: 0; }
-.ipw-note, .ipw-muted { color: var(--ipw-muted); font-size: 11px; }
-.ipw-error { color: #f87171; font-size: 11px; }
-.ipw-ok { color: #4ade80; font-size: 11px; }
+.ipw-note, .ipw-muted { color: var(--my-muted); font-size: 11px; }
+.ipw-error { color: var(--my-danger); font-size: 11px; }
+.ipw-ok { color: var(--my-success); font-size: 11px; }
 .ipw-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
-.ipw-rows dt { color: var(--ipw-muted); }
+.ipw-rows dt { color: var(--my-muted); }
 .ipw-rows dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .ipw-strong { font-weight: 600; }
 .ipw-mono { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; }
 .ipw-loc, .ipw-hash { display: flex; align-items: center; gap: 6px; }
 .ipw-path { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ipw-hash .ipw-mono { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; user-select: text; }
-.ipw-btn {
-  flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--items-border, #ffffff24); border-radius: 4px;
-  background: color-mix(in oklab, var(--gex-fg, #fff) 6%, transparent); color: inherit; font-size: 11px; cursor: pointer;
-}
-.ipw-btn:hover { background: color-mix(in oklab, var(--gex-fg, #fff) 12%, transparent); }
+.ipw-btn { flex: 0 0 auto; padding: 2px 8px; font-size: 11px; }
 .ipw-checks { display: flex; gap: 16px; }
 .ipw-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.ipw-check input { margin: 0; accent-color: var(--gex-accent, #4ea1ff); }
+.ipw-check input { margin: 0; }
 .ipw-acl { width: 100%; border-collapse: collapse; font-size: 11px; }
-.ipw-acl th { text-align: left; color: var(--ipw-muted); font-weight: 600; padding: 2px 6px 2px 0; }
-.ipw-acl td { padding: 2px 6px 2px 0; border-top: 1px solid var(--items-border, #ffffff14); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ipw-acl tr.deny td { color: #fca5a5; }
+.ipw-acl th { text-align: left; color: var(--my-muted); font-weight: 600; padding: 2px 6px 2px 0; }
+.ipw-acl td { padding: 2px 6px 2px 0; border-top: 1px solid var(--my-line); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipw-acl tr.deny td { color: var(--my-danger); }
 .ipw-hash-bar { display: flex; align-items: center; gap: 8px; }
-.ipw-progress { flex: 1 1 auto; height: 8px; accent-color: var(--gex-accent, #4ea1ff); }
+.ipw-progress { flex: 1 1 auto; height: 8px; accent-color: var(--my-accent); }
 .ipw-compare { display: flex; align-items: center; gap: 8px; }
-.ipw-compare span { color: var(--ipw-muted); white-space: nowrap; }
+.ipw-compare span { color: var(--my-muted); white-space: nowrap; }
 /* 0.16.0: the name field, a drive's space */
-.ipw-name {
-  width: 100%; box-sizing: border-box; padding: 3px 6px; border: 1px solid var(--items-border, #ffffff24); border-radius: 4px;
-  background: color-mix(in oklab, var(--gex-fg, #fff) 4%, transparent); color: inherit; font: inherit; font-weight: 600;
-}
-.ipw-name:focus { outline: none; border-color: var(--gex-accent, #4ea1ff); }
-.ipw-name.bad { border-color: #f87171; }
+.ipw-name { width: 100%; box-sizing: border-box; padding: 3px 6px; font: inherit; font-weight: 600; }
 .ipw-space { display: flex; align-items: center; gap: 16px; }
 .ipw-pie { flex: 0 0 auto; width: 88px; height: 88px; transform: rotate(-90deg); }
 .ipw-pie circle { fill: none; stroke-width: 6; }
-.ipw-pie-free { stroke: color-mix(in oklab, var(--gex-fg, #fff) 14%, transparent); }
-.ipw-pie-used { stroke: var(--gex-accent, #4ea1ff); stroke-dashoffset: 0; }
+.ipw-pie-free { stroke: color-mix(in oklab, var(--my-text) 14%, transparent); }
+.ipw-pie-used { stroke: var(--my-accent); stroke-dashoffset: 0; }
 .ipw-pie-text { transform: rotate(90deg); transform-origin: 18px 18px; fill: currentColor; font-size: 7px; font-weight: 600; }
-.ipw-pie-used.normal, .ipw-key.used.normal { stroke: #22c55e; background: #22c55e; }
-.ipw-pie-used.warning, .ipw-key.used.warning { stroke: #f59e0b; background: #f59e0b; }
-.ipw-pie-used.critical, .ipw-key.used.critical { stroke: #ef4444; background: #ef4444; }
-.ipw-key { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--gex-accent, #4ea1ff); }
-.ipw-key.free { background: color-mix(in oklab, var(--gex-fg, #fff) 14%, transparent); }
+.ipw-pie-used.normal, .ipw-key.used.normal { stroke: var(--my-success); background: var(--my-success); }
+.ipw-pie-used.warning, .ipw-key.used.warning { stroke: var(--my-warning); background: var(--my-warning); }
+.ipw-pie-used.critical, .ipw-key.used.critical { stroke: var(--my-danger); background: var(--my-danger); }
+.ipw-key { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 2px; background: var(--my-accent); }
+.ipw-key.free { background: color-mix(in oklab, var(--my-text) 14%, transparent); }
 .ipw-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ipw-warn { color: #f59e0b; }
-.ipw-good { color: #22c55e; }
-.ipw-bad { color: #ef4444; }
-.ipw-btn:disabled { opacity: .5; cursor: default; }
-.ipw-compare input {
-  flex: 1 1 auto; min-width: 0; padding: 3px 6px; border: 1px solid var(--items-border, #ffffff24); border-radius: 4px;
-  background: color-mix(in oklab, var(--gex-fg, #fff) 4%, transparent); color: inherit; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px;
-}
+.ipw-warn { color: var(--my-warning); }
+.ipw-good { color: var(--my-success); }
+.ipw-bad { color: var(--my-danger); }
+.ipw-compare input { flex: 1 1 auto; min-width: 0; padding: 3px 6px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; }
 </style>

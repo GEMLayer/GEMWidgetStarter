@@ -118,15 +118,15 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
     <p class="itp-intro">The types the Filter menu's Type list offers.</p>
 
     <section>
-      <h3>Built in <span>untick to hide from the menu</span></h3>
-      <div v-for="id in GROUP_IDS" :key="id" class="itp-type" :class="{ off: registry.hidden.includes(id) }">
+      <h3 data-gem-skin="heading">Built in <span>untick to hide from the menu</span></h3>
+      <div v-for="id in GROUP_IDS" :key="id" class="itp-type" data-gem-skin="type-card" :data-gem-state="registry.hidden.includes(id) ? 'off' : undefined">
         <label class="itp-type-head">
           <input type="checkbox" :checked="!registry.hidden.includes(id)" @change="toggleBuiltIn(id)" />
-          <span class="itp-name">{{ TYPE_GROUPS[id].label }}</span>
+          <span class="itp-name" data-gem-skin="type-name">{{ TYPE_GROUPS[id].label }}</span>
         </label>
         <div class="itp-tags">
-          <span v-for="ext in builtInExts(id)" :key="ext" class="itp-tag is-fixed">.{{ ext }}</span>
-          <button v-if="moreOf(id) > 0" type="button" class="itp-more" @click="openBuiltIn = openBuiltIn === id ? null : id">
+          <span v-for="ext in builtInExts(id)" :key="ext" class="itp-tag" data-gem-skin="tag" data-gem-state="fixed">.{{ ext }}</span>
+          <button v-if="moreOf(id) > 0" type="button" class="itp-more" data-gem-skin="quiet-button" @click="openBuiltIn = openBuiltIn === id ? null : id">
             {{ openBuiltIn === id ? 'less' : `+${moreOf(id)}` }}
           </button>
         </div>
@@ -134,21 +134,21 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
     </section>
 
     <section>
-      <h3>Yours</h3>
+      <h3 data-gem-skin="heading">Yours</h3>
       <p v-if="!registry.custom.length" class="itp-empty">None yet: make one below.</p>
-      <div v-for="type in registry.custom" :key="type.id" class="itp-type">
+      <div v-for="type in registry.custom" :key="type.id" class="itp-type" data-gem-skin="type-card">
         <div class="itp-type-head">
-          <span class="itp-name">{{ type.label }}</span>
-          <button type="button" class="itp-delete" :aria-label="`Delete ${type.label}`" title="Delete this type" @click="remove(type.id)">Delete</button>
+          <span class="itp-name" data-gem-skin="type-name">{{ type.label }}</span>
+          <button type="button" class="itp-delete" data-gem-skin="quiet-button.delete" :aria-label="`Delete ${type.label}`" title="Delete this type" @click="remove(type.id)">Delete</button>
         </div>
-        <div class="itp-field" :class="{ bad: typeBad[type.id] }">
-          <span v-for="(ext, i) in type.exts" :key="ext" class="itp-tag">
+        <div class="itp-field" data-gem-skin="tag-field" :data-gem-state="typeBad[type.id] ? 'bad' : undefined">
+          <span v-for="(ext, i) in type.exts" :key="ext" class="itp-tag" data-gem-skin="tag">
             .{{ ext }}
-            <button type="button" class="itp-tag-x" :disabled="type.exts.length === 1"
+            <button type="button" class="itp-tag-x" data-gem-skin="tag-remove" :disabled="type.exts.length === 1"
                     :title="type.exts.length === 1 ? 'A type keeps one extension at least' : 'Remove'"
                     :aria-label="`Remove .${ext}`" @click="setTypeExts(type.id, type.exts.filter((_, j) => j !== i))">×</button>
           </span>
-          <input class="itp-tag-input" type="text" placeholder="add…" :aria-label="`Add an extension to ${type.label}`"
+          <input class="itp-tag-input" data-gem-skin="tag-input" type="text" placeholder="add…" :aria-label="`Add an extension to ${type.label}`"
                  :value="typeDrafts[type.id] ?? ''"
                  @input="onTypeDraftInput(type.id, ($event.target as HTMLInputElement).value)"
                  @keydown="onTypeDraftKey($event, type.id, type.exts)"
@@ -159,20 +159,20 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
     </section>
 
     <form class="itp-add" @submit.prevent="add">
-      <h3>New type</h3>
+      <h3 data-gem-skin="heading">New type</h3>
       <input v-model="name" class="itp-text" type="text" maxlength="40" placeholder="Name (e.g. Raw photos)" aria-label="Name of the new type" />
-      <div class="itp-field" :class="{ bad: draftBad }" @click="($event.currentTarget as HTMLElement).querySelector('input')?.focus()">
-        <span v-for="(ext, i) in newExts" :key="ext" class="itp-tag">
+      <div class="itp-field" data-gem-skin="tag-field" :data-gem-state="draftBad ? 'bad' : undefined" @click="($event.currentTarget as HTMLElement).querySelector('input')?.focus()">
+        <span v-for="(ext, i) in newExts" :key="ext" class="itp-tag" data-gem-skin="tag">
           .{{ ext }}
-          <button type="button" class="itp-tag-x" :aria-label="`Remove .${ext}`" @click.stop="newExts = newExts.filter((_, j) => j !== i)">×</button>
+          <button type="button" class="itp-tag-x" data-gem-skin="tag-remove" :aria-label="`Remove .${ext}`" @click.stop="newExts = newExts.filter((_, j) => j !== i)">×</button>
         </span>
-        <input v-model="draft" class="itp-tag-input" type="text" :placeholder="newExts.length ? 'more…' : '.cr2  .nef  .arw'"
+        <input v-model="draft" class="itp-tag-input" data-gem-skin="tag-input" type="text" :placeholder="newExts.length ? 'more…' : '.cr2  .nef  .arw'"
                aria-label="Extensions: Enter, Space or a comma after each" @keydown="onDraftKey" @blur="takeDraft"
                @input="draftBad = false" />
       </div>
       <div v-if="offered.length" class="itp-offer">
         <span class="itp-offer-label">In this folder</span>
-        <button v-for="ext in offered" :key="ext" type="button" class="itp-chip" :title="`Add .${ext}`" @click="offer(ext)">+ .{{ ext }}</button>
+        <button v-for="ext in offered" :key="ext" type="button" class="itp-chip" data-gem-skin="offer-chip" :title="`Add .${ext}`" @click="offer(ext)">+ .{{ ext }}</button>
       </div>
       <small v-if="nameTaken" class="itp-error">A type has that name already.</small>
       <small v-else-if="draftBad" class="itp-error">Not an extension: letters and digits, like mkv or .mp4.</small>
@@ -180,65 +180,51 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
       <small v-else class="itp-hint">Enter, Space or a comma after each extension.</small>
       <div class="itp-actions">
         <button type="button" @click="close()">Done</button>
-        <button type="submit" class="primary" :disabled="!canAdd">Add type</button>
+        <button type="submit" class="primary" data-gem-control="button-primary" :disabled="!canAdd">Add type</button>
       </div>
     </form>
   </div>
 </template>
 
 <style scoped>
-/* The extension tags follow Power Rename's extension filter (RenameFilterGroups.vue) */
+/* 0.19.1 (2026-12-13): the cards, tags, tag fields and suggestions are GEM Files' slots (type-card, type-name, tag,
+   tag-field, tag-remove, tag-input, offer-chip, quiet-button; Widget.vue's <style skin>), the checkboxes, name field and
+   buttons GEM Shell's controls, the colours the skin's (the tags were a fixed blue for a dark theme: now the accent).
+   Here: the structure. */
 .itp {
-  --itp-tag-bg: rgba(59, 130, 246, .2);
-  --itp-tag-fg: #93c5fd;
-  --itp-field-bg: #1e3a5f;
-  --itp-field-border: #2563eb;
-  --itp-muted: color-mix(in oklab, var(--gex-fg, #e8e8e8) 55%, transparent);
   display: flex; flex-direction: column; gap: 12px;
   padding: 4px 12px 8px; box-sizing: border-box;
-  color: var(--gex-fg, #e8e8e8); font-size: var(--local-font-sm, 12px);
+  color: var(--my-text); font-size: var(--local-font-sm, 12px);
 }
-.itp-intro, .itp-empty, .itp-hint { color: var(--itp-muted); font-size: 11px; }
+.itp-intro, .itp-empty, .itp-hint { color: var(--my-muted); font-size: 11px; }
 .itp-intro, .itp-empty { margin: 0; }
-.itp h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 62%, transparent); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.itp h3 span { color: var(--itp-muted); font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.itp h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 10px; }
+.itp h3 span { color: var(--my-muted); font-size: 10px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .itp section { display: flex; flex-direction: column; gap: 6px; }
 
-.itp-type { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border: 1px solid var(--items-border, #ffffff14); border-radius: 6px; background: color-mix(in oklab, var(--gex-fg, #fff) 3%, transparent); }
-.itp-type.off .itp-name, .itp-type.off .itp-tags { opacity: .45; }
+.itp-type { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; }
 .itp-type-head { display: flex; align-items: center; gap: 7px; min-height: 20px; }
 label.itp-type-head { cursor: pointer; }
-.itp-type-head input { margin: 0; accent-color: var(--gex-accent, #4ea1ff); }
-.itp-name { flex: 1 1 auto; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.itp-type-head input { margin: 0; }
+.itp-name { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .itp-tags, .itp-field { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.itp-field { min-height: 28px; padding: 3px 6px; border: 1px solid var(--itp-field-border); border-radius: 5px; background: var(--itp-field-bg); cursor: text; box-sizing: border-box; }
-.itp-field:focus-within { box-shadow: 0 0 0 2px color-mix(in oklab, var(--itp-field-border) 45%, transparent); }
-.itp-field.bad { border-color: #f87171; }
+.itp-field { min-height: 28px; padding: 3px 6px; cursor: text; box-sizing: border-box; }
 
-.itp-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 3px; color: var(--itp-tag-fg); background: var(--itp-tag-bg); font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; line-height: 16px; }
-.itp-tag.is-fixed { color: color-mix(in oklab, var(--itp-tag-fg) 80%, var(--gex-fg, #e8e8e8)); background: color-mix(in oklab, var(--itp-tag-bg) 60%, transparent); }
-.itp-tag-x { padding: 0; border: 0; color: #60a5fa; background: none; font-size: 11px; line-height: 1; cursor: pointer; }
-.itp-tag-x:hover:not(:disabled) { color: #f87171; }
-.itp-tag-x:disabled { opacity: .35; cursor: default; }
-.itp-tag-input { flex: 1 0 60px; min-width: 60px; border: 0; outline: 0; color: var(--itp-tag-fg); background: none; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; }
-.itp-tag-input::placeholder { color: color-mix(in oklab, var(--itp-tag-fg) 45%, transparent); }
+.itp-tag { display: inline-flex; align-items: center; gap: 3px; padding: 1px 5px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; line-height: 16px; }
+.itp-tag-x { border: 0; background: transparent; color: inherit; padding: 0; font-size: 11px; line-height: 1; cursor: pointer; }
+.itp-tag-x:disabled { cursor: default; }
+.itp-tag-input { border: 0; outline: 0; background: none; color: inherit; flex: 1 0 60px; min-width: 60px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; }
 
-.itp-more { padding: 0 4px; border: 0; color: var(--itp-muted); background: none; font-size: 11px; cursor: pointer; }
-.itp-more:hover { color: var(--gex-accent, #4ea1ff); }
-.itp-delete { padding: 1px 7px; border: 1px solid transparent; border-radius: 4px; color: var(--itp-muted); background: transparent; font: inherit; font-size: 11px; cursor: pointer; }
-.itp-delete:hover { border-color: #f8717166; color: #f87171; }
+.itp-more { border: 0; background: transparent; color: inherit; padding: 0 4px; font-size: 11px; cursor: pointer; }
+.itp-delete { border: 0; background: transparent; color: inherit; padding: 1px 7px; font: inherit; font-size: 11px; cursor: pointer; }
 
-.itp-add { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--items-border, #ffffff1a); }
-.itp-text { padding: 5px 8px; border: 1px solid var(--items-border, #ffffff26); border-radius: 5px; color: inherit; background: var(--gex-surface, #1b1f24); font: inherit; }
-.itp-text:focus { border-color: var(--gex-accent, #4ea1ff); outline: 0; }
+.itp-add { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--my-line); }
+.itp-text { padding: 5px 8px; font: inherit; }
 .itp-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.itp-offer-label { margin-right: 2px; color: var(--itp-muted); font-size: 11px; }
-.itp-chip { padding: 1px 6px; border: 1px dashed color-mix(in oklab, var(--itp-field-border) 70%, transparent); border-radius: 3px; color: var(--itp-tag-fg); background: transparent; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; line-height: 16px; cursor: pointer; }
-.itp-chip:hover { border-style: solid; background: var(--itp-tag-bg); }
-.itp-error { color: #f59f8b; font-size: 11px; }
+.itp-offer-label { margin-right: 2px; color: var(--my-muted); font-size: 11px; }
+.itp-chip { border: 0; background: transparent; color: inherit; padding: 1px 6px; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 11px; line-height: 16px; cursor: pointer; }
+.itp-error { color: var(--my-danger); font-size: 11px; }
 .itp-actions { display: flex; justify-content: flex-end; gap: 6px; padding-top: 2px; }
-.itp-actions button { padding: 5px 12px; border: 1px solid var(--items-border, #ffffff26); border-radius: 6px; color: inherit; background: var(--gex-surface, #22262b); cursor: pointer; font: inherit; }
-.itp-actions button.primary { border-color: var(--gex-accent, #4ea1ff); color: #081018; background: var(--gex-accent, #4ea1ff); font-weight: 650; }
-.itp-actions button:disabled { cursor: default; opacity: .5; }
+.itp-actions button { padding: 5px 12px; font: inherit; }
 </style>

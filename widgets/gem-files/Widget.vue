@@ -2716,8 +2716,9 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     separator "Lines": decor theme(border);
     accent "Accent": control theme(accent);
     halo "Names' halo": decor theme(bg);
-    warning "Protected files": theme(warning);
+    warning "Warnings": theme(warning);
     danger "Errors": theme(danger);
+    success "Good": theme(success);
 }
 
 @slot pane "GEM Files" states(drop "Files dragged over");
@@ -2746,6 +2747,22 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 @slot notice-icon "Message: picture";
 @slot notice-title "Message: title";
 @slot notice-hint "Message: hint";
+@slot heading "Panels: headings";
+@slot subheading "Panels: subheadings";
+@slot name-field "Properties: name" states(bad "Not a valid name");
+@slot picker "People picker";
+@slot pick-row "People picker: a person";
+@slot admin-tag "People picker: needs admin";
+@slot remove-button "Permissions: remove (×)";
+@slot type-card "File types: a type" states(off "Hidden from the menu");
+@slot type-name "File types: its name";
+@slot tag "File types: an extension" states(fixed "Built in");
+@slot tag-field "File types: extensions field" states(bad "Not an extension");
+@slot tag-remove "File types: remove (×)";
+@slot tag-input "File types: add an extension";
+@slot offer-chip "File types: in this folder";
+@slot quiet-button "File types: small buttons";
+@slot quiet-button.delete "File types: Delete";
 
 pane:drop { outline: 2px dashed mix(var(--my-text) 40%, transparent); outline-offset: -2px; }
 
@@ -2798,6 +2815,38 @@ notice-icon:error { opacity: 85%; }
 notice-title { font-weight: 600; text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
 notice-title:error { color: var(--my-danger); }
 notice-hint { color: var(--my-muted); text-shadow: 0 0 1px var(--my-halo), 0 0 4px var(--my-halo); }
+
+/* 0.19.1: the Properties window, the Permissions tab, the people picker, the File types panel */
+heading { color: mix(var(--my-text) 62%, transparent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+subheading { color: mix(var(--my-text) 70%, transparent); font-weight: 600; }
+name-field { background-color: mix(var(--my-text) 4%, transparent); border: 1px solid var(--my-line); border-radius: 4px; color: var(--my-text); }
+name-field:bad { border-color: var(--my-danger); }
+name-field:focus-visible { border-color: var(--my-accent); }
+picker { background-color: mix(var(--my-text) 3%, transparent); border: 1px solid var(--my-line); border-radius: 6px; }
+pick-row { border-radius: 4px; }
+pick-row:hover { -gem-tint: mix(var(--my-text) 10%, transparent); }
+admin-tag { color: var(--my-warning); border: 1px solid mix(var(--my-warning) 60%, transparent); border-radius: 8px; }
+remove-button { border-radius: 4px; opacity: 70%; }
+remove-button:hover { opacity: 100%; background-color: mix(var(--my-danger) 25%, transparent); }
+remove-button:disabled { opacity: 45%; background-color: none; }
+type-card { background-color: mix(var(--my-text) 3%, transparent); border: 1px solid var(--my-line); border-radius: 6px; }
+type-name { font-weight: 600; }
+type-name:off { opacity: 45%; }
+tag { background-color: mix(var(--my-accent) 20%, transparent); color: var(--my-accent); border-radius: 3px; }
+tag:fixed { background-color: mix(var(--my-accent) 12%, transparent); color: mix(var(--my-accent) 80%, var(--my-text)); }
+tag:off { opacity: 45%; }
+tag-field { background-color: mix(var(--my-accent) 10%, var(--my-row)); border: 1px solid var(--my-accent); border-radius: 5px; }
+tag-field:bad { border-color: var(--my-danger); }
+tag-remove { color: var(--my-accent); }
+tag-remove:hover { color: var(--my-danger); }
+tag-remove:disabled { opacity: 35%; }
+tag-input { color: var(--my-accent); caret-color: var(--my-accent); }
+tag-input::placeholder { color: mix(var(--my-accent) 45%, transparent); }
+offer-chip { border: 1px dashed mix(var(--my-accent) 70%, transparent); border-radius: 3px; color: var(--my-accent); }
+offer-chip:hover { border-style: solid; background-color: mix(var(--my-accent) 20%, transparent); }
+quiet-button { border: 1px solid #00000000; border-radius: 4px; color: var(--my-muted); }
+quiet-button:hover { color: var(--my-accent); }
+quiet-button.delete:hover { color: var(--my-danger); border-color: mix(var(--my-danger) 40%, transparent); }
 
 @keyframes files-notice-in { from { opacity: 0%; translate: 0px 6px; } to { opacity: 100%; translate: 0px 0px; } }
 @keyframes files-reading { from { opacity: 35%; } to { opacity: 80%; } }

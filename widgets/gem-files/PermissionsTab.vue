@@ -103,8 +103,8 @@ const readOnlyWhy = computed(() => {
 
     <template v-else-if="perms">
       <div v-if="showAdvanced" class="ipt-views" role="tablist" aria-label="Permissions views">
-        <button type="button" role="tab" class="ipt-view" :class="{ on: view === 'people' }" :aria-selected="view === 'people'" @click="showView('people')">People</button>
-        <button type="button" role="tab" class="ipt-view" :class="{ on: view === 'advanced' }" :aria-selected="view === 'advanced'" @click="showView('advanced')">
+        <button type="button" role="tab" class="ipt-view" :aria-selected="view === 'people'" @click="showView('people')">People</button>
+        <button type="button" role="tab" class="ipt-view" :aria-selected="view === 'advanced'" @click="showView('advanced')">
           Advanced<span v-if="anyDeny || modeDirty" class="ipt-dot" aria-hidden="true">•</span>
         </button>
       </div>
@@ -127,7 +127,7 @@ const readOnlyWhy = computed(() => {
           <button type="button" class="ipw-btn" @click="undoOwner">Undo</button>
         </p>
 
-        <h3>Who may use it</h3>
+        <h3 data-gem-skin="heading">Who may use it</h3>
         <div class="ipt-list">
           <table class="ipw-acl ipt-acl">
             <tbody v-if="hasPeople">
@@ -145,7 +145,7 @@ const readOnlyWhy = computed(() => {
                   <span v-else>{{ LEVEL_WORDS[l.level] }}</span>
                 </td>
                 <td class="ipt-x">
-                  <button v-if="canEdit && l.removable" type="button" class="ipt-del" :disabled="rowsLocked"
+                  <button v-if="canEdit && l.removable" type="button" class="ipt-del" data-gem-skin="remove-button" :disabled="rowsLocked"
                           :title="l.fromFolder ? `Back to what its folder gives ${l.who.name} (${LEVEL_WORDS[l.fromFolder]})` : `Remove ${l.who.name}`"
                           @click="resetPerson(l.who)">×</button>
                 </td>
@@ -165,7 +165,7 @@ const readOnlyWhy = computed(() => {
           <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('allow')">Add or edit a person or group…</button>
         </div>
         <p v-if="!hasPeople && canEdit" class="ipw-muted">Editing who may use it needs a newer GEM Shell.</p>
-        <p v-if="anyDeny" class="ipw-note">Some access is denied: <button type="button" class="ipt-link" @click="showView('advanced')">see Advanced</button>.</p>
+        <p v-if="anyDeny" class="ipw-note">Some access is denied: <button type="button" class="ipt-link" data-gem-control="link" @click="showView('advanced')">see Advanced</button>.</p>
         <p v-if="modeDirty" class="ipw-note">The mode typed under Advanced is saved instead of these rows.</p>
         <p v-if="infoNote" class="ipt-info">{{ infoNote }}</p>
       </template>
@@ -178,7 +178,7 @@ const readOnlyWhy = computed(() => {
         </label>
 
         <template v-if="features?.deny">
-          <h4>Partly denied <span class="ipw-muted">(a denied right wins; "No access" is under People)</span></h4>
+          <h4 data-gem-skin="subheading">Partly denied <span class="ipw-muted">(a denied right wins; "No access" is under People)</span></h4>
           <div class="ipt-list ipt-list--short">
             <table class="ipw-acl ipt-acl">
               <tbody>
@@ -191,7 +191,7 @@ const readOnlyWhy = computed(() => {
                     <span v-else>{{ LEVEL_WORDS[r.level] }}</span>
                   </td>
                   <td class="ipt-x">
-                    <button v-if="canEdit" type="button" class="ipt-del" :disabled="rowsLocked" :title="`Remove ${r.who.name}`" @click="removeRow(r)">×</button>
+                    <button v-if="canEdit" type="button" class="ipt-del" data-gem-skin="remove-button" :disabled="rowsLocked" :title="`Remove ${r.who.name}`" @click="removeRow(r)">×</button>
                   </td>
                 </tr>
                 <tr v-for="(e, i) in inheritedDenied" :key="`d${i}`" class="deny ipt-inh">
@@ -209,7 +209,7 @@ const readOnlyWhy = computed(() => {
         </template>
 
         <template v-if="isDir && features?.inheritance && (allowRows.length || denyRows.length)">
-          <h4>Where each row applies</h4>
+          <h4 data-gem-skin="subheading">Where each row applies</h4>
           <div v-if="canEdit" class="ipt-list ipt-list--short">
             <dl class="ipw-rows">
               <template v-for="r in [...allowRows, ...denyRows]" :key="`a${r.key}`">
@@ -245,59 +245,50 @@ const readOnlyWhy = computed(() => {
 </template>
 
 <style scoped>
+/* 0.19.1 (2026-12-13): the skin's colours (var(--my-…)). Its buttons, selects, checkboxes, fields and the People /
+   Advanced tabs are GEM Shell's controls; the headings, the rows' × and the link are GEM Files' slots or GEM Shell's
+   link (Widget.vue's <style skin>). Here: the structure. */
 .ipt { display: flex; flex-direction: column; gap: 6px; outline: none; }
-.ipt h3 { margin: 4px 0 0; color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 62%, transparent); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.ipt h4 { margin: 6px 0 0; color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 70%, transparent); font-size: 11px; font-weight: 600; }
+.ipt h3 { margin: 4px 0 0; font-size: 10px; }
+.ipt h4 { margin: 6px 0 0; font-size: 11px; }
 .ipt h4 .ipw-muted { font-weight: 400; }
 .ipt p { margin: 0; }
-.ipw-note, .ipw-muted { color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 55%, transparent); font-size: 11px; }
-.ipw-error { color: #f87171; font-size: 11px; }
+.ipw-note, .ipw-muted { color: var(--my-muted); font-size: 11px; }
+.ipw-error { color: var(--my-danger); font-size: 11px; }
 .ipw-strong { font-weight: 600; }
 .ipw-rows { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; align-items: center; }
-.ipw-rows dt { color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 55%, transparent); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipw-rows dt { color: var(--my-muted); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ipw-rows dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .ipt-line { display: flex; align-items: center; gap: 6px; }
 .ipt-changed { font-weight: 600; }
-/* People / Advanced */
-.ipt-views { display: inline-flex; align-self: flex-start; padding: 2px; border: 1px solid var(--items-border, #ffffff24); border-radius: 6px; }
-.ipt-view { padding: 2px 10px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; opacity: .7; }
-.ipt-view:hover { opacity: 1; }
-.ipt-view.on { opacity: 1; background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 30%, transparent); font-weight: 600; }
-.ipt-dot { margin-left: 4px; color: #fca5a5; }
+/* People / Advanced: GEM Shell's tabs */
+.ipt-views { display: inline-flex; align-self: flex-start; gap: 2px; }
+.ipt-view { padding: 2px 10px; font-size: 11px; }
+.ipt-dot { margin-left: 4px; color: var(--my-danger); }
 /* Lists scroll inside themselves: the window doesn't */
 .ipt-list { max-height: 140px; overflow-y: auto; scrollbar-width: thin; }
 .ipt-list--short { max-height: 104px; }
 .ipw-acl { width: 100%; border-collapse: collapse; font-size: 11px; }
-.ipw-acl td { padding: 2px 6px 2px 0; border-top: 1px solid var(--items-border, #ffffff14); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ipw-acl tr.deny td { color: #fca5a5; }
+.ipw-acl td { padding: 2px 6px 2px 0; border-top: 1px solid var(--my-line); max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipw-acl tr.deny td { color: var(--my-danger); }
 .ipt-acl .ipt-level { width: 1%; }
 .ipt-acl .ipt-x { width: 1%; text-align: right; }
 .ipt-inh td { opacity: .7; }
-.ipt-src { margin-left: 6px; color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 50%, transparent); font-size: 10px; }
+.ipt-src { margin-left: 6px; color: var(--my-muted); font-size: 10px; }
 .ipt-changed-row td:first-child { font-weight: 600; }
 .ipt-removed td { text-decoration: line-through; opacity: .6; }
-.ipt-flash td { background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 22%, transparent); transition: background .3s; }
+.ipt-flash td { background: color-mix(in oklab, var(--my-accent) 22%, transparent); transition: background .3s; }
 @media (prefers-reduced-motion: reduce) { .ipt-flash td { transition: none; } }
-.ipt-info { padding: 4px 6px; border-left: 2px solid var(--gex-accent, #4ea1ff); background: color-mix(in oklab, var(--gex-accent, #4ea1ff) 10%, transparent); font-size: 11px; }
-.ipt select, .ipt-mode input {
-  padding: 1px 4px; border: 1px solid var(--items-border, #ffffff24); border-radius: 4px;
-  background: var(--panel-bg, #1e1e1e); color: inherit; font-size: 11px;
-}
-.ipt-del {
-  padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: inherit; font-size: 14px; line-height: 18px; cursor: pointer; opacity: .7;
-}
-.ipt-del:hover:not(:disabled) { opacity: 1; background: color-mix(in oklab, #f87171 25%, transparent); }
+.ipt-info { padding: 4px 6px; border-left: 2px solid var(--my-accent); background: color-mix(in oklab, var(--my-accent) 10%, transparent); font-size: 11px; }
+.ipt select, .ipt-mode input { padding: 1px 4px; font-size: 11px; }
+.ipt-del { border: 0; background: transparent; color: inherit; padding: 0 6px; font-size: 14px; line-height: 18px; cursor: pointer; }
+.ipt-del:disabled { cursor: default; }
 .ipt-bar { display: flex; gap: 6px; }
-.ipt-link { padding: 0; border: 0; background: none; color: var(--gex-accent, #4ea1ff); font: inherit; text-decoration: underline; cursor: pointer; }
+.ipt-link { border: 0; background: transparent; color: inherit; padding: 0; font: inherit; cursor: pointer; }
 .ipw-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-.ipw-check input { margin: 0; accent-color: var(--gex-accent, #4ea1ff); }
+.ipw-check input { margin: 0; }
 .ipt-mode { display: flex; align-items: center; gap: 8px; }
-.ipt-mode > span:first-child { color: color-mix(in oklab, var(--gex-fg, #e8e8e8) 55%, transparent); }
+.ipt-mode > span:first-child { color: var(--my-muted); }
 .ipt-mode input { width: 5em; font-family: Consolas, 'Cascadia Mono', monospace; }
-.ipw-btn {
-  flex: 0 0 auto; padding: 2px 8px; border: 1px solid var(--items-border, #ffffff24); border-radius: 4px;
-  background: color-mix(in oklab, var(--gex-fg, #fff) 6%, transparent); color: inherit; font-size: 11px; cursor: pointer;
-}
-.ipw-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--gex-fg, #fff) 12%, transparent); }
-.ipw-btn:disabled, .ipt-del:disabled { opacity: .45; cursor: default; }
+.ipw-btn { flex: 0 0 auto; padding: 2px 8px; font-size: 11px; }
 </style>
