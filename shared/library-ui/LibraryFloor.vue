@@ -368,6 +368,9 @@ defineExpose({ jumpTo })
             <i class="glu-floor-rack-post right" data-gem-skin="rack-post" aria-hidden="true"></i>
           </button>
         </div>
+        <!-- 4.6.0: GEM Shell's scroll handle along the aisle's foot (shown while it scrolls, the arrows too, and when
+             pointing at its foot: dragged, the aisle doesn't snap until let go) -->
+        <gex-scroll-handle :view="rackScroller" axis="x" />
         <button
           v-if="racksHaveOverflow"
           class="glu-floor-aisle-arrow next"

@@ -1190,6 +1190,8 @@ const foundText = computed(() => {
         </MediaShelf>
       </template>
     </main>
+    <!-- 0.28.0: GEM Shell's scroll handle over the shop's right edge (its thin scrollbar gone) -->
+    <gex-scroll-handle :view="browse" />
 
     <GameDetail
       v-if="openGame"

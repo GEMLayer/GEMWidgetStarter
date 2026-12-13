@@ -466,6 +466,9 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
         </div>
       </div>
     </div>
+    <!-- 0.23.0: GEM Shell's scroll handle over the rows' edge (their scrollbar hidden; the header's compensation, sbw,
+         is then 0) -->
+    <gex-scroll-handle :view="detailsScrollEl" />
   </div>
 </template>
 
@@ -598,10 +601,11 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;         /* 0.23.0: GEM Shell's scroll handle instead (was scrollbar-gutter: stable) */
   flex: 1;
   min-height: 0;
 }
+.details-scroll::-webkit-scrollbar { display: none; }
 
 .details-pad {
   position: relative;

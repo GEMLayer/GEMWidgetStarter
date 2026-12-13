@@ -38,7 +38,9 @@
                         <button ref="panelBtn" class="cb-ib" type="button" v-gex-tooltip="'Stack options'" aria-label="Stack options" @click="panel">⋯</button>
                         <button class="cb-ib" type="button" v-gex-tooltip="'Back (Esc)'" aria-label="Back" @click="desk.closeStack()">✕</button>
                     </header>
-                    <div class="cb-sh-body"><div ref="pageEl" class="cb-page" @focusout="onPageFocusOut"></div></div>
+                    <div ref="bodyEl" class="cb-sh-body"><div ref="pageEl" class="cb-page" @focusout="onPageFocusOut"></div></div>
+                    <!-- 0.7.0: GEM Shell's scroll handle over the page's right edge (its scrollbar gone) -->
+                    <gex-scroll-handle :view="bodyEl" />
                     <footer class="cb-sh-foot">
                         <button class="cb-fb" type="button" v-gex-command="'sketch'" aria-label="Insert a drawing">✎<span class="cb-lbl">Sketch</span></button>
                         <button class="cb-fb" type="button" v-gex-command="'table'" aria-label="Insert a table">▦<span class="cb-lbl">Table</span></button>
@@ -63,6 +65,8 @@
                     </button>
                     <button class="cb-tab add" :class="{ 'ins-before': tabDrag?.ins === stack.notes.length }" type="button" v-gex-command="'new-note'" aria-label="New note" @contextmenu.prevent="newTitled">＋</button>
                 </nav>
+                <!-- 0.7.0: and over the tabs' edge, for a stack of many notes -->
+                <gex-scroll-handle :view="tabsEl" />
             </div>
         </div>
         <div v-if="tabDrag?.moved" class="cb-tab cb-ghost" :class="['c-' + stack.color, { nodrop: !tabDrag.drop }]" :style="{ left: tabDrag.x + 'px', top: tabDrag.y + 'px' }">{{ titleOf(tabDrag.id) }}</div>
@@ -88,6 +92,7 @@ const pageEl = ref<HTMLElement | null>(null)
 const nameEl = ref<HTMLElement | null>(null)
 const panelBtn = ref<HTMLElement | null>(null)
 const tabsEl = ref<HTMLElement | null>(null)
+const bodyEl = ref<HTMLElement | null>(null)   // 0.7.0: the page's scroller (its scroll handle)
 
 const stack = computed<Stack>(() => { void desk.tick.value; return desk.focused.value! })
 const note = computed(() => { void desk.tick.value; return desk.activeNote(stack.value) })

@@ -40,7 +40,8 @@
 .media-library-tmdb-status.error { color:#e09a86; }
 .media-library-tmdb-credit { margin:8px 0 0; color:var(--glu-muted); font-size:7px; line-height:1.4; }
 .media-library-tmdb-credit b { margin-right:4px; color:#53b8d3; font-size:8px; letter-spacing:.08em; }
-.media-library-browse { flex:1; min-height:0; overflow-y:auto; padding:12px 17px 34px; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#536473 transparent; }
+.media-library-browse { flex:1; min-height:0; overflow-y:auto; padding:12px 17px 34px; overscroll-behavior:contain; scrollbar-width:none; }   /* 0.22.0: GEM Shell's scroll handle instead of its thin scrollbar */
+.media-library-browse::-webkit-scrollbar { display:none; }
 .media-library-browse>.glu-shelf+.glu-shelf { margin-top:18px; }
 .media-video-club-wordmark { display:flex; align-items:baseline; justify-content:center; gap:.22em; color:#f1d5a4; font-family:"Bungee Video Club",Impact,sans-serif!important; font-size:clamp(23px,4cqw,42px)!important; font-weight:400!important; letter-spacing:-.035em; text-shadow:2px 3px #05080b,0 0 22px #c9893333; transform:skew(-4deg); }
 /* 0.14.0: the neon sign (NeonSign.vue) in the top bar and on the showroom; the membership card on the empty club */

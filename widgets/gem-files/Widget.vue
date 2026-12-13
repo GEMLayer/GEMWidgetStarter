@@ -2648,6 +2648,10 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
       />
     </div>
 
+    <!-- 0.23.0: GEM Shell's scroll handle over the list's edge (the list's own scrollbar hidden), along the bottom when
+         arranged in columns; the Details layout has its own over its rows -->
+    <gex-scroll-handle v-if="layout !== 'details'" :view="scrollEl" :axis="arrange === 'columns' ? 'x' : 'y'" />
+
     <!-- 0.19.0: the notice (an empty folder, no match, an error, a slow read), over the list's middle. Rows stay mounted
          while re-listing: it shows only when there are none. Click-through but for its button. -->
     <NavNotice v-if="notice" :key="notice.kind + notice.title" class="items-notice" :notice="notice" />
@@ -2700,6 +2704,9 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   border-radius: var(--local-radius);
 }
 .items-scroll-container:hover{ overscroll-behavior:contain; }
+/* 0.23.0: no scrollbar of its own: GEM Shell's scroll handle floats over the edge (<gex-scroll-handle>) */
+.items-scroll-container{ scrollbar-width:none; }
+.items-scroll-container::-webkit-scrollbar{ display:none; }
 /* 0.10.1: Arrange in columns scrolls sideways; no side gutters (the first column's gap is in the virtual list) */
 .items-scroll-container.is-columns{
   overflow-x:auto;

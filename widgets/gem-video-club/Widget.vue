@@ -828,6 +828,8 @@ onBeforeUnmount(() => {
         @menu="onCaseMenu"
       />
     </main>
+    <!-- 0.22.0: GEM Shell's scroll handle over the club's right edge (its thin scrollbar gone) -->
+    <gex-scroll-handle :view="browse" />
 
     <LibraryDetail
       v-if="openItem"
