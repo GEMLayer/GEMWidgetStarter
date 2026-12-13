@@ -11,7 +11,7 @@ export default {
     id: 'gem-web',
     displayName: 'GEM Web',
     icon,   // NEW (2026-12-11): a picture the widget ships
-    version: '0.1.0',   // 0.1.0 (2026-12-08): the first: a browsing surface filling the pane, following the page's
+    version: '0.2.0',   // 0.2.0 (2026-12-13): its look is a skin: GEM Navigator's shared look (shared/navigator-ui: one skin family with GEM Files, the same colours, "Couldn't open this page" as GEM Files' messages, Retry as GEM Shell's button) and its own loading line (a skin slot: it breathes in the accent while loading, where 0.1 swept a band). 0.1.0 (2026-12-08): the first: a browsing surface filling the pane, following the page's
                         // history (GEM Shell's Back / Forward step the page's own), a loading line, "couldn't open" with Retry
     license: 'PolyForm-Noncommercial-1.0.0',
     Component: Widget,

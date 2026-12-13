@@ -62,6 +62,8 @@ import ItemsListLayout from './ItemsListLayout.vue'
 import ItemsGridLayout from './ItemsGridLayout.vue'
 import ItemsDetailsLayout from './ItemsDetailsLayout.vue'
 import ItemsPager from './ItemsPager.vue'
+// 0.21.0 (2026-12-13): GEM Navigator's shared look (its skin family, colours, the message in a pane's middle)
+import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 import { useItemsDragDrop } from './useItemsDragDrop'
 import { claimSelection, onSelectionClaimed } from './globalSelection'
 import ItemsTypesPanel from './ItemsTypesPanel.vue'
@@ -2326,13 +2328,7 @@ async function restoreView(v: SavedView) {
  * (with Ask again / Try again where that helps), and a slow first read (after 300 ms only, so a quick folder never
  * flashes it). Its look is the skin's (slot notice, states empty / no-match / error / loading).
  */
-type Notice = {
-  kind: 'empty' | 'no-match' | 'error' | 'loading'
-  icon: string
-  title: string
-  hint?: string
-  action?: { label: string; run: () => void }
-}
+type Notice = NavNoticeData   // 0.21.0: navigator-ui's NavNotice draws it
 const LOADING_NOTICE_MS = 300
 const slowRead = ref(false)
 let slowReadTimer: ReturnType<typeof setTimeout> | null = null
@@ -2628,13 +2624,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 
     <!-- 0.19.0: the notice (an empty folder, no match, an error, a slow read), over the list's middle. Rows stay mounted
          while re-listing: it shows only when there are none. Click-through but for its button. -->
-    <div v-if="notice" :key="notice.kind + notice.title" class="items-notice" data-gem-skin="notice" :data-gem-state="notice.kind"
-         :role="notice.kind === 'error' ? 'alert' : 'status'" aria-live="polite">
-      <span class="items-notice-icon" data-gem-skin="notice-icon" aria-hidden="true">{{ notice.icon }}</span>
-      <strong class="items-notice-title" data-gem-skin="notice-title">{{ notice.title }}</strong>
-      <span v-if="notice.hint" class="items-notice-hint" data-gem-skin="notice-hint">{{ notice.hint }}</span>
-      <button v-if="notice.action" type="button" class="items-notice-action" @click.stop="notice.action?.run()">{{ notice.action.label }}</button>
-    </div>
+    <NavNotice v-if="notice" :key="notice.kind + notice.title" class="items-notice" :notice="notice" />
 
     <!-- Floats over the rows (never moves them) until the sorted order arrives -->
     <div v-if="readingText" class="items-reading" data-gem-skin="reading" role="status" aria-live="polite">{{ readingText }}</div>
@@ -2708,24 +2698,12 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 .drag-selecting { user-select: none; }
 
 /* ================ The notice (0.19.0) ================ */
-.items-notice{
+.items-notice{   /* 0.21.0: navigator-ui's NavNotice, laid over the list (its button takes the pointer) */
   position:absolute;
   inset:0;
   z-index:3;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  gap:6px;
-  padding:var(--space-md);
-  box-sizing:border-box;
-  text-align:center;
   pointer-events:none;
 }
-.items-notice-icon{ font-size:calc(var(--base-font-size, 14px) * 2.6); line-height:1; margin-bottom:4px; }
-.items-notice-title{ font-size:var(--local-font-lg); max-width:28em; }
-.items-notice-hint{ font-size:var(--local-font-sm); max-width:32em; }
-.items-notice-action{ margin-top:8px; pointer-events:auto; }
 
 /* "Reading… N items · unsorted": over the rows, bottom right, no layout effect */
 .items-reading{
@@ -2771,16 +2749,15 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
    nothing matching, an error, a slow read). Its colours are the theme's in every theme (they were written for a dark
    one). New: the names' halo (a soft edge in the pane's background colour, so a name stays readable over a picture
    and is invisible over a plain fill), a hover on rows, the notice. */
+/* 0.21.0: GEM Navigator's shared look (shared/navigator-ui): the family gem-navigator (GEM Web's skins show here and
+   GEM Files' there), the colours text, muted, accent, halo and danger, and the notice's slots. */
+@look navigator-ui;
+
 @colours files "GEM Files" {
-    text "Text": theme(fg);
-    muted "Quiet text": theme(muted);
     row "Rows": fill var(--gex-surface);
     line "Row borders": decor theme(border);
     separator "Lines": decor theme(border);
-    accent "Accent": control theme(accent);
-    halo "Names' halo": decor var(--gex-text-halo);   /* 0.20.2: black or white against the theme's text (GEM Shell 2026-12-13); was the theme's bg, which a wallpaper theme takes from the picture */
     warning "Warnings": theme(warning);
-    danger "Errors": theme(danger);
     success "Good": theme(success);
 }
 
@@ -2806,10 +2783,6 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 @slot pager-field "Pager: page" states(editing "Typing a page");
 @slot pager-input "Pager: page number";
 @slot pager-badge "Pager: folded";
-@slot notice "Message" states(empty "Empty folder", no-match "Nothing matches", error "Can't open", loading "Reading");
-@slot notice-icon "Message: picture";
-@slot notice-title "Message: title";
-@slot notice-hint "Message: hint";
 @slot heading "Panels: headings";
 @slot subheading "Panels: subheadings";
 @slot name-field "Properties: name" states(bad "Not a valid name");
@@ -2878,13 +2851,6 @@ pager-field { background-color: theme(bg); border: 1px solid var(--my-line); bor
 pager-field:editing { border-color: var(--my-accent); }
 pager-badge { background-color: mix(theme(bg) 80%, transparent); border: 1px solid mix(var(--my-line) 70%, transparent); border-radius: 10px; opacity: 80%; }
 
-notice { animation: files-notice-in 220ms ease-out; }
-notice-icon { opacity: 70%; text-shadow: 0 0 6px var(--my-halo); }
-notice-icon:loading { animation: files-reading 1100ms ease-in-out infinite alternate; }
-notice-icon:error { opacity: 85%; }
-notice-title { font-weight: 600; text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); }
-notice-title:error { color: var(--my-danger); }
-notice-hint { color: var(--my-muted); text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); }
 
 /* 0.19.1: the Properties window, the Permissions tab, the people picker, the File types panel */
 heading { color: mix(var(--my-text) 62%, transparent); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
@@ -2926,6 +2892,4 @@ quiet-button.delete:hover { color: var(--my-danger); border-color: mix(var(--my-
 @keyframes files-renamed { from { text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-accent), 0 0 4px var(--my-accent), 0 0 9px var(--my-accent); } to { text-shadow: 0 1px 2px var(--my-halo), 0 0 2px var(--my-halo), 0 0 4px var(--my-halo), 0 0 9px mix(var(--my-halo) 85%, transparent); } }
 @keyframes files-drop { from { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 4px mix(var(--my-accent) 25%, transparent); } to { box-shadow: inset 0 0 0 2px var(--my-accent), inset 0 0 0 7px mix(var(--my-accent) 12%, transparent); } }
 @keyframes files-chip-in { from { scale: 85%; opacity: 0%; } to { scale: 100%; opacity: 100%; } }
-@keyframes files-notice-in { from { opacity: 0%; translate: 0px 6px; } to { opacity: 100%; translate: 0px 0px; } }
-@keyframes files-reading { from { opacity: 35%; } to { opacity: 80%; } }
 </style>

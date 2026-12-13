@@ -17,8 +17,10 @@
 // The page is a native window over the widget: nothing of the widget can cover it. "Couldn't open this page" hides the
 // page's frame (GEM Shell then suspends it) and shows the message in its place, with Retry.
 // Its title, icon and connection go to GEM Shell's path bar and tab by themselves (the surface knows its pane).
-import { inject, onBeforeUnmount, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import type { WidgetSdk, WebSurface, WebHistory, WebLoaded } from 'gexplorer/widgets'
+// 0.2.0 (2026-12-13): GEM Navigator's shared look (its skin family with GEM Files, colours, the message in a pane's middle)
+import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
 const frame = ref<HTMLElement | null>(null)
@@ -173,6 +175,16 @@ function showFailure(url: string, message: string) {
     failure.value = { url, message }
 }
 
+/** 0.2.0: the failure as navigator-ui's message (GEM Files' notices look the same, and a skin dresses both). */
+const failureNotice = computed<NavNoticeData | null>(() => failure.value && {
+    kind: 'error',
+    icon: '🌐',
+    title: "Couldn't open this page",
+    hint: failure.value.message,
+    detail: failure.value.url,
+    action: { label: 'Retry', run: () => { void retry() } },
+})
+
 function hostOf(url: string): string {
     try { return new URL(url).host } catch { return url }
 }
@@ -207,14 +219,9 @@ async function retry() {
 
 <template>
     <div class="gem-web">
-        <div class="loading-line" :class="{ on: loading }" aria-hidden="true"></div>
+        <div class="loading-line" data-gem-skin="loading-line" :data-gem-state="loading ? 'loading' : undefined" aria-hidden="true"></div>
         <div v-show="!failure" ref="frame" class="page"></div>
-        <div v-if="failure" class="failure" role="alert">
-            <p class="failure-title">Couldn't open this page</p>
-            <p class="failure-text">{{ failure.message }}</p>
-            <p class="failure-address">{{ failure.url }}</p>
-            <button type="button" class="failure-retry" @click="retry">Retry</button>
-        </div>
+        <NavNotice v-if="failureNotice" class="web-notice" :notice="failureNotice" />
     </div>
 </template>
 
@@ -226,30 +233,10 @@ async function retry() {
     min-height: 0;
 }
 
-/* The loading line: always its 2px (the page doesn't move when it shows) */
+/* The loading line: always its 2px (the page doesn't move when it shows). 0.2.0: its look and motion are the skin's
+   (loading-line:loading below). */
 .loading-line {
     flex: 0 0 2px;
-    background: transparent;
-}
-
-    .loading-line.on {
-        background: linear-gradient(90deg, transparent, var(--gex-accent, #4ea1ff), transparent);
-        background-size: 40% 100%;
-        background-repeat: no-repeat;
-        animation: gem-web-loading 1.1s linear infinite;
-    }
-
-@keyframes gem-web-loading {
-    from { background-position: -40% 0; }
-    to { background-position: 140% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .loading-line.on {
-        animation: none;
-        background: var(--gex-accent, #4ea1ff);
-        opacity: 0.6;
-    }
 }
 
 .page {
@@ -258,34 +245,25 @@ async function retry() {
     position: relative;
 }
 
-.failure {
+/* 0.2.0: "Couldn't open this page" is navigator-ui's NavNotice, in the page's place */
+.web-notice {
     flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5em;
-    padding: 2em;
-    text-align: center;
+    min-height: 0;
 }
+</style>
 
-.failure-title {
-    margin: 0;
-    font-size: 1.2em;
-    font-weight: 600;
-}
+<style skin>
+/* GEM Web 0.2.0 (2026-12-13; GEM Shell's claude/shell-changes-2026-12-13-navigator-ui.md): its look, its default skin.
+   It wears GEM Navigator's (shared/navigator-ui: the family gem-navigator with GEM Files, the colours, the message);
+   its own part is the loading line. The page itself is the site's, and the path bar, tabs and site button around it
+   are GEM Shell's. */
+@look navigator-ui;
 
-.failure-text {
-    margin: 0;
-    max-width: 36em;
-    line-height: 1.4;
-}
+@slot loading-line "Loading line" states(loading "Loading");
 
-.failure-address {
-    margin: 0;
-    max-width: 36em;
-    opacity: 0.7;
-    font-size: 0.9em;
-    overflow-wrap: anywhere;
-}
+/* While loading, the line breathes in the accent. (0.1 swept a band across it; the skin language moves a decoration
+   by px only, ±512, so a sweep can't cross a wide pane: noted in claude/skin-editor-gaps.md, % translate.) */
+loading-line:loading { background-color: var(--my-accent); animation: web-loading 900ms ease-in-out infinite alternate; }
+
+@keyframes web-loading { from { opacity: 25%; } to { opacity: 90%; } }
 </style>

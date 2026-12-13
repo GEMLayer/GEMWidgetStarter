@@ -1,0 +1,6 @@
+{
+  "name": "navigator-ui",
+  "version": "1.0.0",
+  "licence": "PolyForm-Noncommercial-1.0.0",
+  "description": "GEM Navigator's shared look: its halves' skin family (gem-navigator), their common colours, and the message in a pane's middle (GEM Files, GEM Web)."
+}
