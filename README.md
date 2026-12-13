@@ -1669,8 +1669,10 @@ knob { rotate: from(volume, -135deg, 135deg); }
   skin's turn adds to it (the Clock's hands keep turning).
 - **Ranges:** a slot a user acts on keeps its states' ranges (move ±8 px, scale 95-105 %, opacity 30 % up), frames
   included; a decoration, a layer or a decor slot moves ±64 px, scales 50-150 % and fades to 0 %.
-- **Quiet:** a hidden view runs none. Skins move whatever Windows' reduced-motion setting says, as widgets' own
-  animations do (GEM Shell 2026-12-01); a GEM Shell switch may come later.
+- **Quiet:** a hidden view runs none. **GEM Shell's Motion setting** (Settings ▸ Motion, 2026-12-13) governs them:
+  Reduced keeps a skin's fades and colour changes and drops what moves (move, scale, turn, a picture sliding, glides);
+  None ends every animation and transition at once. Your own CSS follows it through `@media (prefers-reduced-motion)`
+  (GEM Shell starts WebView2 with the setting), and code reads `sdk.prefs().motion`.
 - **Your widget never depends on motion:** it must be right with no animation at all.
 
 #### Mistakes, limits, watch mode

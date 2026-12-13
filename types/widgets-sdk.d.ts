@@ -1905,6 +1905,14 @@ declare module 'gexplorer/widgets' {
         showHidden: boolean
         /** Show protected system files (hidden AND system: desktop.ini, $Recycle.Bin…). */
         showProtected: boolean
+        /**
+         * NEW (2026-12-13): GEM Shell's motion setting (Settings ▸ Motion), for motion your widget does in code (a canvas,
+         * a timer, scrollIntoView's behavior): 'full'; 'reduced': short fades and colour changes only, nothing slides,
+         * zooms, spins or scrolls by itself; 'none': nothing moves. Your CSS needs nothing: `@media
+         * (prefers-reduced-motion)` follows the setting (from GEM Shell's next start), skins follow it, and 'none' ends
+         * every CSS animation and transition at once. Absent on older shells (treat as 'full').
+         */
+        motion?: 'full' | 'reduced' | 'none'
     }
 
     export interface WidgetSettings {
