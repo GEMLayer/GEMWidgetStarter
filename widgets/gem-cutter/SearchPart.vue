@@ -1,34 +1,34 @@
-﻿<!-- widgets/forge/SearchPart.vue -->
+﻿<!-- widgets/gem-cutter/SearchPart.vue -->
 <!--
-    GEM FORGE 0.1.11: FIND IN FILES (Ctrl+Shift+F, or ＋ Part ▸ Search). The project's text files as GEM Forge has them
+    GEM CUTTER 0.1.11: FIND IN FILES (Ctrl+Shift+F, or ＋ Part ▸ Search). The project's text files as GEM Cutter has them
     (unsaved edits included), searched as you type: Aa (match case), W (whole words), .* (a regular expression).
     Results by file, each line with its matches marked; a click opens the file at that line. Replace all (in the files
     shown) rewrites them in the editor: they stay unsaved until you save (Save all).
 -->
 <template>
-    <div class="gf-search">
-        <div class="gf-search-bar">
-            <input ref="box" v-model="q" class="gf-search-in" spellcheck="false" placeholder="Find in files…" @keydown.enter="run(true)">
-            <button type="button" class="gf-ib" :aria-pressed="!!o.caseSensitive" title="Match case" @click="o.caseSensitive = !o.caseSensitive">Aa</button>
-            <button type="button" class="gf-ib" :aria-pressed="!!o.word" title="Whole words" @click="o.word = !o.word">W</button>
-            <button type="button" class="gf-ib" :aria-pressed="!!o.regex" title="A regular expression" @click="o.regex = !o.regex">.*</button>
+    <div class="gcut-search">
+        <div class="gcut-search-bar">
+            <input ref="box" v-model="q" class="gcut-search-in" spellcheck="false" placeholder="Find in files…" @keydown.enter="run(true)">
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.caseSensitive" title="Match case" @click="o.caseSensitive = !o.caseSensitive">Aa</button>
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.word" title="Whole words" @click="o.word = !o.word">W</button>
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.regex" title="A regular expression" @click="o.regex = !o.regex">.*</button>
         </div>
-        <div class="gf-search-bar">
-            <input v-model="rep" class="gf-search-in" spellcheck="false" placeholder="Replace with…">
-            <button type="button" class="gf-btn" :disabled="!total || !q" title="In every file listed (unsaved until you save)" @click="replaceAll">Replace all</button>
+        <div class="gcut-search-bar">
+            <input v-model="rep" class="gcut-search-in" spellcheck="false" placeholder="Replace with…">
+            <button type="button" class="gcut-btn" :disabled="!total || !q" title="In every file listed (unsaved until you save)" @click="replaceAll">Replace all</button>
         </div>
-        <div class="gf-dim gf-search-sum">{{ summary }}</div>
-        <div class="gf-list gf-search-list">
+        <div class="gcut-dim gcut-search-sum">{{ summary }}</div>
+        <div class="gcut-list gcut-search-list">
             <template v-for="f in results" :key="f.path">
-                <button type="button" class="gf-search-file" data-gem-skin="row" @click="toggle(f.path)">
+                <button type="button" class="gcut-search-file" data-gem-skin="row" @click="toggle(f.path)">
                     <span>{{ folded.has(f.path) ? '▸' : '▾' }}</span><b>{{ f.path.split('/').pop() }}</b>
-                    <span class="gf-dim">{{ f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '' }}</span>
-                    <span class="gf-count" data-gem-skin="count">{{ f.hits.length }}</span>
+                    <span class="gcut-dim">{{ f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '' }}</span>
+                    <span class="gcut-count" data-gem-skin="count">{{ f.hits.length }}</span>
                 </button>
                 <template v-if="!folded.has(f.path)">
-                    <button v-for="(h, i) in f.hits" :key="i" type="button" class="gf-search-hit" data-gem-skin="row" @click="project.open(f.path, { line: h.line, column: h.column })">
-                        <span class="gf-dim gf-search-ln">{{ h.line }}</span>
-                        <span class="gf-search-text">{{ h.before }}<mark>{{ h.match }}</mark>{{ h.after }}</span>
+                    <button v-for="(h, i) in f.hits" :key="i" type="button" class="gcut-search-hit" data-gem-skin="row" @click="project.open(f.path, { line: h.line, column: h.column })">
+                        <span class="gcut-dim gcut-search-ln">{{ h.line }}</span>
+                        <span class="gcut-search-text">{{ h.before }}<mark>{{ h.match }}</mark>{{ h.after }}</span>
                     </button>
                 </template>
             </template>

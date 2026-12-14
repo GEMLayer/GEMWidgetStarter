@@ -1,16 +1,16 @@
-﻿// widgets/forge/terminal.ts
+﻿// widgets/gem-cutter/terminal.ts
 //
-// GEM FORGE 0.6.0: THE TERMINAL PART (roadmap group 3 F6c; claude/forge-dev-tools-design.md section 6). A terminal
+// GEM CUTTER 0.6.0: THE TERMINAL PART (roadmap group 3 F6c; claude/forge-dev-tools-design.md section 6). A terminal
 // another widget provides for GEM Shell's 'shell.terminal' point (GEM Console's), shown by GEM Shell over the Terminal
-// tile (sdk.parts().mount). It is GEM Forge's terminal: it runs as GEM Forge (its Terminal permission, asked the
-// first time a console starts), and its consoles are GEM Forge's and end with it.
+// tile (sdk.parts().mount). It is GEM Cutter's terminal: it runs as GEM Cutter (its Terminal permission, asked the
+// first time a console starts), and its consoles are GEM Cutter's and end with it.
 //   - Kept with the project (a resource cell): the tile coming and going (a tab switch) shows the same part again
 //     (GEM Shell keeps one per copy: the new mount joins it, then the old handle is let go).
 //   - The provider: the only one, else the one you picked (asked in the tile; remembered: config 'terminal').
 //   - It follows the project's folder (the workspace's, else the project's): cd when it changes.
 //   - npm's output (Packages: install, add, remove, a library's rebuild) also goes to its Tool output tab when
 //     "npm output here too" is ticked (remembered). Output and Packages keep theirs.
-// GEM Forge never reads what the terminal shows (v1).
+// GEM Cutter never reads what the terminal shows (v1).
 import { reactive } from 'vue'
 import type { PartProvider, TerminalPartHandle, WidgetSdk } from 'gexplorer/widgets'
 import type { Project } from './project'
@@ -38,18 +38,18 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
                 const p: any = await sdk.configRead?.('terminal')
                 if (typeof p?.provider === 'string') st.provider = p.provider
                 st.npmHere = p?.npmHere === true
-            } catch (err) { console.warn('[forge] the terminal\'s settings not read', err) }
+            } catch (err) { console.warn('[cutter] the terminal\'s settings not read', err) }
         })()
     }
     function savePrefs() {
-        void sdk.configWrite?.('terminal', { provider: st.provider, npmHere: st.npmHere })?.catch?.((err: unknown) => console.warn('[forge] the terminal\'s settings not saved', err))
+        void sdk.configWrite?.('terminal', { provider: st.provider, npmHere: st.npmHere })?.catch?.((err: unknown) => console.warn('[cutter] the terminal\'s settings not saved', err))
     }
 
     /** The providers now (installed widgets providing 'shell.terminal'); [] on an older GEM Shell. */
     async function providers(): Promise<PartProvider[]> {
         const parts = sdk.parts?.()
         if (!parts) return []
-        try { return await parts.list(TERMINAL_POINT) } catch (err) { console.error('[forge] terminal providers not listed', err); return [] }
+        try { return await parts.list(TERMINAL_POINT) } catch (err) { console.error('[cutter] terminal providers not listed', err); return [] }
     }
 
     /** The terminal shown over <el> (the tile's box): the same part as before if there is one. */
@@ -97,7 +97,7 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
         const folder = project.packageFolder()
         if (!handle || !folder || folder === lastFolder) return
         lastFolder = folder
-        void handle.cd(folder).then(r => { if (!r.ok) console.warn(`[forge] terminal: not moved to ${folder}: ${r.error}`) })
+        void handle.cd(folder).then(r => { if (!r.ok) console.warn(`[cutter] terminal: not moved to ${folder}: ${r.error}`) })
     }
 
     function setNpmHere(on: boolean) {
@@ -110,7 +110,7 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
         if (st.npmHere && handle) void handle.print(text)
     }
 
-    /** The Terminal part left the layout (or GEM Forge's copy ends): its part closes. */
+    /** The Terminal part left the layout (or GEM Cutter's copy ends): its part closes. */
     function release() {
         const h = handle
         handle = null

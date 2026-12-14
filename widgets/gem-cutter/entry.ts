@@ -1,6 +1,6 @@
-﻿// widgets/forge/entry.ts
+﻿// widgets/gem-cutter/entry.ts
 //
-// GEM FORGE 0.1.2 (2026-11-07): write, run and try widgets in GEM Shell (claude/plan-2026-11-06-code-playground.md;
+// GEM CUTTER 0.1.2 (2026-11-07): write, run and try widgets in GEM Shell (claude/plan-2026-11-06-code-playground.md;
 // GEM Shell's part: PhotinoVue1/FORGE-SHELL-ADDITIONS.md, forge-1 to forge-4).
 //   0.1a: a project (a folder, or a sample in memory), Explorer, the editor (CodeMirror 6), Run and live reload (on
 //   save, and when a file changes on disk: an AI editing the folder), the problems on their lines, the console, the
@@ -11,10 +11,10 @@
 //   Preview part on another page.
 //   0.1c (0.1.3): New ▾ (empty widget, clock sample: a real folder, with AGENTS.md, widgets-sdk.d.ts, tsconfig.json;
 //   templates.ts), Widget ▾ Install / Update / Uninstall, the Explorer's right-click (GEM Shell's file menu), and
-//   "Open in GEM Forge" on a folder in GEM Shell's explorer (actions).
+//   "Open in GEM Cutter" on a folder in GEM Shell's explorer (actions).
 //   0.1d (0.1.4): the playground (playground.ts): the toolbar's ⚒ popover, the sidebar's column, the IDE's
 //   Playground part; Export .zip… (zip.ts) in place of Copy for AI.
-//   0.1.5: ⤢ Full playground (the toolbar's popover, the sidebar): the whole playground in a GEM Forge window; the
+//   0.1.5: ⤢ Full playground (the toolbar's popover, the sidebar): the whole playground in a GEM Cutter window; the
 //   result windows titled ("— Result", "— Preview").
 //   0.1.6: Ctrl+A / Ctrl+Z / Ctrl+Y in a plain text field (the toolbar's line); the Explorer's New file… / New folder…
 //   0.1.7 (layout v2): several previews (preview:n, each its own placement), a finer grid (24 columns, half rows),
@@ -70,7 +70,7 @@ import icon from './icon.svg?inline'   // NEW (2026-12-11): its icon (GEM Shell'
 export default {
     api: '1.0',
     id: 'gem-cutter',
-    version: '0.8.1',   // 0.8.1 (2026-12-07): a project's skin files (skins/<file>.skin.css, "@base default;" too) are built with it and written beside their source (skins/<Name>.<type>.gemskin), as the starter's build does, when they change. 0.8.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-skins.md): a project's skins are built as the starter builds them (GEM Shell's build: the <style skin> blocks, the skin manifest, the default skin), and its default skin goes with Run (the preview and its windows wear it) and with Install. 0.7.1 (2026-12-07): where it is and its size come from GEM Shell's context (useGemContext: its place, and its box as of the last resize's end for the narrow layout), no longer the placement prop; at a larger Text size the narrow layout comes sooner. 0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): GEM Cutter's look is its default skin, as it was (Run, the page tabs, the tiles and their tabs, the rows of the Explorer, Problems, Search and Go to file, the counts, the notes, the console's links, the toolbar's ⚒), its colours on the Skins page and in Customize (the theme's, Run's orange, the problems' red and yellow); its buttons, fields and checkboxes are GEM Shell's controls (a pressed one: Arrange, Match case, a placement). 0.6.8 (2026-12-03): measures itself with GEM Shell's observeSize (with its box, at the pace the page can take while it resizes; was its own ResizeObservers). 0.6.7 (2026-11-21): the widget's id is the default export's (items' was read as 'rows', its first menu entry). 0.6.6 (2026-11-18): the editor's colours are GEM Shell's code colours (--gem-code-*: Appearance ▸ Widgets ▸ Code), readable in every theme. 0.6.5 (2026-11-16): typings: a message box's `unsaved` (GEM Shell's question before work in it is dropped). 0.6.4 (2026-11-16): the editor's tabs and the narrow page's tabs are GEM Shell's tab strip (drag, close run, ← / →, Tab rows 1–3 with ▾). 0.6.3 (2026-11-16): the SDK's typings carry the tab kit (useTabStrip, TabItem, <gem-tab-strip>). 0.6.2 (2026-11-15): the preview's debug lines removed (0.5.4's). 0.6.1 (2026-11-15): the terminal moves once when a project opens (not its folder then its workspace's); it steps aside while the page is arranged (it covered the handles). 0.6.0 (2026-11-15): the Terminal part (＋ Part ▸ Terminal): another widget's terminal (GEM Console's), shown by GEM Shell, running as GEM Cutter; it follows the project's folder; "npm output here too". Esc is GEM Forge's (vim, a prompt's own; F6 still leaves). 0.5.5 (2026-11-15): a preview asked while one was opening is no longer dropped (it often didn't appear). 0.5.4 (2026-11-15): one preview opening at a time (two at once each opened one); debug lines when it opens / closes. 0.5.3 (2026-11-15): the preview offers only the placements entry.ts declares (GEM Shell's previewContexts); explorer projects' grid preview is a pane (GEM Shell F5). 0.5.2 (2026-11-15): '?raw' known to TypeScript in every project; a new project gets env.d.ts (the declaration, for other editors). 0.5.1 (2026-11-15): a '?raw' import builds (the file's text: the project's, a library's, or the workspace's); TypeScript's problems no longer stay from a text typed meanwhile. 0.5.0 (2026-11-15): TypeScript works in GEM Shell's developer-tools worker (the language service's answers are Promises): no more pauses. 0.4.0 (2026-11-15): ESLint (Lint, Lint on save, Set up ESLint, Check all's ESLint); rebuilding a shared library's other widgets (asked; Settings). 0.3.2 (2026-11-15): a relative import into the workspace's shared/ builds and type-checks (the library's file). 0.3.1 (2026-11-15): the Explorer's tooltips are GEM Shell's. 0.3.0 (2026-11-15): workspaces: a project in <root>/widgets/<name> gets <root>'s shared libraries (@shared/<name>: built, checked, edited) and packages. 0.2.19 (2026-11-15): npm's output shows while it works, with Cancel (GEM Shell's Node tools' runner). 0.2.18 (2026-11-14): the preview's placement buttons without a label (a tooltip), wrapping. 0.2.17 (2026-11-14): GEM Shell's colours and fonts; tabs and buttons grow with the text. 0.2.16 (2026-11-14): the editor's text follows Text size (textPx); sizes follow Appearance. 0.2.15 (2026-11-14): "Open in GEM Cutter" hidden in GEM Shell's file dialog (a default rule)
+    version: '0.9.0',   // 0.9.0 (2026-12-13): GEM Forge is GEM Cutter inside too: every name and text it shows, its comments, its CSS (cutter.css, classes gcut-), its skin colours' group (@colours cutter), its menus' contexts (cutter.file / cutter.folder), its saved pages (view.cutter: a copy's pages start over once) and its playground window; its dock icon orange, like its Run button. 0.8.2 (2026-12-13): its icon in colour where GEM Shell shows app icons (the GEM Dock: GEM Shell's icon colours, data-gem-tile / -main / -accent on icon.svg); the theme's two tones everywhere else. 0.8.1 (2026-12-07): a project's skin files (skins/<file>.skin.css, "@base default;" too) are built with it and written beside their source (skins/<Name>.<type>.gemskin), as the starter's build does, when they change. 0.8.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-skins.md): a project's skins are built as the starter builds them (GEM Shell's build: the <style skin> blocks, the skin manifest, the default skin), and its default skin goes with Run (the preview and its windows wear it) and with Install. 0.7.1 (2026-12-07): where it is and its size come from GEM Shell's context (useGemContext: its place, and its box as of the last resize's end for the narrow layout), no longer the placement prop; at a larger Text size the narrow layout comes sooner. 0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): GEM Cutter's look is its default skin, as it was (Run, the page tabs, the tiles and their tabs, the rows of the Explorer, Problems, Search and Go to file, the counts, the notes, the console's links, the toolbar's ⚒), its colours on the Skins page and in Customize (the theme's, Run's orange, the problems' red and yellow); its buttons, fields and checkboxes are GEM Shell's controls (a pressed one: Arrange, Match case, a placement). 0.6.8 (2026-12-03): measures itself with GEM Shell's observeSize (with its box, at the pace the page can take while it resizes; was its own ResizeObservers). 0.6.7 (2026-11-21): the widget's id is the default export's (items' was read as 'rows', its first menu entry). 0.6.6 (2026-11-18): the editor's colours are GEM Shell's code colours (--gem-code-*: Appearance ▸ Widgets ▸ Code), readable in every theme. 0.6.5 (2026-11-16): typings: a message box's `unsaved` (GEM Shell's question before work in it is dropped). 0.6.4 (2026-11-16): the editor's tabs and the narrow page's tabs are GEM Shell's tab strip (drag, close run, ← / →, Tab rows 1–3 with ▾). 0.6.3 (2026-11-16): the SDK's typings carry the tab kit (useTabStrip, TabItem, <gem-tab-strip>). 0.6.2 (2026-11-15): the preview's debug lines removed (0.5.4's). 0.6.1 (2026-11-15): the terminal moves once when a project opens (not its folder then its workspace's); it steps aside while the page is arranged (it covered the handles). 0.6.0 (2026-11-15): the Terminal part (＋ Part ▸ Terminal): another widget's terminal (GEM Console's), shown by GEM Shell, running as GEM Cutter; it follows the project's folder; "npm output here too". Esc is GEM Forge's (vim, a prompt's own; F6 still leaves). 0.5.5 (2026-11-15): a preview asked while one was opening is no longer dropped (it often didn't appear). 0.5.4 (2026-11-15): one preview opening at a time (two at once each opened one); debug lines when it opens / closes. 0.5.3 (2026-11-15): the preview offers only the placements entry.ts declares (GEM Shell's previewContexts); explorer projects' grid preview is a pane (GEM Shell F5). 0.5.2 (2026-11-15): '?raw' known to TypeScript in every project; a new project gets env.d.ts (the declaration, for other editors). 0.5.1 (2026-11-15): a '?raw' import builds (the file's text: the project's, a library's, or the workspace's); TypeScript's problems no longer stay from a text typed meanwhile. 0.5.0 (2026-11-15): TypeScript works in GEM Shell's developer-tools worker (the language service's answers are Promises): no more pauses. 0.4.0 (2026-11-15): ESLint (Lint, Lint on save, Set up ESLint, Check all's ESLint); rebuilding a shared library's other widgets (asked; Settings). 0.3.2 (2026-11-15): a relative import into the workspace's shared/ builds and type-checks (the library's file). 0.3.1 (2026-11-15): the Explorer's tooltips are GEM Shell's. 0.3.0 (2026-11-15): workspaces: a project in <root>/widgets/<name> gets <root>'s shared libraries (@shared/<name>: built, checked, edited) and packages. 0.2.19 (2026-11-15): npm's output shows while it works, with Cancel (GEM Shell's Node tools' runner). 0.2.18 (2026-11-14): the preview's placement buttons without a label (a tooltip), wrapping. 0.2.17 (2026-11-14): GEM Shell's colours and fonts; tabs and buttons grow with the text. 0.2.16 (2026-11-14): the editor's text follows Text size (textPx); sizes follow Appearance. 0.2.15 (2026-11-14): "Open in GEM Cutter" hidden in GEM Shell's file dialog (a default rule)
                          // 0.2.14 (2026-11-13): New project / a try as a project ask GEM Shell for an empty folder (require)
     license: 'PolyForm-Noncommercial-1.0.0',
     Component: Widget,
@@ -87,12 +87,12 @@ export default {
     },
     commands: COMMANDS,
     // GEM Shell's keys the editor needs while you type in it (Save the page, Up one folder elsewhere)
-    // 0.2.6: F2 (GEM Shell's Rename in its explorer) is Rename symbol while you type in GEM Forge
+    // 0.2.6: F2 (GEM Shell's Rename in its explorer) is Rename symbol while you type in GEM Cutter
     // 0.2.10: F2 and Delete also for the Explorer's selection while not typing (GEM Shell 2026-11-08)
     // 0.6.0: Esc too, for the Terminal part (vim, a prompt's own Esc)
     keyboard: { claims: ['Ctrl+S', 'Alt+Up', 'Ctrl+P', 'F2', 'Delete', 'Esc'] },
 
-    // 0.6.0: the Terminal part shows a terminal another widget provides (GEM Shell's point: it runs as GEM Forge)
+    // 0.6.0: the Terminal part shows a terminal another widget provides (GEM Shell's point: it runs as GEM Cutter)
     consumes: [{ point: 'shell.terminal' }],
     // The Explorer's right-click: GEM Shell's file items (subject 'files') after GEM Cutter's own
     // 0.1.11: several selected in the Explorer (Rename… left out)
@@ -103,7 +103,7 @@ export default {
         { id: 'included', label: 'In Check all' },
         { id: 'no-prettier', label: 'No Prettier in this GEM Shell' },
     ],
-    // 0.4.0: GEM Forge's page in Settings
+    // 0.4.0: GEM Cutter's page in Settings
     settings: {
         fields: [
             {
@@ -123,28 +123,28 @@ export default {
         ],
     },
     menuContexts: [
-        { id: 'forge.file', label: 'File in GEM Cutter', icon: '◇', subject: 'files' },
-        { id: 'forge.folder', label: 'Folder in GEM Cutter', icon: '▾', subject: 'files' },
+        { id: 'cutter.file', label: 'File in GEM Cutter', icon: '◇', subject: 'files' },
+        { id: 'cutter.folder', label: 'Folder in GEM Cutter', icon: '▾', subject: 'files' },
     ],
     // 0.1.6: on a folder or the project's name (the Explorer's head)
     menus: {
         items: [
-            { id: 'new-file', label: 'New file…', icon: '📄', contexts: ['forge.folder'] },
-            { id: 'new-folder', label: 'New folder…', icon: '📁', contexts: ['forge.folder'] },
+            { id: 'new-file', label: 'New file…', icon: '📄', contexts: ['cutter.folder'] },
+            { id: 'new-folder', label: 'New folder…', icon: '📁', contexts: ['cutter.folder'] },
             // 0.1.9: a file (or several selected)
-            { id: 'rename', label: 'Rename…', icon: '✎', contexts: ['forge.file'], hideWhen: ['several'] },
-            { id: 'duplicate', label: 'Duplicate', icon: '⧉', contexts: ['forge.file'] },
-            { id: 'delete', label: 'Delete', icon: '🗑', contexts: ['forge.file', 'forge.folder'] },
+            { id: 'rename', label: 'Rename…', icon: '✎', contexts: ['cutter.file'], hideWhen: ['several'] },
+            { id: 'duplicate', label: 'Duplicate', icon: '⧉', contexts: ['cutter.file'] },
+            { id: 'delete', label: 'Delete', icon: '🗑', contexts: ['cutter.file', 'cutter.folder'] },
             // 0.2.12: the checks chosen (Problems ▸ Checks ▾) on these; Prettier on these; Check all without them
-            { id: 'check', label: 'Check', icon: '✓', contexts: ['forge.file', 'forge.folder'] },
+            { id: 'check', label: 'Check', icon: '✓', contexts: ['cutter.file', 'cutter.folder'] },
             // 0.4.0: the project's own ESLint on these
-            { id: 'lint', label: 'Lint with ESLint', icon: '◆', contexts: ['forge.file', 'forge.folder'] },
-            { id: 'format-prettier', label: 'Format with Prettier', icon: '✨', contexts: ['forge.file', 'forge.folder'], hideWhen: ['no-prettier'] },
-            { id: 'skip-checks', label: 'Leave out of Check all', icon: '⊘', contexts: ['forge.file', 'forge.folder'], hideWhen: ['skipped'] },
-            { id: 'unskip-checks', label: 'Include in Check all', icon: '⊕', contexts: ['forge.file', 'forge.folder'], hideWhen: ['included'] },
+            { id: 'lint', label: 'Lint with ESLint', icon: '◆', contexts: ['cutter.file', 'cutter.folder'] },
+            { id: 'format-prettier', label: 'Format with Prettier', icon: '✨', contexts: ['cutter.file', 'cutter.folder'], hideWhen: ['no-prettier'] },
+            { id: 'skip-checks', label: 'Leave out of Check all', icon: '⊘', contexts: ['cutter.file', 'cutter.folder'], hideWhen: ['skipped'] },
+            { id: 'unskip-checks', label: 'Include in Check all', icon: '⊕', contexts: ['cutter.file', 'cutter.folder'], hideWhen: ['included'] },
         ],
     },
-    // A folder in GEM Shell's explorer (or the folder shown) ▸ Open in GEM Forge (Widget.vue onWidgetAction)
+    // A folder in GEM Shell's explorer (or the folder shown) ▸ Open in GEM Cutter (Widget.vue onWidgetAction)
     actions: [{
         id: 'open-project',
         label: 'Open in GEM Cutter',

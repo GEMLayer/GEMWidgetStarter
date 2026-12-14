@@ -1,14 +1,14 @@
-﻿// widgets/forge/lang.ts
+﻿// widgets/gem-cutter/lang.ts
 //
-// GEM FORGE 0.2.1: TYPESCRIPT AS YOU TYPE. GEM Shell's TypeScript (sdk.dev().language(): in the page, loaded the
-// first time a .ts, .js or .vue file is shown) over the project's files as GEM Forge has them (unsaved edits
+// GEM CUTTER 0.2.1: TYPESCRIPT AS YOU TYPE. GEM Shell's TypeScript (sdk.dev().language(): in the page, loaded the
+// first time a .ts, .js or .vue file is shown) over the project's files as GEM Cutter has them (unsaved edits
 // included): completions (what TypeScript knows: the SDK's methods after `sdk.`, Vue's, the DOM's, your own), their
 // details beside the list, a hover's type and documentation, its problems underlined as you type (and listed in
 // Problems), Go to definition (Ctrl+click, or the editor's right-click). 0.2.2: Tab accepts a completion; Format
 // document (Shift+Alt+F) and Format on save (TypeScript's formatter: indentation and spaces). 0.2.8: npm packages'
 // own types (pkgtypes.ts: read from node_modules in the background, then everything is checked again). In a .vue file: its <script> blocks (the
 // template keeps the Vue language's own suggestions). The SDK's types: the project's widgets-sdk.d.ts (as
-// 'gexplorer/widgets'), else GEM Forge's own copy. npm packages: their imports are `any` (their types: later).
+// 'gexplorer/widgets'), else GEM Cutter's own copy. npm packages: their imports are `any` (their types: later).
 import { completeFromList, type Completion, type CompletionContext, type CompletionResult, type CompletionSource } from '@codemirror/autocomplete'
 import { hoverTooltip, EditorView, ViewPlugin, showTooltip, type Tooltip, type ViewUpdate } from '@codemirror/view'
 import { StateEffect, StateField } from '@codemirror/state'
@@ -20,12 +20,12 @@ import { readPackageTypes, type PackageTypes } from './pkgtypes'
 import { PRETTIER_PREFIX } from './pretty'
 import { ENV_DTS } from './templates'
 
-/** Files TypeScript reads (and GEM Forge asks it about). */
+/** Files TypeScript reads (and GEM Cutter asks it about). */
 export const TS_FILE = /\.(ts|mts|js|mjs|vue)$/i
-const SDK_COPY = '__forge__/widgets-sdk.d.ts'
-// 0.5.2: GEM Forge's build understands '?raw' (project.ts): TypeScript knows it too, unless the project declares it
+const SDK_COPY = '__cutter__/widgets-sdk.d.ts'
+// 0.5.2: GEM Cutter's build understands '?raw' (project.ts): TypeScript knows it too, unless the project declares it
 // (a new project's env.d.ts; two declarations would clash)
-const RAW_COPY = '__forge__/raw.d.ts'
+const RAW_COPY = '__cutter__/raw.d.ts'
 const RAW_DECLARED = /declare\s+module\s+['"]\*\?raw['"]/
 /** One empty list (GEM Shell keeps the packages' types while it gets the same array). */
 const NO_FILES: { path: string; text: string }[] = []
@@ -68,9 +68,9 @@ function sigTooltip(h: DevSignatureHelp, pos: number): Tooltip {
         pos, above: true, strictSide: false,
         create: () => {
             const dom = document.createElement('div')
-            dom.className = 'gf-ts-info gf-ts-sigs'
+            dom.className = 'gcut-ts-info gcut-ts-sigs'
             const sig = document.createElement('div')
-            sig.className = 'gf-ts-sig'
+            sig.className = 'gcut-ts-sig'
             sig.append(it.prefix)
             it.parameters.forEach((p, i) => {
                 if (i) sig.append(it.separator)
@@ -84,13 +84,13 @@ function sigTooltip(h: DevSignatureHelp, pos: number): Tooltip {
             const doc = [param?.documentation ? `${param.text.split(':')[0]}: ${param.documentation}` : '', it.documentation].filter(Boolean).join('\n\n')
             if (doc) {
                 const d = document.createElement('div')
-                d.className = 'gf-ts-doc'
+                d.className = 'gcut-ts-doc'
                 d.textContent = prose(doc)
                 dom.append(d)
             }
             if (h.items.length > 1) {
                 const n = document.createElement('div')
-                n.className = 'gf-ts-doc'
+                n.className = 'gcut-ts-doc'
                 n.textContent = `${h.active + 1} of ${h.items.length} signatures`
                 dom.append(n)
             }
@@ -288,14 +288,14 @@ function createLanguage(project: Project) {
             const d = await l.completionDetails(path, pos, it).catch(() => null)
             if (!d || (!d.detail && !d.documentation)) return null
             const el = document.createElement('div')
-            el.className = 'gf-ts-info'
+            el.className = 'gcut-ts-info'
             const head = document.createElement('div')
-            head.className = 'gf-ts-sig'
+            head.className = 'gcut-ts-sig'
             head.textContent = d.detail
             el.appendChild(head)
             if (d.documentation) {
                 const doc = document.createElement('div')
-                doc.className = 'gf-ts-doc'
+                doc.className = 'gcut-ts-doc'
                 doc.textContent = prose(d.documentation)
                 el.appendChild(doc)
             }
@@ -362,14 +362,14 @@ function createLanguage(project: Project) {
                 pos: h.from, end: h.to, above: true,
                 create: () => {
                     const dom = document.createElement('div')
-                    dom.className = 'gf-ts-info'
+                    dom.className = 'gcut-ts-info'
                     const sig = document.createElement('div')
-                    sig.className = 'gf-ts-sig'
+                    sig.className = 'gcut-ts-sig'
                     sig.textContent = h.text
                     dom.appendChild(sig)
                     if (h.documentation) {
                         const doc = document.createElement('div')
-                        doc.className = 'gf-ts-doc'
+                        doc.className = 'gcut-ts-doc'
                         doc.textContent = prose(h.documentation)
                         dom.appendChild(doc)
                     }
@@ -429,7 +429,7 @@ function createLanguage(project: Project) {
             return true
         }
         const other = defs.find(d => d.external || d.path === SDK_COPY)
-        if (other) project.say(`Declared in ${other.external ?? 'the SDK\'s typings (GEM Forge\'s copy)'}: not a file of this project.`)
+        if (other) project.say(`Declared in ${other.external ?? 'the SDK\'s typings (GEM Cutter\'s copy)'}: not a file of this project.`)
         else project.say('No definition found here.', false)
         return false
     }

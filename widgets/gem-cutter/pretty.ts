@@ -1,6 +1,6 @@
-﻿// widgets/forge/pretty.ts
+﻿// widgets/gem-cutter/pretty.ts
 //
-// GEM FORGE 0.2.12: PRETTIER (GEM Shell 2026-11-08: sdk.dev().prettier(), Prettier in the page, from GEM Shell's own
+// GEM CUTTER 0.2.12: PRETTIER (GEM Shell 2026-11-08: sdk.dev().prettier(), Prettier in the page, from GEM Shell's own
 // assets). Format with Prettier (a file, a folder, the file shown: Format document when Prettier is the formatter),
 // and the Prettier check of Check all files (a file not formatted as Prettier would: one warning, at its first
 // different line). The project's options: .prettierrc / .prettierrc.json (JSON) or package.json's "prettier"; only
@@ -60,7 +60,7 @@ function createPretty(project: Project) {
             } catch { /* package.json's own problem */ }
         }
         const other = UNREAD.find(n => project.file(n))
-        if (other) note(`${other} isn't read (GEM Forge reads .prettierrc / .prettierrc.json, JSON only): Prettier's defaults are used.`)
+        if (other) note(`${other} isn't read (GEM Cutter reads .prettierrc / .prettierrc.json, JSON only): Prettier's defaults are used.`)
         return {}
     }
     function note(text: string) {

@@ -1,40 +1,40 @@
-﻿<!-- widgets/forge/TileGrid.vue -->
+﻿<!-- widgets/gem-cutter/TileGrid.vue -->
 <!--
-    GEM FORGE 0.1b: one page of tiles (layout.ts). A tile's head holds its parts as tabs; each tab's ⋯ (or a right-click
+    GEM CUTTER 0.1b: one page of tiles (layout.ts). A tile's head holds its parts as tabs; each tab's ⋯ (or a right-click
     on it) offers Detach, Attach to…, Move to page…, Close (GEM Shell's own menu). Arranging (✎ in the bar): drag a
     tile by its head to move it, the others make room (gridDrag); drag its corner to resize it (gridResize).
     Narrow: the page's parts as tabs above one part at a time (one arrangement per page, folded when there's no room).
 -->
 <template>
-    <div ref="root" class="gf-grid-host">
+    <div ref="root" class="gcut-grid-host">
         <template v-if="narrow">
             <!-- 0.6.4: GEM Shell's tab strip; the problems' count is the tab's note -->
-            <gem-tab-strip class="gf-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
+            <gem-tab-strip class="gcut-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
                            activation="auto" label="Parts" @activate="(k: string) => narrowPart = k as PartId"
                            @menu="(k: string, e: MouseEvent) => partMenu(e, k as PartId)" />
-            <section v-if="narrowPart" class="gf-tile gf-narrow-tile" data-gem-skin="tile">
+            <section v-if="narrowPart" class="gcut-tile gcut-narrow-tile" data-gem-skin="tile">
                 <component :is="components[kindOf(narrowPart)]" :key="narrowPart" :project="project" v-bind="extra(narrowPart)" />
             </section>
-            <div v-else class="gf-empty">This page is empty: ＋ Part adds one.</div>
+            <div v-else class="gcut-empty">This page is empty: ＋ Part adds one.</div>
         </template>
-        <div v-else class="gf-grid" :style="gridStyle">
-            <section v-for="t in shown" :key="t.id" class="gf-tile" data-gem-skin="tile" :class="{ dragging: drag?.id === t.id }" :style="cellStyle(t.rect)">
-                <div class="gf-tile-head gf-tabbed" data-gem-skin="tile-head" :class="{ grab: arranging }" @pointerdown="arranging && startMove($event, t)">
+        <div v-else class="gcut-grid" :style="gridStyle">
+            <section v-for="t in shown" :key="t.id" class="gcut-tile" data-gem-skin="tile" :class="{ dragging: drag?.id === t.id }" :style="cellStyle(t.rect)">
+                <div class="gcut-tile-head gcut-tabbed" data-gem-skin="tile-head" :class="{ grab: arranging }" @pointerdown="arranging && startMove($event, t)">
                     <button v-for="k in t.parts" :key="k" type="button" data-gem-skin="tile-tab" :aria-pressed="k === t.active"
                             @pointerdown.stop="arranging && startMove($event, t)"
                             @click="emit('change', setActive(layout, t.id, k))" @contextmenu.prevent="partMenu($event, k)">
-                        {{ partTitle(k) }}<span v-if="k === 'problems' && errors" class="gf-count" data-gem-skin="count">{{ errors }}</span>
+                        {{ partTitle(k) }}<span v-if="k === 'problems' && errors" class="gcut-count" data-gem-skin="count">{{ errors }}</span>
                     </button>
-                    <span class="gf-grow" />
-                    <button type="button" class="gf-more" data-gem-skin="tile-more" title="Detach, attach, move, close" @pointerdown.stop @click="partMenu($event, t.active)">⋯</button>
+                    <span class="gcut-grow" />
+                    <button type="button" class="gcut-more" data-gem-skin="tile-more" title="Detach, attach, move, close" @pointerdown.stop @click="partMenu($event, t.active)">⋯</button>
                 </div>
-                <div class="gf-tile-body">
+                <div class="gcut-tile-body">
                     <component :is="components[kindOf(t.active)]" :key="t.active" :project="project" v-bind="extra(t.active)" />
-                    <div v-if="arranging" class="gf-arrange-cover" />
+                    <div v-if="arranging" class="gcut-arrange-cover" />
                 </div>
-                <span v-if="arranging" class="gf-resize" title="Resize" @pointerdown.stop="startResize($event, t)" />
+                <span v-if="arranging" class="gcut-resize" title="Resize" @pointerdown.stop="startResize($event, t)" />
             </section>
-            <div v-if="!shown.length" class="gf-empty gf-page-empty">This page is empty: ＋ Part adds one.</div>
+            <div v-if="!shown.length" class="gcut-empty gcut-page-empty">This page is empty: ＋ Part adds one.</div>
         </div>
     </div>
 </template>
@@ -124,7 +124,7 @@ const drag = ref<Drag | null>(null)
 let base: Tile[] = []
 
 function cellAt(e: PointerEvent): { col: number; row: number } {
-    const box = root.value!.querySelector('.gf-grid')!.getBoundingClientRect()
+    const box = root.value!.querySelector('.gcut-grid')!.getBoundingClientRect()
     const cw = (box.width + GAP) / COLS
     return { col: Math.max(0, Math.min(COLS - 1, Math.floor((e.clientX - box.left) / cw))), row: Math.max(0, Math.floor((e.clientY - box.top) / (rowH.value + GAP))) }
 }
@@ -153,7 +153,7 @@ function onMove(e: PointerEvent) {
         const c = cellAt(e)
         preview.value = dragTile(base, d.id, { col: Math.max(0, c.col - d.grab.col), row: Math.max(0, c.row - d.grab.row) })
     } else {
-        const box = root.value!.querySelector('.gf-grid')!.getBoundingClientRect()
+        const box = root.value!.querySelector('.gcut-grid')!.getBoundingClientRect()
         const dCols = Math.round((e.clientX - d.x) / ((box.width + GAP) / COLS))
         const dRows = Math.round((e.clientY - d.y) / (rowH.value + GAP))
         if (!dCols && !dRows) { preview.value = null; return }

@@ -1,6 +1,6 @@
-﻿// widgets/forge/project.ts
+﻿// widgets/gem-cutter/project.ts
 //
-// GEM FORGE 0.1: THE PROJECT. A widget project: its files (text, or bytes for pictures and fonts), the ones open in the
+// GEM CUTTER 0.1: THE PROJECT. A widget project: its files (text, or bytes for pictures and fonts), the ones open in the
 // editor, what the last build said, what the project wrote to the console. A project opened from a folder is that
 // folder: saved there (sdk.fsWriteText), watched (sdk.dev().watch: an AI or another editor writing a file rebuilds
 // it), read with sdk.openListing / fsReadText / fsReadBytes. CHANGED (0.1c): New project (templates.ts) writes a
@@ -17,14 +17,14 @@
 //
 // A FILE CHANGED ON DISK while it has edits here: listed in `conflicts`; keepMine() or takeDisk() decides.
 //
-// KEPT WHILE GEM FORGE IS AWAY (0.1b, the lifecycle): the project object itself lives as long as this copy of GEM
-// Forge (Widget.vue: a resource cell), so a tab switch finds it as it was: its watch, its runs, each file's editor
+// KEPT WHILE GEM CUTTER IS AWAY (0.1b, the lifecycle): the project object itself lives as long as this copy of GEM
+// Cutter (Widget.vue: a resource cell), so a tab switch finds it as it was: its watch, its runs, each file's editor
 // state (editorStates: undo, selection). When GEM Shell puts the copy away for good (hibernation, a restart),
 // snapshot() is what's saved (plain data: the folder or the sample's files, unsaved edits, open tabs, cursors, live
 // reload) and restore() brings it back: the folder read again, the edits put back on top.
 //
 // WORKSPACES (0.3.0, 2026-11-15; claude/forge-dev-tools-design.md 4b): a project at <root>/widgets/<name> whose <root>
-// has a package.json and a shared/ folder (the starter's layout) is in a WORKSPACE: GEM Forge reads <root> too (GEM
+// has a package.json and a shared/ folder (the starter's layout) is in a WORKSPACE: GEM Cutter reads <root> too (GEM
 // Shell asks once for it). Its suite libraries (shared/<name>/, library.json) are files of the project under
 // @shared/<name>/... (the name widgets import), built with it (GEM Shell maps @shared/* to them), checked by TypeScript,
 // edited and saved in place; the watch is on <root>; npm and the build's packages are <root>'s (its package.json and
@@ -134,7 +134,7 @@ const LIB_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 /** 0.3.0: the library a path is in ('@shared/library-ui/x.ts' → 'library-ui'), or null (a project file). */
 export const libOf = (rel: string): string | null => (rel.startsWith(SHARED) ? rel.slice(SHARED.length).split('/')[0] || null : null)
 /** 0.4.0: Set up ESLint's eslint.config.mjs (flat config: ESLint's, TypeScript's and Vue's recommended rules). */
-const ESLINT_CONFIG = `// eslint.config.mjs: written by GEM Forge (Set up ESLint). The rules are yours to change:
+const ESLINT_CONFIG = `// eslint.config.mjs: written by GEM Cutter (Set up ESLint). The rules are yours to change:
 // https://eslint.org/docs/latest/use/configure/
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
@@ -291,7 +291,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         installing: false,
         /** 0.1d: how many of its windows the last run reopened (the toolbar's playground opens one when none). */
         reopened: 0,
-        /** 0.1.6: folders made in GEM Forge that have no file yet (the Explorer shows them). */
+        /** 0.1.6: folders made in GEM Cutter that have no file yet (the Explorer shows them). */
         dirs: [] as string[],
         /** 0.1.8: pinned tabs (shown first, kept when others close), rows of tabs (1–3), a file to show in the Explorer. */
         pinned: [] as string[],
@@ -345,7 +345,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     /** The last install build (without { project }), for these files. */
     let installBuild: { print: string; type: string; code: string; skin: string | null } | null = null
     let pkgRev = 0   // 0.2.0: npm changed node_modules (the install build is made again)
-    // CHANGED (0.1d): this project's console only (GEM Forge's playground is a project of its own)
+    // CHANGED (0.1d): this project's console only (GEM Cutter's playground is a project of its own)
     const offConsole = dev?.onConsole(m => { if (m.project === s.id) log(m.level, tidyStack(m.text, place), m.at) })
     // 0.2.5: the runs' source maps (the last few builds; the one being started, for a stack thrown as it mounts)
     const mappers = new Map<number, ReturnType<typeof createMapper>>()
@@ -421,7 +421,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     }
 
     async function listOne(dir: string): Promise<ListingEntry[]> {
-        if (!sdk.openListing) throw new Error('GEM Forge needs the Read permission to open a folder.')
+        if (!sdk.openListing) throw new Error('GEM Cutter needs the Read permission to open a folder.')
         const src = sdk.openListing(dir)
         try {
             let snap = src.snapshot()
@@ -447,11 +447,11 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         // 0.3.0: a library's file is in the workspace's shared/<name>/
         const full = libOf(rel) && s.workspace ? diskPath(rel) : joinPath(folder, rel)
         if (BINARY_FILE.test(rel)) {
-            if (!sdk.fsReadBytes) throw new Error('GEM Forge needs the Read permission.')
+            if (!sdk.fsReadBytes) throw new Error('GEM Cutter needs the Read permission.')
             const blob = await sdk.fsReadBytes(full, { maxBytes: MAX_BINARY })
             return { path: rel, text: '', saved: '', base64: toBase64(new Uint8Array(await blob.arrayBuffer())) }
         }
-        if (!sdk.fsReadText) throw new Error('GEM Forge needs the Read permission.')
+        if (!sdk.fsReadText) throw new Error('GEM Cutter needs the Read permission.')
         const raw = (await sdk.fsReadText(full, { maxBytes: MAX_TEXT })).text
         const bom = raw.charCodeAt(0) === 0xfeff
         const text = (bom ? raw.slice(1) : raw).replace(/\r\n/g, '\n')
@@ -758,7 +758,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         const f = file(path)
         if (!f || f.base64 !== undefined) return false
         if (!s.folder) { say('A sample lives in memory: Save to a folder… first.', false); return false }
-        if (!sdk.fsWriteText) { say('GEM Forge needs the Write permission to save.', false); return false }
+        if (!sdk.fsWriteText) { say('GEM Cutter needs the Write permission to save.', false); return false }
         if (s.formatOnSave && formatter) {
             try { await formatter(path) } catch (err) { log('warn', `${path}: not formatted (${String((err as Error)?.message ?? err)})`) }
         }
@@ -877,7 +877,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     function asText(what: 'files' | 'problems'): string {
         if (what === 'problems') {
             const p = [...s.errors.map(e => `error ${e.file}:${e.line}:${e.column} ${e.text}`), ...s.warnings.map(w => `warning ${w.file}:${w.line}:${w.column} ${w.text}`)]
-            return [`GEM Forge project ${s.name} (${s.id}): problems`, ...p, '', 'Console:', ...s.logs.map(l => `[${l.level}] ${l.text}`)].join('\n')
+            return [`GEM Cutter project ${s.name} (${s.id}): problems`, ...p, '', 'Console:', ...s.logs.map(l => `[${l.level}] ${l.text}`)].join('\n')
         }
         const parts = s.files.filter(f => f.base64 === undefined && f.path !== 'widgets-sdk.d.ts').map(f => `===== ${f.path} =====\n${f.text}`)
         if (file('widgets-sdk.d.ts')) parts.push('(widgets-sdk.d.ts, the SDK\'s typings, is in the project folder: left out here.)')
@@ -954,7 +954,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     // ── '?raw' imports (0.5.1) ───────────────────────────────────────────────────────────────────────────────────
     // Vite's (the starter's build): the file's text as a string (templates.ts: the SDK's typings). esbuild has no such
-    // suffix: the build gets a module GEM Forge makes, .gem-raw/<n>.ts (export default "<the text>"), and the import
+    // suffix: the build gets a module GEM Cutter makes, .gem-raw/<n>.ts (export default "<the text>"), and the import
     // points at it. The file: the project's or a shared library's (as the editor has it), or another of the workspace's
     // (read from the disk). Not read: the import is left as written (the build can't resolve it) and Output says why.
     const RAW_DIR = '.gem-raw/'
@@ -1002,7 +1002,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                 const f = file(target.rel)!
                 if (f.base64 === undefined) content = f.text
                 else why = 'not a text file'
-            } else if (!sdk.fsReadText) why = 'GEM Forge can\'t read files here'
+            } else if (!sdk.fsReadText) why = 'GEM Cutter can\'t read files here'
             else {
                 try { content = (await sdk.fsReadText(joinPath(s.workspace, target.ws), { maxBytes: MAX_TEXT })).text.replace(/^\ufeff/, '') }
                 catch (err) { why = String((err as Error)?.message ?? err) }
@@ -1047,7 +1047,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** <files> written in <folder> (an empty one: the user picked or made it), then opened. false: not made (said why). */
     async function createAt(folder: string, files: { path: string; text: string }[]): Promise<boolean> {
-        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Forge.', false); return false }
+        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Cutter.', false); return false }
         try {
             if ((await listAll(folder)).length) {
                 say(`${baseName(folder)} isn't empty: pick an empty folder for a new project (or Open a folder… to open it).`, false)
@@ -1069,9 +1069,9 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     }
 
     /**
-     * 0.1d, Export .zip…: the project's files (as they are in GEM Forge, unsaved edits included; their line ends and
+     * 0.1d, Export .zip…: the project's files (as they are in GEM Cutter, unsaved edits included; their line ends and
      * byte order marks as on disk) in a .zip archive the user saves: a folder named after the project. For an AI:
-     * everything in one file. TODO (GEM Shell archives): GEM Forge makes the archive itself today (zip.ts, the
+     * everything in one file. TODO (GEM Shell archives): GEM Cutter makes the archive itself today (zip.ts, the
      * browser's deflate); move to GEM Shell's archive API once it exists.
      */
     async function exportZip(): Promise<void> {
@@ -1163,7 +1163,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         }
         if (s.folder) {
             const r = await sdk.fsRename?.(diskPath(rel), diskPath(to))
-            if (!r?.ok) { say(`Not renamed: ${r?.error ?? 'GEM Shell can\'t rename for GEM Forge here.'}`, false); return null }
+            if (!r?.ok) { say(`Not renamed: ${r?.error ?? 'GEM Shell can\'t rename for GEM Cutter here.'}`, false); return null }
         }
         f.path = to
         const swap = (p: string) => (p === rel ? to : p)
@@ -1205,7 +1205,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (!rels.length) return
         const under = (p: string) => rels.some(r => p === r || p.startsWith(`${r}/`))
         if (s.folder) {
-            if (!sdk.fsDelete) { say('This GEM Shell can\'t delete for GEM Forge.', false); return }
+            if (!sdk.fsDelete) { say('This GEM Shell can\'t delete for GEM Cutter.', false); return }
             // 0.3.0: the shared libraries' folder itself is the workspace's, never deleted from here
             rels = rels.filter(r => r !== SHARED.slice(0, -1))
             if (!rels.length) return
@@ -1399,7 +1399,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (!s.folder) { say('Packages need a project folder (New ▾ or Open a folder…).', false); return false }
         if (s.workspace) return !!s.workspacePackage   // 0.3.0: the workspace's own
         if (file('package.json')) return isDirty('package.json') ? await save('package.json') : true
-        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Forge.', false); return false }
+        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Cutter.', false); return false }
         const text = JSON.stringify({ name: s.id || 'widget', version: '0.0.0', private: true, dependencies: {} }, null, 2) + '\n'
         try {
             await sdk.fsWriteText(joinPath(s.folder, 'package.json'), sepOf(s.folder) === '\\' ? text.replace(/\n/g, '\r\n') : text, { overwrite: false })
@@ -1414,7 +1414,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     // 0.6.0: npm's output also to the Terminal part's Tool output tab (its option: terminal.ts)
     let toolEcho: ((text: string) => void) | null = null
     function setToolEcho(fn: ((text: string) => void) | null) { toolEcho = fn }
-    const echo = (text: string) => { try { toolEcho?.(text) } catch (err) { console.error('[forge] terminal echo failed', err) } }
+    const echo = (text: string) => { try { toolEcho?.(text) } catch (err) { console.error('[cutter] terminal echo failed', err) } }
 
     // 0.2.19: the running npm's stop (GEM Shell's Node tools' runner: its output comes while it works)
     let pkgStop: AbortController | null = null
@@ -1540,7 +1540,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function lintSaved(path: string) {
         const found = await lint([path], false)
         if (!found) {
-            if (s.eslint.state === 'needs-grant' && !toldGrant) { toldGrant = true; say('Lint on save: allow GEM Forge to run this project\'s tools once (Problems ▸ Lint).', false) }
+            if (s.eslint.state === 'needs-grant' && !toldGrant) { toldGrant = true; say('Lint on save: allow GEM Cutter to run this project\'s tools once (Problems ▸ Lint).', false) }
             return
         }
         const items = found.get(path) ?? []
@@ -1578,7 +1578,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     // ── A shared library changed: its other widgets (0.4.0) ─────────────────────────────────────────────────────
     let rebuildAsking = false
-    /** The answer remembered at the question (GEM Forge's own config), when the setting is "Ask". */
+    /** The answer remembered at the question (GEM Cutter's own config), when the setting is "Ask". */
     async function rememberedRebuild(): Promise<'always' | 'never' | null> {
         try { const v = await sdk.configRead?.<{ choice?: string }>('rebuild-choice'); return v?.choice === 'always' || v?.choice === 'never' ? v.choice : null } catch { return null }
     }
@@ -1599,7 +1599,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                 const r = await sdk.ui?.().messageBox({   // (resolves with the answer)
                     title: 'Rebuild the widgets that use it?',
                     message: `${name} changed. ${users.join(', ')} ${users.length === 1 ? 'uses' : 'use'} it too: rebuild ${users.length === 1 ? 'it' : 'them'} now?`,
-                    detail: `GEM Forge runs the workspace's build script (npm run build -- --lib ${name}): the project's own code. The project open here rebuilds by itself.`,
+                    detail: `GEM Cutter runs the workspace's build script (npm run build -- --lib ${name}): the project's own code. The project open here rebuilds by itself.`,
                     content: [{ type: 'checkbox', id: 'remember', label: 'Remember my choice', region: 'footer' }],
                     buttons: [{ label: 'Not now', id: 'no', cancel: true }, { label: 'Rebuild', id: 'yes', default: true }],
                 })
@@ -1638,7 +1638,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     // The settings page's "Forget it" (entry.ts settings: forgetRebuildChoice)
     const offForget = sdk.settings?.().onAction('forgetRebuildChoice', async () => {
         await sdk.configWrite?.('rebuild-choice', {})
-        return { message: 'Forgotten: GEM Forge asks again.' }
+        return { message: 'Forgotten: GEM Cutter asks again.' }
     })
 
     function setEditor(e: typeof editor) { editor = e }

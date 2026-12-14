@@ -1,10 +1,10 @@
-﻿<!-- widgets/forge/Explorer.vue -->
+﻿<!-- widgets/gem-cutter/Explorer.vue -->
 <!--
-    GEM FORGE 0.1: the project's files as a tree (folders first, folded and unfolded with a click). ● marks a file with
+    GEM CUTTER 0.1: the project's files as a tree (folders first, folded and unfolded with a click). ● marks a file with
     unsaved edits, ⚠ one that changed on disk while edited here. A click opens it in the editor.
-    0.1c, right-click (a folder project): GEM Shell's file menu (entry.ts menuContexts 'forge.file' / 'forge.folder',
+    0.1c, right-click (a folder project): GEM Shell's file menu (entry.ts menuContexts 'cutter.file' / 'cutter.folder',
     subject 'files'): Open, Open with ▸, Show in folder (GEM Shell's explorer), Copy path…, other widgets' actions;
-    0.1.6: on a folder or the project's name, GEM Forge's own New file… and New folder… (onMenuItem, Widget.vue);
+    0.1.6: on a folder or the project's name, GEM Cutter's own New file… and New folder… (onMenuItem, Widget.vue);
     "Open in the editor" went (a click does it).
     0.1.9: several selected (Ctrl+click, Shift+click): their menu holds Delete (and GEM Shell's items for them all);
     a file's: Rename… (its references updated, if you want), Duplicate, Delete. Delete (the key) deletes the selection
@@ -19,15 +19,15 @@
     project's files; a file can't move between the project and a library.
 -->
 <template>
-    <div ref="rootEl" class="gf-explorer" :class="{ dragging: !!dragging }">
-        <div class="gf-ex-head" :class="{ live: !!project.state.folder, drop: dropAt === '' }" title="New file, new folder… (a click or a right-click)"
+    <div ref="rootEl" class="gcut-explorer" :class="{ dragging: !!dragging }">
+        <div class="gcut-ex-head" :class="{ live: !!project.state.folder, drop: dropAt === '' }" title="New file, new folder… (a click or a right-click)"
              @click="headMenu($event)" @contextmenu.prevent="headMenu($event)">
-            <span class="gf-proj">{{ project.state.name || 'No project' }}</span>
-            <span v-if="project.state.watching" class="gf-dot" title="GEM Forge watches this folder: what an AI or another editor writes there reloads it." />
+            <span class="gcut-proj">{{ project.state.name || 'No project' }}</span>
+            <span v-if="project.state.watching" class="gcut-dot" title="GEM Cutter watches this folder: what an AI or another editor writes there reloads it." />
         </div>
-        <div v-if="!rows.length" class="gf-empty">New ▾ makes a project; Open a folder… opens one.</div>
+        <div v-if="!rows.length" class="gcut-empty">New ▾ makes a project; Open a folder… opens one.</div>
         <button v-for="r in rows" :key="r.key" type="button"
-                class="gf-row" data-gem-skin="row" :class="{ dir: r.dir, flash: r.path === flashed }" :data-row="r.path"
+                class="gcut-row" data-gem-skin="row" :class="{ dir: r.dir, flash: r.path === flashed }" :data-row="r.path"
                 :data-gem-state="[r.path === project.state.active && 'open', r.dir && dropAt === r.path && 'drop'].filter(Boolean).join(' ') || undefined"
                 :style="{ paddingLeft: `${8 + r.depth * 14}px` }"
                 v-gem-tooltip="tipOf(r)"
@@ -36,15 +36,15 @@
                 @pointerdown="onRowDown($event, r)"
                 @click="onRowClick($event, r)"
                 @contextmenu.prevent="onRowMenu($event, r)">
-            <span class="gf-ico">{{ r.dir ? (folded.has(r.path) ? '▸' : '▾') : icon(r.name) }}</span>
-            <span class="gf-name" :class="{ 'gf-skipped': isSkipped(project, r.path), 'gf-lib': isLibRow(r) }">{{ r.path === SHARED_DIR ? 'Shared libraries' : r.name }}</span>
-            <span v-if="libraryOf(r)" class="gf-dim gf-lib-ver">{{ libraryOf(r)!.version }}</span>
+            <span class="gcut-ico">{{ r.dir ? (folded.has(r.path) ? '▸' : '▾') : icon(r.name) }}</span>
+            <span class="gcut-name" :class="{ 'gcut-skipped': isSkipped(project, r.path), 'gcut-lib': isLibRow(r) }">{{ r.path === SHARED_DIR ? 'Shared libraries' : r.name }}</span>
+            <span v-if="libraryOf(r)" class="gcut-dim gcut-lib-ver">{{ libraryOf(r)!.version }}</span>
             <!-- 0.2.13: left out of Check all (this one; what's in a folder left out is dimmed) -->
-            <span v-if="project.state.checkSkip.includes(r.path)" class="gf-skip" title="Left out of Check all (right-click ▸ Include in Check all)">⊘</span>
-            <span v-if="!r.dir && project.state.conflicts.includes(r.path)" class="gf-warn" title="Changed on disk while you edited it">⚠</span>
-            <span v-else-if="!r.dir && project.isDirty(r.path)" class="gf-dirty" title="Not saved">●</span>
+            <span v-if="project.state.checkSkip.includes(r.path)" class="gcut-skip" title="Left out of Check all (right-click ▸ Include in Check all)">⊘</span>
+            <span v-if="!r.dir && project.state.conflicts.includes(r.path)" class="gcut-warn" title="Changed on disk while you edited it">⚠</span>
+            <span v-else-if="!r.dir && project.isDirty(r.path)" class="gcut-dirty" title="Not saved">●</span>
         </button>
-        <div v-if="project.state.folder" class="gf-ex-foot" :title="project.state.folder">{{ project.state.folder }}</div>
+        <div v-if="project.state.folder" class="gcut-ex-foot" :title="project.state.folder">{{ project.state.folder }}</div>
     </div>
 </template>
 
@@ -61,7 +61,7 @@ const sdk = inject<WidgetSdk>('widgetSdk')!
 // GEM Shell's menu for a file or a folder of the project (a folder project only: the paths are real)
 function folderMenu(e: MouseEvent, rel: string) {
     const full = props.project.pathOf(rel)
-    if (full) void sdk.ui?.().contextMenu(e, { context: 'forge.folder', ref: rel, selection: [full] })
+    if (full) void sdk.ui?.().contextMenu(e, { context: 'cutter.folder', ref: rel, selection: [full] })
 }
 
 // ── Selection (0.1.9): a click selects (a file opens), Ctrl+click adds or removes, Shift+click a range ──────────────
@@ -103,7 +103,7 @@ function onRowMenu(e: MouseEvent, r: RowLike) {
         ...(skipped === 0 ? ['included'] : []),
         ...(prettyFor(pr).available() ? [] : ['no-prettier']),
     ]
-    void sdk.ui?.().contextMenu(e, { context: allDirs && s.selected.length === 1 ? 'forge.folder' : 'forge.file', ref: r.path, selection: paths, states })
+    void sdk.ui?.().contextMenu(e, { context: allDirs && s.selected.length === 1 ? 'cutter.folder' : 'cutter.file', ref: r.path, selection: paths, states })
 }
 
 // ── Drag to move (0.1.11): files dragged onto a folder (or the project's name) move there; their imports follow ──
@@ -125,7 +125,7 @@ function onRowDown(e: PointerEvent, r: RowLike) {
         const row = inside?.closest<HTMLElement>('[data-row]')
         const path = row?.dataset.row ?? null
         const isDir = path !== null && !props.project.file(path)
-        dropAt.value = isDir ? path : inside?.closest('.gf-ex-head') ? '' : null
+        dropAt.value = isDir ? path : inside?.closest('.gcut-ex-head') ? '' : null
     }
     const up = () => {
         window.removeEventListener('pointermove', move)
@@ -142,7 +142,7 @@ function onRowDown(e: PointerEvent, r: RowLike) {
     window.addEventListener('pointerup', up, { once: true })
 }
 
-// The project's name (a left click): the same as its right-click, as a menu of GEM Forge's own
+// The project's name (a left click): the same as its right-click, as a menu of GEM Cutter's own
 async function headMenu(e: MouseEvent) {
     const pr = props.project
     if (!pr.state.folder) return

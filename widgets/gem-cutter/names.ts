@@ -1,6 +1,6 @@
-﻿// widgets/forge/names.ts
+﻿// widgets/gem-cutter/names.ts
 //
-// GEM FORGE 0.1.9: a free name in a folder, by the user's own naming pattern (sdk.ui().namingPattern(): Settings ▸ New
+// GEM CUTTER 0.1.9: a free name in a folder, by the user's own naming pattern (sdk.ui().namingPattern(): Settings ▸ New
 // items, "a (2).txt" by default), as GEM Shell names a copy. And the references to a renamed file in the project's
 // other files (smart rename): the relative imports and URLs that point to it.
 import type { NamingToken } from 'gexplorer/widgets'

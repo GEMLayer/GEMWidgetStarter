@@ -1,6 +1,6 @@
-﻿// widgets/forge/smap.ts
+﻿// widgets/gem-cutter/smap.ts
 //
-// GEM FORGE 0.2.5: THE CONSOLE'S STACKS, IN THE PROJECT'S LINES. A dev run's build carries esbuild's source map
+// GEM CUTTER 0.2.5: THE CONSOLE'S STACKS, IN THE PROJECT'S LINES. A dev run's build carries esbuild's source map
 // (sdk.dev().build's sourceMap, GEM Shell 2026-11-08): a frame "index.js?b=3:2:947" becomes "Widget.vue:14:9".
 //   - The map: version 3, its "mappings" decoded once (the first stack of a build), per generated line.
 //   - Its sources are relative to index.js: '../src/<path>' are the project's files; node_modules' are shown as

@@ -1,0 +1,274 @@
+/* widgets/gem-cutter/cutter.css: GEM Cutter 0.1 (the prototype's look: tiles on the hub, a warm accent for Run).
+   0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): its paint is its default skin (Widget.vue's
+   <style skin>: Run, the page tabs, the tiles and their tabs, the rows, the counts, the notes, the toolbar's ⚒); its
+   buttons, fields and checkboxes are GEM Shell's controls. Here the layout, and what the skin can't say (the editor,
+   the preview's frame and grips, the console's colours). */
+.gf {
+    /* 0.7.0: from the skin's colours (Widget.vue's <style skin>, @colours cutter): the theme's unless a skin says */
+    --gcut-fg: var(--my-text);
+    --gcut-dim: color-mix(in oklab, var(--gcut-fg) 58%, transparent);
+    --gcut-line: var(--my-line);
+    --gcut-tile: var(--my-tile);
+    --gcut-chrome: var(--my-chrome);
+    --gcut-accent: var(--my-accent);
+    --gcut-run: var(--my-run);
+    --gcut-bad: var(--my-bad);
+    --gcut-warn: var(--my-warn);
+    --gcut-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace);
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    box-sizing: border-box;
+    color: var(--gcut-fg);
+    font: 13px/1.35 var(--gem-font, system-ui, "Segoe UI", sans-serif);
+}
+.gf button { font: inherit; color: inherit; }
+.gcut-bar { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; }
+.gcut-logo { color: var(--gcut-run); font-size: 16px; }
+.gcut-grow { flex: 1; }
+.gcut-btn, .gcut-seg, .gcut-ib { padding: 4px 10px; cursor: pointer; }   /* 0.7.0: GEM Shell's buttons (pressed: aria-pressed) */
+.gcut-btn:disabled, .gcut-ib:disabled, .gcut-run:disabled { cursor: default; }
+.gcut-run { padding: 5px 14px; cursor: pointer; }   /* 0.7.0: the skin's run */
+.gcut-check { display: inline-flex; align-items: center; gap: 4px; color: var(--gcut-dim); margin-left: 4px; }
+.gcut-status { flex: none; color: var(--gcut-dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcut-status.bad { color: var(--gcut-warn); }
+.gcut-dim { color: var(--gcut-dim); }
+.gcut-empty { color: var(--gcut-dim); padding: 12px; }
+.gcut-count { margin-left: 5px; padding: 0 6px; font-size: 11px; }   /* 0.7.0: the skin's count */
+
+/* Pages (layout.ts): the bar, then the page's tiles on a 12-column grid (TileGrid.vue) */
+.gcut-pages { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap; }
+.gcut-page { background: none; padding: 3px 10px; cursor: pointer; }   /* 0.7.0: the skin's page-tab (the page shown: aria-current) */
+.gcut-page-add { padding: 3px 8px; }
+.gcut-page-name { width: calc(var(--gem-px, 1px) * 110); padding: 3px 8px; font: inherit; }   /* 0.7.0: GEM Shell's field */
+.gcut-main { flex: 1; min-height: 0; }
+.gcut-grid-host { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+.gcut-grid { display: grid; position: relative; min-height: 100%; }
+.gcut-tile { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }   /* 0.7.0: the skin's tile */
+.gcut-tile.dragging { outline: 2px solid var(--gcut-accent); z-index: 2; }
+.gcut-tile-head { flex: none; padding: 6px 10px; font-weight: 600; }   /* 0.7.0: the skin's tile-head */
+.gcut-tile-head.gcut-tabbed { display: flex; align-items: center; gap: 2px; padding: 0 4px 0 6px; }
+.gcut-tile-head.grab { cursor: grab; background: color-mix(in oklab, var(--gcut-accent) 10%, transparent); }
+.gcut-tabbed button { border: 0; background: none; padding: 6px 8px; cursor: pointer; white-space: nowrap; }   /* 0.7.0: the skin's tile-tab (shown: aria-pressed) */
+.gcut-tabbed .gcut-more { padding: 2px 8px; letter-spacing: 1px; }   /* 0.7.0: the skin's tile-more */
+.gcut-tile-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gcut-arrange-cover { position: absolute; inset: 0; background: color-mix(in oklab, var(--gcut-tile) 55%, transparent); }
+.gcut-resize { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; z-index: 3;
+    background: linear-gradient(135deg, transparent 50%, var(--gcut-accent) 50%); border-bottom-right-radius: 8px; }
+.gcut-page-empty { position: absolute; inset: 0; display: grid; place-items: center; }
+
+/* Narrow: one part at a time, chosen above */
+.gcut-narrow-tabs {   /* 0.6.4: GEM Shell's tab strip (header look) */
+    flex: none; border-bottom: 1px solid var(--gcut-line); padding-top: 2px;
+    --tab-header-h: calc(var(--gem-px, 1px) * 27);
+    --tab-header-fg: var(--gcut-dim); --tab-header-hover-fg: var(--gcut-fg);
+    --tab-header-hover-bg: color-mix(in oklab, var(--gcut-fg) 8%, transparent);
+    --tab-header-active-fg: var(--gcut-fg); --tab-header-active-bg: var(--gcut-tile); --tab-header-active-border: var(--gcut-line);
+}
+.gcut-narrow-tile { flex: 1; margin-top: 6px; }
+
+/* Explorer */
+.gcut-explorer { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; padding: 4px 0; }
+.gcut-ex-head { display: flex; align-items: center; gap: 6px; padding: 4px 10px 6px; font-weight: 600; cursor: default; user-select: none; }
+/* 0.1.9: the project's name opens its menu (a click or a right-click) */
+.gcut-ex-head.live { cursor: pointer; border-radius: 4px; }
+.gcut-ex-head.live:hover { background: color-mix(in oklab, var(--gcut-fg) 7%, transparent); }
+/* 0.7.0: a row's look is the skin's row (hovered, selected: aria-selected, open: the file in the editor, drop) */
+.gcut-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--my-ok); }
+.gcut-row { display: flex; align-items: center; gap: 6px; border: 0; background: none; text-align: left; padding: 3px 8px; cursor: pointer; }
+.gcut-ico { width: 14px; text-align: center; color: var(--gcut-dim); font-size: 11px; }
+.gcut-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gcut-dirty { color: var(--gcut-run); font-size: 10px; }
+.gcut-warn { color: var(--gcut-warn); }
+.gcut-ex-foot { margin-top: auto; padding: 8px 10px 4px; color: var(--gcut-dim); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Code */
+.gcut-code { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.gcut-tabbar { display: flex; flex: none; align-items: flex-start; border-bottom: 1px solid var(--gcut-line); }
+/* 0.6.4: the tabs are GEM Shell's tab strip (header look, rows: Tab rows 1–3, the rest under ▾), in GEM Cutter's colours */
+.gcut-tabs {
+    flex: 1; min-width: 0; font-family: var(--gcut-mono); padding-top: 2px;
+    --tab-header-h: calc(var(--gem-px, 1px) * 27);
+    --tab-header-fg: var(--gcut-dim); --tab-header-hover-fg: var(--gcut-fg);
+    --tab-header-hover-bg: color-mix(in oklab, var(--gcut-fg) 8%, transparent);
+    --tab-header-active-fg: var(--gcut-fg); --tab-header-active-bg: var(--gcut-tile); --tab-header-active-border: var(--gcut-line);
+}
+.gcut-row.flash { background: color-mix(in oklab, var(--gcut-accent) 28%, transparent); transition: background .3s; }
+.gcut-conflict { display: flex; align-items: center; gap: 8px; flex: none; padding: 5px 10px; font-size: 12px; }   /* 0.7.0: the skin's notice */
+.gcut-conflict span { flex: 1; }
+.gcut-conflict button { padding: 2px 8px; cursor: pointer; }   /* GEM Shell's buttons */
+.gcut-cm { flex: 1; min-height: 0; overflow: hidden; }
+.gcut-cm .cm-editor { height: 100%; }
+.gcut-cm .cm-editor.cm-focused { outline: none; }
+
+/* Preview */
+.gcut-preview { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.gcut-pv-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex: none; }   /* 0.2.18: wraps in a narrow part */
+.gcut-pv-places { display: inline-flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.gcut-seg { padding: 2px 8px; font-size: 12px; }
+/* 0.5.3: a placement the build doesn't declare (its tooltip says why) */
+.gcut-seg.off { opacity: .4; cursor: not-allowed; }
+.gcut-ib { padding: 2px 8px; }
+.gcut-pv-banner { flex: none; padding: 4px 8px; font-size: 12px; color: var(--gcut-warn); }   /* 0.7.0: the skin's notice */
+.gcut-pv-area { flex: 1; min-height: 60px; position: relative; }
+/* 0.1.9: what the preview covers (the dashed frame); in grid, sized by its grip */
+.gcut-pv-frame { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 1px dashed color-mix(in oklab, var(--gcut-accent) 45%, transparent); border-radius: 6px; display: grid; place-items: center; }
+.gcut-pv-grip { position: absolute; width: 14px; height: 14px; border-radius: 4px; background: var(--gcut-accent); cursor: nwse-resize; touch-action: none; }
+.gcut-pv-size { position: absolute; right: 2px; bottom: -15px; font: 11px var(--gcut-mono); color: var(--gcut-accent); pointer-events: none; }
+/* 0.1.10: the simulated hub's cells */
+.gcut-pv-move { display: grid; place-items: center; font-size: 10px; line-height: 1; color: var(--gcut-tile); cursor: move; }
+.gcut-pv-cells { position: absolute; inset: 0; display: grid; box-sizing: border-box; pointer-events: none; }
+.gcut-pv-cells > span { border-radius: 4px; background: color-mix(in oklab, var(--gcut-fg) 4%, transparent); outline: 1px dashed color-mix(in oklab, var(--gcut-fg) 10%, transparent); }
+.gcut-pv-area.sized { margin-bottom: 14px; }
+
+/* Problems, Output */
+.gcut-list { flex: 1; min-height: 0; overflow: auto; padding: 4px 0; }
+.gcut-prob { display: flex; align-items: baseline; gap: 8px; width: 100%; border: 0; background: none; text-align: left; padding: 4px 10px; cursor: pointer; }   /* 0.7.0: the skin's row */
+.gcut-pi { flex: none; }
+.gcut-prob.err .gcut-pi { color: var(--gcut-bad); }
+.gcut-prob.warn .gcut-pi { color: var(--gcut-warn); }
+.gcut-pt { flex: 1; min-width: 0; white-space: pre-wrap; }
+/* 0.2.3: a problem's text can be selected; ⧉ on hover */
+.gcut-prob .gcut-pt { user-select: text; cursor: text; }
+.gcut-pcopy { flex: none; visibility: hidden; padding: 0 4px; }
+.gcut-prob:hover .gcut-pcopy, .gcut-prob:focus-within .gcut-pcopy { visibility: visible; }
+.gcut-prob:focus-visible { outline: 1px solid var(--gcut-accent); outline-offset: -1px; }
+.gcut-pw { flex: none; color: var(--gcut-dim); font-family: var(--gcut-mono); font-size: 11px; }
+.gcut-note { margin: 6px 10px; color: var(--gcut-dim); font-size: 12px; }
+.gcut-out { font-family: var(--gcut-mono); font-size: 12px; }
+.gcut-log { padding: 1px 10px; white-space: pre-wrap; word-break: break-word; }
+.gcut-log.warn { color: var(--gcut-warn); }
+.gcut-log.error { color: var(--gcut-bad); }
+.gcut-log.info { color: var(--gcut-dim); }
+.gcut-time { color: var(--gcut-dim); margin-right: 8px; }
+
+/* 0.1d: the playground (Playground.vue: the sidebar, the IDE's part; PlayPopover.vue: the toolbar's popover) */
+.gcut-pop, .gcut-tb, .gcut-play {
+    /* 0.7.0: from the skin's colours (Widget.vue's <style skin>, @colours cutter): the theme's unless a skin says */
+    --gcut-fg: var(--my-text);
+    --gcut-dim: color-mix(in oklab, var(--gcut-fg) 58%, transparent);
+    --gcut-line: var(--my-line);
+    --gcut-tile: var(--my-tile);
+    --gcut-chrome: var(--my-chrome);
+    --gcut-accent: var(--my-accent);
+    --gcut-run: var(--my-run);
+    --gcut-bad: var(--my-bad);
+    --gcut-warn: var(--my-warn);
+    --gcut-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace);
+    color: var(--gcut-fg);
+    font: 13px/1.35 var(--gem-font, system-ui, "Segoe UI", sans-serif);
+}
+.gcut-pop button, .gcut-tb button, .gcut-play button { font: inherit; color: inherit; }
+.gcut-play { flex: 1; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
+.gcut-play-bar { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; padding: 4px 6px 0; }
+.gcut-play-main { flex: 1; min-height: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-auto-rows: minmax(160px, 1fr); padding: 0 6px 6px; overflow: auto; }
+.gcut-play.side .gcut-play-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(120px, 1.1fr) minmax(0, 1fr); padding: 0; }
+.gcut-play-code, .gcut-play-side { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.gcut-play-code { border: 1px solid var(--gcut-line); border-radius: 6px; overflow: hidden; }
+.gcut-play-side { gap: 6px; }
+.gcut-play-result { flex: 1; min-height: 90px; display: flex; border: 1px solid var(--gcut-line); border-radius: 6px; }
+.gcut-play-out { flex: 1; min-height: 60px; border: 1px solid var(--gcut-line); border-radius: 6px; }
+.gcut-play.side .gcut-play-result { flex: 1; }
+.gcut-play.side .gcut-play-out { flex: 1; }
+.gcut-play code { font-family: var(--gcut-mono); }
+.gcut-play-wrap { height: 100%; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; color: var(--gcut-fg); }
+.gcut-pop { width: 460px; max-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box; }
+.gcut-pop-in { width: 100%; box-sizing: border-box; resize: vertical; min-height: 44px; max-height: 240px; font: 12.5px/1.4 var(--gcut-mono);
+    padding: 6px 8px; }   /* 0.7.0: GEM Shell's field */
+.gcut-pop-bar { display: flex; align-items: center; gap: 6px; }
+.gcut-pop-out { max-height: 220px; min-height: 48px; border: 1px solid var(--gcut-line); border-radius: 6px; }
+.gcut-tb { position: relative; height: 100%; display: flex; align-items: center; }
+.gcut-tb-btn { height: calc(var(--gem-px, 1px) * 28); min-width: calc(var(--gem-px, 1px) * 32); border: 0; background: none; cursor: pointer; font-size: 16px; }   /* 0.7.0: the skin's toolbar-button */
+/* where a script of the toolbar's playground runs (dev.preview): 1 px, out of sight */
+.gcut-tb-host { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* 0.1.7: one highlight everywhere (the editor's): selected text in the toolbar's line, the console, the parts */
+.gf ::selection, .gcut-pop ::selection, .gcut-play ::selection, .gcut-tb ::selection {
+    background: color-mix(in oklab, var(--my-accent) 35%, transparent);
+    color: inherit;
+}
+
+/* 0.1.7: a preview's simulated space (the prototype's lab): the sidebar's height, the toolbar's width */
+.gcut-pv-sim { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 8px 6px; font-size: 12px; color: var(--gcut-dim); }
+.gcut-pv-sim label { display: inline-flex; align-items: center; gap: 6px; }
+.gcut-pv-sim input[type="range"] { width: 110px; accent-color: var(--gcut-accent); }
+.gcut-pv-sim b { min-width: 52px; font: 11.5px var(--gcut-mono); color: var(--gcut-accent); font-weight: normal; }
+.gcut-pv-sim-btns { display: inline-flex; gap: 6px; }
+
+/* 0.1.11: Go to file (QuickOpen.vue, a popover) */
+.gcut-quick { width: 540px; }
+.gcut-quick-list { max-height: 360px; }
+.gcut-quick-row { display: flex; align-items: baseline; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 4px 8px; cursor: pointer; }   /* 0.7.0: the skin's row (the one Enter opens: aria-selected) */
+.gcut-quick-name { font-family: var(--gcut-mono); font-size: 12.5px; }
+.gcut-quick-name b { color: var(--gcut-accent); }
+.gcut-quick-dir { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 0.1.11: Find in files (SearchPart.vue) */
+.gcut-search { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 6px; box-sizing: border-box; min-height: 0; }
+.gcut-search-bar { display: flex; gap: 4px; align-items: center; flex: none; }
+.gcut-search-in { flex: 1; min-width: 0; font: 12.5px var(--gcut-mono); padding: 4px 6px; }   /* 0.7.0: GEM Shell's field */
+.gcut-search-sum { flex: none; font-size: 12px; padding: 2px 2px 4px; }
+.gcut-search-list { flex: 1; min-height: 0; overflow: auto; }
+.gcut-search-file { display: flex; align-items: baseline; gap: 6px; width: 100%; border: 0; background: none; text-align: left; padding: 3px 4px; cursor: pointer; }
+.gcut-search-hit { display: flex; gap: 8px; width: 100%; border: 0; background: none; text-align: left; padding: 1px 4px 1px 18px; cursor: pointer; font: 12px var(--gcut-mono); }
+.gcut-search-ln { min-width: 34px; text-align: right; }
+.gcut-search-text { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.gcut-search-text mark { background: color-mix(in oklab, var(--gcut-warn) 45%, transparent); color: inherit; border-radius: 2px; }
+/* 0.1.11: the Explorer's drag to move */
+.gcut-explorer.dragging { cursor: grabbing; }
+.gcut-explorer.dragging .gcut-row { cursor: grabbing; }
+.gcut-ex-head.drop { outline: 1.5px dashed var(--gcut-accent); outline-offset: -2px; background: color-mix(in oklab, var(--gcut-accent) 15%, transparent); }   /* a row's: the skin's row:drop */
+.gcut-page .gcut-dirty { margin-left: 4px; }
+/* 0.2.0: npm packages (PackagesPart.vue) */
+.gcut-pkgs { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 6px; box-sizing: border-box; min-height: 0; }
+.gcut-pkgs-node { flex: none; font-size: 12px; }
+.gcut-pkgs-list { flex: 1; min-height: 52px; }
+.gcut-pkgs-list code { font: 12px var(--gcut-mono); }
+.gcut-pkg-row { display: flex; align-items: baseline; gap: 8px; padding: 2px 4px; font: 12.5px var(--gcut-mono); }   /* 0.7.0: the skin's row */
+.gcut-pkgs-out { flex: none; max-height: 40%; overflow: auto; margin: 0; padding: 6px; font: 11.5px var(--gcut-mono); white-space: pre-wrap; background: var(--gcut-tile); border: 1px solid var(--gcut-line); border-radius: 5px; }
+/* 0.2.1: TypeScript's details and hovers (lang.ts) */
+.gcut-ts-info { max-width: 520px; max-height: 320px; overflow: auto; padding: 6px 8px; font-size: 12px; line-height: 1.45; }
+.gcut-ts-sig { font: 12px var(--gcut-mono); white-space: pre-wrap; word-break: break-word; }
+.gcut-ts-doc { margin-top: 6px; white-space: pre-wrap; color: var(--gcut-dim); }
+.gcut-prob-head { padding: 8px 8px 2px; font-size: 11.5px; color: var(--gcut-dim); }
+/* 0.2.3: npm at work */
+.gcut-pkgs-bar { flex: none; height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in oklab, var(--gcut-fg) 10%, transparent); position: relative; }
+.gcut-pkgs-bar span { position: absolute; inset: 0 auto 0 0; width: 30%; border-radius: 2px; background: var(--gcut-accent); animation: gcut-pkgs-move 1.2s ease-in-out infinite; }
+@keyframes gcut-pkgs-move { 0% { left: -30%; } 100% { left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .gcut-pkgs-bar span { animation-duration: 3s; } }
+.gcut-padd { flex: none; font-size: 11.5px; padding: 0 6px; }
+/* 0.2.4: one problem tooltip at a time: while the gutter's (the red mark's) shows, the text's hover waits */
+.gcut-cm .cm-editor:has(.cm-tooltip.cm-tooltip-lint:not(.cm-tooltip-hover)) .cm-tooltip-hover { display: none; }
+.gcut-out-link { border: 0; padding: 0; background: none; font: inherit; cursor: pointer; text-underline-offset: 2px; }   /* 0.7.0: the skin's link */
+.gcut-ts-sigs b { color: var(--gcut-accent); font-weight: 600; }
+/* 0.2.9: TypeScript at work (the packages' types) */
+.gcut-busy { display: flex; align-items: center; gap: 6px; }
+.gcut-spin { width: 10px; height: 10px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--gcut-accent) 30%, transparent); border-top-color: var(--gcut-accent); animation: gcut-spin .8s linear infinite; flex: none; }
+@keyframes gcut-spin { to { transform: rotate(360deg); } }
+.gcut-ts-busy { position: absolute; right: 14px; bottom: 10px; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 4px 10px; font-size: 11.5px; border-radius: 999px; background: var(--gcut-chrome); border: 1px solid var(--gcut-line); color: var(--gcut-dim); pointer-events: none; }
+/* 0.2.10: Problems' toolbar (Check all files, Checks ▾) and its files */
+.gcut-problems { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gcut-ptools { flex: none; display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-bottom: 1px solid color-mix(in oklab, var(--gcut-fg) 10%, transparent); font-size: 12px; }
+.gcut-ptools .gcut-ib { font-size: 12px; }
+.gcut-pgrow { flex: 1; }
+.gcut-pskip { color: var(--gcut-dim); cursor: help; }
+/* 0.2.13: the Explorer's rows left out of Check all */
+.gcut-skip { flex: none; margin-left: 4px; color: var(--gcut-dim); font-size: 11px; }
+.gcut-name.gcut-skipped { opacity: .6; }
+/* 0.3.0: a workspace's shared libraries (the Explorer) */
+.gcut-name.gcut-lib { font-style: italic; }
+.gcut-lib-ver { flex: none; margin-left: 6px; font-size: 11px; }
+/* 0.4.0: Problems' Lint on save */
+.gcut-plint { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.gcut-pfile { padding: 6px 8px 1px; font: 12px var(--gcut-mono); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcut-pcount { font-family: inherit; font-weight: 400; color: var(--gcut-dim); margin-left: 4px; }
+/* 0.6.0: the Terminal part (TerminalTile.vue): GEM Shell draws the terminal over .gcut-term-box */
+.gcut-term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gcut-term-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid var(--gcut-line); }
+.gcut-term-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcut-term-box { position: relative; flex: 1; min-height: 0; }
+.gcut-term-box.away { display: none; }
+.gcut-term-note { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.gcut-term-note p { margin: 0; }

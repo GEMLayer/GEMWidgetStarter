@@ -1,6 +1,6 @@
-﻿// widgets/forge/checks.ts
+﻿// widgets/gem-cutter/checks.ts
 //
-// GEM FORGE 0.2.10: CHECK ALL FILES. The project's files checked one after the other (a frame between two: the page
+// GEM CUTTER 0.2.10: CHECK ALL FILES. The project's files checked one after the other (a frame between two: the page
 // keeps drawing), their problems listed in Problems by file ("All files"). The checks are a list the user chooses
 // from (Problems' Checks ▾); each takes a file and gives its problems.
 // 0.2.12: Prettier (formatting: pretty.ts) is one of them; ESLint (the project's own, through Node) is next. A file
@@ -59,10 +59,10 @@ export const CHECKS: Check[] = [
 /** The checks chosen that can run (0.4.0: only <only> when given: Lint). */
 export const chosenChecks = (project: Project, only?: CheckId[]) => CHECKS.filter(c => (only ? only.includes(c.id) : project.state.checks.includes(c.id)) && !c.unavailable(project))
 
-/** A file Check all may look at: the project's own text (not node_modules', not the guide's, not GEM Forge's). */
+/** A file Check all may look at: the project's own text (not node_modules', not the guide's, not GEM Cutter's). */
 const ownText = (project: Project, path: string) => {
     const f = project.file(path)
-    return !!f && f.base64 === undefined && !path.startsWith('node_modules/') && !GUIDE_FILES.has(path) && !path.startsWith('__forge__/') && path !== 'package-lock.json'
+    return !!f && f.base64 === undefined && !path.startsWith('node_modules/') && !GUIDE_FILES.has(path) && !path.startsWith('__cutter__/') && path !== 'package-lock.json'
 }
 /** 0.2.12: left out of Check all (the path, or a folder above it). */
 export const isSkipped = (project: Project, path: string) => project.state.checkSkip.some(p => path === p || path.startsWith(`${p}/`))

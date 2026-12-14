@@ -1,6 +1,6 @@
-﻿<!-- widgets/forge/PackagesPart.vue -->
+﻿<!-- widgets/gem-cutter/PackagesPart.vue -->
 <!--
-    GEM FORGE 0.2.0: NPM PACKAGES (＋ Part ▸ Packages). What package.json lists, with Remove; Add (a name, or
+    GEM CUTTER 0.2.0: NPM PACKAGES (＋ Part ▸ Packages). What package.json lists, with Remove; Add (a name, or
     name@version, several separated by spaces); Install all (what package.json lists, e.g. after a git clone). npm is
     the one of Node.js on the computer (sdk.dev().packages: GEM Shell asks first; install scripts never run). Their code
     is bundled into the widget when it builds (build's packagesFrom); their licences go into its notices.
@@ -10,33 +10,33 @@
     0.3.0: in a workspace, npm works in its root (its package.json, its node_modules): the line under the versions says so.
 -->
 <template>
-    <div class="gf-pkgs">
-        <div v-if="!project.state.folder" class="gf-empty">Packages need a project folder (New ▾ or Open a folder…).</div>
+    <div class="gcut-pkgs">
+        <div v-if="!project.state.folder" class="gcut-empty">Packages need a project folder (New ▾ or Open a folder…).</div>
         <template v-else>
-            <div class="gf-dim gf-pkgs-node">{{ nodeLine }}</div>
-            <div v-if="project.state.workspace" class="gf-dim gf-pkgs-node" :title="project.state.workspace">The workspace's packages (the package.json of {{ project.state.workspace }}): its widgets share them.</div>
-            <div class="gf-search-bar">
-                <input v-model="names" class="gf-search-in" spellcheck="false" placeholder="date-fns   or   chart.js@4   (several: spaces)"
+            <div class="gcut-dim gcut-pkgs-node">{{ nodeLine }}</div>
+            <div v-if="project.state.workspace" class="gcut-dim gcut-pkgs-node" :title="project.state.workspace">The workspace's packages (the package.json of {{ project.state.workspace }}): its widgets share them.</div>
+            <div class="gcut-search-bar">
+                <input v-model="names" class="gcut-search-in" spellcheck="false" placeholder="date-fns   or   chart.js@4   (several: spaces)"
                        :disabled="pkg.busy || !npmOk" @keydown.enter="add">
-                <button type="button" class="gf-btn" :disabled="pkg.busy || !npmOk || !names.trim()" @click="add">Add</button>
+                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !names.trim()" @click="add">Add</button>
             </div>
-            <div class="gf-list gf-pkgs-list">
-                <div v-if="!deps.length" class="gf-empty">No package yet. Add one above; then import it in your code: <code>import {{ '{' }} format {{ '}' }} from 'date-fns'</code>.</div>
-                <div v-for="d in deps" :key="d.name" class="gf-pkg-row" data-gem-skin="row">
-                    <b>{{ d.name }}</b><span class="gf-dim">{{ d.range }}</span><span v-if="d.dev" class="gf-dim">(dev)</span>
-                    <span class="gf-grow" />
-                    <button type="button" class="gf-ib" title="Remove it (npm uninstall)" :disabled="pkg.busy || !npmOk" @click="remove(d.name)">✕</button>
+            <div class="gcut-list gcut-pkgs-list">
+                <div v-if="!deps.length" class="gcut-empty">No package yet. Add one above; then import it in your code: <code>import {{ '{' }} format {{ '}' }} from 'date-fns'</code>.</div>
+                <div v-for="d in deps" :key="d.name" class="gcut-pkg-row" data-gem-skin="row">
+                    <b>{{ d.name }}</b><span class="gcut-dim">{{ d.range }}</span><span v-if="d.dev" class="gcut-dim">(dev)</span>
+                    <span class="gcut-grow" />
+                    <button type="button" class="gcut-ib" title="Remove it (npm uninstall)" :disabled="pkg.busy || !npmOk" @click="remove(d.name)">✕</button>
                 </div>
             </div>
-            <div class="gf-search-bar">
-                <button type="button" class="gf-btn" :disabled="pkg.busy || !npmOk || !deps.length" title="npm install: what package.json lists" @click="installAll">Install all</button>
-                <span class="gf-grow" />
-                <span class="gf-dim">{{ pkg.busy ? `${pkg.doing}… ${elapsed} s` : '' }}</span>
-                <button v-if="pkg.busy" type="button" class="gf-btn" title="Stop npm now" @click="project.cancelPackages()">Cancel</button>
+            <div class="gcut-search-bar">
+                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !deps.length" title="npm install: what package.json lists" @click="installAll">Install all</button>
+                <span class="gcut-grow" />
+                <span class="gcut-dim">{{ pkg.busy ? `${pkg.doing}… ${elapsed} s` : '' }}</span>
+                <button v-if="pkg.busy" type="button" class="gcut-btn" title="Stop npm now" @click="project.cancelPackages()">Cancel</button>
             </div>
             <!-- a bar that moves while npm works (it can stay quiet for a while) -->
-            <div v-if="pkg.busy" class="gf-pkgs-bar" role="progressbar" :aria-label="pkg.doing"><span /></div>
-            <pre v-if="pkg.output" ref="out" class="gf-pkgs-out">{{ pkg.output }}</pre>
+            <div v-if="pkg.busy" class="gcut-pkgs-bar" role="progressbar" :aria-label="pkg.doing"><span /></div>
+            <pre v-if="pkg.output" ref="out" class="gcut-pkgs-out">{{ pkg.output }}</pre>
         </template>
     </div>
 </template>
@@ -84,7 +84,7 @@ watch(() => pkg.output, async () => {
 })
 onBeforeUnmount(() => window.clearInterval(tick))
 
-/** package.json's dependencies (and devDependencies), as GEM Forge has it. */
+/** package.json's dependencies (and devDependencies), as GEM Cutter has it. */
 const deps = computed(() => {
     const text = props.project.packageJsonText()   // 0.3.0: the workspace's in a workspace
     if (!text) return []

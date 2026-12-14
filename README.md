@@ -85,6 +85,10 @@ export default { id: 'my-widget', icon, /* … */ }
   count (a mask), not the colours in the file; `<mask>`, `<clipPath>` and `<defs>` are fine. Opened on its own, the file
   shows both tones in whatever colour `color` is. GEM Shell's own widgets' `icon.svg` are examples (a 1.7 stroke, round
   caps and joins, the accent on one meaningful part).
+- **Its colours as an app (optional, 2026-12-13).** Where GEM Shell shows app icons in colour (the GEM Dock), a two-tone
+  icon sits on a tile. Give its colours on the SVG's root: `data-gem-tile="#5ac8fa #0a7aff"` (one colour, or two from
+  top to bottom), `data-gem-main="#ffffff"` and `data-gem-accent="#ffe08a"` (`#rrggbb` only). Everywhere else it keeps the
+  theme's tones. Without them, the dock shows the theme's tones on a plain tile.
 - **Your own colours:** an SVG whose root says `data-gem-icon="colour"`, a PNG or a WebP (at least 128 × 128). Shown as it
   is: it won't follow the theme.
 - **A glyph** (`icon: '🧭'`, one or two characters) is a quick start; an emoji keeps its own colours too.

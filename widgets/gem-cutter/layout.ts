@@ -1,13 +1,13 @@
-﻿// widgets/forge/layout.ts
+﻿// widgets/gem-cutter/layout.ts
 //
-// GEM FORGE 0.1b: PAGES OF TILES (the prototype's docking, as GEM Monitor's hub). The user makes pages (with an
+// GEM CUTTER 0.1b: PAGES OF TILES (the prototype's docking, as GEM Monitor's hub). The user makes pages (with an
 // optional name) and switches between them; a page is a grid of tiles laid out with GEM Shell's own engine (gridDrag /
 // gridResize / gridFirstFree: the hubs' maths). A tile holds one part, or several as tabs.
 //   On a tab (its ⋯ button or a right-click): Detach (its own tile), Attach to…, Move to page…, Close. ＋ Part: the
 //   parts; ✓ on this page, "✓ (on <page>)" elsewhere (picking it moves it here).
 //   ✎ arranges the page: drag a tile by its head to move it (the others make room), its corner to resize it.
 // The grid always has COLS columns (they stretch with the box); rows share the height. Saved in this copy's view
-// (view.forge: { v, pages, page, previews }), as GEM Monitor's tiles: each copy of GEM Forge keeps its own arrangement.
+// (view.cutter: { v, pages, page, previews }), as GEM Monitor's tiles: each copy of GEM Cutter keeps its own arrangement.
 //
 // LAYOUT v2 (0.1.7):
 //   - a finer grid: 24 columns, rows half as tall (48 rows at most); (0.1.8: the one-time conversion of v1 layouts

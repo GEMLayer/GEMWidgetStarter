@@ -1,7 +1,7 @@
-﻿// widgets/forge/playground.ts
+﻿// widgets/gem-cutter/playground.ts
 //
-// GEM FORGE 0.1d: THE PLAYGROUND. One Vue file to try something, run at once. The same playground in three sizes:
-//   toolbar  a line or two (a popover under GEM Forge's toolbar button); what the code shows opens in a 📌 window
+// GEM CUTTER 0.1d: THE PLAYGROUND. One Vue file to try something, run at once. The same playground in three sizes:
+//   toolbar  a line or two (a popover under GEM Cutter's toolbar button); what the code shows opens in a 📌 window
 //   sidebar  the editor, the result and the console in a column
 //   full     a part of the IDE (＋ Part ▸ Playground), side by side
 // What the user writes is either a whole .vue file (it starts with "<": <template>, <script setup>, <style>) or a
@@ -43,7 +43,7 @@ const size = computed(() => props.placement?.size ?? {})
 </style>
 `,
     },
-    { id: 'clip', label: 'The clipboard (allow Clipboard)', code: "// Allowed ▾ ▸ Clipboard first: GEM Shell asks you once\nawait sdk.clipboardSetText?.('Hello from GEM Forge\\'s playground')\nconsole.log('It is on the clipboard: paste it somewhere')" },
+    { id: 'clip', label: 'The clipboard (allow Clipboard)', code: "// Allowed ▾ ▸ Clipboard first: GEM Shell asks you once\nawait sdk.clipboardSetText?.('Hello from GEM Cutter\\'s playground')\nconsole.log('It is on the clipboard: paste it somewhere')" },
 ]
 
 /** A whole Vue file (else a script). */
@@ -79,12 +79,12 @@ export default {
     Component: Snippet,
     displayName: 'Playground',
     contexts: { grid: {}, sidebar: {}, toolbar: {} },
-    capabilities: ${JSON.stringify(declared.map(cap => ({ cap, reason: 'You allowed it in GEM Forge\'s playground (Allowed ▾).' })))},
+    capabilities: ${JSON.stringify(declared.map(cap => ({ cap, reason: 'You allowed it in GEM Cutter\'s playground (Allowed ▾).' })))},
 }
 `
 }
 
-/** A short stable id for this copy of GEM Forge (its project id: pg-<it>). */
+/** A short stable id for this copy of GEM Cutter (its project id: pg-<it>). */
 function shortId(s: string): string {
     let h = 2166136261
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) }
@@ -94,7 +94,7 @@ function shortId(s: string): string {
 export type Playground = ReturnType<typeof createPlayground>
 
 export function createPlayground(sdk: WidgetSdk, sourceId: string, store: PlayStore) {
-    const id = `pg-${shortId(sourceId || 'forge')}`
+    const id = `pg-${shortId(sourceId || 'cutter')}`
     const project: Project = createProject(sdk, {
         prepare(files: BuildFile[]) {
             const code = files.find(f => f.path === 'Snippet.vue')?.text ?? ''

@@ -1,7 +1,7 @@
-﻿// widgets/forge/pkgtypes.ts
+﻿// widgets/gem-cutter/pkgtypes.ts
 //
-// GEM FORGE 0.2.8: THE NPM PACKAGES' OWN TYPES. For each package package.json lists, its type files read from the
-// project's node_modules (GEM Forge's read grant on the folder), handed to TypeScript (sdk.dev().language()'s sync
+// GEM CUTTER 0.2.8: THE NPM PACKAGES' OWN TYPES. For each package package.json lists, its type files read from the
+// project's node_modules (GEM Cutter's read grant on the folder), handed to TypeScript (sdk.dev().language()'s sync
 // `packages`, GEM Shell 2026-11-08) at node_modules/<name>/…: completions after `format(`, hovers, real errors.
 //   - Where they start: package.json's "types" / "typings", every "types" in its "exports" (subpaths: date-fns/locale),
 //     else index.d.ts; none: @types/<name> (DefinitelyTyped), the same way.

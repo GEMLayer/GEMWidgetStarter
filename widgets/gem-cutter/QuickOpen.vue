@@ -1,21 +1,21 @@
-﻿<!-- widgets/forge/QuickOpen.vue -->
+﻿<!-- widgets/gem-cutter/QuickOpen.vue -->
 <!--
-    GEM FORGE 0.1.11: GO TO FILE (Ctrl+P, a popover in the middle: sdk.ui().openPopover placement 'center'). Type a
+    GEM CUTTER 0.1.11: GO TO FILE (Ctrl+P, a popover in the middle: sdk.ui().openPopover placement 'center'). Type a
     few letters of a file's name or path (in order, not necessarily together: "wvue" finds Widget.vue); ↑ ↓ choose,
     Enter opens, Escape closes. With nothing typed: the open tabs, the last used first. Everything comes as props: a
     popover is drawn by GEM Shell.
 -->
 <template>
-    <div class="gf-pop gf-quick">
-        <input ref="box" v-model="q" class="gf-pop-in gf-quick-in" spellcheck="false" placeholder="A file's name or path…"
+    <div class="gcut-pop gcut-quick">
+        <input ref="box" v-model="q" class="gcut-pop-in gcut-quick-in" spellcheck="false" placeholder="A file's name or path…"
                @keydown="onKey">
-        <div class="gf-list gf-quick-list">
-            <button v-for="(r, i) in shown" :key="r.path" type="button" class="gf-quick-row" data-gem-skin="row" :aria-selected="i === at"
+        <div class="gcut-list gcut-quick-list">
+            <button v-for="(r, i) in shown" :key="r.path" type="button" class="gcut-quick-row" data-gem-skin="row" :aria-selected="i === at"
                     @mouseenter="at = i" @click="pick(r.path)">
-                <span class="gf-quick-name"><template v-for="(c, j) in r.parts" :key="j"><b v-if="c.hit">{{ c.t }}</b><template v-else>{{ c.t }}</template></template></span>
-                <span class="gf-dim gf-quick-dir">{{ r.dir }}</span>
+                <span class="gcut-quick-name"><template v-for="(c, j) in r.parts" :key="j"><b v-if="c.hit">{{ c.t }}</b><template v-else>{{ c.t }}</template></template></span>
+                <span class="gcut-dim gcut-quick-dir">{{ r.dir }}</span>
             </button>
-            <div v-if="!shown.length" class="gf-empty">No file matches.</div>
+            <div v-if="!shown.length" class="gcut-empty">No file matches.</div>
         </div>
     </div>
 </template>

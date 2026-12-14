@@ -1,66 +1,66 @@
-﻿<!-- widgets/forge/Widget.vue -->
+﻿<!-- widgets/gem-cutter/Widget.vue -->
 <!--
-    GEM FORGE 0.1c: write, run and try a widget in GEM Shell, on pages of tiles (layout.ts, TileGrid.vue).
+    GEM CUTTER 0.1c: write, run and try a widget in GEM Shell, on pages of tiles (layout.ts, TileGrid.vue).
     A project is a folder (Open a folder…: read, watched, saved there). New ▾ makes one from a template (templates.ts)
     in an empty folder the user picks or makes. Widget ▾: Install / Update / Uninstall (GEM Shell asks each time).
-    A folder in GEM Shell's explorer ▸ Open in GEM Forge (entry.ts actions: onWidgetAction).
+    A folder in GEM Shell's explorer ▸ Open in GEM Cutter (entry.ts actions: onWidgetAction).
     A project in memory (a 0.1a/0.1b sample, restored) still has Save to a folder….
     Run builds it (sdk.dev().build) and runs it as dev-<project> (sdk.dev().run); live reload runs it again after
     each save and each change on disk (an AI writing the files).
     KEPT WHILE AWAY (the lifecycle): the project lives as long as this copy (a resource cell: a tab switch finds it as
     it was, watch, runs and editor states included); its snapshot (a data cell) brings it back after GEM Shell put the
-    copy away. The pages are this copy's view (view.forge).
-    0.1d, THE PLAYGROUND (playground.ts): in the toolbar, GEM Forge is a ⚒ button opening the playground's popover
+    copy away. The pages are this copy's view (view.cutter).
+    0.1d, THE PLAYGROUND (playground.ts): in the toolbar, GEM Cutter is a ⚒ button opening the playground's popover
     (PlayPopover.vue); in the sidebar, the playground in a column (Playground.vue); in a hub, the IDE, with the
     playground as a part (＋ Part ▸ Playground). Its own project in memory, kept with the lifecycle like the main one.
     Export .zip… (zip.ts) replaces Copy for AI: the project in one file.
 -->
 <template>
-    <div v-if="where === 'toolbar'" class="gf-tb">
-        <button ref="tbBtn" type="button" class="gf-tb-btn" data-gem-skin="toolbar-button" :data-gem-state="popOpen ? 'open' : undefined" title="GEM Forge's playground: a line of code, run at once" @click="openPop">⚒</button>
-        <span ref="tbHost" class="gf-tb-host" aria-hidden="true" />
+    <div v-if="where === 'toolbar'" class="gcut-tb">
+        <button ref="tbBtn" type="button" class="gcut-tb-btn" data-gem-skin="toolbar-button" :data-gem-state="popOpen ? 'open' : undefined" title="GEM Cutter's playground: a line of code, run at once" @click="openPop">⚒</button>
+        <span ref="tbHost" class="gcut-tb-host" aria-hidden="true" />
     </div>
-    <div v-else-if="where === 'sidebar'" class="gf-pop gf-play-wrap">
+    <div v-else-if="where === 'sidebar'" class="gcut-pop gcut-play-wrap">
         <Playground :play="play" size="side" />
     </div>
     <div v-else class="gf" :class="{ narrow }">
-        <header class="gf-bar">
-            <span class="gf-logo">⚒</span>
-            <strong>GEM Forge</strong>
-            <button ref="newBtn" type="button" class="gf-btn" :disabled="s.loading" title="A new project, in an empty folder you pick or make" @click="newMenu">New ▾</button>
-            <button type="button" class="gf-btn" :disabled="s.loading" @click="openFolder">Open a folder…</button>
-            <button v-if="s.id && !s.folder" type="button" class="gf-btn" @click="project.saveToFolder()">Save to a folder…</button>
-            <label class="gf-check" title="Run again after each save and each change on disk">
+        <header class="gcut-bar">
+            <span class="gcut-logo">⚒</span>
+            <strong>GEM Cutter</strong>
+            <button ref="newBtn" type="button" class="gcut-btn" :disabled="s.loading" title="A new project, in an empty folder you pick or make" @click="newMenu">New ▾</button>
+            <button type="button" class="gcut-btn" :disabled="s.loading" @click="openFolder">Open a folder…</button>
+            <button v-if="s.id && !s.folder" type="button" class="gcut-btn" @click="project.saveToFolder()">Save to a folder…</button>
+            <label class="gcut-check" title="Run again after each save and each change on disk">
                 <input v-model="s.liveReload" type="checkbox"> Live reload
             </label>
-            <span class="gf-grow" />
-            <button type="button" class="gf-btn" :disabled="!s.id" title="The project's files in one .zip archive (for an AI, or to share)" @click="project.exportZip()">Export .zip…</button>
-            <button type="button" class="gf-btn" :disabled="!s.id" title="The problems and the console, to paste in a chat" @click="copy('problems')">Copy problems</button>
-            <button ref="widgetBtn" type="button" class="gf-btn" :disabled="!s.id || s.installing" title="Install, update or uninstall this widget" @click="widgetMenu">{{ s.installing ? 'Installing…' : 'Widget ▾' }}</button>
-            <button type="button" class="gf-run" data-gem-skin="run" :disabled="!s.id || s.building" @click="project.run()">{{ s.building ? 'Building…' : '▶ Run' }}</button>
+            <span class="gcut-grow" />
+            <button type="button" class="gcut-btn" :disabled="!s.id" title="The project's files in one .zip archive (for an AI, or to share)" @click="project.exportZip()">Export .zip…</button>
+            <button type="button" class="gcut-btn" :disabled="!s.id" title="The problems and the console, to paste in a chat" @click="copy('problems')">Copy problems</button>
+            <button ref="widgetBtn" type="button" class="gcut-btn" :disabled="!s.id || s.installing" title="Install, update or uninstall this widget" @click="widgetMenu">{{ s.installing ? 'Installing…' : 'Widget ▾' }}</button>
+            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="!s.id || s.building" @click="project.run()">{{ s.building ? 'Building…' : '▶ Run' }}</button>
         </header>
-        <div v-if="s.status" class="gf-status" :class="{ bad: !s.statusOk }">{{ s.status }}</div>
+        <div v-if="s.status" class="gcut-status" :class="{ bad: !s.statusOk }">{{ s.status }}</div>
 
-        <nav class="gf-pages">
+        <nav class="gcut-pages">
             <template v-for="p in layout.pages" :key="p.id">
-                <input v-if="renaming === p.id" ref="renameBox" v-model="renameText" class="gf-page-name"
+                <input v-if="renaming === p.id" ref="renameBox" v-model="renameText" class="gcut-page-name"
                        @keydown.enter="finishRename" @keydown.esc="renaming = ''" @blur="finishRename">
-                <button v-else type="button" class="gf-page" data-gem-skin="page-tab" :aria-current="p.id === layout.page ? 'page' : undefined"
+                <button v-else type="button" class="gcut-page" data-gem-skin="page-tab" :aria-current="p.id === layout.page ? 'page' : undefined"
                         title="Double-click to rename; right-click for more" @click="change({ ...layout, page: p.id })"
-                        @dblclick="startRename(p.id)" @contextmenu.prevent="pageMenu($event, p.id)">{{ pageName(layout, p) }}<span v-if="dirtyPage === p.id" class="gf-dirty" title="Files not saved">●</span></button>
+                        @dblclick="startRename(p.id)" @contextmenu.prevent="pageMenu($event, p.id)">{{ pageName(layout, p) }}<span v-if="dirtyPage === p.id" class="gcut-dirty" title="Files not saved">●</span></button>
             </template>
-            <button type="button" class="gf-page gf-page-add" data-gem-skin="page-tab" title="A new page" :disabled="layout.pages.length >= MAX_PAGES" @click="change(addPage(layout))">＋</button>
-            <span class="gf-grow" />
-            <button ref="partBtn" type="button" class="gf-btn" @click="partMenu">＋ Part</button>
-            <button v-if="!narrow" type="button" class="gf-btn" :aria-pressed="arranging" title="Move and resize the tiles of this page" @click="arranging = !arranging">✎ {{ arranging ? 'Done' : 'Arrange' }}</button>
+            <button type="button" class="gcut-page gcut-page-add" data-gem-skin="page-tab" title="A new page" :disabled="layout.pages.length >= MAX_PAGES" @click="change(addPage(layout))">＋</button>
+            <span class="gcut-grow" />
+            <button ref="partBtn" type="button" class="gcut-btn" @click="partMenu">＋ Part</button>
+            <button v-if="!narrow" type="button" class="gcut-btn" :aria-pressed="arranging" title="Move and resize the tiles of this page" @click="arranging = !arranging">✎ {{ arranging ? 'Done' : 'Arrange' }}</button>
         </nav>
 
-        <TileGrid class="gf-main" :project="project" :layout="layout" :arranging="arranging && !narrow" :narrow="narrow" @change="change" />
+        <TileGrid class="gcut-main" :project="project" :layout="layout" :arranging="arranging && !narrow" :narrow="narrow" @change="change" />
     </div>
 </template>
 
 <script setup lang="ts">
-import './forge.css'
+import './cutter.css'
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 import type { DevPreviewHandle } from 'gexplorer/widgets'
 import Playground from './Playground.vue'
@@ -89,9 +89,9 @@ const sdk = inject<WidgetSdk>('widgetSdk')!
 // ── The project: kept while this copy lives (a resource), its snapshot kept while it's away (data) ─────────────────
 const life = sdk.lifecycle?.()
 const project: Project = life
-    ? life.persistRef<Project>('gf-project', () => markRaw(createProject(sdk)), { dispose: p => void p.dispose() }).value
+    ? life.persistRef<Project>('gcut-project', () => markRaw(createProject(sdk)), { dispose: p => void p.dispose() }).value
     : createProject(sdk)
-const kept = life?.persistReactive<{ session: Session | null }>('gf-session', () => ({ session: null }))
+const kept = life?.persistReactive<{ session: Session | null }>('gcut-session', () => ({ session: null }))
 const s = project.state
 // Back after GEM Shell put this copy away (or restarted): the project from its snapshot
 if (!s.id && kept?.session) void project.restore(kept.session)
@@ -106,11 +106,11 @@ life?.onSuspend(() => { if (kept) { window.clearTimeout(snapTimer); kept.session
 
 // ── The playground (0.1d): its project in memory, its permissions and history, kept the same way ─────────────────
 const where = computed(() => (ctx.place === 'toolbar' ? 'toolbar' : ctx.place === 'sidebar' ? 'sidebar' : 'ide'))
-const playStore = life?.persistReactive<PlayStore>('gf-play-store', playStoreInit) ?? playStoreInit()
+const playStore = life?.persistReactive<PlayStore>('gcut-play-store', playStoreInit) ?? playStoreInit()
 const play: PlaygroundApi = life
-    ? life.persistRef<PlaygroundApi>('gf-play', () => markRaw(createPlayground(sdk, props.sourceId, playStore)), { dispose: p => void p.project.dispose() }).value
+    ? life.persistRef<PlaygroundApi>('gcut-play', () => markRaw(createPlayground(sdk, props.sourceId, playStore)), { dispose: p => void p.project.dispose() }).value
     : createPlayground(sdk, props.sourceId, playStore)
-const playKept = life?.persistReactive<{ session: Session | null }>('gf-play-session', () => ({ session: null }))
+const playKept = life?.persistReactive<{ session: Session | null }>('gcut-play-session', () => ({ session: null }))
 const ps = play.project.state
 if (!ps.id && playKept?.session) void play.project.restore(playKept.session)
 let playTimer = 0
@@ -124,7 +124,7 @@ provide('gfPlay', play)
 
 // ── 0.6.0: the Terminal part (terminal.ts): kept with the project, so the tile coming back shows the same terminal ──
 const terminal: ForgeTerminal = life
-    ? life.persistRef<ForgeTerminal>('gf-terminal', () => markRaw(createForgeTerminal(sdk, project)), { dispose: t => t.release() }).value
+    ? life.persistRef<ForgeTerminal>('gcut-terminal', () => markRaw(createForgeTerminal(sdk, project)), { dispose: t => t.release() }).value
     : createForgeTerminal(sdk, project)
 provide('gfTerminal', terminal)
 // It follows the project's folder (0.6.1: once the project is open: the folder, then its workspace's, moved it twice)
@@ -182,7 +182,7 @@ async function tbWindow() {
     if (r && !r.ok) play.project.log('warn', r.error)
 }
 
-// 0.1.5: the whole playground in a window of GEM Forge's own ("GEM Forge — Playground"), from the toolbar's popover
+// 0.1.5: the whole playground in a window of GEM Cutter's own ("GEM Cutter — Playground"), from the toolbar's popover
 // or the sidebar's ⤢: the IDE part's layout (its result shown in the window: dev.preview takes our windows)
 let fullWin: { show(): void; readonly open: boolean } | null = null
 function openFullPlay() {
@@ -190,7 +190,7 @@ function openFullPlay() {
     if (fullWin?.open) { fullWin.show(); return }
     fullWin = ui?.openWindow?.({
         component: Playground, props: { play, size: 'full' }, title: 'Playground',
-        width: 960, height: 640, resizable: true, remember: 'forge-playground',
+        width: 960, height: 640, resizable: true, remember: 'cutter-playground',
         onClose: () => { fullWin = null },
     }) ?? null
     if (!fullWin) play.project.log('warn', 'The window could not open (an older GEM Shell, or not right after your click).')
@@ -204,7 +204,7 @@ sdk.ui?.().setDraft?.({
     label: () => s.name,
     dirty: () => project.dirtyPaths().length > 0,
     save: async () => {
-        if (!s.folder) throw new Error('a sample in memory: use Save to a folder… in GEM Forge first (or Keep for later)')
+        if (!s.folder) throw new Error('a sample in memory: use Save to a folder… in GEM Cutter first (or Keep for later)')
         await project.saveAll()
         const left = project.dirtyPaths()
         if (left.length) throw new Error(`not saved: ${left.join(', ')}`)
@@ -219,13 +219,13 @@ sdk.ui?.().setDraft?.({
 })
 
 // ── The pages (this copy's view) ──────────────────────────────────────────────────────────────────────────────────
-const layout = ref<Layout>(cleanLayout(props.config?.view?.forge))
-watch(() => props.config?.view?.forge, v => { if (v) layout.value = cleanLayout(v) })
-// 0.6.0: the Terminal part left the layout: its terminal closes (GEM Forge's consoles keep running until GEM Forge ends)
+const layout = ref<Layout>(cleanLayout(props.config?.view?.cutter))
+watch(() => props.config?.view?.cutter, v => { if (v) layout.value = cleanLayout(v) })
+// 0.6.0: the Terminal part left the layout: its terminal closes (GEM Cutter's consoles keep running until GEM Cutter ends)
 watch(() => layout.value.pages.some(p => p.tiles.some(tl => tl.parts.includes('terminal'))), placed => { if (!placed) terminal.release() })
 function change(l: Layout) {
     layout.value = l
-    void sdk.setView?.({ forge: JSON.parse(JSON.stringify(l)) })
+    void sdk.setView?.({ cutter: JSON.parse(JSON.stringify(l)) })
 }
 const arranging = ref(false)
 // 0.7.1: the box as of the last resize's end (100 % text): the layout switches once, when the user lets go
@@ -367,7 +367,7 @@ async function widgetMenu() {
     else if (id === 'uninstall') await project.uninstall()
 }
 
-// A folder in GEM Shell's explorer ▸ Open in GEM Forge (entry.ts actions)
+// A folder in GEM Shell's explorer ▸ Open in GEM Cutter (entry.ts actions)
 async function onWidgetAction(msg: { payload?: { actionId?: string; args?: { paths?: string[] }; tokens?: { dir?: string } } }) {
     if (msg?.payload?.actionId !== 'open-project') return
     const folder = msg.payload.args?.paths?.[0] || msg.payload.tokens?.dir || ''
@@ -390,7 +390,7 @@ function onCommand(id: string) {
     // 0.2.10: F2 in the Explorer is Rename the file. GEM Shell gives F2 to Rename symbol too while not typing (F2 is
     // a widget's key there, the shell's explorer's: not one of its own, so no claim needed or applied), and that
     // command comes first: from the Explorer, it's the file's rename.
-    if (id === 'rename-symbol' && (document.activeElement as HTMLElement | null)?.closest?.('.gf-explorer')) id = 'rename-file'
+    if (id === 'rename-symbol' && (document.activeElement as HTMLElement | null)?.closest?.('.gcut-explorer')) id = 'rename-file'
     // 0.1.6: a plain text field of ours has the focus (the toolbar playground's line, a field in a part): its own
     // select all / undo / redo (the editor's commands caught those keys and sent them to an editor not there)
     const el = document.activeElement as HTMLElement | null
@@ -400,13 +400,13 @@ function onCommand(id: string) {
         if (id === 'select-all') (el as HTMLInputElement).select()
         else if (id === 'undo' || id === 'redo') document.execCommand(id)
         else if (id === 'run' || id === 'save' || id === 'save-all') {
-            if (el.closest('.gf-play')) void (where.value === 'toolbar' ? tbRun() : play.run())
+            if (el.closest('.gcut-play')) void (where.value === 'toolbar' ? tbRun() : play.run())
             else if (id === 'run') void project.run()
         }
         return
     }
     // In the playground (its editor has the focus): its own run, its editor
-    if (where.value !== 'ide' || (document.activeElement as HTMLElement | null)?.closest?.('.gf-play')) {
+    if (where.value !== 'ide' || (document.activeElement as HTMLElement | null)?.closest?.('.gcut-play')) {
         if (id === 'save' || id === 'save-all' || id === 'run') void play.run()
         else play.project.exec(id)
         return
@@ -426,7 +426,7 @@ function onCommand(id: string) {
         default: project.exec(id)
     }
 }
-// GEM Forge's own items in the Explorer's right-click menu (entry.ts menus)
+// GEM Cutter's own items in the Explorer's right-click menu (entry.ts menus)
 async function onMenuItem(m: { itemId?: string; ref?: string }) {
     const ref = typeof m?.ref === 'string' ? m.ref : ''
     if (m?.itemId === 'rename') return renameAsk(ref)
@@ -457,7 +457,7 @@ provide('gfMenuItem', onMenuItem)
 async function formatWithPrettier(paths: string[]) {
     const pretty = prettyFor(project)
     const under = (p: string) => paths.some(r => p === r || p.startsWith(`${r}/`))
-    const files = s.files.filter(f => f.base64 === undefined && under(f.path) && SUPPORTED.test(f.path) && !f.path.startsWith('node_modules/') && !f.path.startsWith('__forge__/'))
+    const files = s.files.filter(f => f.base64 === undefined && under(f.path) && SUPPORTED.test(f.path) && !f.path.startsWith('node_modules/') && !f.path.startsWith('__cutter__/'))
     if (!files.length) { project.say('Nothing Prettier formats there.', false); return }
     const texts: Record<string, string> = {}
     const failed: string[] = []
@@ -566,11 +566,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style skin>
-/* 0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): GEM Forge's look, its default skin, as it was. Its
+/* 0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): GEM Cutter's look, its default skin, as it was. Its
    colours are the theme's (bars, tiles, lines, text, accent) and its own warm Run, the problems' red and yellow, the
    watched folder's green. Its plain buttons, fields and checkboxes are GEM Shell's controls (pressed: aria-pressed).
    The code editor keeps GEM Shell's code colours (Appearance ▸ Widgets ▸ Code). */
-@colours forge "GEM Forge" {
+@colours cutter "GEM Cutter" {
     tile "Tiles": fill theme(bg);
     chrome "Bars": fill theme(surface2);
     text "Text": theme(fg);

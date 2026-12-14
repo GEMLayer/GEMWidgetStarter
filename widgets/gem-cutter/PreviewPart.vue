@@ -1,7 +1,7 @@
-﻿<!-- widgets/forge/PreviewPart.vue -->
+﻿<!-- widgets/gem-cutter/PreviewPart.vue -->
 <!--
-    GEM FORGE 0.1: the project running, shown by GEM Shell over this part's box (sdk.dev().preview: a real placement,
-    its own copy; GEM Forge never touches it). The placement: grid (this box's size), sidebar, toolbar; or a window.
+    GEM CUTTER 0.1: the project running, shown by GEM Shell over this part's box (sdk.dev().preview: a real placement,
+    its own copy; GEM Cutter never touches it). The placement: grid (this box's size), sidebar, toolbar; or a window.
     A build with problems leaves the last good one running: the banner says so.
     0.1.7: there may be several (a small one on Code, a big one on its own page: layout v2, part ids preview:n); each
     keeps its options in the layout (Widget.vue provides gfPreviewOpts). SIMULATING a placement (the prototype's lab):
@@ -13,55 +13,55 @@
     0.1.12: ✥ (its bottom-left grip) moves it to another place in the hub, by whole cells.
     0.5.3 (2026-11-15): only the placements its entry.ts declares (GEM Shell's rules: an explorer in grid only); a
     window-only widget: none (⧉). An explorer or navigable project in grid is a pane (GEM Shell F5): linked to the tab
-    when GEM Forge is in that hub (click it: the path bar follows), else with its own path bar.
+    when GEM Cutter is in that hub (click it: the path bar follows), else with its own path bar.
 -->
 <template>
-    <div class="gf-preview">
-        <div class="gf-pv-bar">
+    <div class="gcut-preview">
+        <div class="gcut-pv-bar">
             <!-- 0.2.18 (2026-11-14, Guillaume): the label is the group's tooltip: the buttons fit a narrow part -->
-            <span class="gf-pv-places" role="group" aria-label="Real placement"
+            <span class="gcut-pv-places" role="group" aria-label="Real placement"
                   v-gem-tooltip="{ content: 'Real placement', detail: 'Where GEM Shell runs the preview: as it would be placed by a user.' }">
                 <!-- 0.5.3 (2026-11-15, Guillaume): the placements its entry.ts doesn't declare are greyed -->
-                <button v-for="c in CONTEXTS" :key="c" type="button" class="gf-seg" :class="{ off: !!allowed && !allowed.includes(c) }" :aria-pressed="o.context === c"
+                <button v-for="c in CONTEXTS" :key="c" type="button" class="gcut-seg" :class="{ off: !!allowed && !allowed.includes(c) }" :aria-pressed="o.context === c"
                         :aria-disabled="!!allowed && !allowed.includes(c)"
                         v-gem-tooltip="allowed && !allowed.includes(c) ? { content: `Not declared: ${c}`, detail: notDeclaredTip(c) } : undefined"
                         @click="setContext(c)">{{ c }}</button>
             </span>
-            <span class="gf-grow" />
-            <button v-if="o.context !== 'grid'" type="button" class="gf-ib" :aria-pressed="simOpen" title="Simulate the space it gets" @click="simOpen = !simOpen">⇕</button>
-            <button v-if="o.context === 'grid' && (o.gridCols || o.gridRows || o.gridCol || o.gridRow)" type="button" class="gf-ib" title="The whole hub" @click="setOpt({ gridCols: undefined, gridRows: undefined, gridCol: undefined, gridRow: undefined })">⤢</button>
-            <button type="button" class="gf-ib" title="In a window of its own" :disabled="!s.build" @click="openWindow">⧉</button>
+            <span class="gcut-grow" />
+            <button v-if="o.context !== 'grid'" type="button" class="gcut-ib" :aria-pressed="simOpen" title="Simulate the space it gets" @click="simOpen = !simOpen">⇕</button>
+            <button v-if="o.context === 'grid' && (o.gridCols || o.gridRows || o.gridCol || o.gridRow)" type="button" class="gcut-ib" title="The whole hub" @click="setOpt({ gridCols: undefined, gridRows: undefined, gridCol: undefined, gridRow: undefined })">⤢</button>
+            <button type="button" class="gcut-ib" title="In a window of its own" :disabled="!s.build" @click="openWindow">⧉</button>
         </div>
-        <div v-if="simOpen && o.context === 'sidebar'" class="gf-pv-sim">
+        <div v-if="simOpen && o.context === 'sidebar'" class="gcut-pv-sim">
             <label>Height <input type="range" :min="minH" :max="maxH" step="5" :value="curH" @input="setOpt({ height: num($event) })"><b>{{ curH }} px</b></label>
             <label>Smallest <input type="range" min="40" max="600" step="5" :value="minH" @input="setOpt({ minHeight: Math.min(num($event), maxH) })"><b>{{ minH }}</b></label>
             <label>Largest <input type="range" min="60" max="1200" step="5" :value="maxH" @input="setOpt({ maxHeight: Math.max(num($event), minH) })"><b>{{ maxH }}</b></label>
-            <span class="gf-pv-sim-btns">
-                <button type="button" class="gf-btn" @click="setOpt({ height: minH })">Squeeze to min</button>
-                <button type="button" class="gf-btn" @click="setOpt({ height: maxH })">Stretch to max</button>
+            <span class="gcut-pv-sim-btns">
+                <button type="button" class="gcut-btn" @click="setOpt({ height: minH })">Squeeze to min</button>
+                <button type="button" class="gcut-btn" @click="setOpt({ height: maxH })">Stretch to max</button>
             </span>
         </div>
-        <div v-else-if="simOpen && o.context === 'toolbar'" class="gf-pv-sim">
+        <div v-else-if="simOpen && o.context === 'toolbar'" class="gcut-pv-sim">
             <label>Width <input type="range" min="36" max="600" step="4" :value="o.width ?? 200" @input="setOpt({ width: num($event) })"><b>{{ o.width ? `${o.width} px` : 'auto' }}</b></label>
-            <span class="gf-pv-sim-btns"><button type="button" class="gf-btn" :disabled="!o.width" @click="setOpt({ width: undefined })">As wide as it wants</button></span>
+            <span class="gcut-pv-sim-btns"><button type="button" class="gcut-btn" :disabled="!o.width" @click="setOpt({ width: undefined })">As wide as it wants</button></span>
         </div>
-        <div v-if="s.build && s.errors.length" class="gf-pv-banner" data-gem-skin="notice">
+        <div v-if="s.build && s.errors.length" class="gcut-pv-banner" data-gem-skin="notice">
             Showing the last build that worked ({{ new Date(s.lastOkAt).toLocaleTimeString() }}) · {{ s.errors.length }} problem{{ s.errors.length === 1 ? '' : 's' }}
         </div>
-        <div ref="area" class="gf-pv-area" :class="{ sized: o.context === 'grid' }">
+        <div ref="area" class="gcut-pv-area" :class="{ sized: o.context === 'grid' }">
             <!-- 0.1.10: in grid, this box is a whole hub (its columns and rows, Settings ▸ Layout): the widget takes
                  whole cells, resized by its corner grip -->
-            <div v-if="o.context === 'grid'" class="gf-pv-cells" :style="cellsStyle">
+            <div v-if="o.context === 'grid'" class="gcut-pv-cells" :style="cellsStyle">
                 <span v-for="i in hub.columns * hub.rows" :key="i" />
             </div>
-            <div ref="frame" class="gf-pv-frame" :style="frameStyle">
-                <span v-if="!s.build" class="gf-empty">{{ s.building ? 'Building…' : 'Run the project to see it here.' }}</span>
-                <span v-else-if="allowed && !allowed.length" class="gf-empty">This widget runs in a window only: ⧉ opens it.</span>
+            <div ref="frame" class="gcut-pv-frame" :style="frameStyle">
+                <span v-if="!s.build" class="gcut-empty">{{ s.building ? 'Building…' : 'Run the project to see it here.' }}</span>
+                <span v-else-if="allowed && !allowed.length" class="gcut-empty">This widget runs in a window only: ⧉ opens it.</span>
             </div>
             <template v-if="o.context === 'grid' && s.build">
-                <span class="gf-pv-grip" :style="gripStyle" title="Drag: the cells it takes in a hub" @pointerdown="startGrip" />
-                <span class="gf-pv-grip gf-pv-move" :style="moveStyle" title="Drag: where it sits in the hub" @pointerdown="startMove">✥</span>
-                <span class="gf-pv-size">{{ span.c }} × {{ span.r }} cells of {{ hub.columns }} × {{ hub.rows }} · {{ frameSize.w }} × {{ frameSize.h }} px here</span>
+                <span class="gcut-pv-grip" :style="gripStyle" title="Drag: the cells it takes in a hub" @pointerdown="startGrip" />
+                <span class="gcut-pv-grip gcut-pv-move" :style="moveStyle" title="Drag: where it sits in the hub" @pointerdown="startMove">✥</span>
+                <span class="gcut-pv-size">{{ span.c }} × {{ span.r }} cells of {{ hub.columns }} × {{ hub.rows }} · {{ frameSize.w }} × {{ frameSize.h }} px here</span>
             </template>
         </div>
     </div>

@@ -1,32 +1,32 @@
-﻿<!-- widgets/forge/Playground.vue -->
+﻿<!-- widgets/gem-cutter/Playground.vue -->
 <!--
-    GEM FORGE 0.1d: the playground (playground.ts) in the sidebar (size "side": a column) and as a part of the IDE
+    GEM CUTTER 0.1d: the playground (playground.ts) in the sidebar (size "side": a column) and as a part of the IDE
     (size "full": the editor beside the result and the console). One Vue file or a script; ▶ Run (F5, or Ctrl+S
     while typing in it) builds it and shows it in the Result box (a script shows nothing there: it runs, the console
     says what it printed). Tries ▾: examples and the last 20 tries. Allowed ▾: the permissions it declares.
     Open as a project… (in the IDE): a real project from this try (New project's empty widget, in a folder).
 -->
 <template>
-    <div class="gf-play" :class="size">
-        <div class="gf-play-bar">
-            <button type="button" class="gf-run" data-gem-skin="run" :disabled="s.building" title="Run it (F5)" @click="play.run()">{{ s.building ? '…' : '▶ Run' }}</button>
-            <button ref="triesBtn" type="button" class="gf-btn" title="Examples and your last tries" @click="triesMenu">Tries ▾</button>
-            <button ref="capsBtn" type="button" class="gf-btn" :title="`What it may use: ${play.store.caps.join(', ') || 'nothing yet'}`" @click="capsMenu">Allowed ▾</button>
-            <span class="gf-grow" />
-            <button type="button" class="gf-ib" title="Clear the console" @click="s.logs = []">⌫</button>
-            <button v-if="size === 'side' && expand" type="button" class="gf-ib" title="The whole playground in a window" @click="expand?.()">⤢</button>
-            <button v-if="size === 'full' && asProject" type="button" class="gf-btn" title="A real project from this try, in a folder you pick" @click="asProject?.()">Open as a project…</button>
+    <div class="gcut-play" :class="size">
+        <div class="gcut-play-bar">
+            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="s.building" title="Run it (F5)" @click="play.run()">{{ s.building ? '…' : '▶ Run' }}</button>
+            <button ref="triesBtn" type="button" class="gcut-btn" title="Examples and your last tries" @click="triesMenu">Tries ▾</button>
+            <button ref="capsBtn" type="button" class="gcut-btn" :title="`What it may use: ${play.store.caps.join(', ') || 'nothing yet'}`" @click="capsMenu">Allowed ▾</button>
+            <span class="gcut-grow" />
+            <button type="button" class="gcut-ib" title="Clear the console" @click="s.logs = []">⌫</button>
+            <button v-if="size === 'side' && expand" type="button" class="gcut-ib" title="The whole playground in a window" @click="expand?.()">⤢</button>
+            <button v-if="size === 'full' && asProject" type="button" class="gcut-btn" title="A real project from this try, in a folder you pick" @click="asProject?.()">Open as a project…</button>
         </div>
-        <div class="gf-play-main">
-            <div class="gf-play-code"><CodeEditor :project="play.project" single /></div>
-            <div class="gf-play-side">
-                <div class="gf-play-result"><PreviewPart :project="play.project" /></div>
-                <div ref="box" class="gf-list gf-out gf-play-out">
-                    <button v-for="(p, i) in s.errors" :key="'e' + i" type="button" class="gf-prob err" data-gem-skin="row" @click="go(p)">
-                        <span class="gf-pi">✘</span><span class="gf-pt">{{ p.text }}</span><span class="gf-pw">line {{ p.line }}</span>
+        <div class="gcut-play-main">
+            <div class="gcut-play-code"><CodeEditor :project="play.project" single /></div>
+            <div class="gcut-play-side">
+                <div class="gcut-play-result"><PreviewPart :project="play.project" /></div>
+                <div ref="box" class="gcut-list gcut-out gcut-play-out">
+                    <button v-for="(p, i) in s.errors" :key="'e' + i" type="button" class="gcut-prob err" data-gem-skin="row" @click="go(p)">
+                        <span class="gcut-pi">✘</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">line {{ p.line }}</span>
                     </button>
-                    <div v-if="!s.logs.length && !s.errors.length" class="gf-empty">What it prints shows here. A single expression is printed: try <code>1 + 1</code>.</div>
-                    <div v-for="(l, i) in s.logs" :key="i" class="gf-log" :class="l.level">{{ l.text }}</div>
+                    <div v-if="!s.logs.length && !s.errors.length" class="gcut-empty">What it prints shows here. A single expression is printed: try <code>1 + 1</code>.</div>
+                    <div v-for="(l, i) in s.logs" :key="i" class="gcut-log" :class="l.level">{{ l.text }}</div>
                 </div>
             </div>
         </div>

@@ -1,6 +1,6 @@
-﻿<!-- widgets/forge/CodeEditor.vue -->
+﻿<!-- widgets/gem-cutter/CodeEditor.vue -->
 <!--
-    GEM FORGE 0.1: the editor (CodeMirror 6, bundled into GEM Forge as xterm is in GEM Console). One EditorView; each
+    GEM CUTTER 0.1: the editor (CodeMirror 6, bundled into GEM Cutter as xterm is in GEM Console). One EditorView; each
     open file keeps its own EditorState (its undo history, its selection, its scroll), swapped in when its tab is
     chosen. TypeScript / JavaScript, Vue, CSS, JSON; the last build's problems drawn on the lines; a problem clicked
     elsewhere (project.state.reveal) brings its line into view.
@@ -13,26 +13,26 @@
     line up / down, Go to line…, Find, Replace.
 -->
 <template>
-    <div class="gf-code">
+    <div class="gcut-code">
         <!-- 0.6.4: GEM Shell's tab strip (<gem-tab-strip>): pinned first (📌, no ✕), dragged to reorder, a middle-click
              closes (the others keep their widths while you close several), Tab rows 1–3, the rest under ▾ -->
-        <div v-if="!single && s.openTabs.length" class="gf-tabbar">
-            <gem-tab-strip class="gf-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
+        <div v-if="!single && s.openTabs.length" class="gcut-tabbar">
+            <gem-tab-strip class="gcut-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
                            :max-rows="s.tabRows" closable reorderable label="Open files" close-tip="Close"
                            @activate="(p: string) => project.open(p)" @close="(p: string) => project.closeTab(p)"
                            @reorder="(order: string[]) => project.reorderTabs(order)"
                            @menu="(p: string, e: MouseEvent) => tabMenu(e, p)" @overflow="(ids: string[]) => hidden = ids" />
         </div>
-        <div v-if="s.active && s.conflicts.includes(s.active)" class="gf-conflict" data-gem-skin="notice">
+        <div v-if="s.active && s.conflicts.includes(s.active)" class="gcut-conflict" data-gem-skin="notice">
             <span>{{ s.active }} changed on disk while you edited it here.</span>
             <button type="button" @click="project.keepMine(s.active)">Keep mine</button>
             <button type="button" @click="project.takeDisk(s.active)">Take the disk's</button>
         </div>
-        <div v-show="activeIsText" ref="host" class="gf-cm" @contextmenu="editorMenu" />
+        <div v-show="activeIsText" ref="host" class="gcut-cm" @contextmenu="editorMenu" />
         <!-- 0.2.9: TypeScript busy with the packages' types (the page may pause a moment while it checks) -->
-        <div v-if="s.typesNote && activeIsText" class="gf-ts-busy" role="status"><span class="gf-spin" />{{ s.typesNote }}</div>
-        <div v-if="s.active && !activeIsText" class="gf-empty">{{ s.active }}: a picture or a font (not edited here).</div>
-        <div v-if="!s.active" class="gf-empty">Open a file from the Explorer.</div>
+        <div v-if="s.typesNote && activeIsText" class="gcut-ts-busy" role="status"><span class="gcut-spin" />{{ s.typesNote }}</div>
+        <div v-if="s.active && !activeIsText" class="gcut-empty">{{ s.active }}: a picture or a font (not edited here).</div>
+        <div v-if="!s.active" class="gcut-empty">Open a file from the Explorer.</div>
     </div>
 </template>
 
@@ -112,7 +112,7 @@ function stateFor(path: string): EditorState {
     const had = states.get(path)
     if (had) return had
     const f = props.project.file(path)
-    // A cursor kept while GEM Forge was away (restore)
+    // A cursor kept while GEM Cutter was away (restore)
     const at = props.project.cursors.get(path)
     const doc = f?.text ?? ''
     // .ts / .js / .vue: TypeScript's completions (its source falls back to the language's own without TypeScript)

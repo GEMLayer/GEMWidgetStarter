@@ -1,9 +1,9 @@
-﻿// widgets/forge/zip.ts
+﻿// widgets/gem-cutter/zip.ts
 //
-// GEM FORGE 0.1d: a .zip archive made in the page (Export .zip…), with no package: each file deflated by the
+// GEM CUTTER 0.1d: a .zip archive made in the page (Export .zip…), with no package: each file deflated by the
 // browser's CompressionStream('deflate-raw') when that makes it smaller (else stored), CRC-32, UTF-8 names.
 // TODO (GEM Shell archives): GEM Shell has no archive API yet. When it has one (zip and unzip, for Corkboard's boards
-// too), GEM Forge uses it and this file goes.
+// too), GEM Cutter uses it and this file goes.
 
 export type ZipEntry = { path: string; data: Uint8Array }
 

@@ -1,6 +1,6 @@
-﻿// widgets/forge/samples.ts
+﻿// widgets/gem-cutter/samples.ts
 //
-// GEM FORGE 0.1: the samples it opens in memory. The clock is the starter's docs/forge-samples/clock (its entry's id:
+// GEM CUTTER 0.1: the samples it opens in memory. The clock is the starter's docs/forge-samples/clock (its entry's id:
 // my-clock): a widget that shows more as its box grows.
 
 export type SampleFile = { path: string; text: string }
