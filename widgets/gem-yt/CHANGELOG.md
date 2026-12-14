@@ -3,6 +3,7 @@
 YouTube in GEM Shell. Newest first. Before 1.0 (0.10.0), GEM YT mode showed your channels on racks; they were replaced
 by the pages (Feed, Creators, Discover, a channel's page, the watch page in tiles).
 
+- **0.30.1** (2026-12-13): GEM Shell's scroll handle instead of the scrollbars on the Feed, Creators, Discover and the Channel part (shown while a page scrolls and when pointing at its right edge; dragged, a press beside it moves a page)
 - **0.30.0** (2026-12-07): Quiet motion, the skin's: a video's card, a Creators tile and a Discover card come in softly the first time they're shown (GEM Shell's :arrived, by their keys), and a picture fades in when it comes (thumbnails, banners, avatars: :changed on its address); the toolbar panel's frame wears GEM YT's skin (GEM Shell's popover skin slots: panel-frame), the YouTube skin's dark and rounded. Pictures stay centred: YouTube's banners are made for a centred band, and thumbnails and avatars are shown whole
 - **0.29.1** (2026-12-05): The bar's CSS reads its colours without fallbacks (GEM Shell's conversion standard; nothing changes)
 - **0.29.0** (2026-12-05): The skin chooses how YouTube's page looks (a variant, "YouTube's page", on the Skins page): Fit the theme (the default skin: as before, its scheme the theme's, its parts recoloured in the tiles), or YouTube's own colours, dark or light (never recoloured). The YouTube skin picks dark, so YouTube matches it in any theme

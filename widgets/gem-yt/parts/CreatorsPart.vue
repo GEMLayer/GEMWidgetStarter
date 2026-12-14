@@ -88,6 +88,8 @@ onBeforeUnmount(() => { menu?.close() })
 </script>
 
 <template>
+  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <div class="ytw">
   <div data-gem-skin="page" ref="scrollEl" class="creators" role="list" aria-label="Your creators">
     <p v-if="!cards.length" class="empty">{{ empty ?? 'No channel here.' }}</p>
     <div class="content" :style="rootStyle">
@@ -126,9 +128,14 @@ onBeforeUnmount(() => { menu?.close() })
       <div class="bars"></div><div class="chips"><span class="chip">X</span></div>
     </article>
   </div>
+    <gex-scroll-handle :view="scrollEl" />
+  </div>
 </template>
 
 <style scoped>
+.ytw { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }   /* 0.30.1 */
+.ytw > .creators { flex: 1 1 auto; scrollbar-width: none; }
+.ytw > .creators::-webkit-scrollbar { display: none; }
 /* 0.26.0: the look is the skin's (page, tile and its states quiet and inactive, banner and its loading shimmer, flag,
    avatar, tag-chip, topic-chip, add-chip); here the layout, and the states' inner effects (a quiet tile's faded
    contents, an inactive one's ghostly ones), the upload bars in the accent */

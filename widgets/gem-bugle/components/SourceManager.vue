@@ -5,6 +5,8 @@ import { BUGLE_SECTIONS, sectionLabel, type BugleSection, type BugleSource, type
 import { sourceHealth } from '../source-health'
 import StarterShelf from './StarterShelf.vue'
 
+const listEl = ref<HTMLElement | null>(null)   // 0.28.1: the list (its scroll handle)
+
 type SourcePatch = { title: string; section: SourceSection; display: SourceDisplay }
 type ImportResult = { sources: BugleSource[]; added: number; skipped: number }
 
@@ -188,7 +190,9 @@ async function exportSubscriptions(): Promise<void> {
 </script>
 
 <template>
-  <div class="source-manager">
+  <!-- 0.28.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone) -->
+  <div class="source-manager-box">
+  <div ref="listEl" class="source-manager">
     <StarterShelf :source-urls="sources.map(source => source.feedUrl)" :working="working" @add="addStarter" />
 
     <section class="source-add" aria-labelledby="source-add-title">
@@ -296,5 +300,7 @@ async function exportSubscriptions(): Promise<void> {
     <footer>
       <button type="button" data-gem-control="button-primary" @click="close?.()">Done</button>
     </footer>
+  </div>
+    <gex-scroll-handle :view="listEl" />
   </div>
 </template>

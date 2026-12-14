@@ -147,7 +147,8 @@
 
 /* an open stack */
 .cb-focus { position: absolute; inset: 0; display: flex; }
-.cb-dock { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 0; overflow-y: auto; overflow-x: hidden; background: rgba(0, 0, 0, .08); border-right: 1px solid rgba(0, 0, 0, .1); }
+.cb-dock { flex: 0 0 62px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 14px 0; overflow-y: auto; overflow-x: hidden; background: rgba(0, 0, 0, .08); border-right: 1px solid rgba(0, 0, 0, .1); scrollbar-width: none; }   /* 0.7.1: no scrollbar (GEM Shell's scroll handle), down or across */
+.cb-dock::-webkit-scrollbar { display: none; }
 .cb-dicon { position: relative; flex: none; width: 38px; height: 38px; border: 0; padding: 0; background: var(--pc); color: var(--cb-paper-fg) !important; cursor: pointer; font: 700 16px/1 var(--cb-hand);
     box-shadow: 0 1px 1px rgba(0, 0, 0, .15), 0 6px 8px -5px var(--cb-shadow); transform: rotate(var(--tilt)); transition: transform .12s; }
 .cb-dicon:hover { transform: rotate(0deg) scale(1.06); }
@@ -349,7 +350,8 @@
     transform-origin: 50% 0; transition: transform .32s ease-in, opacity .32s ease-in; }
 .cb-pad-holes { height: 14px; flex: none; border-bottom: 1px dashed color-mix(in oklab, var(--cb-paper-fg) 22%, transparent);
     background: radial-gradient(circle, color-mix(in oklab, var(--cb-paper-fg) 35%, transparent) 0 2.5px, transparent 3px) 6px 50% / 16px 14px repeat-x; }
-.cb-pad-page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 10px 10px; }
+.cb-pad-page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 10px 10px; scrollbar-width: none; }   /* 0.7.1: GEM Shell's scroll handle instead */
+.cb-pad-page::-webkit-scrollbar { display: none; }
 .cb-pad.torn .cb-pad-sheet { transform: translate(30%, -14px) rotate(7deg); opacity: 0; }
 .cb-pad-foot { display: flex; gap: 4px; padding: 8px; flex: none; }
 .cb-pad-send { flex: 1; min-width: 0; height: 30px; border: 0; border-radius: 7px; cursor: pointer; padding: 0 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;

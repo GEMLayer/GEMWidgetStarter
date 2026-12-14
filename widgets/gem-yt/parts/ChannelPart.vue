@@ -6,13 +6,14 @@
 // under ~110 px since 0.7.1): no banner and no chart, one block (avatar, name, subscribers · latest · rhythm), the tags in one row.
 // 0.11.1: tiny (about one row high, under ~64 px): the avatar as tall as the tile allows, and the name; nothing else.
 // 0.28.0: a topic opens Creators on it, as on a Creators tile.
-import { inject, onBeforeUnmount, watch } from 'vue'
+import { inject, onBeforeUnmount, ref, watch } from 'vue'
 import type { WidgetSdk } from 'gexplorer/widgets'
 import { agoShort, compact as compactNum } from '../core/items'
 import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
 import { openTagMenu, type TagMenu } from './tagMenu'
 
+const viewEl = ref<HTMLElement | null>(null)   // 0.30.1: the list (its scroll handle)
 const props = defineProps<{
   card: CreatorCard | null
   /** the playing channel as the page says it (shown when it isn't one of yours) */
@@ -52,7 +53,9 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
 </script>
 
 <template>
-  <div class="channel" :class="{ compact, short: short || tiny, tall, tiny }">
+  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <div class="ytw">
+  <div ref="viewEl" class="channel" :class="{ compact, short: short || tiny, tall, tiny }">
     <template v-if="card">
       <div v-if="!compact && !short && tall" class="banner" data-gem-skin="banner" :style="card.banner ? { backgroundImage: `url(&quot;${card.banner}&quot;)` } : undefined">
         <span v-if="card.flag" class="flag" data-gem-skin="flag">{{ card.ghost ? `👻 ${card.flag}` : card.flag }}</span>
@@ -87,9 +90,14 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
     </div>
     <p v-else class="empty">The channel of the video playing shows here.</p>
   </div>
+    <gex-scroll-handle :view="viewEl" />
+  </div>
 </template>
 
 <style scoped>
+.ytw { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }   /* 0.30.1 */
+.ytw > .channel { flex: 1 1 auto; scrollbar-width: none; }
+.ytw > .channel::-webkit-scrollbar { display: none; }
 /* 0.28.0: the look is the skin's (banner, flag, avatar, channel-name, tag-chip, topic-chip, add-chip, encourage and
    on; Open its page is GEM Shell's button); here the layout, the type, and the 12 weeks' bars and the quiet lines on
    the skin's colours (they were drawn for a dark page: white chips, a grey avatar) */

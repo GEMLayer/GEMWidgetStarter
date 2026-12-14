@@ -5459,6 +5459,10 @@ declare module 'gexplorer/widgets' {
     export interface GexScrollHandleRef {
         /** Measure again (the content changed without the element resizing or scrolling). */
         update(): void
+        /** NEW (GEM Shell 2026-12-13): your own scrolls in the next ms (300; 5000 at most) are a reset, not a move: the
+         *  handle stays hidden. A scroll that comes with the content's size changed (another folder, a list reloaded)
+         *  is taken as one anyway. */
+        quiet(ms?: number): void
     }
 
     /** What the widget's exposed onMenuItem receives when one of its items is chosen. */
@@ -5538,10 +5542,14 @@ declare module 'gexplorer/widgets' {
 //     gex-scroll-area can't wrap. Put it beside that element in a positioned element that doesn't scroll (.pane:
 //     position: relative); it places itself over the element's far edge and follows its size, scrolling and overflow.
 //     Hide the element's own scrollbar (scrollbar-width: none). axis="x": sideways, along the bottom edge (the
-//     prop may change: a list that switches to columns). :page-ratio (0.8) and :min-page-step (px, 80): how far a
+//     prop may change: a list that switches to columns); axis="auto": the way the element overflows (a strip that
+//     turns into a row when narrow). :page-ratio (0.8) and :min-page-step (px, 80): how far a
 //     press beside the handle goes. A scroller that snaps doesn't snap while the handle is dragged (it settles on
 //     the nearest stop after). Its ref's update(): measure again when the content changed without the element
 //     resizing or scrolling (pointing at the edge measures anyway).
+//     Arrow edges (NEW GEM Shell 2026-12-13): a small mark at each end of the element, a V toward more content, a flat
+//     bar at that end, none with nothing to scroll; a press moves a page. Their colour is your content's text
+//     (inherited), with GEM Shell's text halo. :edges="false": none (you draw arrows of your own).
 //     The ref's el is the scrolling element: center an item with el.scrollTo({ left, behavior }).
 //
 //   <gex-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Shell 2026-11-16)
@@ -5578,7 +5586,9 @@ declare module 'vue' {
         // NEW (GEM Shell 2026-12-13): the scroll handle for a scrolling element of the widget's own
         'gex-scroll-handle': import('vue').DefineComponent<{
             view: HTMLElement | null
-            axis?: 'y' | 'x'
+            axis?: 'y' | 'x' | 'auto'
+            /** NEW (GEM Shell 2026-12-13): the arrow edges (default true). */
+            edges?: boolean
             pageRatio?: number
             minPageStep?: number
         }>

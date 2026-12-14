@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onMounted, onBeforeUnmount, ref, watch } from "vue";
+import { computed, inject, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useGemContext, useScrollHints } from "gexplorer/widgets";
 import type { WidgetSdk } from "gexplorer/widgets";
 import WeatherIcon from "./WeatherIcon.vue";
@@ -106,6 +106,36 @@ const futureDays = computed(
   () => report.value?.days.filter((day) => day.date >= today.value) ?? [],
 );
 const visibleDays = computed(() => futureDays.value.slice(0, range.value));
+/*
+ * 2.3.1 (2026-12-13, Guillaume: a scrollbar at 8 x 7 cells): the box tightens, step by step, until what it shows fits
+ * (the size classes can't foresee every height): 1 the Feels like / High / Low lines go (Today's card has them), 2 the
+ * region and the "Current weather" heading, 3 tighter padding and day cards. From the start at each change of size,
+ * view, range or weather. Not the strip (one line).
+ */
+const rootEl = ref<HTMLElement | null>(null);
+const squeeze = ref(0);
+let fitting = false;
+async function fitBox() {
+  if (fitting) return;
+  fitting = true;
+  try {
+    squeeze.value = 0;
+    await nextTick();
+    const el = rootEl.value;
+    while (el && !strip.value && squeeze.value < 3 && el.scrollHeight > el.clientHeight + 1) {
+      squeeze.value++;
+      await nextTick();
+    }
+  } finally {
+    fitting = false;
+  }
+}
+watch(
+  () => [ctx.box.width, ctx.box.height, stacked.value, activeView.value, range.value, report.value, location.value, editing.value],
+  () => { void fitBox(); },
+  { flush: "post" },
+);
+onMounted(() => { void fitBox(); });
 const stale = computed(
   () =>
     !!report.value &&
@@ -473,8 +503,12 @@ onBeforeUnmount(() => {
 
 <template>
   <section
+    ref="rootEl"
     class="weather"
     :class="{
+      'squeeze-1': squeeze >= 1,
+      'squeeze-2': squeeze >= 2,
+      'squeeze-3': squeeze >= 3,
       atmosphere,
       compact: ctx.place === 'sidebar',
       'is-strip': strip,

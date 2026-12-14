@@ -2689,6 +2689,8 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   overflow:hidden;
   box-sizing:border-box;
   position:relative;
+  /* 0.24.0 (2026-12-13, Guillaume): a subtle line down each side, where the pane meets what's beside it */
+  border-inline:1px solid color-mix(in srgb, var(--my-side) 55%, transparent);
 }
 
 /* Scroller: focusable, with left/right gutters. No block padding: the top
@@ -2790,6 +2792,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     row "Rows": fill var(--gex-surface);
     line "Row borders": decor theme(border);
     separator "Lines": decor theme(border);
+    side "Side borders": decor theme(border);
     warning "Warnings": theme(warning);
     success "Good": theme(success);
 }

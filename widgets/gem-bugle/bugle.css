@@ -270,6 +270,9 @@
 .compact-toolbar .compact-empty-action { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .source-manager { width: min(680px, calc(100vw - 64px)); max-height: min(660px, calc(100vh - 110px)); overflow: auto; padding: 2px 8px 8px; color: var(--fg, #edf3fa); font-family: var(--gex-font, ui-sans-serif, system-ui, sans-serif); }
+.source-manager { scrollbar-width: none; }   /* 0.28.1: GEM Shell's scroll handle instead (.source-manager-box holds it) */
+.source-manager::-webkit-scrollbar { display: none; }
+.source-manager-box { position: relative; }
 .source-manager h2 { margin: 10px 0 3px; font-size: 16px; }
 .source-manager h3 { margin: 0; font-size: 13px; }
 .source-manager p { margin: 3px 0 8px; font-size: 12px; line-height: 1.35; color: color-mix(in srgb, var(--fg, #edf3fa) 78%, transparent); }

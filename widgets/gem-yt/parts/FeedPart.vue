@@ -4,12 +4,13 @@
 // subscriptions feed; the bar's Tag narrows both to a tag), and You may like (YouTube's recommendations, without your
 // own channels: Discover learns from the same list). A video plays in the watch page's tiles; its channel's name opens
 // its videos. Two rows of each at first ("Show all N"); the spacing is the hub grid's (12 px at most).
-import { computed, inject, reactive } from 'vue'
+import { computed, inject, reactive, ref } from 'vue'
 import type { WidgetSdk } from 'gexplorer/widgets'
 import { clock } from '../core/items'
 import type { FeedSection, VideoCard } from './cards'
 import { hubGap } from './hubGrid'
 
+const viewEl = ref<HTMLElement | null>(null)   // 0.30.1: the list (its scroll handle)
 const props = defineProps<{
   sections: FeedSection[]
   /** 0.9.0 (a channel's page): every card at once, no "Show all" */
@@ -32,7 +33,9 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
 </script>
 
 <template>
-  <div data-gem-skin="page" class="feed" :style="{ padding: `${gap}px`, gap: `${gap * 2}px` }">
+  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <div class="ytw">
+  <div ref="viewEl" data-gem-skin="page" class="feed" :style="{ padding: `${gap}px`, gap: `${gap * 2}px` }">
     <section v-for="{ s, cards } in visible" :key="s.id" class="section" :aria-label="s.title">
       <header class="head">
         <h2>{{ s.title }}</h2>
@@ -67,9 +70,14 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
     </section>
     <button v-if="more" class="more" data-gem-skin="more" :disabled="more.busy" @click="emit('more')">{{ more.busy ? 'Reading…' : more.label }}</button>
   </div>
+    <gex-scroll-handle :view="viewEl" />
+  </div>
 </template>
 
 <style scoped>
+.ytw { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }   /* 0.30.1 */
+.ytw > .feed { flex: 1 1 auto; scrollbar-width: none; }
+.ytw > .feed::-webkit-scrollbar { display: none; }
 /* 0.26.0: the look is the skin's (page, thumb and its loading shimmer, badge and live, avatar, video-title,
    channel-link, more); here the layout, the watched bar in the accent and the placeholders' lines */
 .feed { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: auto; box-sizing: border-box; }

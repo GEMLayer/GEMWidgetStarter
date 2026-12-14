@@ -10,7 +10,7 @@
 -->
 <template>
     <div ref="rootEl" class="cb-focus" data-gem-skin="stack" :class="{ compact }" @keydown="onKey">
-        <nav v-if="!compact" class="cb-dock" aria-label="Stacks">
+        <nav v-if="!compact" ref="dockEl" class="cb-dock" aria-label="Stacks">
             <button class="cb-dk-back" type="button" v-gex-tooltip="group ? 'Back to the group (Esc)' : 'Back to the board (Esc)'" aria-label="Back" @click="desk.closeStack()">▦</button>
             <button v-for="x in dockStacks" :key="x.id" class="cb-dicon" data-gem-skin="hand" :class="['c-' + x.color, { on: x.id === stack.id }]" :data-id="x.id"
                     type="button" v-gex-tooltip="x.name" :aria-label="`${x.name}, ${x.notes.length} notes`" :style="{ '--tilt': x.tilt + 'deg' }"
@@ -21,6 +21,9 @@
             </button>
             <button class="cb-dk-add" type="button" v-gex-tooltip="'New stack. Drop a tab here to move a note into a new stack.'" aria-label="New stack" @click="newStack">＋</button>
         </nav>
+        <!-- 0.7.1: GEM Shell's scroll handle over the dock's edge: down its side, or along its foot when the view is
+             narrow and the dock a row (axis auto: the way it overflows) -->
+        <gex-scroll-handle v-if="!compact" :view="dockEl" axis="auto" />
 
         <div class="cb-stage">
             <div class="cb-sheetwrap" :class="['c-' + stack.color, 'paper-' + stack.paper]">
@@ -93,6 +96,7 @@ const nameEl = ref<HTMLElement | null>(null)
 const panelBtn = ref<HTMLElement | null>(null)
 const tabsEl = ref<HTMLElement | null>(null)
 const bodyEl = ref<HTMLElement | null>(null)   // 0.7.0: the page's scroller (its scroll handle)
+const dockEl = ref<HTMLElement | null>(null)   // 0.7.1: the dock (its scroll handle)
 
 const stack = computed<Stack>(() => { void desk.tick.value; return desk.focused.value! })
 const note = computed(() => { void desk.tick.value; return desk.activeNote(stack.value) })

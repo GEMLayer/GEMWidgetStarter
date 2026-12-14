@@ -21,6 +21,8 @@
         <div class="cb-pad-sheet" :class="opened ? 'c-' + opened.color : 'c-sun'">
             <div class="cb-pad-holes" aria-hidden="true"></div>
             <div ref="pageEl" class="cb-page cb-pad-page" @focusout="onPageFocusOut"></div>
+            <!-- 0.7.1: GEM Shell's scroll handle over the page's right edge (its scrollbar gone) -->
+            <gex-scroll-handle :view="pageEl" />
         </div>
         <div v-if="!opened" class="cb-pad-foot">
             <button v-if="last" class="cb-pad-send" type="button" v-gex-tooltip="`Send this page to ${last.label} (Alt+Enter)`" :disabled="empty" @click="sendTo(last)">

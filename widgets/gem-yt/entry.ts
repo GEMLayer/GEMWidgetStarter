@@ -11,7 +11,7 @@ export default {
   id: 'gem-yt',
   icon,   // NEW (2026-12-11): a picture the widget ships
   displayName: 'GEM YT',
-  version: '0.30.0',    // what changed in each version: CHANGELOG.md
+  version: '0.30.1',    // what changed in each version: CHANGELOG.md
   license: 'PolyForm-Noncommercial-1.0.0',
   Component: Widget,
   about: `# GEM YT

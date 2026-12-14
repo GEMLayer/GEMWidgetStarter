@@ -15,10 +15,35 @@
   height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: none;   /* 2.3.1: no scrollbar of its own (it tightens to fit instead: squeeze-*) */
   box-sizing: border-box;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
+}
+.weather::-webkit-scrollbar {
+  display: none;
+}
+/* 2.3.1 (2026-12-13): tightened step by step until it fits (Widget.vue fitBox) */
+.weather.squeeze-1 .facts {
+  display: none;
+}
+.weather.squeeze-2 .location-block .muted,
+.weather.squeeze-2 .view-heading h2 {
+  display: none;
+}
+.weather.squeeze-2 .location-block {
+  padding-top: 4px;
+}
+.weather.squeeze-3 {
+  padding-block: 6px;
+}
+.weather.squeeze-3 .forecast.stacked {
+  padding-top: 6px;
+}
+.weather.squeeze-3 .day {
+  padding-block: 3px;
+  gap: 2px;
 }
 
 /* 2.3.0 (2026-12-13): over the sky (the backdrop), the text is the skin's sky colours, not the theme's: the sky is the

@@ -3,13 +3,14 @@
 // channels you don't follow, noted each time GEM YT reads it: core/discover.ts), the most often suggested first. Each:
 // its avatar and name, how often and when it came up, the videos it came up with (a click plays one), Open the channel
 // (its page, in Standard mode: follow it there) and Hide. The spacing is the hub grid's.
-import { inject } from 'vue'
+import { inject, ref } from 'vue'
 import type { WidgetSdk } from 'gexplorer/widgets'
 import { agoShort, compact } from '../core/items'
 import type { DiscoverCard } from './cards'
 import { hubGap } from './hubGrid'
 
 defineProps<{ cards: DiscoverCard[]; now: number; hidden: number; learning?: boolean; pictureOf: (url: string | undefined) => string | undefined }>()
+const viewEl = ref<HTMLElement | null>(null)   // 0.30.1: the list (its scroll handle)
 const emit = defineEmits<{ open: [id: string]; hide: [id: string]; hideBy: [by: { id: string; name: string }]; play: [videoId: string]; unhide: []; refresh: [] }>()
 
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -47,7 +48,9 @@ const GEM_UNDER = 10_000
 </script>
 
 <template>
-  <div data-gem-skin="page" class="discover" :style="{ padding: `${gap}px` }">
+  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <div class="ytw">
+  <div ref="viewEl" data-gem-skin="page" class="discover" :style="{ padding: `${gap}px` }">
     <div class="intro">
       <p>
         Channels you don’t follow yet: the ones your channels feature, and the ones YouTube keeps suggesting on your
@@ -97,9 +100,14 @@ const GEM_UNDER = 10_000
       </article>
     </div>
   </div>
+    <gex-scroll-handle :view="viewEl" />
+  </div>
 </template>
 
 <style scoped>
+.ytw { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }   /* 0.30.1 */
+.ytw > .discover { flex: 1 1 auto; scrollbar-width: none; }
+.ytw > .discover::-webkit-scrollbar { display: none; }
 /* 0.26.0: the look is the skin's (page, card, avatar, tag-chip, video, mini-thumb); the buttons are GEM Shell's
    (Open the channel its primary one) */
 .discover { height: 100%; min-height: 0; overflow: auto; box-sizing: border-box; }
