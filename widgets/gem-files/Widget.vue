@@ -1033,7 +1033,9 @@ async function loadVisibleIcons() {
     if (!e) continue
     if (!requestedIconKeys.has(e.IconKey)) { requestedIconKeys.add(e.IconKey); keys.push(e.IconKey) }
     wantLarge(iconKeyOf(e))
-    if (e.Kind === 'link' && e.Ext === '.lnk' && !lnkProbed.has(e.FullPath)) { lnkProbed.add(e.FullPath); lnks.push(e.FullPath) }
+    // 0.24.3: internet shortcuts (.url) too: their own icon (a Steam game's)
+    const probe = (e.Kind === 'link' && e.Ext === '.lnk') || (e.Ext ?? '').toLowerCase() === '.url'
+    if (probe && !lnkProbed.has(e.FullPath)) { lnkProbed.add(e.FullPath); lnks.push(e.FullPath) }
   }
 
   let changed = false
