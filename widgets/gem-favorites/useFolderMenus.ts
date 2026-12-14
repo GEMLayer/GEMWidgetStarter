@@ -23,9 +23,11 @@ import type {
 export type UseFolderMenusOptions = {
   isSidebar: () => boolean
   findFolderNodeById: (id: string | null) => FavoriteTreeFolder | null
-  openFavorite: (fav: { locations: string[]; label?: string }) => void | Promise<unknown>
+  openFavorite: (fav: { id?: string; locations: string[]; label?: string }) => void | Promise<unknown>
   paneCount: (locations: string[] | undefined) => number
-  favTip: (label: string | undefined, locations: string[] | undefined) => string
+  favTip: (label: string | undefined, locations: string[] | undefined, why?: string) => string
+  /** NEW (0.8.2): this view may change the favorites (GEM Shell's useGemContext().allows.manage). */
+  canManage: () => boolean
   removeFolder: (id: string) => void
   removeFavorite: (id: string) => void
   renameFolder: (id: string, name: string) => Promise<void>
@@ -60,14 +62,18 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
     return nodes.map(n => n.kind === 'folder'
       ? {
           id: `folder:${n.id}`, label: n.label || 'Folder', icon: '📁', children: rowsOf(n.children),
-          removable: 'Remove folder and its favorites', renamable: true, draggable: true,
+          // 0.8.2: only where GEM Shell lets this view change the favorites
+          ...(opts.canManage() ? { removable: 'Remove folder and its favorites', renamable: true, draggable: true } : {}),
         }
       : {
           id: `item:${n.id}`, label: n.label || n.locations.join(' + '),
           // A favorite of several folders (side by side): their count on its star
           icon: opts.paneCount(n.locations) > 1 ? `★${opts.paneCount(n.locations)}` : '★',
-          tooltip: opts.favTip(n.label, n.locations).slice(0, 300),
-          removable: 'Remove favorite', renamable: true, draggable: true, data: n.locations,
+          tooltip: opts.favTip(n.label, n.locations, n.why).slice(0, 300),
+          // 0.8.2: GEM Shell's judgement for this view (its file dialog: a hub, a page, web pages only)
+          ...(n.available === false ? { disabled: true } : {}),
+          ...(opts.canManage() ? { removable: 'Remove favorite', renamable: true, draggable: true } : {}),
+          data: n.locations,
         })
   }
 
@@ -100,7 +106,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
       onPick: (row: WidgetMenuRow) => {
         if (isFolderRow(row.id)) return
         const locations = Array.isArray(row.data) ? (row.data as string[]) : []
-        if (locations.length) void opts.openFavorite({ locations, label: row.label })
+        if (locations.length) void opts.openFavorite({ id: keyOf(row.id), locations, label: row.label })
       },
       onRemove: row => isFolderRow(row.id) ? opts.removeFolder(keyOf(row.id)) : opts.removeFavorite(keyOf(row.id)),
       onRename: (row, name) => isFolderRow(row.id) ? opts.renameFolder(keyOf(row.id), name) : opts.renameFavorite(keyOf(row.id), name),

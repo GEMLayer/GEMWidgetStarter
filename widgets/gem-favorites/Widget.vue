@@ -97,9 +97,15 @@ function baseRootRows() {
 // CHANGED (0.6.0, web favorites): in GEM Shell's file dialog, favorites opening web pages only are left out (a file
 // dialog opens folders; a mixed one stays: its folders)
 const isDialog = computed(() => gem.place === 'dialog')
-const displayRootRows = computed(() => isDialog.value
-  ? baseRootRows().filter(r => r.kind === 'folder' || placeKind(r.entry.locations) !== 'web')
-  : baseRootRows())
+/**
+ * NEW (0.8.2, Guillaume: "the shell controls navs and the links, it controls the actual favorites too"): GEM Shell
+ * judges each favorite for this view (the tree's available / why), dresses its pill (v-gem-place: greyed, a click
+ * caught) and opens it (sdk.openFavorite); what this view may do is GEM Shell's too (useGemContext().allows.manage,
+ * v-gem-allow on the add buttons): in its file dialog, no add, edit, move or menu. Nothing here decides it.
+ */
+const canManage = computed(() => gem.allows?.manage !== false)
+// CHANGED (0.8.2): no longer left out of the dialog: GEM Shell greys what it can't open there
+const displayRootRows = computed(() => baseRootRows())
 /** NEW (0.6.0): the right side's first row, when both sides have some: the separator goes before it. */
 const firstEndKey = computed(() => {
   const rows = displayRootRows.value
@@ -110,7 +116,7 @@ const firstEndKey = computed(() => {
 // --- Navigation --------------------------------------------------------------
 // A favorite opens a place (CHANGED 2026-10-22): one location, or 2-4 folders side by side; the host
 // decides where (sdk.navigate's rules: a pane, or asked: this whole tab / its tab).
-function openFavorite(fav: { locations: string[]; label?: string }, event?: MouseEvent) {
+function openFavorite(fav: { id?: string; locations: string[]; label?: string }, event?: MouseEvent) {
   // If a drag just ended, swallow this click
   if (sortable.isDragJustEnded()) {
     sortable.resetDragJustEnded()
@@ -121,6 +127,8 @@ function openFavorite(fav: { locations: string[]; label?: string }, event?: Mous
   const locations = (fav.locations ?? []).map(l => l.trim()).filter(Boolean)
   if (!locations.length) return
 
+  // 0.8.2: opened by GEM Shell, as it keeps it (its rules: refused where this view can't go)
+  if (fav.id && sdk?.openFavorite) return sdk.openFavorite(fav.id)
   // Resolves once the shell opened it, or once the user answered its "where?" question (2026-10-28).
   if (sdk?.navigate) return sdk.navigate(locations.length === 1 ? locations[0] : locations)
   if (locations.length === 1) emit('event', { type: 'openPath', payload: locations[0] })
@@ -142,7 +150,8 @@ const {
   findFolderNodeById,
   openFavorite: (fav) => openFavorite(fav),
   paneCount: (l) => paneCount(l),
-  favTip: (label, l) => favTip(label, l),
+  favTip: (label, l, why) => favTip(label, l, why),
+  canManage: () => canManage.value,   // 0.8.2
   removeFolder: (id) => { void handleRemoveFolder(id) },
   removeFavorite: (id) => { void handleRemoveFavorite(id) },
   renameFolder: (id, name) => saveFolderName(id, name),
@@ -215,9 +224,10 @@ function paneCount(locations: string[] | undefined): number {
   return (locations ?? []).filter(l => l && l.trim()).length
 }
 /** A favorite's tooltip, saying it opens side by side. */
-function favTip(label: string | undefined, locations: string[] | undefined): string {
+function favTip(label: string | undefined, locations: string[] | undefined, why?: string): string {
   const n = paneCount(locations)
   const tip = placeTooltip(label, locations) + (n > 1 ? `\n(opens ${n} places side by side)` : '')
+  if (why) return `${tip}\n${why}`   // 0.8.2: GEM Shell's reason it can't open here
   // 0.6.0: in the file dialog, a mixed favorite opens its folders only
   return isDialog.value && placeKind(locations) === 'mixed' ? `${tip}\nIts web pages are left out here: a file dialog opens folders.` : tip
 }
@@ -366,6 +376,7 @@ async function onWidgetAction(msg: any) {
 let menuItem: { id: string; el: HTMLElement } | null = null
 
 function onFavoriteMenu(id: string, e: MouseEvent) {
+  if (!canManage.value) return   // 0.8.2: every entry of these menus changes the favorites
   // 0.3.11: the row right-clicked, as for a folder (menuFolder): Rename… goes over that one
   menuItem = e.currentTarget instanceof HTMLElement ? { id, el: e.currentTarget } : null
   void sdk?.ui?.().contextMenu(e, { context: 'favorites.item', ref: id, widgetConfig: props.config })
@@ -377,10 +388,12 @@ let menuFolder: { id: string; el: HTMLElement } | null = null
 
 /** Right-click on the bar or list itself, not on a favorite (0.2.0): Add favorite…, New folder…. */
 function onBackgroundMenu(e: MouseEvent) {
+  if (!canManage.value) return
   void sdk?.ui?.().contextMenu(e, { context: 'favorites.background', ref: 'top', widgetConfig: props.config })
 }
 
 function onFolderNodeMenu(id: string, e: MouseEvent) {
+  if (!canManage.value) return
   menuFolder = e.currentTarget instanceof HTMLElement ? { id, el: e.currentTarget } : null
   void sdk?.ui?.().contextMenu(e, { context: 'favorites.folder', ref: id, widgetConfig: props.config })
 }
@@ -553,7 +566,7 @@ async function onMenuItem(m: WidgetMenuItemMessage) {
  * one (0.2.1 folders, 0.2.2 favorites too).
  */
 function onCommand(id: string) {
-  if (id !== 'rename') return
+  if (id !== 'rename' || !canManage.value) return   // 0.8.2: not where GEM Shell doesn't let this view change them
   const sel = '[data-fav-folder]:hover, [data-fav-item]:hover'
   const hovered = rootEl.value?.querySelector<HTMLElement>(sel) ?? null
   const focused = (document.activeElement as HTMLElement | null)?.closest?.<HTMLElement>('[data-fav-folder], [data-fav-item]') ?? null
@@ -593,6 +606,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
         type="button"
         class="add-favorite-btn"
         data-gem-skin="add.row"
+        v-gem-allow="'manage'"
         v-gem-tooltip="'Add a favorite or a folder'"
         @click="openAddDialog()"
       >
@@ -645,7 +659,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 :data-gem-state="pillState(rowId(row), row.node.id)"
                 :data-fav-folder="row.node.id"
                 data-rename-row
-                @pointerdown.stop="sortable.startRowDrag(row, $event)"
+                @pointerdown.stop="canManage && sortable.startRowDrag(row, $event)"
                 @click="openFolderDropdown(row.node, $event)"
                 @contextmenu.prevent.stop="onFolderNodeMenu(row.node.id, $event)"
               >
@@ -661,13 +675,14 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 data-gem-skin="pill.list"
                 :data-gem-state="pillState(rowId(row))"
                 :data-fav-item="row.entry.id"
+                v-gem-place="row.entry.locations"
                 data-rename-row
-                @pointerdown.stop="sortable.startRowDrag(row, $event)"
+                @pointerdown.stop="canManage && sortable.startRowDrag(row, $event)"
                 @click="openFavorite(row.entry, $event)"
                 @auxclick="e => { if (e.button === 1) openFavorite(row.entry, e) }"
                 @mousedown.middle.prevent
                 @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
-                v-gem-tooltip="favTip(row.entry.label, row.entry.locations)"
+                v-gem-tooltip="favTip(row.entry.label, row.entry.locations, row.entry.why)"
               >
                 <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                 <span v-if="showLabels" class="fav-label">
@@ -715,6 +730,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
             type="button"
             class="fav-edge-add"
             data-gem-skin="add"
+            v-gem-allow="'manage'"
             @click.stop="openAddDialog()"
             v-gem-tooltip="'Add a favorite or a folder'"
             aria-label="Add a favorite or a folder"
@@ -748,7 +764,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 :class="dropRefused(rowId(row))"
                 :ref="el => sortable.setRowRef(row, el as HTMLElement | null)"
                 :data-fav-row-id="rowId(row)"
-                @pointerdown.stop="sortable.startRowDrag(row, $event)"
+                @pointerdown.stop="canManage && sortable.startRowDrag(row, $event)"
               >
                 <button
                   type="button"
@@ -789,7 +805,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 :class="dropRefused(rowId(row))"
                 :ref="el => sortable.setRowRef(row, el as HTMLElement | null)"
                 :data-fav-row-id="rowId(row)"
-                @pointerdown.stop="sortable.startRowDrag(row, $event)"
+                @pointerdown.stop="canManage && sortable.startRowDrag(row, $event)"
               >
                 <button
                   type="button"
@@ -797,10 +813,11 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="pill"
                   :data-gem-state="pillState(rowId(row))"
                   :data-fav-item="row.entry.id"
+                  v-gem-place="row.entry.locations"
                   data-rename-row
                   @click="openFavorite(row.entry, $event)"
                   @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
-                  v-gem-tooltip="favTip(row.entry.label, row.entry.locations)"
+                  v-gem-tooltip="favTip(row.entry.label, row.entry.locations, row.entry.why)"
                 >
                   <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                   <span v-if="showLabels" class="fav-label">

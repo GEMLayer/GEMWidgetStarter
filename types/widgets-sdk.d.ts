@@ -258,6 +258,13 @@ declare module 'gexplorer/widgets' {
          * Shell's Back then skips that place, as Chrome does, so Back gets out of a page that redirects every time.
          */
         navigate?: (to: string | string[], options?: { newTab?: boolean; replace?: boolean; step?: 'back' | 'forward'; leftByItself?: boolean }) => Promise<WidgetViewResult>
+        /**
+         * NEW (GEM Shell 2026-12-14): can your view go to <to> now? GEM Shell's rule for where you are: in its file
+         * dialog, only folders (a hub, a GEM Shell page or web pages only can't be opened from it). Not ok: show the
+         * place greyed, with <why> as its tooltip; navigate refuses it the same way (reason 'not-here'). It only asks:
+         * no click needed. Absent on older shells (treat as ok).
+         */
+        canNavigate?: (to: string | string[]) => { ok: true } | { ok: false; why: string }
         openPath?: (path: string) => Promise<WidgetViewResult>
         openUrl?: (url: string, options?: { title?: string }) => Promise<WidgetViewResult>
         setView?: (patch: Record<string, unknown>, options?: { save?: boolean }) => Promise<WidgetViewResult>
@@ -714,6 +721,13 @@ declare module 'gexplorer/widgets' {
         // ── Favorites cap: the user's favorites (the host's shared format) ──
         // A favorite opens a place: one location, or 2-4 folders side by side (sdk.navigate takes the same).
         getGlobalFavorites?: () => Promise<FavoriteTreeNode[]>
+        /**
+         * NEW (GEM Shell 2026-12-14): opens favorite <id> as GEM Shell keeps it, through your view's navigate (the
+         * same rules: your user's click; refused where your view can't go: reason 'not-here'). Prefer it to
+         * navigate(item.locations). Where your view may not manage (useGemContext().allows.manage false: the file
+         * dialog), the favorites' writes (add, rename, remove, move, side) reject with GEM Shell's reason.
+         */
+        openFavorite?: (id: string, options?: { newTab?: boolean }) => Promise<WidgetViewResult>
         /**
          * { added: false }: that place already is a favorite (its id), nothing changed; throws when <locations>
          * is not a place. opts.allowDuplicate (2026-10-28): added anyway, only when the user chose so ("Keep both").
@@ -2459,6 +2473,13 @@ declare module 'gexplorer/widgets' {
         /** Folders, pages (home:, sys:) and, since GEM Shell 2026-12-11, web addresses: 1–4, side by side. */
         locations: string[]
         side?: FavoriteSide
+        /**
+         * NEW (GEM Shell 2026-12-14): GEM Shell's judgement for your view: false where it can't open it from there
+         * (its file dialog: a hub, a GEM Shell page, web pages only), with <why>. Show it greyed (v-gem-place does it
+         * for you); openFavorite / navigate refuse it there anyway.
+         */
+        available?: boolean
+        why?: string
     }
     export type FavoriteTreeFolder = {
         id: string
@@ -2601,6 +2622,17 @@ declare module 'gexplorer/widgets' {
         readonly textScale: number
         /** NEW (2026-12-04): goes up each time your look may have changed (a skin worn or edited, the theme), once the new look is in the page. Watch it when you hand your skin's values to something CSS doesn't reach (a terminal's colours and font, a canvas) and read them again. 0 outside GEM Shell. */
         readonly look: number
+        /**
+         * NEW (GEM Shell 2026-12-14): what your view may do, GEM Shell's rules. manage: change what the user keeps
+         * (favorites' add, rename, remove, move): false in GEM Shell's file dialog (it only opens a place). GEM Shell
+         * refuses it there anyway. In your template, GEM Shell's directives dress elements for you:
+         *   <button v-gem-allow="'manage'">   hidden where the view may not manage (your Add button)
+         *   <button v-gem-place="locations">  greyed (aria-disabled, the class gem-place-off, the reason as
+         *                                     aria-description and data-gem-why) where your view can't open that place;
+         *                                     a click on it is caught before your own handler
+         * All true outside GEM Shell.
+         */
+        readonly allows: { readonly manage: boolean }
     }
     /** entry.ts `sizes` (px at 100 % text): s when either side is below `s.below`; l when both reach `l.from`. */
     export type WidgetSizes = {
@@ -3855,7 +3887,10 @@ declare module 'gexplorer/widgets' {
     }
 
     /** What sdk.navigate / openPath / openUrl / setView resolve to. */
-    export type WidgetViewResult = { ok: true } | { ok: false; reason: 'no-gesture' | 'not-on-screen' | 'bad-argument' }
+    export type WidgetViewResult =
+        | { ok: true }
+        | { ok: false; reason: 'no-gesture' | 'not-on-screen' | 'bad-argument' }
+        | { ok: false; reason: 'not-here'; why: string }   // NEW (2026-12-14): GEM Shell can't go there from your view (canNavigate)
 
     // ── The props every widget gets (WidgetHost) ──────────────────────────
     //   const props = defineProps<WidgetProps>()
