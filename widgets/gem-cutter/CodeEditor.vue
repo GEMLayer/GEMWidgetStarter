@@ -14,10 +14,10 @@
 -->
 <template>
     <div class="gf-code">
-        <!-- 0.6.4: GEM Shell's tab strip (<gex-tab-strip>): pinned first (📌, no ✕), dragged to reorder, a middle-click
+        <!-- 0.6.4: GEM Shell's tab strip (<gem-tab-strip>): pinned first (📌, no ✕), dragged to reorder, a middle-click
              closes (the others keep their widths while you close several), Tab rows 1–3, the rest under ▾ -->
         <div v-if="!single && s.openTabs.length" class="gf-tabbar">
-            <gex-tab-strip class="gf-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
+            <gem-tab-strip class="gf-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
                            :max-rows="s.tabRows" closable reorderable label="Open files" close-tip="Close"
                            @activate="(p: string) => project.open(p)" @close="(p: string) => project.closeTab(p)"
                            @reorder="(order: string[]) => project.reorderTabs(order)"
@@ -278,35 +278,35 @@ function syncFromProject(path: string) {
     }
 }
 
-// CHANGED (0.6.6, 2026-11-18; GEM Shell G7a2): GEM Shell's code colours (--gex-code-*, Appearance ▸ Widgets ▸ Code):
+// CHANGED (0.6.6, 2026-11-18; GEM Shell G7a2): GEM Shell's code colours (--gem-code-*, Appearance ▸ Widgets ▸ Code):
 // every theme keeps every token readable (a light theme hid the names, they were always near-white). The fallbacks
 // are the old dark colours, for a GEM Shell before G7a2.
 const darkHighlight = HighlightStyle.define([
-    { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--gex-code-keyword, #c792ea)' },
-    { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--gex-code-string, #c3e88d)' },
-    { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--gex-code-number, #f78c6c)' },
-    { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--gex-code-comment, #7f8a99)', fontStyle: 'italic' },
-    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--gex-code-function, #82aaff)' },
-    { tag: [t.typeName, t.className, t.namespace], color: 'var(--gex-code-type, #ffcb6b)' },
-    { tag: [t.propertyName, t.attributeName], color: 'var(--gex-code-property, #89ddff)' },
-    { tag: [t.tagName, t.angleBracket], color: 'var(--gex-code-keyword, #f07178)' },
-    { tag: [t.definition(t.variableName)], color: 'var(--gex-code-variable, #eeffff)' },
-    { tag: [t.variableName], color: 'var(--gex-code-variable, #e6e6e6)' },
-    { tag: [t.punctuation, t.separator, t.bracket], color: 'var(--gex-code-operator, #a6accd)' },
-    { tag: t.invalid, color: 'var(--gex-code-invalid, #ff5370)' },
+    { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--gem-code-keyword, #c792ea)' },
+    { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--gem-code-string, #c3e88d)' },
+    { tag: [t.number, t.bool, t.null, t.atom], color: 'var(--gem-code-number, #f78c6c)' },
+    { tag: [t.comment, t.lineComment, t.blockComment], color: 'var(--gem-code-comment, #7f8a99)', fontStyle: 'italic' },
+    { tag: [t.function(t.variableName), t.function(t.propertyName)], color: 'var(--gem-code-function, #82aaff)' },
+    { tag: [t.typeName, t.className, t.namespace], color: 'var(--gem-code-type, #ffcb6b)' },
+    { tag: [t.propertyName, t.attributeName], color: 'var(--gem-code-property, #89ddff)' },
+    { tag: [t.tagName, t.angleBracket], color: 'var(--gem-code-keyword, #f07178)' },
+    { tag: [t.definition(t.variableName)], color: 'var(--gem-code-variable, #eeffff)' },
+    { tag: [t.variableName], color: 'var(--gem-code-variable, #e6e6e6)' },
+    { tag: [t.punctuation, t.separator, t.bracket], color: 'var(--gem-code-operator, #a6accd)' },
+    { tag: t.invalid, color: 'var(--gem-code-invalid, #ff5370)' },
 ])
 
 const darkTheme = EditorView.theme({
     // fontSize: textPx (2026-11-14): 13px at 100 %, following Text size (a theme is set from code: the build doesn't see it)
     // CHANGED (0.6.6): GEM Shell's code background and text (what its readability check measures the tokens on)
-    '&': { height: '100%', fontSize: textPx(13), backgroundColor: 'var(--gex-code-bg, transparent)', color: 'var(--gex-code-fg, var(--gex-fg, #e6e6e6))' },
-    '.cm-scroller': { fontFamily: 'var(--gex-font-mono, "Cascadia Mono", Consolas, monospace)', lineHeight: '1.5' },
+    '&': { height: '100%', fontSize: textPx(13), backgroundColor: 'var(--gem-code-bg, transparent)', color: 'var(--gem-code-fg, var(--gem-fg, #e6e6e6))' },
+    '.cm-scroller': { fontFamily: 'var(--gem-font-mono, "Cascadia Mono", Consolas, monospace)', lineHeight: '1.5' },
     '.cm-gutters': { backgroundColor: 'transparent', color: 'color-mix(in oklab, currentColor 40%, transparent)', border: 'none' },
     '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'color-mix(in oklab, currentColor 6%, transparent)' },
-    '.cm-cursor': { borderLeftColor: 'var(--gex-accent, #5aa9d6)' },
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in oklab, var(--gex-accent, #5aa9d6) 35%, transparent)' },
-    '.cm-panels': { backgroundColor: 'var(--gex-surface, #26262b)', color: 'inherit' },
-    '.cm-tooltip': { backgroundColor: 'var(--gex-surface, #26262b)', border: '1px solid var(--gex-border, rgba(255,255,255,.14))' },
+    '.cm-cursor': { borderLeftColor: 'var(--gem-accent, #5aa9d6)' },
+    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'color-mix(in oklab, var(--gem-accent, #5aa9d6) 35%, transparent)' },
+    '.cm-panels': { backgroundColor: 'var(--gem-surface, #26262b)', color: 'inherit' },
+    '.cm-tooltip': { backgroundColor: 'var(--gem-surface, #26262b)', border: '1px solid var(--gem-border, rgba(255,255,255,.14))' },
 }, { dark: true })
 
 /** A command (commands.ts) on the editor; false: not the editor's. */

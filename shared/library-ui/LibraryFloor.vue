@@ -370,7 +370,7 @@ defineExpose({ jumpTo })
         </div>
         <!-- 4.6.0: GEM Shell's scroll handle along the aisle's foot (shown while it scrolls, the arrows too, and when
              pointing at its foot: dragged, the aisle doesn't snap until let go) -->
-        <gex-scroll-handle :view="rackScroller" axis="x" :edges="false" /><!-- 4.6.1: its own ‹ › arrows, not GEM Shell's edges -->
+        <gem-scroll-handle :view="rackScroller" axis="x" :edges="false" /><!-- 4.6.1: its own ‹ › arrows, not GEM Shell's edges -->
         <button
           v-if="racksHaveOverflow"
           class="glu-floor-aisle-arrow next"

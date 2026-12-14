@@ -18,7 +18,7 @@ export function useDnD(
         orientation: 'vertical',
         dragThresholdPx: 4,
         scrollContainer: getQueueEl,
-        containerClassOnDrag: 'gex-dragging',
+        containerClassOnDrag: 'gem-dragging',
         rowSelector: '.row.item',
         rowIdAttr: 'data-track-id',
         autoScroll: { marginPx: 56, maxSpeedPxPerSec: 900 },

@@ -52,6 +52,6 @@ onBeforeUnmount(() => props.setPanel(null))
 </template>
 
 <style scoped>
-.tv-toolbar-popover { display:flex; width:min(calc(var(--gex-px, 1px) * 340), calc(100vw - 24px)); height:min(calc(var(--gex-px, 1px) * 390), calc(100vh - 24px)); min-height:calc(var(--gex-px, 1px) * 220); overflow:hidden; }
+.tv-toolbar-popover { display:flex; width:min(calc(var(--gem-px, 1px) * 340), calc(100vw - 24px)); height:min(calc(var(--gem-px, 1px) * 390), calc(100vh - 24px)); min-height:calc(var(--gem-px, 1px) * 220); overflow:hidden; }
 .tv-toolbar-popover :deep(.tv-panel) { flex:1 1 auto; min-width:0; min-height:0; }
 </style>

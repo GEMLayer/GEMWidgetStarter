@@ -14,7 +14,7 @@ const props = defineProps<{
 <template>
   <div class="vol-pop">
     <!-- 1.5.0 (2026-12-02): GEM Shell's slider (its look: the skin's gem-slider-*; was a browser range input) -->
-    <gex-slider
+    <gem-slider
       class="vol-vertical"
       vertical
       :min="0"
@@ -30,7 +30,7 @@ const props = defineProps<{
       v-if="onMute"
       class="vol-mute"
       type="button"
-      v-gex-tooltip="volume > 0 ? 'Mute' : 'Unmute'"
+      v-gem-tooltip="volume > 0 ? 'Mute' : 'Unmute'"
       @click="onMute()"
     >
       {{ volume > 0 ? '🔇' : '🔊' }}
@@ -40,7 +40,7 @@ const props = defineProps<{
 
 <style scoped>
 .vol-pop {
-  --lp-px: var(--gex-px, 1px);   /* one px at 100 % Text size (it shows in the shell's popover, outside the player) */
+  --lp-px: var(--gem-px, 1px);   /* one px at 100 % Text size (it shows in the shell's popover, outside the player) */
   display: flex;
   flex-direction: column;
   align-items: center;

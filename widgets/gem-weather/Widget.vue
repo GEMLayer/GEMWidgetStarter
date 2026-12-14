@@ -544,7 +544,7 @@ onBeforeUnmount(() => {
             type="button"
             class="strip-now"
             data-gem-skin="strip-button"
-            v-gex-tooltip="stripTip"
+            v-gem-tooltip="stripTip"
             :aria-label="`${temp(report?.current.temperature)}${unit}. ${stripTip.detail}`"
             @click="toggleStrip"
           >
@@ -555,7 +555,7 @@ onBeforeUnmount(() => {
             type="button"
             class="strip-place"
             data-gem-skin="strip-button"
-            v-gex-tooltip="locationTip"
+            v-gem-tooltip="locationTip"
             :aria-label="`${location.name}${region ? `, ${region}` : ''}. Change weather location.`"
             @click="openLocationPicker($event.currentTarget)"
           >
@@ -563,7 +563,7 @@ onBeforeUnmount(() => {
             <span class="strip-sub">{{ location.name }}<template v-if="futureDays[0]"> · {{ temp(futureDays[0].high) }} / {{ temp(futureDays[0].low) }}</template></span>
           </button>
           <div v-if="report && futureDays.length > 1" class="strip-days" aria-label="Next days">
-            <span v-for="day in futureDays.slice(1, 4)" :key="day.date" class="strip-day" data-gem-skin="strip-day" v-gex-tooltip="dayTip(day)">
+            <span v-for="day in futureDays.slice(1, 4)" :key="day.date" class="strip-day" data-gem-skin="strip-day" v-gem-tooltip="dayTip(day)">
               <span class="strip-day-name">{{ dayLabel(day.date) }}</span>
               <WeatherIcon class="strip-day-icon" :kind="condition(day.code).kind" :colored="colored" />
               <span>{{ temp(day.high) }}</span>
@@ -579,7 +579,7 @@ onBeforeUnmount(() => {
           :aria-label="`3-day forecast: ${futureDays.slice(0, 3).map((d) => `${fullDate(d.date)}, ${condition(d.code).text}, high ${temp(d.high)}, low ${temp(d.low)}`).join('; ')}. Show the current weather.`"
           @click="toggleStrip"
         >
-          <span v-for="day in futureDays.slice(0, 3)" :key="day.date" class="strip-fday" data-gem-skin="strip-day" v-gex-tooltip="dayTip(day)">
+          <span v-for="day in futureDays.slice(0, 3)" :key="day.date" class="strip-fday" data-gem-skin="strip-day" v-gem-tooltip="dayTip(day)">
             <span class="strip-day-name">{{ shortDay(day.date) }}</span>
             <WeatherIcon class="strip-fday-icon" :kind="condition(day.code).kind" :colored="colored" />
             <span class="strip-hl">{{ temp(day.high) }}<span class="strip-low">{{ temp(day.low) }}</span></span>
@@ -591,7 +591,7 @@ onBeforeUnmount(() => {
           type="button"
           class="strip-alert"
           data-gem-skin="alert"
-          v-gex-tooltip="`${error || 'This forecast may be out of date.'} Click to refresh.`"
+          v-gem-tooltip="`${error || 'This forecast may be out of date.'} Click to refresh.`"
           :aria-label="`${error || 'This forecast may be out of date.'} Refresh.`"
           :disabled="loading"
           @click="refresh"
@@ -653,7 +653,7 @@ onBeforeUnmount(() => {
           role="link"
           tabindex="0"
           aria-label="Weather data by Open-Meteo — source and licence"
-          v-gex-tooltip="sourceTip"
+          v-gem-tooltip="sourceTip"
           @click="openSource"
           @keydown.enter.prevent="openSource"
           >ⓘ</a
@@ -688,7 +688,7 @@ onBeforeUnmount(() => {
             class="location"
             data-gem-skin="location"
             type="button"
-            v-gex-tooltip="locationTip"
+            v-gem-tooltip="locationTip"
             :aria-label="`${location.name}${region ? `, ${region}` : ''}. Change weather location.`"
             @click="editing = true"
           >
@@ -701,7 +701,7 @@ onBeforeUnmount(() => {
             class="temperature"
             data-gem-skin="temperature"
             type="button"
-            v-gex-tooltip="currentTip"
+            v-gem-tooltip="currentTip"
             :aria-label="`${temp(report?.current.temperature)}${unit}. ${currentTip.detail}`"
             :disabled="loading"
             @click="refresh"
@@ -795,7 +795,7 @@ onBeforeUnmount(() => {
                 class="day"
                 data-gem-skin="day"
                 :data-gem-key="day.date"
-                v-gex-tooltip="dayTip(day)"
+                v-gem-tooltip="dayTip(day)"
                 :aria-pressed="selected === index"
                 :aria-label="`${dayTip(day).content}. ${dayTip(day).detail}`"
                 @click="selected = index"
@@ -846,7 +846,7 @@ onBeforeUnmount(() => {
    the location link) with its hover, press, selected and disabled looks. Its layout and sizes stay in weather.css. The sky's pictures: skin-assets/, made by
    skin-assets/weather-scenes.py (each repeats exactly: moved by one period on a loop, no seam). */
 @colours weather "Weather" at(.weather) glass {
-    base "Background": fill var(--gex-widget-bg);
+    base "Background": fill var(--gem-widget-bg);
     text "Text": theme(fg) on(base);
     muted "Secondary text": theme(muted) on(base);
     panel "Panels": theme(surface3);

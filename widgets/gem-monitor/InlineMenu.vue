@@ -18,7 +18,7 @@
             <template v-for="(it, i) in menu.state.items" :key="it.id ?? 'sep' + i">
                 <div v-if="it.separator" class="gm-imenu-sep" role="separator"></div>
                 <button v-else type="button" role="menuitem" class="gm-imenu-item" data-gem-skin="menu-item" :data-gem-state="indexOf(it) === active ? 'pointed' : undefined"
-                        :disabled="it.disabled" v-gex-tooltip="it.title" @click="pick(it.id!)" @pointerenter="active = indexOf(it)">
+                        :disabled="it.disabled" v-gem-tooltip="it.title" @click="pick(it.id!)" @pointerenter="active = indexOf(it)">
                     <span class="gm-imenu-check" :class="it.check || ''" aria-hidden="true">{{ it.check ? '✓' : '' }}</span>
                     <span v-if="it.dot" class="gm-imenu-dot" :style="{ background: it.dot }" aria-hidden="true"></span>
                     <span class="gm-imenu-text">{{ it.label }}</span>

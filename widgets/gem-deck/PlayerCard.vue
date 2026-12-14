@@ -72,13 +72,13 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="pc">
-    <div class="pc-track" v-gex-tooltip="title">{{ title }}</div>
+    <div class="pc-track" v-gem-tooltip="title">{{ title }}</div>
     <div class="pc-row">
-      <button class="pc-btn" aria-label="Previous track" v-gex-tooltip="'Previous'" @click="move('prev')">⏮</button>
-      <button class="pc-btn pc-btn--main" :aria-label="playing ? 'Pause' : 'Play'" v-gex-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">
+      <button class="pc-btn" aria-label="Previous track" v-gem-tooltip="'Previous'" @click="move('prev')">⏮</button>
+      <button class="pc-btn pc-btn--main" :aria-label="playing ? 'Pause' : 'Play'" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">
         {{ playing ? '⏸' : '▶' }}
       </button>
-      <button class="pc-btn" aria-label="Next track" v-gex-tooltip="'Next'" @click="move('next')">⏭</button>
+      <button class="pc-btn" aria-label="Next track" v-gem-tooltip="'Next'" @click="move('next')">⏭</button>
       <span class="pc-state">{{ playing ? 'Playing' : 'Paused' }}</span>
     </div>
     <div class="pc-bar" aria-hidden="true"><div class="pc-fill" :style="{ width: progress + '%' }"></div></div>
@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
 <style scoped>
 /* 1.4.1 (2026-12-02): the card is drawn in the operations tray, outside GEM Deck's skin: GEM Shell's palette, no
    fallbacks (always set) */
-.pc { --lp-px: var(--gex-px, 1px); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pc { --lp-px: var(--gem-px, 1px); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .pc-track { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }
 .pc-row { display: flex; align-items: center; gap: 4px; }
 .pc-btn {

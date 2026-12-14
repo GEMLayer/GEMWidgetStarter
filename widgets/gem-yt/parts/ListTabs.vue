@@ -14,7 +14,7 @@ const emit = defineEmits<{ select: [tab: ListTab] }>()
       Queue<span class="count">{{ queue }}</span>
     </button>
     <button class="tab" data-gem-skin="tile-tab" role="tab" :aria-selected="tab === 'description'"
-            v-gex-tooltip="{ content: 'Description', detail: 'The channel, Subscribe, likes and the video’s description' }"
+            v-gem-tooltip="{ content: 'Description', detail: 'The channel, Subscribe, likes and the video’s description' }"
             @click="emit('select', 'description')">Description</button>
   </div>
 </template>

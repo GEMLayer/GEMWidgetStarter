@@ -314,9 +314,9 @@ function moveContribution(id: string, delta: number) {
 <template>
   <!-- 0.13.0: the face can be glass (0.15.0: @colours clock ... glass, below) -->
   <main class="clock-widget" :class="[`size-${size}`, `place-${ctx.place}`, room]" data-gem-skin="clock" @contextmenu="openContextMenu">   <!-- 0.17.3: and its place; 0.18.0: its room, its frame a slot -->
-    <button type="button" class="widget-menu" data-gem-skin="menu-button" v-gex-tooltip="'Clock menu'" aria-label="Clock menu" @click="openViewMenu">…</button>
+    <button type="button" class="widget-menu" data-gem-skin="menu-button" v-gem-tooltip="'Clock menu'" aria-label="Clock menu" @click="openViewMenu">…</button>
     <!-- 0.11.3: GEM Shell's tab strip -->
-    <gex-tab-strip v-if="size === 'l'" class="tabs" :items="CLOCK_TABS" :active-id="selectedTab" variant="header"
+    <gem-tab-strip v-if="size === 'l'" class="tabs" :items="CLOCK_TABS" :active-id="selectedTab" variant="header"
                    overflow="scroll" activation="auto" label="Clock sections" @activate="(id: string) => setTab(id as ClockTab)" />
     <!-- 0.15.0: laid out by the context's shape and the skin's face (GEM Shell's: no container query, no second truth) -->
     <section v-if="selectedTab === 'clock'" class="clock-page" :class="[`shape-${ctx.shape}`, `face-${ctx.variant.face ?? 'digital'}`]">
@@ -326,7 +326,7 @@ function moveContribution(id: string, delta: number) {
       <div v-if="size !== 's'" class="clock-info">
       <div class="date" data-gem-skin="date">{{ date }}</div>   <!-- 0.15.0: once (was one per face) -->
       <ul v-if="size === 'l'" class="zones">
-        <li v-for="(zone, index) in zones" :key="`${index}:${zone.timeZone}`" data-gem-skin="zone" :data-zone-index="index" :data-gem-key="zone.timeZone" v-gex-tooltip="'Click or right-click to change this time zone'" @click="editingZoneIndex=index">
+        <li v-for="(zone, index) in zones" :key="`${index}:${zone.timeZone}`" data-gem-skin="zone" :data-zone-index="index" :data-gem-key="zone.timeZone" v-gem-tooltip="'Click or right-click to change this time zone'" @click="editingZoneIndex=index">
           <select v-if="editingZoneIndex === index" :value="zone.timeZone" aria-label="Time zone" @click.stop @change="setTimeZone(index, ($event.target as HTMLSelectElement).value)" @blur="editingZoneIndex=-1">
             <option v-for="timeZone in TIME_ZONES" :key="timeZone" :value="timeZone">{{ timeZoneLabel(timeZone) }}</option>
           </select>
@@ -355,7 +355,7 @@ function moveContribution(id: string, delta: number) {
             <input v-model="timerLabel" class="compact-timer-name" maxlength="80" aria-label="Timer name" placeholder="Timer name" />
             <label class="compact-minutes"><input v-model.number="timerMinutes" type="number" min="1" max="10080" aria-label="Minutes" /><span>min</span></label>
             <!-- 0.18.0: a toggle of its own (its look the skin's sound-toggle; was a hidden checkbox and a span painted by its CSS) -->
-            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" aria-label="Audible alarm" v-gex-tooltip="'Audible alarm'" @click="timerAudible = !timerAudible">🔔</button>
+            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" aria-label="Audible alarm" v-gem-tooltip="'Audible alarm'" @click="timerAudible = !timerAudible">🔔</button>
             <button type="button" class="compact-start" data-gem-control="button-primary" @click="addTimer()">Start</button>
           </div>
           <article v-if="nextTimer" :class="nextTimer.status" data-gem-skin="timer-card" :data-gem-state="nextTimer.status">
@@ -365,7 +365,7 @@ function moveContribution(id: string, delta: number) {
             <button v-if="nextTimer.status === 'running'" type="button" @click="runtime?.pauseTimer(nextTimer.id)">Pause</button>
             <button v-else-if="nextTimer.status === 'paused'" type="button" @click="runtime?.resumeTimer(nextTimer.id)">Resume</button>
             <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(nextTimer.id)">Snooze 5m</button><button type="button" @click="runtime?.dismissTimer(nextTimer.id)">Dismiss</button></span>
-            <button type="button" class="compact-remove" data-gem-skin="quiet-button" aria-label="Remove timer" v-gex-tooltip="'Remove timer'" @click="removeTimer(nextTimer)">×</button>
+            <button type="button" class="compact-remove" data-gem-skin="quiet-button" aria-label="Remove timer" v-gem-tooltip="'Remove timer'" @click="removeTimer(nextTimer)">×</button>
           </article>
           <div v-else class="compact-presets"><span>Quick start</span><button v-for="m in [1,5,10,20]" :key="m" type="button" @click="addTimer(m)">{{ m }}m</button></div>
         </div>
@@ -415,7 +415,7 @@ function moveContribution(id: string, delta: number) {
             <button v-if="timer.status === 'running'" type="button" @click="runtime?.pauseTimer(timer.id)">Pause</button>
             <button v-else-if="timer.status === 'paused'" type="button" @click="runtime?.resumeTimer(timer.id)">Resume</button>
             <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(timer.id)">Snooze 5m</button><button type="button" @click="runtime?.dismissTimer(timer.id)">Dismiss</button></span>
-            <button type="button" class="remove" aria-label="Remove timer" v-gex-tooltip="'Remove timer'" @click="removeTimer(timer)">×</button>
+            <button type="button" class="remove" aria-label="Remove timer" v-gem-tooltip="'Remove timer'" @click="removeTimer(timer)">×</button>
           </article>
           <p v-if="!visibleTimers.length" class="empty">No active timers. Choose New timer to start one.</p>
         </div>
@@ -438,14 +438,14 @@ function moveContribution(id: string, delta: number) {
 </template>
 
 <style scoped>
-.clock-widget { container-type:size; position:relative; display:flex; width:100%; height:100%; min-width:0; min-height:0; flex-direction:column; box-sizing:border-box; overflow:hidden; color:var(--my-text); border-radius:var(--my-corners); background:var(--my-face-bg); font-family:var(--gex-font,Inter,"Segoe UI",sans-serif); }   /* 0.18.0: its fill stays here (glass-capable), its edge is the skin's (clock) */
+.clock-widget { container-type:size; position:relative; display:flex; width:100%; height:100%; min-width:0; min-height:0; flex-direction:column; box-sizing:border-box; overflow:hidden; color:var(--my-text); border-radius:var(--my-corners); background:var(--my-face-bg); font-family:var(--gem-font,Inter,"Segoe UI",sans-serif); }   /* 0.18.0: its fill stays here (glass-capable), its edge is the skin's (clock) */
 /* 0.14.0 (GEM Shell Session O): what's painted (colours, borders, corners, shadows, fonts, hovers) is the default skin's.
    CHANGED (0.18.0, 2026-12-02; GEM Shell's conversion standard, claude/plan-2026-12-01-widget-conversion.md): every box
    a user sees (the frame, the cards, the small pages' wash and symbol, the sound toggle) too; its buttons, fields and
    lists are GEM Shell's untagged; the room for a layout comes from GEM Shell's context (classes from `room`: no
    container query; the containers stay for their units). Here: structure (sizes, padding, text sizes, layout), the
    lines and the text, coloured by the skin's values (--my-*). */
-.widget-menu { position:absolute; z-index:30; top:5px; right:6px; display:grid; width:calc(var(--gex-px, 1px) * 25); height:calc(var(--gex-px, 1px) * 24); padding:0 0 6px; place-items:center; font-size:17px; line-height:1; cursor:pointer; }
+.widget-menu { position:absolute; z-index:30; top:5px; right:6px; display:grid; width:calc(var(--gem-px, 1px) * 25); height:calc(var(--gem-px, 1px) * 24); padding:0 0 6px; place-items:center; font-size:17px; line-height:1; cursor:pointer; }
 .tabs { min-height:34px; flex:none; padding:5px 8px 0; box-sizing:border-box; border-bottom:1px solid var(--my-edge); background:var(--my-panel);
   /* 0.11.3: GEM Shell's tab strip (header look), in the skin's colours */
   --tab-header-fg:var(--my-secondary); --tab-header-hover-fg:var(--my-text); --tab-header-hover-bg:transparent;
@@ -506,7 +506,7 @@ function moveContribution(id: string, delta: number) {
 .compact-timer-tool>header { position:relative; display:flex; min-width:0; align-items:baseline; justify-content:center; gap:8px; }
 .compact-timer-tool>header small { position:absolute; left:0; max-width:45%; overflow:hidden; color:var(--my-secondary); font-size:7px; letter-spacing:.12em; text-overflow:ellipsis; white-space:nowrap; }
 .compact-timer-tool>header b { color:var(--my-text); font:600 11px/1 ui-serif,Georgia,serif; }
-.compact-timer-create { display:grid; min-width:0; grid-template-columns:minmax(calc(var(--gex-px, 1px) * 72),1fr) calc(var(--gex-px, 1px) * 62) calc(var(--gex-px, 1px) * 27) auto; gap:4px; }   /* 0.11.0: columns grow with the text (the 🔔 overflowed 27px) */
+.compact-timer-create { display:grid; min-width:0; grid-template-columns:minmax(calc(var(--gem-px, 1px) * 72),1fr) calc(var(--gem-px, 1px) * 62) calc(var(--gem-px, 1px) * 27) auto; gap:4px; }   /* 0.11.0: columns grow with the text (the 🔔 overflowed 27px) */
 .compact-timer-create input,.compact-timer-create button,.compact-presets button,.compact-timer-tool article button { min-width:0; padding:4px 6px; font-size:9px; line-height:1; }
 .compact-timer-create>label { display:flex; min-width:0; align-items:center; }
 /* CHANGED (0.18.0): the minutes are a GEM Shell field, its unit beside it (was a box of the clock's own around both) */
@@ -606,7 +606,7 @@ function moveContribution(id: string, delta: number) {
 .size-m .clock-page :deep(.digital) { max-width:94%; }
 .size-s { border-radius:min(var(--my-corners),8px); }
 .size-s .clock-page { padding:4px; }
-.place-toolbar .clock-page { padding:2px calc(var(--gex-px, 1px) * 32) 2px 4px; }   /* 0.17.3: room for the menu button */
+.place-toolbar .clock-page { padding:2px calc(var(--gem-px, 1px) * 32) 2px 4px; }   /* 0.17.3: room for the menu button */
 .place-toolbar .widget-menu { top:50%; transform:translateY(-50%); }
 .size-s .clock-page :deep(.digital) { width:100%; padding:4px; border:0; background:transparent; box-shadow:none; }
 .size-s .clock-page :deep(.digits) { font-size:calc(clamp(12px,min(18cqw,64cqh),35px) * var(--gem-text-size, 1)); }   /* 0.17.3: and the page's height (a toolbar row) */
@@ -663,7 +663,7 @@ function moveContribution(id: string, delta: number) {
 @slot compact-symbol "Stopwatch symbol (small)";
 @slot sound-toggle "Alarm sound (small)";
 @colours clock "Clock" at(.clock-widget) glass {
-    face-bg "Background": fill var(--gex-widget-bg);
+    face-bg "Background": fill var(--gem-widget-bg);
     panel "Panels": theme(surface1);
     text "Text": theme(fg) on(panel);
     secondary "Secondary text": theme(muted) on(panel);

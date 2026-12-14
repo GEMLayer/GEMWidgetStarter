@@ -9,7 +9,7 @@
   --wx-muted: var(--my-muted);   /* 2.3.0: its secondary text: the theme's, or the sky's (below) */
   background: var(--my-base);   /* glass-capable: its fill stays here */
   font:
-    14px/1.4 var(--gex-font, "Segoe UI", sans-serif);
+    14px/1.4 var(--gem-font, "Segoe UI", sans-serif);
   border-radius: 14px;
   min-width: 0;
   height: 100%;
@@ -127,7 +127,7 @@ h2 {
   perspective: 900px;
 }
 .single-view-switch .view-toggle {
-  min-width: calc(var(--gex-px, 1px) * 66);
+  min-width: calc(var(--gem-px, 1px) * 66);
   backface-visibility: hidden;
   transform-origin: center;
 }

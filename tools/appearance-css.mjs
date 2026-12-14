@@ -82,7 +82,7 @@ function pxOk(decl) {
 /** The plugin: appearanceCss() in a PostCSS plugin list (Vite: css.postcss.plugins). */
 export function appearanceCss() {
     return {
-        postcssPlugin: 'gex-appearance-sizes',
+        postcssPlugin: 'gem-appearance-sizes',
         // FIXED (2026-11-14, a build hung on a widget's style): ONE pass over the stylesheet. A Declaration visitor is
         // run again on every declaration it changed, and the px fallback it wrote was converted again, forever.
         Once(root) {

@@ -27,10 +27,10 @@
 .bugle button, .source-manager button, .source-manager input, .source-manager select { font: inherit; }
 .bugle button, .source-manager button { color: inherit; }
 .bugle button:focus-visible, .source-manager button:focus-visible, .source-manager input:focus-visible, .source-manager select:focus-visible, .sudoku-cell:focus-visible {
-  outline: 2px solid var(--my-accent, var(--gex-accent)); outline-offset: 2px;
+  outline: 2px solid var(--my-accent, var(--gem-accent)); outline-offset: 2px;
 }
 .masthead { text-align: center; }
-.masthead-meta { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 2px; border-bottom: 1px solid var(--rule); font: 10px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
+.masthead-meta { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 2px; border-bottom: 1px solid var(--rule); font: 10px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .06em; text-transform: uppercase; }
 .masthead-row { min-width: 0; display: grid; grid-template-columns: minmax(92px, 1fr) auto minmax(92px, 1fr); align-items: center; gap: 10px; }
 .masthead h1 { margin: 0; font-size: min(clamp(27px, 7cqh, 52px), 12.5cqw); line-height: 1.1; white-space: nowrap; }
 /* 0.24.1 (Guillaume): on a narrow page the nameplate has the row to itself, sized to the page; Sources and Refresh go
@@ -56,7 +56,7 @@
 .masthead-side-right .masthead-action { justify-self: auto; }
 /* 0.23.0: the front page's line (the reader's move on Lichess) and the correspondence games */
 .front-notice { display: block; margin: 2px auto 8px; border: 0; padding: 2px 6px; background: none; font-style: italic; font-size: 12px; line-height: 1.3; text-underline-offset: 3px; cursor: pointer; }
-.lichess-games { margin: 14px auto 0; max-width: 520px; font: 12px/1.4 var(--gex-font, ui-sans-serif, system-ui, sans-serif); }
+.lichess-games { margin: 14px auto 0; max-width: 520px; font: 12px/1.4 var(--gem-font, ui-sans-serif, system-ui, sans-serif); }
 .lichess-games-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rule, currentColor); padding-bottom: 3px; }
 .lichess-games-head h3 { margin: 0; font-size: 13px; }
 .lichess-list { margin: 4px 0 0; padding: 0; list-style: none; }
@@ -68,7 +68,7 @@
 .lichess-send button { border: 1px solid var(--rule, currentColor); border-radius: 4px; padding: 3px 9px; background: none; font: inherit; cursor: pointer; }
 .lichess-send button[aria-pressed="true"], .lichess-send .lichess-primary { font-weight: 700; }
 /* 0.22.0: the reader's Lichess account under the board */
-.lichess-account { margin: 8px 0 0; font: 12px/1.4 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-align: center; }
+.lichess-account { margin: 8px 0 0; font: 12px/1.4 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-align: center; }
 .lichess-link { border: 0; padding: 0 2px; background: none; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .lichess-link:disabled { opacity: .6; cursor: wait; }
 .lichess-note { display: block; margin-top: 2px; opacity: .7; }
@@ -156,7 +156,7 @@
 .wiki-line small { color: var(--muted-ink); }
 .article-card { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; border: 0; padding: 8px 2px 9px; color: inherit; background: transparent; text-align: left; cursor: pointer; }
 .article-card strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(13px, 2.6cqh, 19px); line-height: 1.16; }
-.article-source, .article-byline { font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); letter-spacing: .055em; text-transform: uppercase; }
+.article-source, .article-byline { font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); letter-spacing: .055em; text-transform: uppercase; }
 .article-summary { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: clamp(11px, 2.15cqh, 15px); line-height: 1.28; color: color-mix(in srgb, var(--ink) 88%, var(--paper)); }
 .article-lead { height: 100%; justify-content: center; padding: 4px 9px 8px 2px; border-right: 1px solid var(--rule); border-bottom: 0; }
 .article-lead strong { -webkit-line-clamp: 4; font-size: clamp(24px, 6cqh, 49px); line-height: .98; letter-spacing: -.035em; }
@@ -189,7 +189,7 @@
 .sudoku-card { min-width: 0; max-height: 100%; }
 .sudoku-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 5px; }
 .sudoku-heading h2, .diversions-copy h2, .colophon h2 { margin: 0; font-size: clamp(22px, 4.5cqh, 36px); }
-.sudoku-heading button { border: 0; background: none; padding: 3px; font: 10px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; cursor: pointer; }
+.sudoku-heading button { border: 0; background: none; padding: 3px; font: 10px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; cursor: pointer; }
 .section-kicker { font-size: 9px; line-height: 1.2; }
 .sudoku-grid { width: min(100%, 45cqh); aspect-ratio: 1; display: grid; grid-template-columns: repeat(9, 1fr); }
 .sudoku-cell { min-width: 0; min-height: 0; width: 100%; height: 100%; border: 0; border-right: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent); border-radius: 0; padding: 0; background: transparent; text-align: center; font-size: calc(clamp(11px, 2.7cqh, 18px) * var(--gem-text-size, 1)); line-height: 1; }
@@ -198,7 +198,7 @@
 .sudoku-cell:nth-child(n+19):nth-child(-n+27), .sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom-width: 2px; border-bottom-color: var(--ink); }
 .sudoku-cell:nth-child(n+73) { border-bottom: 0; }
 .sudoku-given { display: grid; place-items: center; }
-.sudoku-status { margin: 5px 0 0; font: 10px/1.3 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
+.sudoku-status { margin: 5px 0 0; font: 10px/1.3 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
 .diversions-side { min-width: 0; min-height: 0; height: 100%; display: grid; place-items: center; }
 .diversions-copy { max-width: 52ch; font-size: clamp(11px, 2.2cqh, 15px); line-height: 1.35; }
 .diversions-copy h3 { margin: 6px 0 2px; }
@@ -207,8 +207,8 @@
 .chess-card { width: min(100%, 42cqh); min-width: 0; max-height: 100%; }
 .chess-card > header { display: flex; align-items: end; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .chess-card h2 { margin: 0; font-size: clamp(19px, 4cqh, 31px); }
-.chess-card > header button { border: 0; padding: 3px; background: none; font: 9px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; cursor: pointer; }
-.chess-meta { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-bottom: 5px; font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-transform: capitalize; }
+.chess-card > header button { border: 0; padding: 3px; background: none; font: 9px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; cursor: pointer; }
+.chess-meta { display: flex; flex-wrap: wrap; gap: 3px 8px; margin-bottom: 5px; font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-transform: capitalize; }
 .chess-board { width: 100%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); }
 .chess-square { min-width: 0; min-height: 0; width: 100%; height: 100%; display: grid; place-items: center; border: 0; border-radius: 0; padding: 0; font: clamp(17px, 4.3cqh, 29px)/1 'Segoe UI Symbol', 'Noto Sans Symbols 2', serif; cursor: pointer; }
 /* 0.7.0: the legal squares of the piece chosen (a dot, a ring on a capture), the last move, a king in check */
@@ -220,27 +220,27 @@
 .chess-page { min-height: 0; display: grid; place-items: center; overflow: auto; }
 /* 0.23.1: the chess page's two boards: against the Bugle, on Lichess (a count when moves wait there) */
 .chess-page { align-content: center; gap: 8px; }
-.chess-switch { display: flex; border: 1px solid var(--rule, currentColor); border-radius: 999px; padding: 2px; font: 11px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); }
+.chess-switch { display: flex; border: 1px solid var(--rule, currentColor); border-radius: 999px; padding: 2px; font: 11px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); }
 .chess-switch button { display: inline-flex; align-items: center; gap: 5px; border: 0; border-radius: 999px; padding: 3px 11px; background: none; color: var(--muted-ink); font: inherit; cursor: pointer; }
 .chess-switch button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 .chess-switch-count { min-width: 1.4em; border-radius: 999px; padding: 0 4px; background: var(--my-accent); color: #fff; font-size: 10px; font-weight: 700; text-align: center; }
 .lichess-card .lichess-account { text-align: left; margin-top: 2px; }
 .lichess-card .lichess-games { max-width: none; margin-top: 10px; }
 .chess-game { width: min(100%, 72cqh); }
-.chess-level { display: flex; flex-direction: column; gap: 2px; font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
-.chess-level select { font: 12px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); }
+.chess-level { display: flex; flex-direction: column; gap: 2px; font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
+.chess-level select { font: 12px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); }
 .chess-actions { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
-.chess-actions button { border: 0; padding: 3px 0; background: none; color: inherit; font: 11px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.chess-actions button { border: 0; padding: 3px 0; background: none; color: inherit; font: 11px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .chess-actions button:disabled { opacity: .45; cursor: default; }
 .crossword-box { width: 100%; max-width: 52ch; border-top: 2px solid var(--rule); padding-top: 4px; margin-top: 10px; }
-.chess-status { margin: 5px 0 0; font: 10px/1.3 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
+.chess-status { margin: 5px 0 0; font: 10px/1.3 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
 .colophon { height: 100%; overflow: hidden; font-size: clamp(11px, 2.25cqh, 15px); line-height: 1.35; }
 .colophon > p { margin: 3px 0 8px; }
 .source-ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 14px; margin-top: 8px; }
 .source-ledger article { min-width: 0; border-top: 1px solid var(--rule); padding-top: 5px; }
 .source-ledger h3 { margin: 0; font-size: 14px; }
 .source-ledger p { margin: 2px 0; font-size: 10px; }
-.source-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-ink); font-family: var(--gex-font-mono, ui-monospace, monospace); }
+.source-address { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-ink); font-family: var(--gem-font-mono, ui-monospace, monospace); }
 .colophon-note { border-top: 3px double var(--rule); padding-top: 6px; }
 .page-nav { display: grid; grid-template-columns: 28px 1fr 28px; align-items: center; min-height: 24px; padding: 0 10px 3px; text-align: center; font-size: 10px; line-height: 1; }
 .page-nav .page-nav-label { justify-self: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: inherit; line-height: inherit; }
@@ -253,11 +253,11 @@
 .compact-edition > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 5px; border-bottom: 2px double var(--rule); }
 .compact-brand { min-width: 0; display: flex; align-items: baseline; gap: 7px; border: 0; padding: 2px 0 3px; background: none; text-align: left; cursor: pointer; }
 .compact-brand strong { font-size: 16px; font-variant: small-caps; white-space: nowrap; }
-.compact-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 9px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
+.compact-brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 9px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
 .compact-refresh { border: 0; padding: 2px 4px; background: none; cursor: pointer; }
 .compact-headlines { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .compact-headlines button { min-width: 0; border: 0; padding: 5px 2px; color: inherit; background: transparent; text-align: left; cursor: pointer; }
-.compact-headlines span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 8px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-transform: uppercase; }
+.compact-headlines span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 8px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-transform: uppercase; }
 .compact-headlines strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 12px; line-height: 1.08; }
 .compact-empty-action { flex: 1; border: 0; background: none; text-decoration: underline; cursor: pointer; }
 .compact-toolbar { flex-direction: row; align-items: center; gap: 7px; }
@@ -269,7 +269,7 @@
 .compact-toolbar .compact-headlines strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .compact-toolbar .compact-empty-action { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.source-manager { width: min(680px, calc(100vw - 64px)); max-height: min(660px, calc(100vh - 110px)); overflow: auto; padding: 2px 8px 8px; color: var(--fg, #edf3fa); font-family: var(--gex-font, ui-sans-serif, system-ui, sans-serif); }
+.source-manager { width: min(680px, calc(100vw - 64px)); max-height: min(660px, calc(100vh - 110px)); overflow: auto; padding: 2px 8px 8px; color: var(--fg, #edf3fa); font-family: var(--gem-font, ui-sans-serif, system-ui, sans-serif); }
 .source-manager { scrollbar-width: none; }   /* 0.28.1: GEM Shell's scroll handle instead (.source-manager-box holds it) */
 .source-manager::-webkit-scrollbar { display: none; }
 .source-manager-box { position: relative; }
@@ -277,7 +277,7 @@
 .source-manager h3 { margin: 0; font-size: 13px; }
 .source-manager p { margin: 3px 0 8px; font-size: 12px; line-height: 1.35; color: color-mix(in srgb, var(--fg, #edf3fa) 78%, transparent); }
 .source-manager label { display: block; font-size: 11px; font-weight: 600; }
-.source-kicker { font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--gex-accent, #63a9ff); }
+.source-kicker { font-size: 9px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--gem-accent, #63a9ff); }
 .starter-shelf { padding-bottom: 10px; border-bottom: 1px solid var(--border, #586474); }
 .starter-shelf-heading { display: flex; align-items: end; justify-content: space-between; gap: 14px; }
 .starter-shelf-heading h2 { margin-top: 1px; }
@@ -287,7 +287,7 @@
 .starter-grid article > div > span { font-size: 9px; letter-spacing: .055em; text-transform: uppercase; color: color-mix(in srgb, var(--fg, #edf3fa) 62%, transparent); }
 .starter-grid article p { margin-bottom: 5px; }
 .starter-grid article small { display: block; font-size: 9px; line-height: 1.3; color: color-mix(in srgb, var(--fg, #edf3fa) 58%, transparent); }
-.starter-grid article button { align-self: flex-start; border-color: var(--gex-accent, #63a9ff); }
+.starter-grid article button { align-self: flex-start; border-color: var(--gem-accent, #63a9ff); }
 .starter-grid article button:disabled { border-color: var(--border, #586474); }
 .source-address-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-top: 4px; }
 /* 0.26.0 (C3): Sources' fields, selects and buttons are GEM Shell's controls (its control skin): only their width here */
@@ -320,7 +320,7 @@
 .source-edit > label { margin-bottom: 6px; }
 .source-edit .source-options { margin-top: 0; }
 .source-edit-actions { display: flex; justify-content: flex-end; gap: 5px; margin-top: 7px; }
-.source-edit-actions button:last-child { border-color: var(--gex-accent, #63a9ff); }
+.source-edit-actions button:last-child { border-color: var(--gem-accent, #63a9ff); }
 .source-notice { padding: 6px 8px; border-left: 3px solid #77c58c; background: color-mix(in srgb, #77c58c 10%, transparent); }
 .danger-text { color: #e68a75 !important; }
 .source-manager footer { display: flex; justify-content: flex-end; margin-top: 12px; }
@@ -351,7 +351,7 @@
 /* 0.6.0: reading a story in the Bugle: a strip above the page (never over it) and the page */
 .article-reader { grid-row: 1 / -1; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 8px 10px 10px; }
 .reader-bar { min-width: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 10px; }
-.reader-bar button { border: 0; padding: 4px 2px; background: none; color: inherit; font: 11px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.reader-bar button { border: 0; padding: 4px 2px; background: none; color: inherit; font: 11px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
 .reader-title { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .reader-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .reader-frame { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; }
@@ -381,7 +381,7 @@
 .typeset-key.wide { flex: 1.5 1 0; max-width: 58px; }
 .typeset-key:disabled { cursor: default; opacity: .7; }
 /* the keys carry the same marks */
-.typeset-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 11px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
+.typeset-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; padding: 0; list-style: none; font: 11px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); }
 .typeset-legend li { display: flex; align-items: center; gap: 5px; }
 .typeset-legend .typeset-tile { width: 18px; font-size: 11px; border-width: 1px; }
 /* 0.9.0: the word ladder; the word games side by side on a wide page */
@@ -400,7 +400,7 @@
 .cryptogram-word { display: inline-flex; gap: 3px; }
 .cryptogram-cell { width: 1.9em; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; padding: 2px 0; background: none; cursor: pointer; font-size: calc(clamp(14px, 2.6cqh, 20px) * var(--gem-text-size, 1)); }
 .cryptogram-guess { width: 100%; min-height: 1.3em; border-bottom: 2px solid currentColor; font-size: 1em; line-height: 1.3; text-align: center; }
-.cryptogram-code { font: .6em/1 var(--gex-font-mono, ui-monospace, monospace); color: var(--muted-ink); }
+.cryptogram-code { font: .6em/1 var(--gem-font-mono, ui-monospace, monospace); color: var(--muted-ink); }
 .cryptogram-mark { align-self: start; font-weight: 700; font-size: clamp(14px, 2.6cqh, 20px); line-height: 1.3; }
 
 /* 0.12.0 (Guillaume, 2026-12-06): the sports page. 0.12.2: two pages, facing when spread: the stories with room
@@ -419,7 +419,7 @@
 .league-head { padding: 12px 0 3px; font-size: 13px; display: flex; align-items: baseline; gap: 8px; }
 .scoreboard-leagues > .league-head:first-child { padding-top: 4px; }
 .league-cont { font-weight: 400; font-style: italic; letter-spacing: 0; font-size: 11px; color: var(--muted-ink); }
-.league-stale { font: italic 400 10px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: 0; color: var(--muted-ink); }
+.league-stale { font: italic 400 10px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: 0; color: var(--muted-ink); }
 .games { list-style: none; margin: 0; padding: 0; display: grid; gap: 0 14px; }
 .game { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'away status' 'home status'; column-gap: 8px; align-items: center; border: 0; padding: 4px 1px; background: none; text-align: left; font-size: 12px; line-height: 1.35; cursor: pointer; }
 .game:disabled { cursor: default; }
@@ -430,7 +430,7 @@
 .game-team { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-score { font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
 .game-status { grid-area: status; justify-self: end; text-align: right; max-width: 9ch; font-size: 10px; line-height: 1.2; }
-.scoreboard-credit { flex: none; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-align: right; }
+.scoreboard-credit { flex: none; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); color: var(--muted-ink); text-align: right; }
 
 /* 0.13.0 (Guillaume, 2026-12-06): Today | Yesterday, a printed tab more than a control: the day shown is underlined */
 .scoreboard-head > .section-kicker { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -467,14 +467,14 @@
 .funnies-strip { min-height: 0; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 3px; }
 .funnies-strip + .funnies-strip { border-top: 1px solid var(--rule); padding-top: 8px; }
 .funnies-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
-.funnies-when { font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
+.funnies-when { font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
 .funnies-head b { font-weight: 700; font-size: 15px; line-height: 1.15; color: var(--ink); }
 .funnies-head small { font-size: 11px; line-height: 1.2; color: var(--muted-ink); }
 .funnies-art { min-height: 0; display: grid; place-items: center; overflow: hidden; }
 .funnies-art img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border: 1px solid var(--rule); padding: 4px; box-sizing: border-box; }
 .funnies-wait { font-style: italic; font-size: 11px; line-height: 1.2; color: var(--muted-ink); }
 .funnies-alt { margin: 0; font-style: italic; font-size: 12px; line-height: 1.3; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.funnies-link { justify-self: start; border: 0; padding: 2px 0; background: none; color: var(--muted-ink); font: 11px/1 var(--gex-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.funnies-link { justify-self: start; border: 0; padding: 2px 0; background: none; color: var(--muted-ink); font: 11px/1 var(--gem-font, ui-sans-serif, system-ui, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .funnies-note { margin: 0; font-style: italic; font-size: 12px; line-height: 1.4; color: var(--muted-ink); }
 .funnies-note button { border: 0; padding: 0 0 0 6px; background: none; color: inherit; font: inherit; font-style: normal; text-decoration: underline; cursor: pointer; }
 
@@ -488,7 +488,7 @@
 .trivia-score { margin: 0; font-style: italic; font-size: 12px; line-height: 1.2; color: var(--muted-ink); }
 .trivia-dots { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .trivia-dot { width: 24px; height: 24px; padding: 0; background: transparent; font-size: 11px; line-height: 1; cursor: pointer; }
-.trivia-meta { margin: 0; font: 9px/1.2 var(--gex-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
+.trivia-meta { margin: 0; font: 9px/1.2 var(--gem-font, ui-sans-serif, system-ui, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: var(--muted-ink); }
 .trivia-question { margin: 0; font-weight: 700; font-size: clamp(15px, 2.6cqh, 20px); line-height: 1.25; color: var(--ink); }
 .trivia-answers { display: grid; gap: 5px; }
 .trivia-answer { display: flex; align-items: baseline; gap: 8px; padding: 6px 10px; background: transparent; font-size: 14px; line-height: 1.25; text-align: left; cursor: pointer; }

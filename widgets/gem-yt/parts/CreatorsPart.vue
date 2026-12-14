@@ -96,10 +96,10 @@ onBeforeUnmount(() => { menu?.close() })
       <div :ref="bindRows" class="cells" :style="cellsStyle">
         <article v-for="c in shown" :key="c.id" class="tile" :class="{ dim: c.dim && !c.ghost, ghost: c.ghost }" data-gem-skin="tile" :data-gem-key="c.id"
                  :data-gem-state="c.ghost ? 'inactive' : c.dim ? 'quiet' : undefined" role="listitem" tabindex="0"
-                 v-gex-tooltip="`${c.name}: open its videos`" @click="emit('open', c.id)" @keydown="onKey($event, c)">
+                 v-gem-tooltip="`${c.name}: open its videos`" @click="emit('open', c.id)" @keydown="onKey($event, c)">
           <div class="banner" data-gem-skin="banner" :data-gem-state="c.bannerComing && !c.banner ? 'loading' : undefined" :data-gem-value="c.banner"
                :style="c.banner ? { backgroundImage: `url(&quot;${c.banner}&quot;)` } : undefined">
-            <span v-if="c.flag" class="flag" data-gem-skin="flag" :data-gem-state="c.dim ? 'quiet' : undefined" v-gex-tooltip="c.ghost ? 'No video for two years and more' : undefined">{{ c.ghost ? `👻 ${c.flag}` : c.flag }}</span>
+            <span v-if="c.flag" class="flag" data-gem-skin="flag" :data-gem-state="c.dim ? 'quiet' : undefined" v-gem-tooltip="c.ghost ? 'No video for two years and more' : undefined">{{ c.ghost ? `👻 ${c.flag}` : c.flag }}</span>
           </div>
           <div class="head">
             <span class="avatar" data-gem-skin="avatar" :data-gem-value="c.avatar">
@@ -115,9 +115,9 @@ onBeforeUnmount(() => { menu?.close() })
             <i v-for="(b, i) in c.bars ?? []" :key="i" :class="{ unknown: b === null }" :style="{ height: `${b === null ? 12 : Math.max(6, b * 100)}%` }"></i>
           </div>
           <div class="chips" @click.stop>
-            <button v-for="t in c.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gex-tooltip="`Show the channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
-            <button v-for="t in c.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gex-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
-            <button class="chip add" data-gem-skin="add-chip" v-gex-tooltip="`Tag ${c.name}`" :aria-label="`Tag ${c.name}`" @click="pickTags(c, $event)">＋</button>
+            <button v-for="t in c.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Show the channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
+            <button v-for="t in c.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
+            <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="`Tag ${c.name}`" :aria-label="`Tag ${c.name}`" @click="pickTags(c, $event)">＋</button>
           </div>
         </article>
       </div>
@@ -128,7 +128,7 @@ onBeforeUnmount(() => { menu?.close() })
       <div class="bars"></div><div class="chips"><span class="chip">X</span></div>
     </article>
   </div>
-    <gex-scroll-handle :view="scrollEl" />
+    <gem-scroll-handle :view="scrollEl" />
   </div>
 </template>
 

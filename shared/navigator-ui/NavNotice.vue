@@ -48,7 +48,7 @@ defineProps<{ notice: NavNoticeData }>()
     text "Text": theme(fg);
     muted "Quiet text": theme(muted);
     accent "Accent": control theme(accent);
-    halo "Text halo": decor var(--gex-text-halo);
+    halo "Text halo": decor var(--gem-text-halo);
     danger "Errors": theme(danger);
 }
 

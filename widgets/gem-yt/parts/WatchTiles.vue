@@ -283,7 +283,7 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
       <!-- A folded panel: its strip (click: open) -->
       <button v-if="p.state === 'folded'" class="strip" data-gem-skin="strip" :class="p.tile.panel?.edge === 'top' || p.tile.panel?.edge === 'bottom' ? 'across' : 'down'"
               :style="{ left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` }"
-              v-gex-tooltip="{ content: `Open ${stripLabel(p.tile)}`, detail: p.by === 'layout' ? 'Folded: no room' : undefined }" @click="unfold(p)">
+              v-gem-tooltip="{ content: `Open ${stripLabel(p.tile)}`, detail: p.by === 'layout' ? 'Folded: no room' : undefined }" @click="unfold(p)">
         <span class="strip-icon">{{ p.tile.parts.includes('channel') && card?.avatar ? '' : PART_ICONS[p.tile.active] }}<img v-if="p.tile.parts.includes('channel') && card?.avatar" :src="card.avatar" alt="" /></span>
         <span class="strip-label">{{ stripLabel(p.tile) }}</span>
       </button>
@@ -294,30 +294,30 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
                right-click on the head still opens the tile menu) -->
           <div v-if="!(p.tile.parts.length === 1 && p.tile.parts[0] === 'player' && nowLine)" class="tabs" role="tablist" @wheel.passive="tabsWheel" :style="quickButton && quickButton.tile === p.tile.id && p.tile.active !== 'comments' ? { marginRight: `${quickButton.w + 8}px` } : undefined">
             <button v-for="part in p.tile.parts" :key="part" class="tab" data-gem-skin="tile-tab" :data-gem-state="p.tile.parts.length === 1 ? 'alone' : undefined" :class="{ only: p.tile.parts.length === 1 }"
-                    role="tab" :aria-selected="part === p.tile.active" v-gex-tooltip="TAB_TIP" @click="showPart(p.tile, part)"
+                    role="tab" :aria-selected="part === p.tile.active" v-gem-tooltip="TAB_TIP" @click="showPart(p.tile, part)"
                     @contextmenu.stop="tileMenu($event, p.tile, part)">{{ PART_LABELS[part] }}<span v-if="part === 'queue' && queue" class="count" data-gem-skin="count">{{ queue }}</span></button>
           </div>
           <template v-if="p.tile.parts.includes('player') && nowLine">
-            <gex-marquee class="now" :text="nowWhat || nowLine" :tip="true" />
+            <gem-marquee class="now" :text="nowWhat || nowLine" :tip="true" />
             <span v-if="nowState" class="state">{{ nowState }}</span>
           </template>
           <template v-if="p.tile.parts.includes('player')">
-            <button v-if="votes" class="votes" data-gem-skin="votes" :class="{ compact: p.state === 'compact' || p.w < 520 }" v-gex-tooltip="votesTip" @click="emit('credit')">
+            <button v-if="votes" class="votes" data-gem-skin="votes" :class="{ compact: p.state === 'compact' || p.w < 520 }" v-gem-tooltip="votesTip" @click="emit('credit')">
               <span>👍 {{ compactNum(votes.likes) }}</span>
               <i v-if="share !== null" class="ratio" aria-hidden="true"><b :style="{ width: `${Math.round(share * 100)}%` }"></b></i>
               <span>👎 ~{{ compactNum(votes.dislikes) }}</span>
             </button>
             <button v-if="commentsHidden && !quickButton" class="quick" data-gem-skin="head-button" :data-gem-state="quick ? 'on' : undefined" :aria-pressed="!!quick"
-                    v-gex-tooltip="quick ? 'Close the comments over the video' : { content: 'Write a comment', detail: 'YouTube’s comments over the video, while you want them' }"
+                    v-gem-tooltip="quick ? 'Close the comments over the video' : { content: 'Write a comment', detail: 'YouTube’s comments over the video, while you want them' }"
                     @click="emit('quick', !quick)">{{ quick ? '✕ Comment' : '💬 Comment' }}</button>
             <button v-if="pip !== null && pip !== undefined" class="quick pip" data-gem-skin="head-button" :data-gem-state="pip ? 'on' : undefined" :aria-pressed="!!pip"
-                    v-gex-tooltip="pip ? 'Bring the video back from its floating window' : { content: 'Picture in picture', detail: 'The video in a floating window, over everything, while you do something else' }"
+                    v-gem-tooltip="pip ? 'Bring the video back from its floating window' : { content: 'Picture in picture', detail: 'The video in a floating window, over everything, while you do something else' }"
                     @click="emit('pip')">⧉</button>
             <button v-if="barFolded !== null && barFolded !== undefined" class="quick" data-gem-skin="head-button" :data-gem-state="barFolded ? 'on' : undefined" :aria-pressed="!!barFolded"
-                    v-gex-tooltip="barFolded ? { content: 'Show the bar', detail: 'Back, reload, Tiles, GEM YT…' } : { content: 'Fold the bar away', detail: 'More room for the video; this button brings it back' }"
+                    v-gem-tooltip="barFolded ? { content: 'Show the bar', detail: 'Back, reload, Tiles, GEM YT…' } : { content: 'Fold the bar away', detail: 'More room for the video; this button brings it back' }"
                     @click="emit('fold-bar')">{{ barFolded ? '▾' : '▴' }}</button>
           </template>
-          <button v-if="p.tile.panel && p.tile.panel.edge !== 'left' && p.tile.panel.edge !== 'right'" class="fold" data-gem-skin="fold" v-gex-tooltip="`Fold ${stripLabel(p.tile)}`" @click="fold(p.tile)">{{ p.tile.panel.edge === 'top' ? '︿' : '﹀' }}</button>
+          <button v-if="p.tile.panel && p.tile.panel.edge !== 'left' && p.tile.panel.edge !== 'right'" class="fold" data-gem-skin="fold" v-gem-tooltip="`Fold ${stripLabel(p.tile)}`" @click="fold(p.tile)">{{ p.tile.panel.edge === 'top' ? '︿' : '﹀' }}</button>
         </div>
         <!-- Our parts in their tile; YouTube's are placed there by GEM Shell (nothing of ours under them) -->
         <div v-if="!PAGE_PARTS.has(p.tile.active)" class="body" data-gem-skin="tile-body"
@@ -338,18 +338,18 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
     <!-- 0.7.1: 💬 Comment in the comments' tile (too small: its body's bottom right; another tab: its head) -->
     <button v-if="quickButton" class="quick placed" data-gem-skin="head-button" :data-gem-state="quick ? 'on' : undefined" :aria-pressed="!!quick"
             :style="{ left: `${quickButton.x}px`, top: `${quickButton.y}px`, width: `${quickButton.w}px`, height: `${QUICK_H}px` }"
-            v-gex-tooltip="quick ? 'Close the comments' : { content: 'Write a comment', detail: 'YouTube’s comments over the bottom of the video, while you want them' }"
+            v-gem-tooltip="quick ? 'Close the comments' : { content: 'Write a comment', detail: 'YouTube’s comments over the bottom of the video, while you want them' }"
             :aria-label="quick ? 'Close the comments' : 'Comment'"
             @click="emit('quick', !quick)">{{ quickButton.icon ? (quick ? '✕' : '💬') : quick ? '✕ Comment' : '💬 Comment' }}</button>
     <!-- 0.5.2: the panels' fold tabs (like GEM Shell's side panels' flaps) -->
     <button v-for="t in foldTabs" :key="`tab-${t.p.tile.id}`" class="fold-tab" data-gem-skin="fold-tab" :class="t.right ? 'right' : 'left'"
             :style="{ left: `${t.x}px`, top: `${t.y}px`, width: `${TAB_W}px`, height: `${t.h}px` }"
-            v-gex-tooltip="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"
+            v-gem-tooltip="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"
             :aria-label="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"
             @click="t.p.state === 'folded' ? unfold(t.p) : fold(t.p.tile)">{{ (t.p.state === 'folded') === t.right ? '‹' : '›' }}</button>
     <div v-for="sp in splitters" :key="sp.s.id" class="split" :class="sp.s.axis"
          :style="{ left: `${sp.x}px`, top: `${sp.y}px`, width: `${sp.w}px`, height: `${sp.h}px` }"
-         v-gex-tooltip="sp.s.axis === 'cols' ? 'Drag: wider / narrower' : 'Drag: taller / shorter'" @pointerdown="dragSplit($event, sp.s)"></div>
+         v-gem-tooltip="sp.s.axis === 'cols' ? 'Drag: wider / narrower' : 'Drag: taller / shorter'" @pointerdown="dragSplit($event, sp.s)"></div>
   </div>
 </template>
 

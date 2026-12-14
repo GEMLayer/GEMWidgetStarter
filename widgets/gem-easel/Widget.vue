@@ -26,62 +26,62 @@
     tool, the colour and the size each one button with a menu, the picture's actions under ⋯.
 -->
 <template>
-    <section ref="rootEl" class="pe" :class="{ 'pe--narrow': narrow }" tabindex="-1" aria-label="Picture editor" v-gex-drop="'picture'" @keydown="onKey" @keyup="onKeyUp">
+    <section ref="rootEl" class="pe" :class="{ 'pe--narrow': narrow }" tabindex="-1" aria-label="Picture editor" v-gem-drop="'picture'" @keydown="onKey" @keyup="onKeyUp">
         <!-- 0.5.0: narrow (a small grid tile): one button each for the tool, the colour and the size, the rest under ⋯ -->
         <header v-if="narrow" class="pe-bar" data-gem-skin="frame">
             <div class="pe-group" role="group" aria-label="Tools">
-                <button class="pe-tool pe-pick" data-gem-skin="tool" type="button" v-gex-tooltip="`Tool: ${toolLabel}`" :aria-label="`Tool: ${toolLabel}`" @click="pickTool">{{ toolIcon }}<small>▾</small></button>
-                <button class="pe-swatch pe-pick-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': color }" v-gex-tooltip="'Colour'" aria-label="Colour" @click="pickColour"></button>
-                <button class="pe-size pe-pick" data-gem-skin="tool" type="button" v-gex-tooltip="`Size: ${SIZES[size].label}`" :aria-label="`Size: ${SIZES[size].label}`" @click="pickSize">{{ SIZES[size].id }}<small>▾</small></button>
+                <button class="pe-tool pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Tool: ${toolLabel}`" :aria-label="`Tool: ${toolLabel}`" @click="pickTool">{{ toolIcon }}<small>▾</small></button>
+                <button class="pe-swatch pe-pick-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': color }" v-gem-tooltip="'Colour'" aria-label="Colour" @click="pickColour"></button>
+                <button class="pe-size pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Size: ${SIZES[size].label}`" :aria-label="`Size: ${SIZES[size].label}`" @click="pickSize">{{ SIZES[size].id }}<small>▾</small></button>
             </div>
             <div class="pe-group" role="group" aria-label="History">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
             </div>
             <span class="pe-sp"></span>
             <div class="pe-group" role="group" aria-label="Picture">
-                <button class="pe-zl" data-gem-skin="tool" type="button" v-gex-tooltip="fitted ? 'Actual size' : 'Fit (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
-                <button class="pe-btn" data-gem-control="button-primary" type="button" v-gex-tooltip="saveTip"
+                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
+                <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
                         :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isShot ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-tooltip="'More: copy, open, discard'" aria-label="More" @click="moreMenu">⋯</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'More: copy, open, discard'" aria-label="More" @click="moreMenu">⋯</button>
             </div>
         </header>
         <header v-else class="pe-bar" data-gem-skin="frame">
             <div class="pe-group" role="group" aria-label="Tools">
                 <button v-for="t in TOOLS" :key="t.id" class="pe-tool" data-gem-skin="tool" type="button"
-                        v-gex-command="{ id: t.cmd, content: t.label }"
+                        v-gem-command="{ id: t.cmd, content: t.label }"
                         :aria-label="t.label" :aria-pressed="tool === t.id">{{ t.icon }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-tooltip="'Move the picture (or hold Space)'" aria-label="Move"
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Move the picture (or hold Space)'" aria-label="Move"
                         :aria-pressed="tool === 'hand'" @click="tool = 'hand'">✋</button>
             </div>
             <div class="pe-group" role="group" aria-label="Colour">
                 <button v-for="c in COLORS" :key="c" class="pe-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': c }"
-                        :aria-label="`Colour ${c}`" :aria-pressed="color === c" v-gex-tooltip="'Colour'" @click="color = c"></button>
-                <label class="pe-custom" v-gex-tooltip="'Another colour'">
+                        :aria-label="`Colour ${c}`" :aria-pressed="color === c" v-gem-tooltip="'Colour'" @click="color = c"></button>
+                <label class="pe-custom" v-gem-tooltip="'Another colour'">
                     <input type="color" :value="color" aria-label="Another colour" @input="color = ($event.target as HTMLInputElement).value" />
                 </label>
             </div>
             <div class="pe-group" role="group" aria-label="Size">
                 <button v-for="(s, i) in SIZES" :key="s.id" class="pe-size" data-gem-skin="tool" type="button" :aria-pressed="size === i"
-                        v-gex-tooltip="s.label" :aria-label="s.label" @click="size = i">{{ s.id }}</button>
+                        v-gem-tooltip="s.label" :aria-label="s.label" @click="size = i">{{ s.id }}</button>
             </div>
             <div class="pe-group" role="group" aria-label="History">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
-                <button v-if="crop" class="pe-btn" type="button" v-gex-tooltip="'Keep the whole picture'" @click="clearCrop">No crop</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
+                <button v-if="crop" class="pe-btn" type="button" v-gem-tooltip="'Keep the whole picture'" @click="clearCrop">No crop</button>
             </div>
             <span class="pe-sp"></span>
             <div class="pe-group" role="group" aria-label="Zoom">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-tooltip="'Zoom out (-)'" aria-label="Zoom out" @click="zoomBy(1 / 1.25)">−</button>
-                <button class="pe-zl" data-gem-skin="tool" type="button" v-gex-tooltip="fitted ? 'Actual size' : 'Fit to the window (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gex-tooltip="'Zoom in (+)'" aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Zoom out (-)'" aria-label="Zoom out" @click="zoomBy(1 / 1.25)">−</button>
+                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit to the window (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Zoom in (+)'" aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
             </div>
             <div class="pe-group" role="group" aria-label="Picture">
-                <button v-if="placed" class="pe-btn" type="button" v-gex-tooltip="'Open a picture (or drop one here)'" :disabled="!!busy" @click="onOpenClick">Open…</button>
-                <button class="pe-btn" type="button" v-gex-command="{ id: 'copy', content: 'Copy' }" :disabled="!ready || !!busy">Copy</button>
-                <button class="pe-btn" data-gem-control="button-primary" type="button" v-gex-tooltip="saveTip"
+                <button v-if="placed" class="pe-btn" type="button" v-gem-tooltip="'Open a picture (or drop one here)'" :disabled="!!busy" @click="onOpenClick">Open…</button>
+                <button class="pe-btn" type="button" v-gem-command="{ id: 'copy', content: 'Copy' }" :disabled="!ready || !!busy">Copy</button>
+                <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
                         :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isShot ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-btn" type="button" v-gex-tooltip="placed ? 'Drop the changes and close the picture' : 'Drop the changes and close'" :disabled="!!busy || (placed && !opened)" @click="onDiscardClick">Discard</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="placed ? 'Drop the changes and close the picture' : 'Drop the changes and close'" :disabled="!!busy || (placed && !opened)" @click="onDiscardClick">Discard</button>
             </div>
         </header>
 
@@ -91,7 +91,7 @@
             <p class="pe-empty-title">No picture open</p>
             <div class="pe-row pe-row--center">
                 <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!!busy" @click="onOpenClick">Open a picture…</button>
-                <button v-if="remembered" class="pe-btn" type="button" :disabled="!!busy" v-gex-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' (unsaved changes)' : '' }}</button>
+                <button v-if="remembered" class="pe-btn" type="button" :disabled="!!busy" v-gem-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' (unsaved changes)' : '' }}</button>
             </div>
             <p class="pe-hint">Or drop a picture here, or right-click one in a folder ▸ Edit picture.</p>
         </div>
@@ -117,7 +117,7 @@
             <div class="pe-row">
                 <strong>Text</strong>
                 <span class="pe-sp"></span>
-                <button class="pe-close" type="button" v-gex-tooltip="'Close the text panel (the text stays)'" aria-label="Close the text panel" @click="closeText">✕</button>
+                <button class="pe-close" type="button" v-gem-tooltip="'Close the text panel (the text stays)'" aria-label="Close the text panel" @click="closeText">✕</button>
             </div>
             <p class="pe-hint">{{ zoneCount
                 ? `${zoneCount} zone${zoneCount === 1 ? '' : 's'}: read in their numbered order. Right-click a zone to remove it.`
@@ -136,10 +136,10 @@
             <textarea v-model="text" class="pe-textarea" spellcheck="false" aria-label="The text read in the picture"
                       placeholder="The text read appears here. You can edit it." @input="textEdited = true"></textarea>
             <div class="pe-row pe-row--wrap">
-                <button class="pe-btn" type="button" v-gex-tooltip="'Put the text on the clipboard'" :disabled="!text.trim() || !!busy" @click="copyText">Copy text</button>
-                <button class="pe-btn" type="button" v-gex-tooltip="'One clipboard entry: a text editor pastes the text, a picture editor the picture'"
+                <button class="pe-btn" type="button" v-gem-tooltip="'Put the text on the clipboard'" :disabled="!text.trim() || !!busy" @click="copyText">Copy text</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="'One clipboard entry: a text editor pastes the text, a picture editor the picture'"
                         :disabled="!text.trim() || !ready || !!busy" @click="copyBoth">Copy picture and text</button>
-                <button class="pe-btn" type="button" v-gex-tooltip="'Save the text as a .txt file'" :disabled="!text.trim() || !opened || !!busy" @click="saveText">Save text…</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="'Save the text as a .txt file'" :disabled="!text.trim() || !opened || !!busy" @click="saveText">Save text…</button>
             </div>
         </aside>
         </div>

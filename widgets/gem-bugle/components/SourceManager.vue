@@ -211,7 +211,7 @@ async function exportSubscriptions(): Promise<void> {
     <section v-if="candidates.length" class="source-candidates" aria-labelledby="source-found-title">
       <h2 id="source-found-title">{{ candidates.length === 1 ? 'Feed found' : `${candidates.length} feeds found` }}</h2>
       <!-- 0.4.3: GEM Shell's tab strip -->
-      <gex-tab-strip v-if="candidates.length > 1" class="candidate-tabs" :items="candidateTabs" :active-id="String(selected)"
+      <gem-tab-strip v-if="candidates.length > 1" class="candidate-tabs" :items="candidateTabs" :active-id="String(selected)"
                      variant="section" overflow="scroll" activation="auto" label="Feeds found"
                      @activate="(id: string) => selected = Number(id)" />
       <article class="candidate-preview">
@@ -301,6 +301,6 @@ async function exportSubscriptions(): Promise<void> {
       <button type="button" data-gem-control="button-primary" @click="close?.()">Done</button>
     </footer>
   </div>
-    <gex-scroll-handle :view="listEl" />
+    <gem-scroll-handle :view="listEl" />
   </div>
 </template>

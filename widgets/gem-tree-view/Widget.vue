@@ -281,7 +281,7 @@ onBeforeUnmount(() => { disposed = true; favoriteRequest++; driveStatsRequest++ 
 <style scoped>
 .tv-widget { display:flex; flex:1 1 auto; flex-direction:column; height:100%; min-height:0; min-width:0; overflow:hidden; }
 .tv-widget :deep(.tv-panel) { flex:1 1 auto; min-height:0; }
-.tv-widget:has(.tv-toolbar) { min-height:calc(var(--gex-px, 1px) * 32); }
+.tv-widget:has(.tv-toolbar) { min-height:calc(var(--gem-px, 1px) * 32); }
 .tv-error { display:flex; gap:8px; padding:8px; font:12px system-ui; }   /* 0.7.0: its colours are its skin's (error) */
 .tv-error span { flex:1; }
 .tv-error button { background:none; border:0; color:inherit; cursor:pointer; }

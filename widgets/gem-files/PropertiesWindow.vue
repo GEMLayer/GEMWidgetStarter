@@ -556,7 +556,7 @@ onBeforeUnmount(() => {
     <!-- ── One item, in tabs (0.12.1) ────────────────────────────────────── -->
     <template v-else-if="item">
       <!-- 0.16.9: GEM Shell's tab strip -->
-      <gex-tab-strip v-if="tabs.length > 1" class="ipw-tabs" :items="tabItems" :active-id="tab" variant="section"
+      <gem-tab-strip v-if="tabs.length > 1" class="ipw-tabs" :items="tabItems" :active-id="tab" variant="section"
                      activation="auto" label="Properties" @activate="(id: string) => tab = id as Tab" />
 
       <template v-if="tab === 'general'">

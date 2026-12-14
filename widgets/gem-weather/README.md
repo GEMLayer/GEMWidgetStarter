@@ -43,7 +43,7 @@ As of v1.2, the widget automatically stacks Current above Forecast when its allo
 
 Both layouts distribute spare vertical space between their upper and lower sections. In compact mode the controls stay at the top while Current or Forecast rests at the bottom. In stacked mode Current stays at the top and Forecast rests at the bottom.
 
-Current is the initial view; Forecast contains the three/seven-day card flip. Day details use the shell's globally registered `v-gex-tooltip` directive on focus/hover. The current temperature also shows forecast details and refreshes when clicked. No detail panel or footer occupies the widget.
+Current is the initial view; Forecast contains the three/seven-day card flip. Day details use the shell's globally registered `v-gem-tooltip` directive on focus/hover. The current temperature also shows forecast details and refreshes when clicked. No detail panel or footer occupies the widget.
 
 The narrow forecast layout begins at its original breakpoint and presents one day at a time with the shell's horizontal `useScrollHints` composable. Chevrons page by one card, and an unavailable direction is represented by a straight edge bar. Native scrollbars remain hidden, while trackpad and mouse-wheel input can move the same horizontal strip.
 

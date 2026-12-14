@@ -63,8 +63,8 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
       <div class="head">
         <span class="avatar" data-gem-skin="avatar"><img v-if="card.avatar" :src="card.avatar" alt="" draggable="false" /><template v-else>{{ card.name.slice(0, 1) }}</template></span>
         <span class="who">
-          <button class="name" data-gem-skin="channel-name" v-gex-tooltip="`${card.name}: its videos`" @click="emit('open', card.id)">{{ card.name }}</button>
-          <span v-if="!tiny" class="line" v-gex-tooltip="caption(card)">{{ caption(card) }}</span>
+          <button class="name" data-gem-skin="channel-name" v-gem-tooltip="`${card.name}: its videos`" @click="emit('open', card.id)">{{ card.name }}</button>
+          <span v-if="!tiny" class="line" v-gem-tooltip="caption(card)">{{ caption(card) }}</span>
           <span v-if="short && !tiny && card.flag" class="line flag-line">{{ card.ghost ? `👻 ${card.flag}` : card.flag }}</span>
         </span>
       </div>
@@ -73,11 +73,11 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
       </div>
       <div v-if="!tiny" class="chips">
         <button v-if="encouraged != null" class="chip enc" data-gem-skin="encourage" :data-gem-state="encouraged ? 'on' : undefined" :class="{ on: encouraged }" :aria-pressed="!!encouraged"
-                v-gex-tooltip="encouraged ? `${card.name} is encouraged: its ads play. Click to stop` : { content: `Encourage ${card.name}`, detail: 'Let its ads play, so it earns from your views' }"
+                v-gem-tooltip="encouraged ? `${card.name} is encouraged: its ads play. Click to stop` : { content: `Encourage ${card.name}`, detail: 'Let its ads play, so it earns from your views' }"
                 @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? '💛 Encouraged' : '💛 Encourage' }}</button>
-        <button v-for="t in card.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gex-tooltip="`Your channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
-        <button v-for="t in card.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gex-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
-        <button class="chip add" data-gem-skin="add-chip" v-gex-tooltip="`Tag ${card.name}`" :aria-label="`Tag ${card.name}`" @click="pickTags">＋</button>
+        <button v-for="t in card.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Your channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
+        <button v-for="t in card.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
+        <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="`Tag ${card.name}`" :aria-label="`Tag ${card.name}`" @click="pickTags">＋</button>
       </div>
     </template>
     <div v-else-if="playing.name || playing.handle" class="stranger">
@@ -85,12 +85,12 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
       <span class="line">Not one of your channels.</span>
       <button v-if="playing.handle" @click="emit('openHandle', playing.handle!)">Open its page</button>
       <button v-if="encouraged != null" class="chip enc" data-gem-skin="encourage" :data-gem-state="encouraged ? 'on' : undefined" :class="{ on: encouraged }" :aria-pressed="!!encouraged"
-              v-gex-tooltip="encouraged ? 'Encouraged: its ads play. Click to stop' : 'Let its ads play, so it earns from your views'"
+              v-gem-tooltip="encouraged ? 'Encouraged: its ads play. Click to stop' : 'Let its ads play, so it earns from your views'"
               @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? '💛 Encouraged' : '💛 Encourage' }}</button>
     </div>
     <p v-else class="empty">The channel of the video playing shows here.</p>
   </div>
-    <gex-scroll-handle :view="viewEl" />
+    <gem-scroll-handle :view="viewEl" />
   </div>
 </template>
 

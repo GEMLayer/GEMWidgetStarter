@@ -8,9 +8,9 @@
 <template>
     <div class="gc-root" :class="['m-' + mode, { narrow }]">
         <div class="gc-bar" data-gem-skin="chrome">
-            <!-- 0.2.1: GEM Shell's tab strip (<gex-tab-strip>): ✕ and middle-click close (the others keep their widths while
+            <!-- 0.2.1: GEM Shell's tab strip (<gem-tab-strip>): ✕ and middle-click close (the others keep their widths while
                  you close several), ← / → between tabs, the tabs scroll sideways when they don't fit -->
-            <gex-tab-strip class="gc-tabs" :items="tabItems" :active-id="activeId" variant="header" overflow="scroll"
+            <gem-tab-strip class="gc-tabs" :items="tabItems" :active-id="activeId" variant="header" overflow="scroll"
                            closable label="Consoles" close-tip="Close this console"
                            @activate="(id: string) => pick(Number(id))" @close="(id: string) => closeTab(Number(id))">
                 <template #title="{ tab }">
@@ -21,22 +21,22 @@
                     <span v-else-if="tab.badge === 'unread'" class="gc-unread" aria-label="New output"></span>
                     <span v-else-if="tab.id === STARTING" class="gc-spin gc-spin-sm" aria-hidden="true"></span>
                 </template>
-            </gex-tab-strip>
-            <button class="gc-ib" data-gem-skin="tool" type="button" :disabled="!canStart" v-gex-tooltip="newTip" aria-label="New console" @click="startDefault">＋</button>
-            <button ref="shellBtn" class="gc-ib gc-caret" data-gem-skin="tool" type="button" :disabled="!canStart" v-gex-tooltip="'New console in another shell'"
+            </gem-tab-strip>
+            <button class="gc-ib" data-gem-skin="tool" type="button" :disabled="!canStart" v-gem-tooltip="newTip" aria-label="New console" @click="startDefault">＋</button>
+            <button ref="shellBtn" class="gc-ib gc-caret" data-gem-skin="tool" type="button" :disabled="!canStart" v-gem-tooltip="'New console in another shell'"
                     aria-label="Choose a shell" @click="pickShell(shellBtn)">▾</button>
-            <button ref="moreBtn" class="gc-ib" data-gem-skin="tool" type="button" v-gex-tooltip="'More'" aria-label="More" @click="more">⋯</button>
-            <button v-if="mode === 'toolbar'" class="gc-ib" data-gem-skin="tool" type="button" v-gex-tooltip="'Fold (the consoles keep running)'" aria-label="Fold" @click="emit('fold')">⌃</button>
+            <button ref="moreBtn" class="gc-ib" data-gem-skin="tool" type="button" v-gem-tooltip="'More'" aria-label="More" @click="more">⋯</button>
+            <button v-if="mode === 'toolbar'" class="gc-ib" data-gem-skin="tool" type="button" v-gem-tooltip="'Fold (the consoles keep running)'" aria-label="Fold" @click="emit('fold')">⌃</button>
         </div>
 
         <div v-if="mode === 'sidebar' || mode === 'toolbar'" class="gc-path" data-gem-skin="chrome">
-            <gex-path-input class="gc-pin" :model-value="typed" kind="folder" placeholder="Folder (Enter to go there)"
+            <gem-path-input class="gc-pin" :model-value="typed" kind="folder" placeholder="Folder (Enter to go there)"
                             @update:model-value="(v: string) => typed = v" @enter="go" />
-            <button v-if="hasFavorites" ref="favBtn" class="gc-ib" data-gem-skin="tool" type="button" v-gex-tooltip="'Go to a favorite'" aria-label="Favorites" @click="favorites">★</button>
+            <button v-if="hasFavorites" ref="favBtn" class="gc-ib" data-gem-skin="tool" type="button" v-gem-tooltip="'Go to a favorite'" aria-label="Favorites" @click="favorites">★</button>
         </div>
 
         <div v-if="pending" class="gc-pending" data-gem-skin="pending" role="status">
-            <span class="gc-pt" v-gex-tooltip="pendingWhy">Moves to <b>{{ pendingName }}</b> {{ current?.busy ? 'when the command ends' : 'at the next prompt' }}</span>
+            <span class="gc-pt" v-gem-tooltip="pendingWhy">Moves to <b>{{ pendingName }}</b> {{ current?.busy ? 'when the command ends' : 'at the next prompt' }}</span>
             <button class="gc-link" data-gem-skin="link" type="button" @click="con.cancelPending()">Cancel</button>
         </div>
 
@@ -65,10 +65,10 @@
                             <span class="gc-prompt">&gt;_</span>
                             <span>{{ startLabel }}</span>
                         </button>
-                        <button ref="startPickBtn" class="gc-start gc-start-pick" data-gem-skin="start" type="button" v-gex-tooltip="'Start another shell'"
+                        <button ref="startPickBtn" class="gc-start gc-start-pick" data-gem-skin="start" type="button" v-gem-tooltip="'Start another shell'"
                                 aria-label="Choose the shell to start" @click="pickShell(startPickBtn)">▾</button>
                     </div>
-                    <p v-if="con.st.startIn" class="gc-dim gc-where" v-gex-tooltip="con.st.startIn">in {{ con.st.startIn }}</p>
+                    <p v-if="con.st.startIn" class="gc-dim gc-where" v-gem-tooltip="con.st.startIn">in {{ con.st.startIn }}</p>
                     <p v-if="con.st.state === 'declined'" class="gc-dim gc-note">GEM Shell asks you first: a console runs any command as you.</p>
                     <p v-if="error" class="gc-err">{{ error }}</p>
                 </template>

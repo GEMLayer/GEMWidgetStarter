@@ -9,7 +9,7 @@
     <div ref="root" class="gf-grid-host">
         <template v-if="narrow">
             <!-- 0.6.4: GEM Shell's tab strip; the problems' count is the tab's note -->
-            <gex-tab-strip class="gf-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
+            <gem-tab-strip class="gf-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
                            activation="auto" label="Parts" @activate="(k: string) => narrowPart = k as PartId"
                            @menu="(k: string, e: MouseEvent) => partMenu(e, k as PartId)" />
             <section v-if="narrowPart" class="gf-tile gf-narrow-tile" data-gem-skin="tile">

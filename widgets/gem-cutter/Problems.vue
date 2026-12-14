@@ -19,16 +19,16 @@
         <button type="button" class="gf-ib" title="Which checks Check all files runs" @click="chooseChecks($event)">Checks ▾</button>
         <!-- 0.4.0: ESLint -->
         <button v-if="canLint" type="button" class="gf-ib" :disabled="s.checked.running || s.eslint.state === 'running'"
-                v-gex-tooltip="{ content: 'Lint', detail: 'The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Shell asks you once.' }"
+                v-gem-tooltip="{ content: 'Lint', detail: 'The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Shell asks you once.' }"
                 @click="lintAll(project)">◆ Lint</button>
-        <label v-if="canLint" class="gf-ib gf-plint" v-gex-tooltip="{ content: 'Lint on save', detail: 'ESLint checks each file you save (its problems in All files).' }">
+        <label v-if="canLint" class="gf-ib gf-plint" v-gem-tooltip="{ content: 'Lint on save', detail: 'ESLint checks each file you save (its problems in All files).' }">
             <input v-model="s.lintOnSave" type="checkbox"> on save
         </label>
         <button v-if="s.eslint.state === 'missing' || s.eslint.state === 'no-config'" type="button" class="gf-ib" :disabled="s.pkg.busy"
-                v-gex-tooltip="{ content: 'Set up ESLint', detail: s.eslint.note || 'Adds ESLint to the project (npm, devDependencies) and writes a basic eslint.config.mjs (asked first).' }"
+                v-gem-tooltip="{ content: 'Set up ESLint', detail: s.eslint.note || 'Adds ESLint to the project (npm, devDependencies) and writes a basic eslint.config.mjs (asked first).' }"
                 @click="project.setupEslint()">Set up ESLint</button>
         <span v-else-if="s.eslint.state === 'running'" class="gf-busy"><span class="gf-spin" />ESLint…</span>
-        <span v-else-if="s.eslint.state === 'needs-grant' || s.eslint.state === 'failed'" class="gf-pskip" v-gex-tooltip="s.eslint.note">ESLint: {{ s.eslint.state === 'needs-grant' ? 'not allowed yet' : 'didn\'t run' }}</span>
+        <span v-else-if="s.eslint.state === 'needs-grant' || s.eslint.state === 'failed'" class="gf-pskip" v-gem-tooltip="s.eslint.note">ESLint: {{ s.eslint.state === 'needs-grant' ? 'not allowed yet' : 'didn\'t run' }}</span>
         <span v-if="s.checkSkip.length" class="gf-pskip" :title="`Left out of Check all (the Explorer's right-click ▸ Include in Check all):\n${s.checkSkip.join('\n')}`">{{ s.checkSkip.length }} left out</span>
         <span class="gf-pgrow" />
         <button v-if="!s.checked.running && s.checked.at" type="button" class="gf-ib" title="Clear the All files list" @click="clearChecked(project)">Clear</button>

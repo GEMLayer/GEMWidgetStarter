@@ -63,7 +63,7 @@
 // (<folder>/<type>/ then holds exactly index.js), and each copy's SHA-256 is checked.
 // CHANGED (2026-11-29, Guillaume: every copy GEM Shell may read from, set in a file; a Debug run paired a new widget
 // with its old skin manifest): a LIST, nothing guessed. Where (first found):
-//   1. the environment variable GEX_INSTALL_TO: the folders separated by the system's path separator (';' on Windows);
+//   1. the environment variable GEM_INSTALL_TO: the folders separated by the system's path separator (';' on Windows);
 //   2. widget.build.json (this machine's, not committed): { "installTo": ["<runtime-widgets folder>", ...] }
 //      (copy widget.build.example.json). Paths absolute, or relative to the starter.
 // Each must be a folder named runtime-widgets (else an error: nothing is written elsewhere). One that doesn't exist
@@ -237,13 +237,13 @@ function checkId(type, dir) {
 /** CHANGED (2026-11-29): the runtime-widgets folders to install into (the list, checked; those not there yet left out). */
 function installDirs() {
     let list, from
-    const env = (process.env.GEX_INSTALL_TO ?? '').trim()
-    if (env) { list = env.split(path.delimiter).map(s => s.trim()).filter(Boolean); from = 'GEX_INSTALL_TO' }
+    const env = (process.env.GEM_INSTALL_TO ?? '').trim()
+    if (env) { list = env.split(path.delimiter).map(s => s.trim()).filter(Boolean); from = 'GEM_INSTALL_TO' }
     else {
         from = 'widget.build.json'
         if (!fs.existsSync(CONFIG))
             fail('nowhere to install the widget. Copy widget.build.example.json to widget.build.json and list GEM Shell\'s '
-                + 'runtime-widgets folders in installTo, or set GEX_INSTALL_TO, or build with --no-install.')
+                + 'runtime-widgets folders in installTo, or set GEM_INSTALL_TO, or build with --no-install.')
         let cfg
         try { cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, '')) }
         catch (e) { fail(`widget.build.json: ${e.message}`) }
@@ -475,7 +475,7 @@ async function build(type, { watch = false, install: doInstall = true, sourcemap
     looks = skinBlocks({ dir, root: ROOT, entry: path.join(dir, 'entry.ts'), manifest: () => skins.manifest() })
 
     const output = {
-        name: 'gex-widget-output',
+        name: 'gem-widget-output',
         apply: 'build',
         // After each write (each rebuild in watch mode): one file, then installed.
         writeBundle() {
@@ -609,16 +609,16 @@ async function preview(type, port, text) {
 
 /**
  * NEW (2026-11-14): --text <percent>: the preview page as at that Text size. GEM Shell's size tokens on the page, over
- * the page's own (what the build made of the widget's px sizes follows them). window.__GEX_TEXT_SCALE__ for a preview's
+ * the page's own (what the build made of the widget's px sizes follows them). window.__GEM_TEXT_SCALE__ for a preview's
  * main.ts that passes placement.size (textScale, fit: README "Choosing a layout at any text size").
  */
 function previewText(percent) {
     const scale = percent / 100
     return {
-        name: 'gex-preview-text',
+        name: 'gem-preview-text',
         transformIndexHtml(html) {
-            const tag = `<style id="gex-preview-text">:root{--base-font-size:${12 * scale}px !important;--gex-px:${scale}px !important}</style>`
-                + `<script>window.__GEX_TEXT_SCALE__=${scale}</script>`
+            const tag = `<style id="gem-preview-text">:root{--base-font-size:${12 * scale}px !important;--gem-px:${scale}px !important}</style>`
+                + `<script>window.__GEM_TEXT_SCALE__=${scale}</script>`
             return html.includes('</head>') ? html.replace('</head>', `${tag}\n</head>`) : tag + html
         },
     }

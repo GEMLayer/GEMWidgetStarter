@@ -45,7 +45,7 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
       <p v-if="!s.cards.length && !s.reading" class="empty">{{ s.empty }}</p>
       <div class="cards" :style="{ gap: `${gap}px` }">
         <article v-for="c in cards" :key="c.id" class="card" data-gem-skin="video-card" :data-gem-key="c.id">
-          <button class="thumb" data-gem-skin="thumb" :data-gem-state="c.coming && !c.thumb ? 'loading' : undefined" :data-gem-value="c.thumb" v-gex-tooltip="`Play ${c.title}`"
+          <button class="thumb" data-gem-skin="thumb" :data-gem-state="c.coming && !c.thumb ? 'loading' : undefined" :data-gem-value="c.thumb" v-gem-tooltip="`Play ${c.title}`"
                   :style="c.thumb ? { backgroundImage: `url(&quot;${c.thumb}&quot;)` } : undefined" @click="emit('play', c.id)">
             <span v-if="badge(c)" class="badge" data-gem-skin="badge" :data-gem-state="c.live ? 'live' : undefined">{{ badge(c) }}</span>
             <span v-if="c.watched" class="watched" :style="{ width: `${Math.min(100, c.watched)}%` }"></span>
@@ -53,8 +53,8 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
           <div class="meta">
             <span class="avatar" data-gem-skin="avatar" :data-gem-value="c.avatar"><img v-if="c.avatar" :src="c.avatar" alt="" draggable="false" /></span>
             <div class="text">
-              <button class="title" data-gem-skin="video-title" v-gex-tooltip="c.title" @click="emit('play', c.id)">{{ c.title }}</button>
-              <button v-if="c.channelName && c.channelId" class="channel" data-gem-skin="channel-link" v-gex-tooltip="`${c.channelName}: its videos`" @click="emit('openChannel', c.channelId)">{{ c.channelName }}</button>
+              <button class="title" data-gem-skin="video-title" v-gem-tooltip="c.title" @click="emit('play', c.id)">{{ c.title }}</button>
+              <button v-if="c.channelName && c.channelId" class="channel" data-gem-skin="channel-link" v-gem-tooltip="`${c.channelName}: its videos`" @click="emit('openChannel', c.channelId)">{{ c.channelName }}</button>
               <span v-else-if="c.channelName" class="channel plain">{{ c.channelName }}</span>
               <span v-if="c.line" class="line">{{ c.line }}</span>
             </div>
@@ -70,7 +70,7 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
     </section>
     <button v-if="more" class="more" data-gem-skin="more" :disabled="more.busy" @click="emit('more')">{{ more.busy ? 'Reading…' : more.label }}</button>
   </div>
-    <gex-scroll-handle :view="viewEl" />
+    <gem-scroll-handle :view="viewEl" />
   </div>
 </template>
 

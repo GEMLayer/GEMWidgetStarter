@@ -34,17 +34,17 @@ const caption = computed(() => {
   <div class="cv">
     <header class="head" data-gem-skin="channel-head" :class="{ dim: card?.dim, ghost: card?.ghost }" :style="card?.banner ? { backgroundImage: `url(&quot;${card.banner}&quot;)` } : undefined">
       <div class="shade" data-gem-skin="shade">
-        <button class="back" data-gem-skin="back-button" v-gex-tooltip="backLabel" @click="emit('back')">‹</button>
+        <button class="back" data-gem-skin="back-button" v-gem-tooltip="backLabel" @click="emit('back')">‹</button>
         <span class="avatar" data-gem-skin="avatar"><img v-if="card?.avatar" :src="card.avatar" alt="" draggable="false" /><span v-else>{{ card?.name?.[0] ?? '?' }}</span></span>
         <div class="who">
-          <h2 v-gex-tooltip="card?.name">{{ card?.name ?? 'This channel' }}</h2>
+          <h2 v-gem-tooltip="card?.name">{{ card?.name ?? 'This channel' }}</h2>
           <span v-if="caption" class="line">{{ caption }}</span>
           <span v-if="card?.flag || card?.tags.length" class="chips">
             <span v-if="card?.flag" class="chip" data-gem-skin="banner-chip" data-gem-state="flag">{{ card.ghost ? `👻 ${card.flag}` : card.flag }}</span>
             <span v-for="t in card?.tags ?? []" :key="t.id" class="chip" data-gem-skin="banner-chip">{{ t.name }}</span>
           </span>
         </div>
-        <button v-if="card?.handle" class="page" data-gem-skin="banner-button" v-gex-tooltip="'Its page on YouTube (in GEM YT’s Standard mode)'" @click="emit('openPage')">Its page ↗</button>
+        <button v-if="card?.handle" class="page" data-gem-skin="banner-button" v-gem-tooltip="'Its page on YouTube (in GEM YT’s Standard mode)'" @click="emit('openPage')">Its page ↗</button>
       </div>
     </header>
     <nav v-if="(sorts?.length ?? 0) > 1" class="sorts" aria-label="Order">

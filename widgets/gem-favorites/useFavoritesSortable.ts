@@ -153,7 +153,7 @@ export function useFavoritesSortable(opts: UseFavoritesSortableOptions) {
         orientation: () => layout() === 'list' ? 'vertical' : 'horizontal',
         dragThresholdPx: 4,
         scrollContainer: () => opts.scrollEl?.() ?? (layout() === 'list' ? listEl.value : toolbarEl.value),
-        containerClassOnDrag: 'gex-fav-dragging',
+        containerClassOnDrag: 'gem-fav-dragging',
         rowSelector: '[data-fav-row-id]',
         rowIdAttr: 'data-fav-row-id',
         autoScroll: { marginPx: 40, maxSpeedPxPerSec: 600 },

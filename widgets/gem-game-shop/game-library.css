@@ -9,9 +9,9 @@
 .gl-brand { display:grid; flex:0 0 auto; margin-left:4px; line-height:1; transform:skew(-6deg); }
 .gl-brand i { color:var(--glu-warm); font:800 7px/1 Impact,"Arial Black",sans-serif; font-style:normal; letter-spacing:.3em; }
 .gl-brand b { color:#bff6f2; font:400 13px/1 Impact,"Arial Black",sans-serif; letter-spacing:.06em; white-space:nowrap; text-shadow:1px 2px #05080b,0 0 10px #3fd0c955; }
-.gl-icon-button { display:grid; width:calc(31 * var(--gex-px, 1px)); height:calc(31 * var(--gex-px, 1px)); flex:0 0 calc(31 * var(--gex-px, 1px)); line-height:1; padding:0; cursor:pointer; place-items:center; font-size:14px; }   /* 0.24.0: GEM Shell's buttons */
+.gl-icon-button { display:grid; width:calc(31 * var(--gem-px, 1px)); height:calc(31 * var(--gem-px, 1px)); flex:0 0 calc(31 * var(--gem-px, 1px)); line-height:1; padding:0; cursor:pointer; place-items:center; font-size:14px; }   /* 0.24.0: GEM Shell's buttons */
 .gl-icon-button:disabled { cursor:default; }
-.gl-search { display:grid; grid-template-columns:calc(20 * var(--gex-px, 1px)) minmax(0,1fr) calc(20 * var(--gex-px, 1px)); align-items:center; min-width:0; height:calc(34 * var(--gex-px, 1px)); padding:0 7px; border:1px solid color-mix(in srgb,var(--glu-border) 75%,transparent); border-radius:7px; background:#0b1117c9; }
+.gl-search { display:grid; grid-template-columns:calc(20 * var(--gem-px, 1px)) minmax(0,1fr) calc(20 * var(--gem-px, 1px)); align-items:center; min-width:0; height:calc(34 * var(--gem-px, 1px)); padding:0 7px; border:1px solid color-mix(in srgb,var(--glu-border) 75%,transparent); border-radius:7px; background:#0b1117c9; }
 .gl-search:focus-within { border-color:var(--glu-accent); box-shadow:0 0 0 1px var(--glu-accent); }
 .gl-search>span { color:var(--glu-muted); font-size:18px; line-height:1; text-align:center; }
 .gl-search input { width:100%; min-width:0; padding:5px 3px; border:0; outline:0; color:var(--glu-fg); background:transparent; font-size:12px; }
@@ -76,7 +76,7 @@ small.gl-steam-says { font-size:9px; font-weight:700; }
 .gl-sd-stores li.main { border-color:color-mix(in srgb,var(--store-accent) 55%,transparent); }
 .gl-sd-stores li.off { opacity:.55; }
 .gl-sd-stores .gl-sticker { padding:3px 6px 2px; font-size:8px; }
-.gl-sd-stores button { display:inline-grid; min-width:calc(26 * var(--gex-px, 1px)); height:calc(24 * var(--gex-px, 1px)); place-items:center; line-height:1; margin-left:auto; padding:0 7px; border:1px solid #ffffff1c; border-radius:5px; color:var(--store-text); background:#ffffff0a; cursor:pointer; font-size:10px; }
+.gl-sd-stores button { display:inline-grid; min-width:calc(26 * var(--gem-px, 1px)); height:calc(24 * var(--gem-px, 1px)); place-items:center; line-height:1; margin-left:auto; padding:0 7px; border:1px solid #ffffff1c; border-radius:5px; color:var(--store-text); background:#ffffff0a; cursor:pointer; font-size:10px; }
 .gl-sd-stores button.gl-sd-use { flex:1 0 100%; margin-left:0; font-size:9px; }
 .gl-sd-stores button:hover,.gl-sd-stores button:focus-visible { border-color:var(--store-accent); color:var(--store-accent); outline:0; }
 .gl-activity-note { color:var(--glu-fg); background:#1a1210; }

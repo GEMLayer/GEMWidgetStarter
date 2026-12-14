@@ -5,7 +5,7 @@
   same media element: GEM Shell's parked video (sdk.video().find, useParkedPlayback.ts) or, on
   older shells, the audio element the job holds (acquireElement with the same key).
   With "Keep playing when hidden" (session.picture) the card shows the movie itself: a
-  <gex-video-surface> takes the same element, so its picture decodes while the card is on screen
+  <gem-video-surface> takes the same element, so its picture decodes while the card is on screen
   (and stops again when the tray folds: the shell parks it). ⧉ opens real picture-in-picture.
 -->
 <script setup lang="ts">
@@ -82,15 +82,15 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="mlc">
-    <div class="mlc-title" v-gex-tooltip="title">{{ title }}</div>
+    <div class="mlc-title" v-gem-tooltip="title">{{ title }}</div>
     <div v-if="showPicture" class="mlc-picture" @click="toggle">
-      <gex-video-surface :video="parkedVideo" />
+      <gem-video-surface :video="parkedVideo" />
     </div>
     <div class="mlc-row">
-      <button class="mlc-btn" aria-label="Back 10 seconds" v-gex-tooltip="'Back 10 s'" @click="skip(-10)">↺</button>
-      <button class="mlc-btn mlc-main" :aria-label="playing ? 'Pause' : 'Play'" v-gex-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">{{ playing ? '⏸' : '▶' }}</button>
-      <button class="mlc-btn" aria-label="Forward 30 seconds" v-gex-tooltip="'Forward 30 s'" @click="skip(30)">↻</button>
-      <button v-if="canPip" class="mlc-btn" :class="{ active:pip }" :aria-label="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" v-gex-tooltip="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" @click="togglePip">⧉</button>
+      <button class="mlc-btn" aria-label="Back 10 seconds" v-gem-tooltip="'Back 10 s'" @click="skip(-10)">↺</button>
+      <button class="mlc-btn mlc-main" :aria-label="playing ? 'Pause' : 'Play'" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">{{ playing ? '⏸' : '▶' }}</button>
+      <button class="mlc-btn" aria-label="Forward 30 seconds" v-gem-tooltip="'Forward 30 s'" @click="skip(30)">↻</button>
+      <button v-if="canPip" class="mlc-btn" :class="{ active:pip }" :aria-label="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" v-gem-tooltip="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" @click="togglePip">⧉</button>
       <span class="mlc-time">{{ clock(time) }}<template v-if="duration"> / {{ clock(duration) }}</template></span>
     </div>
     <div class="mlc-bar" aria-hidden="true"><div class="mlc-fill" :style="{ width:progress + '%' }"></div></div>
@@ -102,15 +102,15 @@ onBeforeUnmount(() => {
 .mlc { display:flex; flex-direction:column; gap:5px; min-width:0; }
 .mlc-title { overflow:hidden; font-size:12px; opacity:.9; text-overflow:ellipsis; white-space:nowrap; }
 .mlc-row { display:flex; align-items:center; gap:4px; }
-.mlc-btn { width:26px; height:22px; padding:0; border:1px solid var(--gex-border, #555); border-radius:4px; color:var(--gex-fg, #eee); background:transparent; cursor:pointer; font-size:11px; line-height:1; }
-.mlc-btn:hover, .mlc-btn:focus-visible { border-color:var(--gex-accent, #4ea1ff); background:var(--gex-surface-2, #333); }
+.mlc-btn { width:26px; height:22px; padding:0; border:1px solid var(--gem-border, #555); border-radius:4px; color:var(--gem-fg, #eee); background:transparent; cursor:pointer; font-size:11px; line-height:1; }
+.mlc-btn:hover, .mlc-btn:focus-visible { border-color:var(--gem-accent, #4ea1ff); background:var(--gem-surface-2, #333); }
 .mlc-main { width:32px; }
-.mlc-btn.active { border-color:var(--gex-accent, #4ea1ff); color:var(--gex-accent, #4ea1ff); }
+.mlc-btn.active { border-color:var(--gem-accent, #4ea1ff); color:var(--gem-accent, #4ea1ff); }
 .mlc-picture { aspect-ratio:16 / 9; max-height:240px; overflow:hidden; border-radius:4px; background:#000; cursor:pointer; }
-.mlc-picture :deep(.gex-video-surface > video) { pointer-events:none; }
+.mlc-picture :deep(.gem-video-surface > video) { pointer-events:none; }
 .mlc-time { margin-left:auto; font-size:11px; font-variant-numeric:tabular-nums; opacity:.65; }
-.mlc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gex-op-bar-bg, rgba(255,255,255,.12)); }
-.mlc-fill { height:100%; background:var(--gex-accent, #4ea1ff); transition:width 200ms linear; }
+.mlc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gem-op-bar-bg, rgba(255,255,255,.12)); }
+.mlc-fill { height:100%; background:var(--gem-accent, #4ea1ff); transition:width 200ms linear; }
 .mlc-note { font-size:10px; opacity:.55; }
 @media (prefers-reduced-motion: reduce) { .mlc-fill { transition:none; } }
 </style>

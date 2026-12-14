@@ -103,16 +103,16 @@ defineExpose({ focusInput })
   <div class="pager" :class="{ compact: !expanded }" role="navigation" aria-label="Pages">
     <template v-if="expanded">
       <button class="pg pg-b" type="button" :disabled="atStart"
-              v-gex-tooltip="{ content: `Back ${jump} pages`, detail: 'Double-click: first page' }"
+              v-gem-tooltip="{ content: `Back ${jump} pages`, detail: 'Double-click: first page' }"
               @click="onJump(-1)" @dblclick="onEdge(-1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2" width="1.6" height="8" rx=".5" /><path d="M10 2.2v7.6L4.4 6z" /></svg>
       </button>
       <button class="pg pg-a" type="button" :disabled="atStart"
-              v-gex-tooltip="'Previous page'" @click="go(page - 1)">
+              v-gem-tooltip="'Previous page'" @click="go(page - 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8.6 2.2v7.6L2.6 6z" /></svg>
       </button>
 
-      <label class="pg-field" v-gex-tooltip="{ content: 'Page', detail: 'Type a page and press Enter · ↑/↓ or the wheel to step' }">
+      <label class="pg-field" v-gem-tooltip="{ content: 'Page', detail: 'Type a page and press Enter · ↑/↓ or the wheel to step' }">
         <input ref="inputEl" v-model="draft" class="pg-input" type="text" inputmode="numeric"
                :style="{ width: `${digits + 1}ch` }" aria-label="Page"
                @keydown="onFieldKey" @wheel.prevent="onFieldWheel" @focus="onFocus" @blur="onBlur" />
@@ -120,11 +120,11 @@ defineExpose({ focusInput })
       </label>
 
       <button class="pg pg-a" type="button" :disabled="atEnd"
-              v-gex-tooltip="'Next page'" @click="go(page + 1)">
+              v-gem-tooltip="'Next page'" @click="go(page + 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.4 2.2v7.6l6-3.8z" /></svg>
       </button>
       <button class="pg pg-b" type="button" :disabled="atEnd"
-              v-gex-tooltip="{ content: `Forward ${jump} pages`, detail: 'Double-click: last page' }"
+              v-gem-tooltip="{ content: `Forward ${jump} pages`, detail: 'Double-click: last page' }"
               @click="onJump(1)" @dblclick="onEdge(1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2.2v7.6L7.6 6z" /><rect x="8.9" y="2" width="1.6" height="8" rx=".5" /></svg>
       </button>

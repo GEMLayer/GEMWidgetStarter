@@ -77,7 +77,7 @@ export function useDragVisuals(opts: UseDragVisualsOptions) {
   function ensureInsertBar(container: HTMLElement) {
     if (insertBarEl) return
     insertBarEl = document.createElement('div')
-    insertBarEl.className = 'gex-fav-insert-bar'
+    insertBarEl.className = 'gem-fav-insert-bar'
     insertBarEl.style.position = 'absolute'
     insertBarEl.style.pointerEvents = 'none'
     insertBarEl.style.zIndex = '9998'
@@ -116,7 +116,7 @@ export function useDragVisuals(opts: UseDragVisualsOptions) {
     const targetRect = targetEl.getBoundingClientRect()
 
     insertBarEl.style.display = 'block'
-    insertBarEl.classList.toggle('gex-fav-insert-bar-blocked', blocked)
+    insertBarEl.classList.toggle('gem-fav-insert-bar-blocked', blocked)
 
     const layout = activeLayout()
     if (layout === 'list') {

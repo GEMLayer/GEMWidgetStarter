@@ -60,7 +60,7 @@ const marks = computed(() => {
     :aria-disabled="disabled ? 'true' : undefined"
     :tabindex="disabled ? -1 : 0"
     :data-gem-state="dragging ? 'dragging' : undefined"
-    v-gex-tooltip="tooltip"
+    v-gem-tooltip="tooltip"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -81,7 +81,7 @@ const marks = computed(() => {
 <style scoped>
 /* Structure: the band fills its row; a line through its middle (the skin paints it); the needle centred on its place */
 .band {
-  --lp-px: var(--gex-px, 1px);
+  --lp-px: var(--gem-px, 1px);
   position: relative;
   flex: 1 1 auto;
   min-width: 48px;

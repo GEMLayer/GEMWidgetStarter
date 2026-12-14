@@ -13,7 +13,7 @@
 <template>
     <div class="gm-widget" :class="['p-' + context, { 'tb-tiny': context === 'toolbar' && gem.box.width > 0 && gem.box.width <= 90 }]" ref="rootEl">
         <button v-if="context === 'toolbar'" ref="toolBtn" type="button" class="gm-toolbtn" data-gem-skin="tool-button" :data-gem-state="popOpen || pinned ? 'open' : undefined"
-                v-gex-tooltip="toolTip" aria-label="GEM Monitor" @click="toggleDetail" @contextmenu.prevent="configure">
+                v-gem-tooltip="toolTip" aria-label="GEM Monitor" @click="toggleDetail" @contextmenu.prevent="configure">
             <Gauge :value="s?.cpu?.total ?? 0" mini :size="22" />
             <template v-if="store.st.state === 'ready'">
                 <span v-for="m in shown" :key="m" class="gm-tb-item" :class="'k-' + m">
@@ -23,8 +23,8 @@
                 </span>
             </template>
             <span v-else-if="store.st.state === 'declined'" class="gm-tb-item gm-dim">Allow…</span>
-            <span v-if="rec.st.state === 'recording'" class="gm-tb-rec" data-gem-skin="icon-button.clock" v-gex-tooltip="`Recording: ${recClock}`"><span class="gm-rec-dot"></span>{{ recClock }}</span>
-            <span v-else-if="rec.st.state === 'done'" class="gm-tb-rec" data-gem-skin="icon-button.clock" data-gem-state="done" v-gex-tooltip="'A recording waits to be saved (click: the details)'">💾</span>
+            <span v-if="rec.st.state === 'recording'" class="gm-tb-rec" data-gem-skin="icon-button.clock" v-gem-tooltip="`Recording: ${recClock}`"><span class="gm-rec-dot"></span>{{ recClock }}</span>
+            <span v-else-if="rec.st.state === 'done'" class="gm-tb-rec" data-gem-skin="icon-button.clock" data-gem-state="done" v-gem-tooltip="'A recording waits to be saved (click: the details)'">💾</span>
         </button>
         <template v-else-if="context === 'grid'">
             <TilesView :store="store" :recorder="rec" :pages="config?.view?.pages" :legacy-tiles="config?.view?.tiles" :page="config?.view?.page"
@@ -124,7 +124,7 @@ function valueOf(m: Metric): string {
         case 'self': return x?.self ? `${x.self.cpu.toFixed(1)}% · ${bytes(x.self.priv, 0)}` : '–'
     }
 }
-// CHANGED (1.3.1): GEM Shell's tooltip (v-gex-tooltip: its text changes in place each second; the browser's title
+// CHANGED (1.3.1): GEM Shell's tooltip (v-gem-tooltip: its text changes in place each second; the browser's title
 // flashed on each change), the figures as its detail
 const toolTip = computed(() => {
     const x = s.value

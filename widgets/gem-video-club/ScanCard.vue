@@ -24,7 +24,7 @@ const percent = computed(() => line.value.total ? Math.min(100, ((line.value.don
 <template>
   <div class="mtc">
     <div class="mtc-row">
-      <span class="mtc-title" v-gex-tooltip="progress?.current || ''">{{ line.text }}</span>
+      <span class="mtc-title" v-gem-tooltip="progress?.current || ''">{{ line.text }}</span>
       <span v-if="line.total" class="mtc-count">{{ (line.done ?? 0).toLocaleString() }} of {{ line.total.toLocaleString() }}</span>
     </div>
     <!-- Searching the folders: how many there are isn't known yet, so no bar (the count of videos found says it) -->
@@ -38,8 +38,8 @@ const percent = computed(() => line.value.total ? Math.min(100, ((line.value.don
 .mtc-row { display:flex; align-items:baseline; gap:8px; min-width:0; }
 .mtc-title { overflow:hidden; opacity:.9; text-overflow:ellipsis; white-space:nowrap; }
 .mtc-count { flex:0 0 auto; margin-left:auto; font-size:11px; font-variant-numeric:tabular-nums; opacity:.7; }
-.mtc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gex-op-bar-bg, rgba(255,255,255,.12)); }
-.mtc-fill { height:100%; background:var(--gex-accent, #4ea1ff); transition:width 200ms linear; }
+.mtc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gem-op-bar-bg, rgba(255,255,255,.12)); }
+.mtc-fill { height:100%; background:var(--gem-accent, #4ea1ff); transition:width 200ms linear; }
 .mtc-note { font-size:10px; opacity:.55; }
 @media (prefers-reduced-motion: reduce) { .mtc-fill { transition:none; } }
 </style>

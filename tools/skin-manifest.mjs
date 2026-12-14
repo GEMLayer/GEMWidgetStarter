@@ -106,8 +106,8 @@ const INTERACTIVE_ROLES = new Set(['button', 'link', 'checkbox', 'switch', 'tab'
     'option', 'radio', 'slider', 'spinbutton', 'textbox', 'combobox', 'searchbox', 'treeitem', 'gridcell'])
 /** NEW (T3): GEM Shell's control kinds (Backend/Core/WidgetSkinManifest.cs ControlKinds). */
 export const CONTROL_KINDS = ['button', 'button-primary', 'field', 'select', 'check', 'switch', 'tab', 'link',
-    'slider', 'slider-track', 'slider-fill', 'slider-knob']   // CHANGED (2026-12-02): GEM Shell's slider (<gex-slider>) and its parts
-/** NEW (2026-12-02): the control slots GEM Shell's <gex-slider> brings (its elements carry them; a part is a decoration of it). */
+    'slider', 'slider-track', 'slider-fill', 'slider-knob']   // CHANGED (2026-12-02): GEM Shell's slider (<gem-slider>) and its parts
+/** NEW (2026-12-02): the control slots GEM Shell's <gem-slider> brings (its elements carry them; a part is a decoration of it). */
 const SLIDER_SLOTS = ['slider', 'slider-track', 'slider-fill', 'slider-knob']
 const MAX_LAYERS = 16
 
@@ -222,8 +222,8 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
                     + 'can only follow what the build read.')
             }
         }
-        // NEW (2026-12-02; GEM Shell's claude/slider-control-design.md): <gex-slider> brings GEM Shell's slider slots
-        if (node.tag === 'gex-slider' || node.tag === 'GexSlider') {
+        // NEW (2026-12-02; GEM Shell's claude/slider-control-design.md): <gem-slider> brings GEM Shell's slider slots
+        if (node.tag === 'gem-slider' || node.tag === 'GemSlider') {
             for (const k of SLIDER_SLOTS) tags.push({ where, slot: { name: `gem-${k}`, kind: 'image', label: null, min: null, max: null, slice: null,
                 control: k, as: k, layer: false, decor: k !== 'slider', states: around.map(s => ({ ...s })), interactive: true } })
             return around

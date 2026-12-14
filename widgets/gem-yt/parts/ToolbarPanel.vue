@@ -43,11 +43,11 @@ onBeforeUnmount(() => { props.onBody(null, 0, 0) })
       <template v-if="view === 'list' && watching">
         <ListTabs :tab="tab" :queue="queue" @select="onTab" />
       </template>
-      <gex-marquee v-else class="now" :text="title" :tip="true" />
+      <gem-marquee v-else class="now" :text="title" :tip="true" />
       <span class="spacer"></span>
-      <button v-if="watching" class="btn" data-gem-skin="panel-button" v-gex-tooltip="view === 'video' ? 'Up next and your queue, here' : 'The video, here'"
+      <button v-if="watching" class="btn" data-gem-skin="panel-button" v-gem-tooltip="view === 'video' ? 'Up next and your queue, here' : 'The video, here'"
               @click="onView(view === 'video' ? 'list' : 'video')">{{ view === 'video' ? '☰' : '▣' }}</button>
-      <button class="btn" data-gem-skin="panel-button" v-gex-tooltip="'Close (the sound keeps playing)'" @click="close?.()">✕</button>
+      <button class="btn" data-gem-skin="panel-button" v-gem-tooltip="'Close (the sound keeps playing)'" @click="close?.()">✕</button>
     </div>
     <div ref="body" class="body"></div>
   </div>

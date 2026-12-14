@@ -17,7 +17,7 @@ let fail = false
 Object.assign(window, { weatherPreview: { fail: (value: boolean) => { fail = value }, setUnits: (units: 'C' | 'F') => { config.value = { ...config.value, view: { ...config.value.view, units } } } } })
 createApp({ setup() { return () => h(Widget, { config: config.value, onEvent: (event: { payload: WeatherConfig }) => { config.value = event.payload } }) } })
   // Preview stand-in only; the real shell owns this global directive.
-  .directive('gex-tooltip', {
+  .directive('gem-tooltip', {
     mounted(el, binding) { el.title = `${binding.value.content}\n${binding.value.detail ?? ''}` },
     updated(el, binding) { el.title = `${binding.value.content}\n${binding.value.detail ?? ''}` },
   })

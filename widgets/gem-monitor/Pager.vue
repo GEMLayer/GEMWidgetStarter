@@ -7,7 +7,7 @@
         <button type="button" class="gm-pager-arrow" data-gem-skin="icon-button" :disabled="page <= 0" aria-label="Previous page" tabindex="-1" @click="go(page - 1)">‹</button>
         <template v-if="count <= PAGER_DOTS">
             <button v-for="i in count" :key="i" type="button" role="radio" class="gm-pager-dot" data-gem-skin="page-step"
-                    :aria-checked="i - 1 === page" :aria-label="`Page ${i} of ${count}`" v-gex-tooltip="`Page ${i} of ${count}`"
+                    :aria-checked="i - 1 === page" :aria-label="`Page ${i} of ${count}`" v-gem-tooltip="`Page ${i} of ${count}`"
                     :tabindex="i - 1 === page ? 0 : -1" @click="go(i - 1)"></button>
         </template>
         <span v-else class="gm-pager-n" role="radio" aria-checked="true" tabindex="0" :aria-label="`Page ${page + 1} of ${count}`">{{ page + 1 }} / {{ count }}</span>

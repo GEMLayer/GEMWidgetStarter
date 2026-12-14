@@ -175,7 +175,7 @@ function cancel() { picking?.abort(); props.close?.() }
         <div v-for="(_, i) in locations" :key="i" class="fd-row">
           <!-- 0.2.3 (GEM Shell 2026-10-29): the shell's path field: the path bar's predictions (Tab takes one), %APPDATA% and
                the like; it lists as this widget. No check line: hubs and sys: pages (home:, sys:settings) are valid here. -->
-          <gex-path-input :ref="i === 0 ? ((el: any) => { firstInput = el as HTMLInputElement | null }) : undefined"
+          <gem-path-input :ref="i === 0 ? ((el: any) => { firstInput = el as HTMLInputElement | null }) : undefined"
                           v-model="locations[i]"
                           class="fd-path"
                           kind="folder"

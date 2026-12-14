@@ -37,7 +37,7 @@ const shown = computed(() => (props.look !== 'theme' && props.image ? props.imag
 <template>
   <div class="ribbon" data-gem-skin="ribbon" :data-gem-state="shown ? 'image' : undefined" :style="shown ? { backgroundImage: `url(&quot;${shown}&quot;)` } : undefined"
        @contextmenu.prevent="emit('menu', $event)">
-    <div class="plaque" data-gem-skin="plaque" :class="`tier-${tier.id}`" :data-gem-state="tier.id === 'silver' ? undefined : tier.id" role="img" :aria-label="`GEM YT, ${line}`" v-gex-tooltip="tip">
+    <div class="plaque" data-gem-skin="plaque" :class="`tier-${tier.id}`" :data-gem-state="tier.id === 'silver' ? undefined : tier.id" role="img" :aria-label="`GEM YT, ${line}`" v-gem-tooltip="tip">
       <span class="plaque-plate" data-gem-skin="plaque-plate">
         <span class="plaque-emblem" aria-hidden="true"><i></i></span>
         <span class="plaque-copy">
@@ -47,7 +47,7 @@ const shown = computed(() => (props.look !== 'theme' && props.image ? props.imag
       </span>
     </div>
     <span v-if="shown && look === 'banner' && credit" class="credit" data-gem-skin="credit">{{ credit }}</span>
-    <button class="more" data-gem-skin="ribbon-button" v-gex-tooltip="'The ribbon: its look, your picture, hide it'" aria-label="The ribbon’s menu" @click="emit('menu', $event)">⋯</button>
+    <button class="more" data-gem-skin="ribbon-button" v-gem-tooltip="'The ribbon: its look, your picture, hide it'" aria-label="The ribbon’s menu" @click="emit('menu', $event)">⋯</button>
   </div>
 </template>
 

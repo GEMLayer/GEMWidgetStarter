@@ -1,7 +1,7 @@
 // widgets/media-library/useParkedPlayback.ts
 //
 // Playback through the shell's video rack (sdk.video(), GEM Shell 2026-10-25): the movie plays
-// in a <video> GEM Shell owns, shown in the player with <gex-video-surface>. With "Keep playing
+// in a <video> GEM Shell owns, shown in the player with <gem-video-surface>. With "Keep playing
 // when hidden" on, a background job (entry.ts `jobs.background`, AudioCard.vue) holds it: when
 // the widget leaves the screen the shell parks the same element and it plays on (sound only:
 // its picture stops decoding while parked), and the widget back on screen shows the same

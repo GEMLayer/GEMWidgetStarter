@@ -750,20 +750,20 @@ onBeforeUnmount(() => {
     <i class="glu-wall" data-gem-skin="wall" aria-hidden="true"></i>
     <header class="media-library-topbar" data-gem-skin="bar">
       <nav class="media-library-navigation" aria-label="Library navigation">
-        <button type="button" :disabled="!canNavigateBack" aria-label="Go back" v-gex-tooltip="'Back'" @click="navigateBack"><span aria-hidden="true">←</span></button>
-        <button type="button" aria-label="Go to library home" v-gex-tooltip="'Home'" @click="returnHome"><span aria-hidden="true">⌂</span></button>
+        <button type="button" :disabled="!canNavigateBack" aria-label="Go back" v-gem-tooltip="'Back'" @click="navigateBack"><span aria-hidden="true">←</span></button>
+        <button type="button" aria-label="Go to library home" v-gem-tooltip="'Home'" @click="returnHome"><span aria-hidden="true">⌂</span></button>
         <NeonSign class="media-library-brand-neon" />
       </nav>
       <div class="media-library-search" data-gem-skin="search" role="search"><span aria-hidden="true">⌕</span><input ref="searchInput" v-model="query" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" :spellcheck="false" placeholder="Find a movie or genre" aria-label="Find a movie or genre" /><button v-if="query" type="button" aria-label="Clear search" @click="query = ''">×</button></div>
       <div class="media-library-tools">
-        <label class="glu-picker" data-gem-skin="picker" v-gex-tooltip="libraryMode === 'store' ? 'Go to a rack' : 'Go to a shelf'">
+        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="libraryMode === 'store' ? 'Go to a rack' : 'Go to a shelf'">
           <span aria-hidden="true">▦</span>
           <select v-model="genreJump" aria-label="Jump to a genre" @change="jumpToGenre">
             <option value="">Genres</option>
             <option v-for="genre in genres" :key="genre" :value="genre.toLocaleLowerCase().split(' ').join('-')">{{ genre }}</option>
           </select>
         </label>
-        <label class="glu-picker" data-gem-skin="picker" v-gex-tooltip="'Sort titles'">
+        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="'Sort titles'">
           <span aria-hidden="true">⇅</span>
           <select :value="sortMode" aria-label="Sort titles" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
             <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ mode.label }}</option>
@@ -829,7 +829,7 @@ onBeforeUnmount(() => {
       />
     </main>
     <!-- 0.22.0: GEM Shell's scroll handle over the club's right edge (its thin scrollbar gone) -->
-    <gex-scroll-handle :view="browse" />
+    <gem-scroll-handle :view="browse" />
 
     <LibraryDetail
       v-if="openItem"

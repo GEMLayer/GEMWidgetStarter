@@ -54,12 +54,12 @@ function when(date: string): string {
             :src="picture(strip.comic.img, 740).src"
             :alt="strip.comic.title"
             :class="{ 'picture-opens': !!view }"
-            v-gex-tooltip="strip.comic.alt"
+            v-gem-tooltip="strip.comic.alt"
             @click="view?.($event.currentTarget as HTMLElement, picture(strip.comic.img, 740), strip.comic.title, strip.comic.alt)"
           >
           <span v-else class="funnies-wait">{{ picture(strip.comic.img, 740).state === 'loading' ? 'Loading the strip…' : 'The strip is unavailable.' }}</span>
         </div>
-        <p v-if="strip.comic.alt" class="funnies-alt" v-gex-tooltip="strip.comic.alt">{{ strip.comic.alt }}</p>
+        <p v-if="strip.comic.alt" class="funnies-alt" v-gem-tooltip="strip.comic.alt">{{ strip.comic.alt }}</p>
         <button type="button" class="funnies-link" @click="emit('open-url', strip.comic.link, strip.comic.title)">See it on xkcd.com</button>
       </figure>
     </div>

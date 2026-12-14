@@ -8,7 +8,7 @@
 // Reports where playback is (every 5 s, and on pause / end / close) for Resume and Continue
 // watching; starts at `startAt`; at the end of an episode, offers the next one.
 // With `videoHandle` (GEM Shell's video rack, useParkedPlayback.ts) the <video> is the shell's,
-// shown through <gex-video-surface>: never released here (the widget closes it, or the shell
+// shown through <gem-video-surface>: never released here (the widget closes it, or the shell
 // parks it while the widget is off screen), only its listeners come and go.
 import { inject, onBeforeUnmount, ref, watch } from 'vue'
 import type { MediaTracks, VideoHandle, WidgetSdk } from 'gexplorer/widgets'
@@ -347,17 +347,17 @@ onBeforeUnmount(() => {
 <template>
   <section class="media-library-player" data-gem-skin="player" aria-label="Video player" @pointerdown.capture="closeMenuOutside">
     <header>
-      <button type="button" class="glu-back-icon" aria-label="Back" v-gex-tooltip="'Back'" @click="emit('close')"><span aria-hidden="true">←</span></button>
+      <button type="button" class="glu-back-icon" aria-label="Back" v-gem-tooltip="'Back'" @click="emit('close')"><span aria-hidden="true">←</span></button>
       <strong>{{ item?.title || 'Preparing movie…' }}</strong>
       <div class="media-library-player-actions">
         <template v-if="tracks && url">
-          <label class="media-library-track" :class="{ off:tracks.audio.length < 2 }" v-gex-tooltip="tracks.audio.length < 2 ? 'This movie has one audio track' : 'Audio track'">
+          <label class="media-library-track" :class="{ off:tracks.audio.length < 2 }" v-gem-tooltip="tracks.audio.length < 2 ? 'This movie has one audio track' : 'Audio track'">
             <span aria-hidden="true">♪</span>
             <select :disabled="tracks.audio.length < 2" :value="audioTrack ?? 0" aria-label="Audio track" @change="chooseAudio">
               <option v-for="(track, index) in tracks.audio" :key="index" :value="index">{{ audioTrackLabel(track, index) }}</option>
             </select>
           </label>
-          <label class="media-library-track" :class="{ off:!tracks.subtitles.length }" v-gex-tooltip="tracks.subtitles.length ? 'Subtitles' : 'This movie has no subtitles'">
+          <label class="media-library-track" :class="{ off:!tracks.subtitles.length }" v-gem-tooltip="tracks.subtitles.length ? 'Subtitles' : 'This movie has no subtitles'">
             <span aria-hidden="true">CC</span>
             <select :disabled="!tracks.subtitles.length" :value="subtitleTrack ?? -1" aria-label="Subtitles" @change="chooseSubtitle">
               <option :value="-1">Subtitles off</option>
@@ -371,7 +371,7 @@ onBeforeUnmount(() => {
       </div>
     </header>
     <div v-if="loading || !url" class="media-library-player-loading"><span>◌</span>Preparing playback…</div>
-    <gex-video-surface v-else-if="videoHandle" class="media-library-player-surface" :video="videoHandle" @contextmenu="openCoverMenu" />
+    <gem-video-surface v-else-if="videoHandle" class="media-library-player-surface" :video="videoHandle" @contextmenu="openCoverMenu" />
     <video
       v-else
       :key="url"

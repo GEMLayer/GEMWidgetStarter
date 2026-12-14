@@ -36,7 +36,7 @@ otherwise, and GEM Shell refuses a bundle whose id differs from its folder.
    (not committed) and list in `installTo` every `runtime-widgets` folder of GEM Shell's checkout
    it may read widgets from: `UserInterface/public` (what its Release build carries to the app),
    and for Debug runs `UserInterface/dist`, `wwwroot` and `bin/<config>/.../wwwroot`. A folder not
-   there yet is skipped. The environment variable `GEX_INSTALL_TO` (folders separated by `;` on
+   there yet is skipped. The environment variable `GEM_INSTALL_TO` (folders separated by `;` on
    Windows) overrides it.
 
 ## Commands
@@ -129,11 +129,11 @@ Where a widget can be placed comes from its `entry.ts` `contexts`: `grid` (a hub
 
 ## A path field
 
-`<gex-path-input>` (GEM Shell, 2026-10-29) is the shell's path field: a text field with the path bar's predictions.
+`<gem-path-input>` (GEM Shell, 2026-10-29) is the shell's path field: a text field with the path bar's predictions.
 Use it wherever your widget asks for a path; it needs no import.
 
 ```vue
-<gex-path-input v-model="folder" kind="folder" must-exist @valid="c => ok = c.ok" />
+<gem-path-input v-model="folder" kind="folder" must-exist @valid="c => ok = c.ok" />
 ```
 
 - Typing a separator lists that folder; typing filters; **Tab** takes the highlighted entry (no list: Tab moves
@@ -186,11 +186,11 @@ const geo = createVirtualGeometry({ vlist: v.lines, scrollEl, flow, count: () =>
 
 ## A slider
 
-`<gex-slider>` (GEM Shell, 2026-12-02) is GEM Shell's slider: a value between `min` and `max`, dragged, clicked or moved
+`<gem-slider>` (GEM Shell, 2026-12-02) is GEM Shell's slider: a value between `min` and `max`, dragged, clicked or moved
 with the keyboard. It needs no import.
 
 ```vue
-<gex-slider v-model="volume" :min="0" :max="1" :step="0.01" vertical aria-label="Volume" :value-text="`${Math.round(volume * 100)} %`" />
+<gem-slider v-model="volume" :min="0" :max="1" :step="0.01" vertical aria-label="Volume" :value-text="`${Math.round(volume * 100)} %`" />
 ```
 
 - `v-model` (a number): updated while it moves; `@change` when a move ends (a release, a key). `min` (0), `max` (1),
@@ -209,11 +209,11 @@ with the keyboard. It needs no import.
 ## Tabs
 
 GEM Shell's tab strip (GEM Shell 2026-11-16), the one its main tabs, a stack's header, the sidebar's tabs and its
-own pages use, is yours too: `<gex-tab-strip>` draws it, `useTabStrip` (from `gexplorer/widgets`) is its behaviour
+own pages use, is yours too: `<gem-tab-strip>` draws it, `useTabStrip` (from `gexplorer/widgets`) is its behaviour
 alone, to draw your own tabs.
 
 ```vue
-<gex-tab-strip :items="tabs" :active-id="current" @activate="(id: string) => current = id" />
+<gem-tab-strip :items="tabs" :active-id="current" @activate="(id: string) => current = id" />
 ```
 
 ```ts
@@ -427,7 +427,7 @@ declares `role: 'navigable'`. Placed in a hub's grid, it is a **pane**:
   console's keys are its own there: "A console").
 
 In the sidebar or the toolbar it is an ordinary widget (no pane, no focus): offer your own path field there
-(`<gex-path-input>`, "A path field").
+(`<gem-path-input>`, "A path field").
 
 It is never an explorer: not a default explorer, not in folder tabs, the file dialog, "Swap for" or the file menus.
 It is never `instance: 'global'` either: each placement is its own (its pane is its identity).
@@ -802,7 +802,7 @@ contexts: {
   cells when the user **adds** you or **resizes** you in Edit Layout, rounded **up** (never short of your minimum).
   Saved layouts are in cells and never move by themselves: a smaller window later, or more rows, can still make your
   box smaller than your minimum. Plan a compact layout (`useGemContext().size` and `.shape`) or let content scroll
-  (`<gex-scroll-area>`).
+  (`<gem-scroll-area>`).
 - A minimum larger than the whole hub gets the whole hub.
 - `{ cols, rows }` (cells) still works but is deprecated; both given, the stricter wins.
 - Your real box: `useGemContext().box` (px at 100 % text; [Writing a widget's look](#writing-a-widgets-look)), and
@@ -1004,20 +1004,20 @@ const onWindows = (sdk.platform?.() ?? 'win32') === 'win32'
 ## Cursors
 
 GEM Shell 2026-11-13. Use GEM Shell's cursor handles instead of cursor keywords, with the keyword as the fallback:
-`cursor: var(--gex-cursor-item, default)`. Each is a CSS variable GEM Shell defines (`theme/global.css`), today the
+`cursor: var(--gem-cursor-item, default)`. Each is a CSS variable GEM Shell defines (`theme/global.css`), today the
 system's own cursor (so the user's OS cursor scheme shows in your widget); the Appearance page will let the user point
 them at their own cursors, and your widget follows without a change.
 
 | Handle | For | Today |
 |---|---|---|
-| `--gex-cursor-default` | anything else | the arrow |
-| `--gex-cursor-item` | what you select (files, folders, rows: double-click opens) | the arrow |
-| `--gex-cursor-link` | what one click opens (a link, a drive tile, a favorite) | the hand |
-| `--gex-cursor-text` | text you can type or select | the I-beam |
-| `--gex-cursor-grab`, `--gex-cursor-grabbing` | tiles moved on a grid (edit layout, Corkboard, Forge) | the grab hands |
-| `--gex-cursor-move` | something you move freely | four arrows |
-| `--gex-cursor-busy`, `--gex-cursor-forbidden`, `--gex-cursor-help` | working, not allowed, help | the system's |
-| `--gex-cursor-resize-ew`, `-ns`, `-nwse`, `-nesw` | resize handles | the system's arrows |
+| `--gem-cursor-default` | anything else | the arrow |
+| `--gem-cursor-item` | what you select (files, folders, rows: double-click opens) | the arrow |
+| `--gem-cursor-link` | what one click opens (a link, a drive tile, a favorite) | the hand |
+| `--gem-cursor-text` | text you can type or select | the I-beam |
+| `--gem-cursor-grab`, `--gem-cursor-grabbing` | tiles moved on a grid (edit layout, Corkboard, Forge) | the grab hands |
+| `--gem-cursor-move` | something you move freely | four arrows |
+| `--gem-cursor-busy`, `--gem-cursor-forbidden`, `--gem-cursor-help` | working, not allowed, help | the system's |
+| `--gem-cursor-resize-ew`, `-ns`, `-nwse`, `-nesw` | resize handles | the system's arrows |
 
 Not the browser's habits: buttons and menu entries keep the arrow (as the OS), not the hand.
 
@@ -1043,7 +1043,7 @@ The build (`tools/appearance-css.mjs`, every `<style>` and `.css` of the widget,
 
 That last row keeps an icon button and its glyph together: `.btn { width: 31px; height: 31px; font-size: 14px }` is
 62px square around a 28px glyph at 200 %. Larger boxes (a panel, a column) stay as written, and so does a box whose
-rule has no text size (give it `--gex-px`, below). Centre a glyph in its box with
+rule has no text size (give it `--gem-px`, below). Centre a glyph in its box with
 `display: grid; place-items: center; line-height: 1`.
 
 Everything else (padding, gap, larger boxes) stays px. A size that must stay as written says so with `px-ok` in a
@@ -1061,11 +1061,11 @@ EditorView.theme({ '&': { fontSize: textPx(13) } })
 ```
 
 **A height or width that must grow with the text** (a row of 28px with 13px text, a column for a time) doesn't
-follow by itself: at 200 % the text outgrows it. Use `--gex-px`, one px at 100 % Text size:
+follow by itself: at 200 % the text outgrows it. Use `--gem-px`, one px at 100 % Text size:
 
 ```css
-.row  { height: calc(var(--gex-px, 1px) * 28); }                 /* 28px at 100 %, 56px at 200 % */
-.list { grid-template-columns: calc(var(--gex-px, 1px) * 36) 1fr calc(var(--gex-px, 1px) * 70); }
+.row  { height: calc(var(--gem-px, 1px) * 28); }                 /* 28px at 100 %, 56px at 200 % */
+.list { grid-template-columns: calc(var(--gem-px, 1px) * 36) 1fr calc(var(--gem-px, 1px) * 70); }
 ```
 
 (`1px`: the fallback where GEM Shell's tokens aren't, your preview page.) Or `min-height` and padding, which grow
@@ -1084,7 +1084,7 @@ const layout = computed(() => (w.value <= 260 ? 'narrow' : 'wide'))       // 260
 `placement.size.textScale` is the factor (2 at 200 %): divide your own measures by it (`observeSize` on a part).
 In CSS, container queries do it by themselves: the build turns `@container (max-width: 260px)` into em of the text
 size, so the breakpoint moves with it (give the box `container-type: inline-size`; `@media` is the window, left as is).
-A preview's `main.ts` passing `placement.size` can read `window.__GEX_TEXT_SCALE__` (set by `--text`; else 1).
+A preview's `main.ts` passing `placement.size` can read `window.__GEM_TEXT_SCALE__` (set by `--text`; else 1).
 
 **Buttons and fields take your text.** A browser gives `<button>`, `<input>`, `<select>` and `<textarea>` a font of
 their own (13.33px, whatever is around them). In GEM Shell (2026-11-14) they take the text size and font around them
@@ -1103,35 +1103,35 @@ To look native and follow the user's theme, use these public variables (with a f
 
 | Variable | What |
 |---|---|
-| `--gex-bg` | the page's background |
-| `--gex-surface`, `--gex-surface-2` | a panel or card; a raised or hovered one |
-| `--gex-fg`, `--gex-fg-muted` | text; secondary text |
-| `--gex-border` | lines and frames |
-| `--gex-accent`, `--gex-accent-fg` | the accent (selection, primary buttons); text on it |
-| `--gex-danger` | something destructive or wrong |
-| `--gex-text-halo` | (2026-12-13) behind text drawn over a picture: black or white, whichever stands out from the theme's text, at 80 % (a `text-shadow`: GEM Files' names over a wallpaper) |
-| `--gex-font`, `--gex-font-mono` | the interface font (yours by default); a monospace one |
-| `--gex-widget-bg`, `--gex-widget-backdrop` | your widget's own background and its backdrop filter (the surface and none today; transparent / glass once hubs get wallpapers) |
-| `--gex-px` | one px at 100 % Text size (above) |
-| `--gex-widget-bg-opacity` | 0..1: how opaque a background of your own should be (below) |
-| `--gex-pane-overlay-start` | the room the pane's floating Back / Forward / Up take at the start of your top row (0 when they aren't floating there): `padding-left: max(4px, var(--gex-pane-overlay-start, 0px))` (GEM Shell 2026-11-16) |
+| `--gem-bg` | the page's background |
+| `--gem-surface`, `--gem-surface-2` | a panel or card; a raised or hovered one |
+| `--gem-fg`, `--gem-fg-muted` | text; secondary text |
+| `--gem-border` | lines and frames |
+| `--gem-accent`, `--gem-accent-fg` | the accent (selection, primary buttons); text on it |
+| `--gem-danger` | something destructive or wrong |
+| `--gem-text-halo` | (2026-12-13) behind text drawn over a picture: black or white, whichever stands out from the theme's text, at 80 % (a `text-shadow`: GEM Files' names over a wallpaper) |
+| `--gem-font`, `--gem-font-mono` | the interface font (yours by default); a monospace one |
+| `--gem-widget-bg`, `--gem-widget-backdrop` | your widget's own background and its backdrop filter (the surface and none today; transparent / glass once hubs get wallpapers) |
+| `--gem-px` | one px at 100 % Text size (above) |
+| `--gem-widget-bg-opacity` | 0..1: how opaque a background of your own should be (below) |
+| `--gem-pane-overlay-start` | the room the pane's floating Back / Forward / Up take at the start of your top row (0 when they aren't floating there): `padding-left: max(4px, var(--gem-pane-overlay-start, 0px))` (GEM Shell 2026-11-16) |
 
 ```css
-.card { background: var(--gex-widget-bg, #2a2a2a); color: var(--gex-fg, #eaeaea);
-        border: 1px solid var(--gex-border, #555); }
-.card:hover { border-color: var(--gex-accent, #4ea1ff); }
+.card { background: var(--gem-widget-bg, #2a2a2a); color: var(--gem-fg, #eaeaea);
+        border: 1px solid var(--gem-border, #555); }
+.card:hover { border-color: var(--gem-accent, #4ea1ff); }
 ```
 
 A widget with a design of its own keeps it: hard-coded colours and its own fonts are fine (a handwriting font on a
-corkboard). Set `font-family` on your elements; the host's `--gex-font` is only the default.
+corkboard). Set `font-family` on your elements; the host's `--gem-font` is only the default.
 
 **A background of your own fades with the user's choice** (GEM Shell 2026-11-14). Settings ▸ Hubs & grid ▸ "Widget
 backgrounds" (now Appearance ▸ General ▸ Hubs & grid), and per hub in Edit Layout ("Backgrounds"), set
-`--gex-widget-bg-opacity` (1 opaque, 0 none: the wallpaper shows through). Fade only the surface you draw behind your content, never what must stay readable
+`--gem-widget-bg-opacity` (1 opaque, 0 none: the wallpaper shows through). Fade only the surface you draw behind your content, never what must stay readable
 (notes, a newspaper page):
 
 ```css
-.board { background: color-mix(in srgb, #b9966a calc(var(--gex-widget-bg-opacity, 1) * 100%), transparent); }
+.board { background: color-mix(in srgb, #b9966a calc(var(--gem-widget-bg-opacity, 1) * 100%), transparent); }
 ```
 
 (GEM Corkboard fades its cork this way; its bar and notes stay.)
@@ -1188,7 +1188,7 @@ const value = 72
 @variant style "Style": bar "Bar", ring "Ring";
 
 @colours meter "Meter" at(.gauge) glass {
-    face "Background": fill var(--gex-widget-bg);
+    face "Background": fill var(--gem-widget-bg);
     fill "Fill": decor theme(accent) on(track) when(style bar);
     track "Track": theme(surface3);
     ink "Text": theme(fg) on(face);
@@ -1245,7 +1245,7 @@ observeSize(listEl, (size, el) => { columns.value = Math.floor(size.width / 120)
   switch happens once, when the user lets go. For your own layout switches (thresholds of your own), read
   **`ctx.settled`**: the box as of the last resize's end. Fine sizing (columns, a canvas) follows `observeSize`.
 - The build warns about a `new ResizeObserver` in your widget.
-- GEM Shell's own parts measure this way too: the virtual lists, `<gex-scroll-area>`, tab strips, marquees.
+- GEM Shell's own parts measure this way too: the virtual lists, `<gem-scroll-area>`, tab strips, marquees.
 
 ### Variants: choices rendered with `v-if`
 
@@ -1375,7 +1375,7 @@ and styles, not its look (GEM YT uses library-ui's lists that way).
 
 ```css
 @colours <group> "<Label>" [at(<selector>, ...)] [glass | glass(<colour>)] [when(<variant> <option>)] {
-    <name> "<Label>": [fill | control | decor] theme(<key>) | var(--gex-...) | #rrggbb [on(<colour>)] [when(<variant> <option>)];
+    <name> "<Label>": [fill | control | decor] theme(<key>) | var(--gem-...) | #rrggbb [on(<colour>)] [when(<variant> <option>)];
     <name> "<Label>": ratio of(radius) <number>;
 }
 ```
@@ -1383,8 +1383,8 @@ and styles, not its look (GEM YT uses library-ui's lists that way).
 - Each colour is `var(--my-<name>)` everywhere in your widget (scoped CSS and skin rules). GEM Shell always sets it on
   your host: no fallback needed. `--my-` is reserved for this.
 - **The designed value**: a palette key, `theme(surface2)` (`bg`, `surface1`-`surface3`, `sunken`, `fg`, `muted`,
-  `border`, `accent`, `onAccent`, `danger`, `success`, `warning`, `info`, `cat1`-`cat6`), or a `--gex-` variable
-  (`var(--gex-widget-bg)`). Your widget follows every theme by itself. Or (2026-12-01) **a colour of your own**,
+  `border`, `accent`, `onAccent`, `danger`, `success`, `warning`, `info`, `cat1`-`cat6`), or a `--gem-` variable
+  (`var(--gem-widget-bg)`). Your widget follows every theme by itself. Or (2026-12-01) **a colour of your own**,
   `#rrggbb`: the same in every theme (a brass gauge's, a graph's series); a theme or the user may still change it.
 - **A colour from data** (2026-12-01), `<name> "<Label>": data;`: one your widget gives per element, from its data (a
   page's colour its user picked): set it on the element, `:style="{ '--my-page': page.color }"`, and your skin rules
@@ -1396,7 +1396,7 @@ and styles, not its look (GEM YT uses library-ui's lists that way).
   GEM Shell's own, up to 4. GEM Shell gives it as a length: `border-radius: var(--my-corners)`.
 - **`at()`**: the group's elements (Customize a part… finds them), as `data-gem-part="<group>"` does.
 - **`glass`**: the group's elements can turn to glass over a wallpaper when the theme makes widgets glass (tinted with
-  `--gex-surface`); `glass(<colour>)` tints it with that colour. A skin or the user can keep it solid (Skins page ▸
+  `--gem-surface`); `glass(<colour>)` tints it with that colour. A skin or the user can keep it solid (Skins page ▸
   Colours ▸ Can be glass).
 - **`when(<variant> <option>)`**: the colour counts only while that option shows (greyed otherwise on the Skins page
   and Appearance). On a group, for all its colours; on a colour, for that one. Without it, the build reads it from
@@ -1452,7 +1452,7 @@ panel { border-image: url(skin-assets/panel.png) 25% fill / 8px; }   /* a frame 
 - **Two states together** (2026-12-01), `<slot>:<a>:<b>`, one of them your own: a look for the overlap only, drawn
   after every single state, when the overlap isn't a blend: Weather's clear night (`sky:sun:night`) is a starry sky,
   not the sunny one darkened. Most overlaps need none (the two blend, above).
-- **Colours**: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `theme(<key>)`, `--gex-` colours, your own `var(--my-<name>)`
+- **Colours**: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `theme(<key>)`, `--gem-` colours, your own `var(--my-<name>)`
   (in a slot's rule; a `fill` may be a gradient, drawn whole when it's the slot's only fill), `mix(<a> <n>%, <b>)` (or
   `color-mix(in srgb, …)`; two colours; `transparent` as one of them: the other at <n> % opacity, a hover's tint
   over whatever is under it), and `none` for a fill.
@@ -1715,26 +1715,26 @@ The theme's glass, for a surface of your own that isn't a colour group:
 
 | Variable | What |
 |---|---|
-| `--gex-glass-tint` | how much of the surface's own colour shows (a percentage, 20 to 90) |
-| `--gex-glass-frost` | the blur of what's behind (`backdrop-filter: blur(var(--gex-glass-frost))`) |
-| `--gex-glass-glare` | the soft highlight across the top (an image: `background-image`) |
-| `--gex-glass-edge` | the thin bright line inside the top edge (a colour) |
+| `--gem-glass-tint-pct` | how much of the surface's own colour shows (a percentage, 20 to 90) |
+| `--gem-glass-frost` | the blur of what's behind (`backdrop-filter: blur(var(--gem-glass-frost))`) |
+| `--gem-glass-glare` | the soft highlight across the top (an image: `background-image`) |
+| `--gem-glass-edge` | the thin bright line inside the top edge (a colour) |
 
-## Code colours (`--gex-code-*`)
+## Code colours (`--gem-code-*`)
 
 GEM Shell 2026-11-18. A code editor or highlighted code should use the theme's code colours (Appearance ▸ Widgets ▸
-Code), so every token stays readable in every theme, light ones included. Each one is checked on `--gex-code-bg`.
+Code), so every token stays readable in every theme, light ones included. Each one is checked on `--gem-code-bg`.
 
 | Variable | For |
 |---|---|
-| `--gex-code-bg`, `--gex-code-fg` | the editor's background; plain text |
-| `--gex-code-keyword` | keywords (`const`, `if`, `import`) |
-| `--gex-code-string`, `--gex-code-number` | strings; numbers |
-| `--gex-code-comment` | comments |
-| `--gex-code-function`, `--gex-code-type` | function names; types and classes |
-| `--gex-code-property`, `--gex-code-variable` | properties; variables |
-| `--gex-code-operator` | operators and punctuation |
-| `--gex-code-invalid` | errors |
+| `--gem-code-bg`, `--gem-code-fg` | the editor's background; plain text |
+| `--gem-code-keyword` | keywords (`const`, `if`, `import`) |
+| `--gem-code-string`, `--gem-code-number` | strings; numbers |
+| `--gem-code-comment` | comments |
+| `--gem-code-function`, `--gem-code-type` | function names; types and classes |
+| `--gem-code-property`, `--gem-code-variable` | properties; variables |
+| `--gem-code-operator` | operators and punctuation |
+| `--gem-code-invalid` | errors |
 
 (GEM Forge's CodeMirror highlight style is built on them.)
 
@@ -1888,11 +1888,11 @@ What a widget does with keys (the key mapper, 2026-10-24):
   `gestures: [{ id, name, description, input: 'Alt+Drag' }]` (`WidgetGestureDecl`). It shows in Keyboard
   shortcuts and the cheat sheet with a mouse mark, and can be starred. It isn't rebindable and GEM Shell
   never runs it: your code reads the pointer, whose modifiers stay real.
-- **Buttons show their keys.** A button that does what a command does: `v-gex-command="'play-pause'"`
+- **Buttons show their keys.** A button that does what a command does: `v-gem-command="'play-pause'"`
   (no `@click`). A click runs `onCommand('play-pause')`, as the key does, and the tooltip shows the
   command's name, its description and the keys the user chose; it follows their changes. Give your own
-  texts with `v-gex-command="{ id: 'play-pause', content: 'Pause' }"` (`detail: ''` leaves the description
-  out). A button with its own click: `v-gex-tooltip="{ content: 'Remove', command: 'remove-track' }"`
+  texts with `v-gem-command="{ id: 'play-pause', content: 'Pause' }"` (`detail: ''` leaves the description
+  out). A button with its own click: `v-gem-tooltip="{ content: 'Remove', command: 'remove-track' }"`
   adds only the keys. Elsewhere (a canvas, a status line): `sdk.keys!().of('play-pause')` and
   `onChange`. Don't write a key in a text yourself: the user may have changed it.
 - **Shortcut keys are the shell's to see (2026-10-29).** Your code never sees a shortcut combo on a

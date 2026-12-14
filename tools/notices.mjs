@@ -8,7 +8,7 @@
 //
 // How: the build's entry is a small wrapper,
 //     import def from '<widget>/entry.ts'
-//     import notices from 'virtual:gex-widget-notices'
+//     import notices from 'virtual:gem-widget-notices'
 //     export default Object.assign({}, def, { notices: [...(def.notices ?? []), ...notices] })
 // The virtual module is a placeholder string; once the bundle is rendered (when every module in
 // it is known), the placeholder is replaced by the list. A placeholder that is not found exactly
@@ -16,10 +16,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const NOTICES_ID = 'virtual:gex-widget-notices'
+export const NOTICES_ID = 'virtual:gem-widget-notices'
 const RESOLVED = '\0gex-widget-notices'
-export const PLACEHOLDER = '__GEX_WIDGET_NOTICES_9c1e5b__'
-const ENTRY_SUFFIX = '__gex_widget_entry__.js'
+export const PLACEHOLDER = '__GEM_WIDGET_NOTICES_9c1e5b__'
+const ENTRY_SUFFIX = '__gem_widget_entry__.js'
 const MAX_TEXT = 200_000
 const LICENSE_FILE = /^(licen[cs]e|copying)([.-].*)?$/i
 const NOTICE_FILE = /^notice(\.(txt|md))?$/i
@@ -117,7 +117,7 @@ export function widgetNotices({ widgetDir, warn }) {
     const entry = path.join(widgetDir, 'entry.ts').split(path.sep).join('/')
     const isWrapper = (id) => id.split(path.sep).join('/') === wrapper
     return {
-        name: 'gex-widget-notices',
+        name: 'gem-widget-notices',
         enforce: 'pre',
         resolveId(id) {
             if (id === NOTICES_ID) return RESOLVED

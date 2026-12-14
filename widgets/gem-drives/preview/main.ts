@@ -68,7 +68,7 @@ createApp({
     })
   },
 })
-  .directive('gex-tooltip', {
+  .directive('gem-tooltip', {
     mounted(el, binding) { el.title = tooltipText(binding.value) },
     updated(el, binding) { el.title = tooltipText(binding.value) },
   })

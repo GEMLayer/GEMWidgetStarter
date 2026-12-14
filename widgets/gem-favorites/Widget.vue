@@ -5,7 +5,7 @@ import {
   FavoritesConfig,
   startRename,
   useGemContext,
-  type GexScrollAreaRef,
+  type GemScrollAreaRef,
 } from 'gexplorer/widgets'
 
 import { useFavoritesData } from './useFavoritesData'
@@ -67,9 +67,9 @@ const showLabels = computed(() => cfg.value.data?.showLabels !== false)
 
 // --- DOM Refs ----------------------------------------------------------------
 const rootEl = ref<HTMLElement | null>(null)
-// 0.3.3: the list and the bar scroll in GEM Shell's <gex-scroll-area> (its ref's el is what scrolls)
-const listArea = ref<GexScrollAreaRef | null>(null)
-const toolbarArea = ref<GexScrollAreaRef | null>(null)
+// 0.3.3: the list and the bar scroll in GEM Shell's <gem-scroll-area> (its ref's el is what scrolls)
+const listArea = ref<GemScrollAreaRef | null>(null)
+const toolbarArea = ref<GemScrollAreaRef | null>(null)
 const toolbarEl = ref<HTMLElement | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 
@@ -258,7 +258,7 @@ const sortable = useFavoritesSortable({
 
 // --- Scrolling ---------------------------------------------------------------
 // 0.3.3 (GEM Shell Session N): the list (sidebar) and the bar (toolbar, grid) scroll in GEM Shell's
-// <gex-scroll-area>: its strips, the wheel turned sideways on the bar. The list's own scroller, its up strip and its
+// <gem-scroll-area>: its strips, the wheel turned sideways on the bar. The list's own scroller, its up strip and its
 // bottom handle (drag to resize, click to scroll) are gone: the sidebar row's min / max sizes it (Edit Layout).
 
 // --- Menu actions (entry.ts actions: other widgets' file menus, a tab's menu) -------------------
@@ -593,7 +593,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
         type="button"
         class="add-favorite-btn"
         data-gem-skin="add.row"
-        v-gex-tooltip="'Add a favorite or a folder'"
+        v-gem-tooltip="'Add a favorite or a folder'"
         @click="openAddDialog()"
       >
         <span class="add-icon" data-gem-skin="add-icon" data-gem-skin-decor><svg class="fav-add-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" /><path class="fav-add-plus" d="M10 7.4v5.2M7.4 10h5.2" /></svg></span>
@@ -616,7 +616,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       </div>
 
       <!-- Vertical list (0.3.3: GEM Shell's scroll area: ▲ / ▼ strips, at least two rows shown) -->
-      <gex-scroll-area
+      <gem-scroll-area
         v-if="displayRootRows.length"
         ref="listArea"
         class="favorites-list-area"
@@ -667,7 +667,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 @auxclick="e => { if (e.button === 1) openFavorite(row.entry, e) }"
                 @mousedown.middle.prevent
                 @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
-                v-gex-tooltip="favTip(row.entry.label, row.entry.locations)"
+                v-gem-tooltip="favTip(row.entry.label, row.entry.locations)"
               >
                 <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                 <span v-if="showLabels" class="fav-label">
@@ -684,7 +684,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFolder(row.node.id)"
-                  v-gex-tooltip="'Remove folder and its favorites'"
+                  v-gem-tooltip="'Remove folder and its favorites'"
                 >
                   ✕
                 </button>
@@ -695,7 +695,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFavorite(row.entry.id)"
-                  v-gex-tooltip="'Remove favorite'"
+                  v-gem-tooltip="'Remove favorite'"
                 >
                   ✕
                 </button>
@@ -703,7 +703,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
             </li>
             </template>
           </ul>
-      </gex-scroll-area>
+      </gem-scroll-area>
     </template>
 
     <!-- Toolbar mode -->
@@ -716,7 +716,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
             class="fav-edge-add"
             data-gem-skin="add"
             @click.stop="openAddDialog()"
-            v-gex-tooltip="'Add a favorite or a folder'"
+            v-gem-tooltip="'Add a favorite or a folder'"
             aria-label="Add a favorite or a folder"
             :disabled="editMode"
           >
@@ -726,7 +726,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 
         <!-- The bar (0.3.3: GEM Shell's sideways scroll area: its strips while the favorites don't fit, the wheel
              scrolls it sideways) -->
-        <gex-scroll-area ref="toolbarArea" axis="x" fill class="favorites-toolbar-area" :min-page-step="80">
+        <gem-scroll-area ref="toolbarArea" axis="x" fill class="favorites-toolbar-area" :min-page-step="80">
           <div
             class="favorites-toolbar"
             :class="{ dense }"
@@ -759,7 +759,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-rename-row
                   @click="openFolderDropdown(row.node, $event)"
                   @contextmenu.prevent.stop="onFolderNodeMenu(row.node.id, $event)"
-                  v-gex-tooltip="row.node.label"
+                  v-gem-tooltip="row.node.label"
                 >
                   <span class="fav-icon fav-folder" data-gem-skin="folder-icon" data-gem-skin-decor :data-gem-value="folderCount(row.node.id)" aria-hidden="true"></span>
                   <span v-if="showLabels" class="fav-label">{{ row.node.label }}</span>
@@ -773,7 +773,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFolder(row.node.id)"
-                  v-gex-tooltip="'Remove folder and its favorites'"
+                  v-gem-tooltip="'Remove folder and its favorites'"
                 >
                   ✕
                 </button>
@@ -800,7 +800,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-rename-row
                   @click="openFavorite(row.entry, $event)"
                   @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
-                  v-gex-tooltip="favTip(row.entry.label, row.entry.locations)"
+                  v-gem-tooltip="favTip(row.entry.label, row.entry.locations)"
                 >
                   <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                   <span v-if="showLabels" class="fav-label">
@@ -815,14 +815,14 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFavorite(row.entry.id)"
-                  v-gex-tooltip="'Remove favorite'"
+                  v-gem-tooltip="'Remove favorite'"
                 >
                   ✕
                 </button>
               </div>
             </template>
           </div>
-        </gex-scroll-area>
+        </gem-scroll-area>
       </div>
 
     </template>
@@ -836,7 +836,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
    a new favorite's star pops in, a removed one fades where it stood, the others slide to their place, a folder's lid
    opens with its menu and bumps when something goes in, "already a favorite" glows twice. Layout stays in Widget.css. */
 @colours favorites "Favorites" at(.favorites-root) glass {
-    base "Background (grid)": fill var(--gex-widget-bg);
+    base "Background (grid)": fill var(--gem-widget-bg);
     text "Text": theme(fg) on(base);
     star "Stars": decor theme(accent) on(base);
     folder "Folders": decor theme(accent) on(base);

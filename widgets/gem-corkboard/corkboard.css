@@ -11,7 +11,7 @@
        --my-accent: the theme's); the handwriting is the skin's Caveat (the hand slot; this is only for a page without
        GEM Shell) */
     --cb-hand: "Caveat", "Ink Free", "Segoe Print", cursive;
-    --cb-mono: var(--gex-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
+    --cb-mono: var(--gem-font-mono, ui-monospace, "Cascadia Mono", Consolas, monospace);
     /* 0.3.0: how opaque the board's surface is (GEM Shell's Widget backgrounds: Settings ▸ Hubs & grid, a hub's own in
        Edit Layout). Only the surface fades: the bar, the notes and the pictures stay as they are. */
     --cb-paper-fg: #29241f;
@@ -72,7 +72,7 @@
 .cb-main { flex: 1; min-height: 0; position: relative; }
 /* 0.6.0: the board's surface (the board slot: its colour, the cork's flecks), a layer under everything that fades with
    Widget backgrounds (only the surface: the bar, the notes and the pictures stay) */
-.cb-surface { position: absolute; inset: 0; z-index: 0; opacity: var(--gex-widget-bg-opacity, 1); pointer-events: none; }
+.cb-surface { position: absolute; inset: 0; z-index: 0; opacity: var(--gem-widget-bg-opacity, 1); pointer-events: none; }
 
 /* board */
 .cb-board { position: absolute; inset: 0; overflow: hidden; outline: none; isolation: isolate; z-index: 0; }   /* the cards' z stay inside it (0.2.1: under the picture opened large) */

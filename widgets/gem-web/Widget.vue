@@ -285,17 +285,17 @@ async function retry() {
     flex-direction: column;
     gap: 12px;
     padding: 12px 8%;
-    background: var(--gex-bg, #1e1e1e);
-    color: var(--gex-fg, #eee);
+    background: var(--gem-bg, #1e1e1e);
+    color: var(--gem-fg, #eee);
     font-size: 12px;
 }
-.sample-bar { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gex-border, #444); }
-.sample-logo { width: 18px; height: 18px; border-radius: 50%; background: var(--gex-accent, #4ea1ff); opacity: .8; }
+.sample-bar { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--gem-border, #444); }
+.sample-logo { width: 18px; height: 18px; border-radius: 50%; background: var(--gem-accent, #4ea1ff); opacity: .8; }
 .sample-right { margin-left: auto; }
-.sample-line { display: block; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--gex-fg, #eee) 18%, transparent); }
-.sample-search { align-self: center; width: min(70%, 420px); padding: 6px 14px; border: 1px solid var(--gex-border, #444); border-radius: 999px; color: var(--gex-fg-muted, #999); }
+.sample-line { display: block; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--gem-fg, #eee) 18%, transparent); }
+.sample-search { align-self: center; width: min(70%, 420px); padding: 6px 14px; border: 1px solid var(--gem-border, #444); border-radius: 999px; color: var(--gem-fg-muted, #999); }
 .sample-result { display: flex; flex-direction: column; gap: 5px; max-width: 560px; }
-.sample-title { color: var(--gex-accent, #4ea1ff); font-weight: 600; }
+.sample-title { color: var(--gem-accent, #4ea1ff); font-weight: 600; }
 
 /* 0.2.0: "Couldn't open this page" is navigator-ui's NavNotice, in the page's place */
 .web-notice {

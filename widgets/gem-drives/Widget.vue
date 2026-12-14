@@ -388,7 +388,7 @@ defineExpose({ onMenuItem, onCommand })
         ]"
         :aria-disabled="isEmpty(drive) || undefined"
         :aria-label="driveAriaLabel(drive)"
-        v-gex-tooltip="driveTooltip(drive)"
+        v-gem-tooltip="driveTooltip(drive)"
         @click="remember(drive.root); navTo(drive)"
         @auxclick="e => { if (e.button === 1) navTo(drive) }"
         @contextmenu="e => onDriveMenu(drive, e)"
@@ -468,7 +468,7 @@ defineExpose({ onMenuItem, onCommand })
   min-height: 0;
   box-sizing: border-box;
   padding: 8px;
-  color: var(--gex-fg);
+  color: var(--gem-fg);
   container-type: size;
   overflow: hidden;
 }
@@ -504,11 +504,11 @@ defineExpose({ onMenuItem, onCommand })
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: var(--gex-cursor-link, pointer);   /* 0.7.1: one click opens it (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-link, pointer);   /* 0.7.1: one click opens it (GEM Shell's cursor handle) */
 }
 
 .drive-item.empty {
-  cursor: var(--gex-cursor-default, default);   /* 0.9.0: its faded look: the skin's disabled state (aria-disabled) */
+  cursor: var(--gem-cursor-default, default);   /* 0.9.0: its faded look: the skin's disabled state (aria-disabled) */
 }
 
 .drive-heading {
@@ -597,7 +597,7 @@ defineExpose({ onMenuItem, onCommand })
   place-items: center;
   width: 100%;
   height: 100%;
-  min-height: calc(var(--gex-px, 1px) * 32);
+  min-height: calc(var(--gem-px, 1px) * 32);
   opacity: 0.65;
   font-size: 12px;
 }
@@ -673,12 +673,12 @@ defineExpose({ onMenuItem, onCommand })
 .context-dialog .drive-list {
   height: auto;
   grid-template-rows: none;
-  grid-auto-rows: minmax(calc(var(--gex-px, 1px) * 38), auto);
+  grid-auto-rows: minmax(calc(var(--gem-px, 1px) * 38), auto);
 }
 
 .context-sidebar .drive-item,
 .context-dialog .drive-item {
-  min-height: calc(var(--gex-px, 1px) * 38);
+  min-height: calc(var(--gem-px, 1px) * 38);
 }
 
 .context-toolbar {

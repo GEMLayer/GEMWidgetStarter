@@ -412,7 +412,7 @@ declare module 'gexplorer/widgets' {
          * selection resolved by the backend; rejects with code E_TOO_MANY above max,
          * default 10,000).
          */
-        resolveDropRefs?: (payload: GexDnDPayload, max?: number) => Promise<FileRefData[]>
+        resolveDropRefs?: (payload: GemDnDPayload, max?: number) => Promise<FileRefData[]>
         /**
          * Read cap. Starts an OS drag of these items, as this widget (same
          * arguments as the old free startNativeDrag, now deprecated).
@@ -451,7 +451,7 @@ declare module 'gexplorer/widgets' {
         audio?: () => WidgetAudio
         /**
          * This instance's videos (the host's video rack, 2026-10-25): <video> elements GEM Shell
-         * owns, shown in the widget with <gex-video-surface :video="handle">. A video held by a
+         * owns, shown in the widget with <gem-video-surface :video="handle">. A video held by a
          * background job (jobs().ensure(...).hold(handle)) keeps playing, parked in the shell, while
          * the widget is unmounted, and the remounted widget gets the same element back with
          * find(key), still playing. Unheld videos are released when the instance unmounts.
@@ -505,7 +505,7 @@ declare module 'gexplorer/widgets' {
         /**
          * NEW (2026-10-28): the keys of this widget's own commands (entry.ts commands, by their short id), for
          * text that isn't a button's tooltip: a canvas, a status line, "press Space to...". Buttons use
-         * v-gex-command instead (see WidgetCommandDecl). Read-only: the user binds keys in Keyboard shortcuts.
+         * v-gem-command instead (see WidgetCommandDecl). Read-only: the user binds keys in Keyboard shortcuts.
          *   const keys = sdk.keys!()
          *   const playKeys = ref(keys.of('play-pause'))            // ['Space']
          *   onUnmounted(keys.onChange(() => { playKeys.value = keys.of('play-pause') }))
@@ -1842,7 +1842,7 @@ declare module 'gexplorer/widgets' {
      *             setting is in Settings ▸ your widget)
      *   surface   the group's surfaces can take a finish (GEM Shell 2026-11-20): glass over a picture today, a skin
      *             later. Mark each element whose background takes it with data-gem-surface="<id>" (inside your
-     *             widget). true: its glass is tinted with --gex-surface; '--my-<name>' (one of the group's values):
+     *             widget). true: its glass is tinted with --gem-surface; '--my-<name>' (one of the group's values):
      *             tinted with that colour. The user turns the glass off per group (Appearance, the theme's).
      */
     export type WidgetCustomizeGroup = {
@@ -1995,7 +1995,7 @@ declare module 'gexplorer/widgets' {
 
     // ── DnD types ──────────────────────────────────────────────────────────
 
-    export type GexDnDType =
+    export type GemDnDType =
         | 'gex/file-refs'
         | 'gex/file-selection'
         | 'gex/text'
@@ -2029,8 +2029,8 @@ declare module 'gexplorer/widgets' {
         sample: FileRefData[]
     }
 
-    export type GexDnDPayload<T = any> = {
-        type: GexDnDType | string
+    export type GemDnDPayload<T = any> = {
+        type: GemDnDType | string
         data: T
         source: {
             widgetType: string
@@ -2048,7 +2048,7 @@ declare module 'gexplorer/widgets' {
     }
 
     export type DnDValidator = (
-        payload: GexDnDPayload,
+        payload: GemDnDPayload,
         context: { widgetType: string; widgetId: string }
     ) => Promise<{ ok: boolean; reason?: string }>
 
@@ -2494,7 +2494,7 @@ declare module 'gexplorer/widgets' {
 
     // ── Tab kit (NEW GEM Shell 2026-11-16; README "Tabs") ──────────────────
     // What GEM Shell's own tab strips do (its main tabs, a stack's header, the sidebar's tabs, its pages), headless.
-    // <gex-tab-strip> draws it; use this alone to draw your own tabs with the same behaviour.
+    // <gem-tab-strip> draws it; use this alone to draw your own tabs with the same behaviour.
 
     /** A small mark on a tab: a dot, a spinning ring (busy), new output (unread), not saved (dirty). */
     export type TabBadge = 'dot' | 'busy' | 'unread' | 'dirty'
@@ -3236,7 +3236,7 @@ declare module 'gexplorer/widgets' {
         anchorEl?: HTMLElement
     }
     /**
-     * v-gex-tooltip's value (or a plain string: the label). NEW (2026-10-28) command: one of this widget's
+     * v-gem-tooltip's value (or a plain string: the label). NEW (2026-10-28) command: one of this widget's
      * commands (entry.ts, its short id): what's left out comes from it when the tooltip shows (content = its
      * name, detail = its description ('' leaves it out), shortcut = the keys the user chose).
      */
@@ -3336,16 +3336,16 @@ declare module 'gexplorer/widgets' {
     /** Fetches missing system icons into the shared cache; resolves to how many were added. */
     export function ensureIconsFor(entries: readonly IconEntry[], size?: number): Promise<number>
 
-    export function createGexPayload<T>(
-        type: GexDnDType | string,
+    export function createGemPayload<T>(
+        type: GemDnDType | string,
         data: T,
         source: { widgetType: string; widgetId: string },
         metadata?: Record<string, any>
-    ): GexDnDPayload<T>
+    ): GemDnDPayload<T>
 
-    export function setGexPayload(dataTransfer: DataTransfer, payload: GexDnDPayload): void
-    export function extractGexPayload(e: DragEvent): GexDnDPayload | null
-    export function hasGexPayload(e: DragEvent): boolean
+    export function setGemPayload(dataTransfer: DataTransfer, payload: GemDnDPayload): void
+    export function extractGemPayload(e: DragEvent): GemDnDPayload | null
+    export function hasGemPayload(e: DragEvent): boolean
 
     export function createDragPreview(options: {
         label: string
@@ -3356,12 +3356,12 @@ declare module 'gexplorer/widgets' {
     export function authorizeDrop(
         widgetType: string,
         widgetId: string,
-        payload: GexDnDPayload,
+        payload: GemDnDPayload,
         validator: DnDValidator
     ): Promise<{ ok: boolean; reason?: string }>
 
     /** What a drop inside GEM Shell receives from sdk.startNativeDrag (the host adds the source). */
-    export type OwnedDragPayload = { type: GexDnDType | string; data: unknown; metadata?: Record<string, any> }
+    export type OwnedDragPayload = { type: GemDnDType | string; data: unknown; metadata?: Record<string, any> }
     // setActiveDragPayload / clearActiveDragPayload: removed 2026-10-10 (the widget named the
     // drag's source). Pass the payload to sdk.startNativeDrag (options.payload).
 
@@ -4021,7 +4021,7 @@ declare module 'gexplorer/widgets' {
         readonly key: string
         /**
          * The shell's <video>: set src / controls / attributes, listen to its events, call play().
-         * Show it with <gex-video-surface :video="handle">; don't move it in the DOM yourself.
+         * Show it with <gem-video-surface :video="handle">; don't move it in the DOM yourself.
          */
         readonly element: HTMLVideoElement
         /** No surface shows it (the widget is unmounted, or no surface is mounted). */
@@ -5387,13 +5387,13 @@ declare module 'gexplorer/widgets' {
      *   Ctrl / Alt / Shift; no Win / Meta. A key the shell's own commands use is refused as a default.
      *   whileTyping: also while the focus is in a text field (default: no).
      *
-     * A button for a command (2026-10-28): v-gex-command, one attribute. A click runs it (your onCommand(id),
+     * A button for a command (2026-10-28): v-gem-command, one attribute. A click runs it (your onCommand(id),
      * as its keys do); its tooltip shows its name, its description and the keys the user chose (they follow
      * changes); aria-keyshortcuts is set. Texts you give win (detail: '' leaves the description out):
-     *   <button v-gex-command="'play-pause'">⏯</button>
-     *   <button v-gex-command="{ id: 'play-pause', content: playing ? 'Pause' : 'Play' }">⏯</button>
+     *   <button v-gem-command="'play-pause'">⏯</button>
+     *   <button v-gem-command="{ id: 'play-pause', content: playing ? 'Pause' : 'Play' }">⏯</button>
      * No @click on that element (it would run twice). A button that does something else when clicked and
-     * only shows a command's keys: v-gex-tooltip="{ content: 'Remove', command: 'remove-track' }".
+     * only shows a command's keys: v-gem-tooltip="{ content: 'Remove', command: 'remove-track' }".
      * Only this widget's commands: GEM Shell knows the button's widget (never from the id).
      */
     export type WidgetCommandDecl = {
@@ -5444,8 +5444,8 @@ declare module 'gexplorer/widgets' {
      */
     export type WidgetKeyboardDecl = { claims: string[] }
 
-    /** <gex-scroll-area>'s ref (the template ref of the component; see Shared UI components below). */
-    export interface GexScrollAreaRef {
+    /** <gem-scroll-area>'s ref (the template ref of the component; see Shared UI components below). */
+    export interface GemScrollAreaRef {
         /** The scrolling element (its children are the default slot's rows). */
         readonly el: HTMLElement | null
         scrollByPage(dir: -1 | 1): void
@@ -5455,8 +5455,8 @@ declare module 'gexplorer/widgets' {
         /** Measure again (the hints and the minimum follow sizes and added rows by themselves). */
         update(): void
     }
-    /** NEW (GEM Shell 2026-12-13): <gex-scroll-handle>'s ref. */
-    export interface GexScrollHandleRef {
+    /** NEW (GEM Shell 2026-12-13): <gem-scroll-handle>'s ref. */
+    export interface GemScrollHandleRef {
         /** Measure again (the content changed without the element resizing or scrolling). */
         update(): void
         /** NEW (GEM Shell 2026-12-13): your own scrolls in the next ms (300; 5000 at most) are a reset, not a move: the
@@ -5478,41 +5478,41 @@ declare module 'gexplorer/widgets' {
 
 // ── Shared UI components (registered by GEM Shell; use them in templates) ──
 //
-//   <gex-marquee :text="title" />
+//   <gem-marquee :text="title" />
 //     One line that scrolls when it doesn't fit its box (ellipsis + tooltip with
 //     prefers-reduced-motion). Props: text, speed (px/s, 35), direction ('left' |
 //     'right'), paused (e.g. while resizing), tip (full text in a tooltip, true).
-//     Emits overflow(boolean). Style it through .gex-marquee.
+//     Emits overflow(boolean). Style it through .gem-marquee.
 //
-//   <gex-fold-header v-model:folded="queueFolded" label="Queue" :status="`${n} songs`">
+//   <gem-fold-header v-model:folded="queueFolded" label="Queue" :status="`${n} songs`">
 //     <template #actions><button>…</button></template>
-//   </gex-fold-header>
+//   </gem-fold-header>
 //     A thin title strip: double-click (or Enter / Space) folds / unfolds; its tooltip
 //     says so (`hint` replaces it). Hide what it heads when folded. Actions on the
 //     right don't fold. The same strip heads every widget in the sidebar.
-//     Style it through .gex-fold-header (height: --gex-fold-header-h, 18px).
+//     Style it through .gem-fold-header (height: --gem-fold-header-h, 18px).
 //
-//   <gex-scroll-area ref="area" :min-rows="2">
+//   <gem-scroll-area ref="area" :min-rows="2">
 //     <template #head><div class="col-header">…</div></template>
 //     <div v-for="row in rows" class="row">…</div>
 //     <template #foot><div class="tools">…</div></template>
-//   </gex-scroll-area>
+//   </gem-scroll-area>
 //     What scrolls, with no scrollbar: a thin strip at the top and the bottom while it
 //     overflows (an arrow when that way can scroll, a click scrolls a page; a line at the
 //     end). head / foot stay put, outside the strips. As tall as its content, shrinking when
 //     its place is short (put it in a flex column, the rest flex: 0 0 auto); `fill` takes the
 //     room left instead; `max-height` (px) stops it. `min-rows` / `min-height` (px): never
 //     smaller than that (or its content, when shorter); the widget's place keeps the widget
-//     tall enough for it (the sidebar's minimum height). The ref (GexScrollAreaRef, from
+//     tall enough for it (the sidebar's minimum height). The ref (GemScrollAreaRef, from
 //     'gexplorer/widgets') gives the scrolling element (el) for sortables, measuring and
 //     scrollIntoView.
 //     In the sidebar, a widget that scrolls this way declares contexts.sidebar.scroll: 'self'
 //     (else the shell scrolls the whole widget): it is as tall as its content, up to the
 //     user's maximum, and only its scroll areas shrink.
 //
-//   <gex-scroll-area axis="x" fill>                        (NEW 2026-11-03: sideways)
+//   <gem-scroll-area axis="x" fill>                        (NEW 2026-11-03: sideways)
 //     <button v-for="t in items" class="pill">…</button>
-//   </gex-scroll-area>
+//   </gem-scroll-area>
 //     Its children side by side (a flex row: --gsa-gap between them, --gsa-align for their
 //     vertical alignment, center), a thin strip left and right while they don't fit (a
 //     chevron when that way can scroll, a click scrolls a page; a line at the end); the
@@ -5536,10 +5536,10 @@ declare module 'gexplorer/widgets' {
 //
 //   <div class="pane">                                      (NEW GEM Shell 2026-12-13: the handle alone)
 //     <div ref="list" class="list">…</div>
-//     <gex-scroll-handle :view="list" />
+//     <gem-scroll-handle :view="list" />
 //   </div>
 //     The same handle for a scrolling element of your own (a virtual list, a rack aisle, a canvas page) that a
-//     gex-scroll-area can't wrap. Put it beside that element in a positioned element that doesn't scroll (.pane:
+//     gem-scroll-area can't wrap. Put it beside that element in a positioned element that doesn't scroll (.pane:
 //     position: relative); it places itself over the element's far edge and follows its size, scrolling and overflow.
 //     Hide the element's own scrollbar (scrollbar-width: none). axis="x": sideways, along the bottom edge (the
 //     prop may change: a list that switches to columns); axis="auto": the way the element overflows (a strip that
@@ -5552,7 +5552,7 @@ declare module 'gexplorer/widgets' {
 //     (inherited), with GEM Shell's text halo. :edges="false": none (you draw arrows of your own).
 //     The ref's el is the scrolling element: center an item with el.scrollTo({ left, behavior }).
 //
-//   <gex-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Shell 2026-11-16)
+//   <gem-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Shell 2026-11-16)
 //     GEM Shell's tab strip (README "Tabs"): items are TabItem[] (from 'gexplorer/widgets'). variant 'section'
 //     (default: a panel's sections), 'document' (closable documents, as the main tabs) or 'header' (thin);
 //     overflow 'none' (default), 'scroll' (sideways, no scrollbar) or 'wrap' (GEM Shell 2026-11-16: up to :max-rows
@@ -5563,20 +5563,20 @@ declare module 'gexplorer/widgets' {
 //     Restyle through --tabs-* / --tab-* (document), --tab-section-bg (section), --tab-header-fg / -hover-fg /
 //     -hover-bg / -active-fg / -active-bg / -active-border / -h (header: your colours, a fixed tab height).
 //
-//   <gex-video-surface :video="handle" />
+//   <gem-video-surface :video="handle" />
 //     Shows a video of sdk.video() (2026-10-25): fills its place, the video contained and
 //     letterboxed in black. Mounting moves the shell's <video> in; unmounting moves it back
 //     into the shell's keeper in the same task, so a held video keeps playing. Style the
-//     element through `.gex-video-surface > video` (the defaults have no weight).
+//     element through `.gem-video-surface > video` (the defaults have no weight).
 declare module 'vue' {
     export interface GlobalComponents {
-        'gex-marquee': import('vue').DefineComponent<{
+        'gem-marquee': import('vue').DefineComponent<{
             text: string; speed?: number; direction?: 'left' | 'right'; paused?: boolean; tip?: boolean
         }>
-        'gex-fold-header': import('vue').DefineComponent<{
+        'gem-fold-header': import('vue').DefineComponent<{
             label: string; status?: string | null; folded?: boolean; hint?: string; paused?: boolean
         }>
-        'gex-scroll-area': import('vue').DefineComponent<{
+        'gem-scroll-area': import('vue').DefineComponent<{
             enabled?: boolean; fill?: boolean; maxHeight?: number; minRows?: number; minHeight?: number
             // NEW (2026-11-03): sideways, floating edges, the page step
             axis?: 'y' | 'x'; edges?: 'strip' | 'overlay'; pageRatio?: number; minPageStep?: number
@@ -5584,7 +5584,7 @@ declare module 'vue' {
             handle?: boolean
         }>
         // NEW (GEM Shell 2026-12-13): the scroll handle for a scrolling element of the widget's own
-        'gex-scroll-handle': import('vue').DefineComponent<{
+        'gem-scroll-handle': import('vue').DefineComponent<{
             view: HTMLElement | null
             axis?: 'y' | 'x' | 'auto'
             /** NEW (GEM Shell 2026-12-13): the arrow edges (default true). */
@@ -5593,7 +5593,7 @@ declare module 'vue' {
             minPageStep?: number
         }>
         // NEW (GEM Shell 2026-11-16): the shell's tab strip (README "Tabs")
-        'gex-tab-strip': import('vue').DefineComponent<{
+        'gem-tab-strip': import('vue').DefineComponent<{
             items: import('gexplorer/widgets').TabItem[]
             activeId: string | null | undefined
             variant?: 'document' | 'section' | 'header'
@@ -5616,22 +5616,22 @@ declare module 'vue' {
             /** overflow 'wrap': the ids of the tabs that don't fit the rows shown. */
             onOverflow?: (ids: string[]) => void
         }>
-        'gex-video-surface': import('vue').DefineComponent<{
+        'gem-video-surface': import('vue').DefineComponent<{
             video: import('gexplorer/widgets').VideoHandle | null | undefined
         }>
         // NEW (2026-10-29): the shell's path field (README "A path field"): the path bar's predictions; it lists and
-        // checks as your widget (your Read capability). Emits update:modelValue, enter (the text), valid (a GexPathCheck).
-        'gex-path-input': import('vue').DefineComponent<{
+        // checks as your widget (your Read capability). Emits update:modelValue, enter (the text), valid (a GemPathCheck).
+        'gem-path-input': import('vue').DefineComponent<{
             modelValue?: string; kind?: 'folder' | 'file' | 'any'; showFiles?: boolean; exts?: string[]
             mustExist?: boolean; lazy?: boolean; placeholder?: string; inputId?: string; disabled?: boolean; mono?: boolean
             'onUpdate:modelValue'?: (value: string) => void
             onEnter?: (value: string) => void
-            onValid?: (check: GexPathCheck) => void
+            onValid?: (check: GemPathCheck) => void
         }>
         // NEW (GEM Shell 2026-12-02): the shell's slider (README "A slider"): its track, fill and knob dressed by skins
         // (gem-slider, gem-slider-track, gem-slider-fill, gem-slider-knob). Emits update:modelValue while it moves,
         // change when a move ends.
-        'gex-slider': import('vue').DefineComponent<{
+        'gem-slider': import('vue').DefineComponent<{
             modelValue: number; min?: number; max?: number
             /** A move's step; none (or 0): a hundredth of the range for keys, any value for a drag. */
             step?: number
@@ -5644,8 +5644,8 @@ declare module 'vue' {
     }
 }
 
-/** NEW (2026-10-29): what <gex-path-input must-exist> found (its @valid). */
-type GexPathCheck = {
+/** NEW (2026-10-29): what <gem-path-input must-exist> found (its @valid). */
+type GemPathCheck = {
     /** It exists, and is what the field asks for (kind). */
     ok: boolean
     exists: boolean

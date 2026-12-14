@@ -10,7 +10,7 @@
 -->
 <template>
     <button v-if="context === 'toolbar'" ref="toolBtn" class="cb-toolbtn" data-gem-skin="quick-note" :class="{ open: popOpen }" type="button"
-            v-gex-tooltip="'Quick note (GEM Corkboard)'" aria-label="Quick note" @click="togglePad">📝</button>
+            v-gem-tooltip="'Quick note (GEM Corkboard)'" aria-label="Quick note" @click="togglePad">📝</button>
     <template v-else-if="layout === 'wait'"></template>
     <Pad v-else-if="layout === 'pad'" ref="padRef" :config="config" can-board @board="showBoard" />
     <BoardApp v-else ref="boardRef" :source-id="sourceId" :config="config" />

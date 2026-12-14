@@ -14,7 +14,7 @@
 //       widget gives per element from its data (a page's colour the user picked: style="--my-page: …" on the element):
 //       not in Customize (neither the user nor a theme sets it), but skin rules use it like any other (var(--my-page)).
 //       a group of colours the user and skins change (was entry.ts `customize`): <designed> is theme(<palette key>)
-//       or var(--gex-...), or NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 3) a colour of its own
+//       or var(--gem-...), or NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 3) a colour of its own
 //       (#rgb, #rrggbb, #rrggbbaa: the same in every theme, a brass gauge's, a series'); on(<value>) the colour it's read on (textOn); at() the group's elements (marks: inspect,
 //       and its glass); glass: the group's elements can be glass (glass(<value>): tinted by that value);
 //       when(<variant> <option>): its colours count only while that option shows (else read from their uses, below);
@@ -240,8 +240,8 @@ export function declarationsOf(blocks) {
             if (ratio) { Object.assign(v, { kind: 'ratio', of: 'radius', designed: Number(ratio[1]) }); values.set(name, 'ratio') }
             else {
                 // CHANGED (2026-12-01): or a colour of its own, #hex (hex)
-                const mm = /^(?:(fill|control|decor)\s+)?(theme\(\s*([a-zA-Z][a-zA-Z0-9]*)\s*\)|var\(\s*(--gex-[a-z0-9-]+)\s*\)|(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})))(?:\s+on\(\s*([a-z][a-z0-9-]*)\s*\))?(?:\s+when\(\s*([a-z][a-z0-9-]*)\s+([a-z][a-z0-9-]*)\s*\))?$/.exec(words)
-                if (!mm) { problems.push(`${w}: ${name}: [fill | control | decor] theme(<palette key>) | var(--gex-...) | #rrggbb [on(<colour>)] [when(<variant> <option>)], or ratio of(radius) <number>.`); continue }
+                const mm = /^(?:(fill|control|decor)\s+)?(theme\(\s*([a-zA-Z][a-zA-Z0-9]*)\s*\)|var\(\s*(--gem-[a-z0-9-]+)\s*\)|(#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})))(?:\s+on\(\s*([a-z][a-z0-9-]*)\s*\))?(?:\s+when\(\s*([a-z][a-z0-9-]*)\s+([a-z][a-z0-9-]*)\s*\))?$/.exec(words)
+                if (!mm) { problems.push(`${w}: ${name}: [fill | control | decor] theme(<palette key>) | var(--gem-...) | #rrggbb [on(<colour>)] [when(<variant> <option>)], or ratio of(radius) <number>.`); continue }
                 const [, kind, , key, gex, hex, on, wVar, wIs] = mm
                 v.designed = key ?? gex ?? hex.toLowerCase()
                 if (kind) v.kind = kind

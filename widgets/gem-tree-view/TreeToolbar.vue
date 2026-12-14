@@ -81,13 +81,13 @@ onBeforeUnmount(close)
 <template>
   <div class="tv-toolbar" aria-label="Tree View roots">
     <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex <= 0" aria-label="Previous root" @click="step(-1)">{{ currentIndex <= 0 ? '│' : '‹' }}</button>
-    <button ref="anchor" class="tv-toolbar-root" data-gem-skin="toolbar-root" :disabled="!current" :aria-expanded="open" v-gex-tooltip="{ content: current?.label || 'Tree View', detail: current ? `${current.path} · Open folder tree` : 'No folder roots are available.' }" @click="toggle"><span>▱</span><strong>{{ current?.label || 'No roots' }}</strong><span>⌄</span></button>
+    <button ref="anchor" class="tv-toolbar-root" data-gem-skin="toolbar-root" :disabled="!current" :aria-expanded="open" v-gem-tooltip="{ content: current?.label || 'Tree View', detail: current ? `${current.path} · Open folder tree` : 'No folder roots are available.' }" @click="toggle"><span>▱</span><strong>{{ current?.label || 'No roots' }}</strong><span>⌄</span></button>
     <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex >= folderRoots.length - 1" aria-label="Next root" @click="step(1)">{{ currentIndex >= folderRoots.length - 1 ? '│' : '›' }}</button>
   </div>
 </template>
 
 <style scoped>
-.tv-toolbar { display:flex; flex:1 1 auto; width:100%; height:100%; min-width:calc(var(--gex-px, 1px) * 150); min-height:calc(var(--gex-px, 1px) * 32); overflow:hidden; color:var(--my-text); font:12px var(--gex-font, system-ui); }
+.tv-toolbar { display:flex; flex:1 1 auto; width:100%; height:100%; min-width:calc(var(--gem-px, 1px) * 150); min-height:calc(var(--gem-px, 1px) * 32); overflow:hidden; color:var(--my-text); font:12px var(--gem-font, system-ui); }
 /* 0.7.0: the buttons' look is the skin's (toolbar-root, toolbar-edge) */
 .tv-toolbar button { appearance:none; border:0; background:none; color:inherit; cursor:pointer; }
 .tv-toolbar button:disabled { cursor:default; }

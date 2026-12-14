@@ -85,7 +85,7 @@ function openSources(event: MouseEvent): void {
       <p v-else>The sources didn’t answer. Check them, or try again in a moment.</p>
       <button v-if="!refreshing" type="button" @click="openSources">Open the sources</button>
     </section>
-    <p v-if="errors.length && lead" v-gex-tooltip="{ content: 'Sources that didn’t answer', detail: failedDetail }" class="edition-notice" data-gem-skin="notice">
+    <p v-if="errors.length && lead" v-gem-tooltip="{ content: 'Sources that didn’t answer', detail: failedDetail }" class="edition-notice" data-gem-skin="notice">
       {{ errors.length === 1 ? errors[0] : `${errors.length} sources didn’t answer${reason}: ${failed.join(', ')}. Their last stories are kept.` }}
     </p>
   </div>

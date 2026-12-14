@@ -7,7 +7,7 @@ function tooltipText(value: string | { content?: string; detail?: string } | und
 }
 createApp(App)
   // Preview stand-in only; the real shell owns and renders this directive.
-  .directive('gex-tooltip', {
+  .directive('gem-tooltip', {
     mounted(el, binding) { el.title = tooltipText(binding.value) },
     updated(el, binding) { el.title = tooltipText(binding.value) },
   })

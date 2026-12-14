@@ -6,7 +6,7 @@ export default {
   id: 'favorites-test',
   // NEW (2026-11-14, 0.3.6; GEM Shell G2b): GEM Shell's favorites role (widgets/roles.ts)
   role: 'favorites',
-  // 0.3.3 (GEM Shell Session N, 2026-11-04): the list and the bar scroll in GEM Shell's <gex-scroll-area> (the list's ▲ / ▼
+  // 0.3.3 (GEM Shell Session N, 2026-11-04): the list and the bar scroll in GEM Shell's <gem-scroll-area> (the list's ▲ / ▼
   // strips, a line at the end; the bar's sideways strips, the wheel scrolling it sideways); dragging near an edge
   // scrolls them. The list's own scroller and its bottom handle are gone: the sidebar row's min / max sizes it.
   // 0.3.2: a favorite carried out of a menu drops anywhere on the bar (its empty space too; before / after along the bar).
@@ -87,7 +87,7 @@ export default {
     // Optional: also usable in sidebar
     sidebar: {
       minHeight: 120,
-      // 0.3.3: the list scrolls itself (its <gex-scroll-area>), so the add button stays put above it
+      // 0.3.3: the list scrolls itself (its <gem-scroll-area>), so the add button stays put above it
       scroll: 'self',
       layouts: [{ id: 'list', icon: '☰', tooltip: 'Vertical list' }],
     },

@@ -35,7 +35,7 @@ const zones = computed(() => CITIES.map(([city, tz]) => ({ city, time: fmt(now.v
 
 <style scoped>
 .clock { height: 100%; display: grid; place-content: center; text-align: center; gap: 4px; padding: 8px; box-sizing: border-box; }
-.time { font: 600 2.1em/1 var(--gex-font-mono, ui-monospace, Consolas, monospace); font-variant-numeric: tabular-nums; }
+.time { font: 600 2.1em/1 var(--gem-font-mono, ui-monospace, Consolas, monospace); font-variant-numeric: tabular-nums; }
 .clock[data-size="s"] .time { font-size: 1.4em; }
 .clock[data-size="l"] .time { font-size: 2.8em; }
 .date { opacity: .7; }

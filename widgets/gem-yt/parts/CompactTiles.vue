@@ -151,25 +151,25 @@ function gripKey(e: KeyboardEvent) {
   <div ref="root" class="tiles" data-gem-skin="watch">
     <div class="head" :style="{ height: `${HEAD}px` }">
       <!-- the title is in GEM Shell's header ("GEM YT · <title>"); here the play state, ▶ while ⤢ hides the video -->
-      <span class="state" v-gex-tooltip="nowWhat || nowLine">{{ full ? '▶ ' : '' }}{{ nowState }}</span>
+      <span class="state" v-gem-tooltip="nowWhat || nowLine">{{ full ? '▶ ' : '' }}{{ nowState }}</span>
       <span class="spacer"></span>
-      <button v-if="canNext" class="btn" data-gem-skin="head-button" v-gex-tooltip="{ content: 'Next video', detail: 'What YouTube plays next (your queue first)' }" @click="emit('next')">⏭</button>
+      <button v-if="canNext" class="btn" data-gem-skin="head-button" v-gem-tooltip="{ content: 'Next video', detail: 'What YouTube plays next (your queue first)' }" @click="emit('next')">⏭</button>
       <button v-if="pip !== null && pip !== undefined" class="btn" data-gem-skin="head-button" :data-gem-state="pip ? 'on' : undefined" :aria-pressed="!!pip"
-              v-gex-tooltip="pip ? 'Bring the video back from its floating window' : { content: 'Picture in picture', detail: 'The video in a floating window' }"
+              v-gem-tooltip="pip ? 'Bring the video back from its floating window' : { content: 'Picture in picture', detail: 'The video in a floating window' }"
               @click="emit('pip')">⧉</button>
       <button v-if="barFolded !== null && barFolded !== undefined" class="btn" data-gem-skin="head-button" :data-gem-state="barFolded ? 'on' : undefined" :aria-pressed="!!barFolded"
-              v-gex-tooltip="barFolded ? { content: 'Show the bar', detail: 'Back, reload, Tiles, GEM YT…' } : { content: 'Fold the bar away', detail: 'More room for the video; this button brings it back' }"
+              v-gem-tooltip="barFolded ? { content: 'Show the bar', detail: 'Back, reload, Tiles, GEM YT…' } : { content: 'Fold the bar away', detail: 'More room for the video; this button brings it back' }"
               @click="emit('fold-bar')">{{ barFolded ? '▾' : '▴' }}</button>
     </div>
     <div v-if="box && box.video.height" class="grip" :style="{ top: `${HEAD + box.video.height}px`, height: `${GRIP}px` }"
          role="separator" aria-orientation="horizontal" tabindex="0" :aria-valuenow="box.video.height"
-         v-gex-tooltip="{ content: 'Size the video', detail: 'Drag up or down. Double-click: fit the video exactly, with no black bars.' }"
+         v-gem-tooltip="{ content: 'Size the video', detail: 'Drag up or down. Double-click: fit the video exactly, with no black bars.' }"
          @pointerdown="gripDown" @pointermove="gripMove" @pointerup="gripUp" @pointercancel="gripUp"
          @dblclick="gripFit" @keydown="gripKey"><span class="pill"></span></div>
     <div v-if="box" class="head list-head" :style="{ top: `${box.tabsY}px`, height: `${HEAD}px` }">
       <ListTabs :tab="tab" :queue="queue" @select="tab = $event" />
       <span class="spacer"></span>
-      <button class="btn" data-gem-skin="head-button" v-gex-tooltip="full ? 'The video back at its size' : { content: 'The list takes all the space', detail: 'The video keeps playing' }"
+      <button class="btn" data-gem-skin="head-button" v-gem-tooltip="full ? 'The video back at its size' : { content: 'The list takes all the space', detail: 'The video keeps playing' }"
               @click="full = !full">{{ full ? '⤡' : '⤢' }}</button>
     </div>
   </div>

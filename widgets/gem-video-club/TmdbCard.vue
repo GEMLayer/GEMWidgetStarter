@@ -28,7 +28,7 @@ const percent = computed(() => total.value ? Math.min(100, (done.value / total.v
 <template>
   <div class="mtc">
     <div class="mtc-row">
-      <span class="mtc-title" v-gex-tooltip="current">{{ current || 'Matching with TMDB' }}</span>
+      <span class="mtc-title" v-gem-tooltip="current">{{ current || 'Matching with TMDB' }}</span>
       <span class="mtc-count">{{ done.toLocaleString() }} of {{ total.toLocaleString() }}</span>
     </div>
     <div class="mtc-bar" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="total"><div class="mtc-fill" :style="{ width: percent + '%' }"></div></div>
@@ -41,8 +41,8 @@ const percent = computed(() => total.value ? Math.min(100, (done.value / total.v
 .mtc-row { display:flex; align-items:baseline; gap:8px; min-width:0; }
 .mtc-title { overflow:hidden; opacity:.9; text-overflow:ellipsis; white-space:nowrap; }
 .mtc-count { flex:0 0 auto; margin-left:auto; font-size:11px; font-variant-numeric:tabular-nums; opacity:.7; }
-.mtc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gex-op-bar-bg, rgba(255,255,255,.12)); }
-.mtc-fill { height:100%; background:var(--gex-accent, #4ea1ff); transition:width 200ms linear; }
+.mtc-bar { height:3px; overflow:hidden; border-radius:2px; background:var(--gem-op-bar-bg, rgba(255,255,255,.12)); }
+.mtc-fill { height:100%; background:var(--gem-accent, #4ea1ff); transition:width 200ms linear; }
 .mtc-note { font-size:10px; opacity:.55; }
 @media (prefers-reduced-motion: reduce) { .mtc-fill { transition:none; } }
 </style>

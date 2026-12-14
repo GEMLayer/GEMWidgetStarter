@@ -17,30 +17,30 @@
                 <!-- 1.3.1: the page buttons are a skin's (page, page-dot), each in its own colour (--my-page: a colour from data) -->
                 <button v-for="(pg, i) in pages" :key="pg.id" type="button" role="radio" class="gm-page" data-gem-skin="page"
                         :data-gem-state="pg.id === current.id ? 'current' : undefined" :aria-checked="pg.id === current.id"
-                        :tabindex="pg.id === current.id ? 0 : -1" v-gex-tooltip="pageTitle(pg, i)" :aria-label="pageTitle(pg, i)"
+                        :tabindex="pg.id === current.id ? 0 : -1" v-gem-tooltip="pageTitle(pg, i)" :aria-label="pageTitle(pg, i)"
                         :style="{ '--my-page': PAGE_COLORS[pg.color % PAGE_COLORS.length] }" @click="goPage(pg.id)">
                     <span class="gm-page-dot" data-gem-skin="page-dot" data-gem-skin-decor :data-gem-state="pg.id === current.id ? 'filled' : undefined"></span><span v-if="pg.name" class="gm-page-name">{{ pg.name }}</span>
                 </button>
             </div>
             <template v-if="arranging">
                 <span class="gm-pages-sep"></span>
-                <button type="button" class="gm-ib gm-page-color" data-gem-skin="icon-button" v-gex-tooltip="'This page\'s colour'" aria-label="This page's colour"
+                <button type="button" class="gm-ib gm-page-color" data-gem-skin="icon-button" v-gem-tooltip="'This page\'s colour'" aria-label="This page's colour"
                         :style="{ '--my-page': PAGE_COLORS[current.color % PAGE_COLORS.length] }" @click="recolor"><span class="gm-page-dot" data-gem-skin="page-dot" data-gem-skin-decor data-gem-state="filled"></span></button>
                 <input v-model="nameDraft" class="gm-input gm-page-input" maxlength="24" placeholder="Name (optional)"
                        aria-label="This page's name" @change="rename(nameDraft)" @keydown.enter="($event.target as HTMLInputElement).blur()"
                        @keydown.escape.stop="nameDraft = current.name; ($event.target as HTMLInputElement).blur()" />
-                <button v-if="pages.length > 1" type="button" class="gm-ib" data-gem-skin="icon-button" v-gex-tooltip="'Remove this page'" aria-label="Remove this page" @click="removePage">🗑</button>
-                <button v-if="pages.length < MAX_PAGES" type="button" class="gm-ib" data-gem-skin="icon-button" v-gex-tooltip="'Add a page'" aria-label="Add a page" @click="addPage">＋ Page</button>
+                <button v-if="pages.length > 1" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Remove this page'" aria-label="Remove this page" @click="removePage">🗑</button>
+                <button v-if="pages.length < MAX_PAGES" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Add a page'" aria-label="Add a page" @click="addPage">＋ Page</button>
             </template>
             <span class="gm-spacer"></span>
             <span class="gm-tiles-tools">
                 <button v-if="recorder && recorder.st.state !== 'idle'" type="button" class="gm-ib gm-tb-rec" data-gem-skin="icon-button.clock" :data-gem-state="recorder.st.state === 'done' ? 'done' : undefined"
-                        v-gex-tooltip="recorder.st.state === 'recording' ? 'Recording (the details: stop, markers)' : 'A recording waits to be saved'"
+                        v-gem-tooltip="recorder.st.state === 'recording' ? 'Recording (the details: stop, markers)' : 'A recording waits to be saved'"
                         @click="emit('details')"><span v-if="recorder.st.state === 'recording'" class="gm-rec-dot"></span>{{ recorder.st.state === 'recording' ? recClock : '💾' }}</button>
-                <button v-if="arranging" ref="addBtn" type="button" class="gm-ib" data-gem-skin="icon-button" v-gex-tooltip="'Tiles on this page'" aria-label="Tiles on this page" @click="addTile">＋</button>
-                <button type="button" class="gm-ib" data-gem-skin="icon-button" :data-gem-state="arranging ? 'on' : undefined" v-gex-tooltip="arranging ? 'Done' : 'Arrange the tiles and pages'"
+                <button v-if="arranging" ref="addBtn" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Tiles on this page'" aria-label="Tiles on this page" @click="addTile">＋</button>
+                <button type="button" class="gm-ib" data-gem-skin="icon-button" :data-gem-state="arranging ? 'on' : undefined" v-gem-tooltip="arranging ? 'Done' : 'Arrange the tiles and pages'"
                         :aria-label="arranging ? 'Done' : 'Arrange the tiles'" @click="arranging = !arranging">{{ arranging ? '✓' : '✎' }}</button>
-                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gex-tooltip="'Details (tabs: overview, processes, GEM Shell)'"
+                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gem-tooltip="'Details (tabs: overview, processes, GEM Shell)'"
                         aria-label="Details" @click="arranging = false; emit('details')">☰</button>
             </span>
         </div>
@@ -60,12 +60,12 @@
                 <!-- a gauge -->
                 <template v-if="t.kind === 'cpu' || t.kind === 'ram' || t.kind === 'gpu' || t.kind === 'self' || t.kind === 'follow'">
                     <Gauge :value="gaugeValue(t.kind)" :label="t.kind === 'follow' ? (followName().slice(0, 11) || 'Followed') : GAUGE_LABEL[t.kind]" :text="gaugeText(t.kind)" :size="gaugeSize(t.rect)" />
-                    <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gex-tooltip="tileSub(t.kind)">{{ tileSub(t.kind) }}</div>
+                    <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gem-tooltip="tileSub(t.kind)">{{ tileSub(t.kind) }}</div>
                 </template>
                 <!-- a graph: its title and value, what it is behind it (the processor's name, the memory in use…) -->
                 <template v-else-if="isGraph(t.kind)">
                     <div class="gm-tile-head"><span>{{ GRAPH_TITLE[t.kind] }}</span><b>{{ graphText(t.kind, t.rect.colSpan < 2) }}</b></div>
-                    <div class="gm-tile-bg" v-gex-tooltip="graphInfo(t.kind)">{{ graphInfo(t.kind) }}</div>
+                    <div class="gm-tile-bg" v-gem-tooltip="graphInfo(t.kind)">{{ graphInfo(t.kind) }}</div>
                     <Spark :values="graph(t.kind)[0]" :values2="graph(t.kind)[1]" :tick="tick" :max="graphMax(t.kind)" :color="graphColor(t.kind)" class="gm-tile-spark"
                            selectable :format="graphFormat(t.kind)" />
                 </template>
@@ -81,7 +81,7 @@
                         <button type="button" class="gm-btn" @pointerdown.stop @click="store.retry(true)">Allow…</button>
                     </div>
                     <ol v-else class="gm-top">
-                        <li v-for="p in topProcs(t.rect)" :key="p.pid" v-gex-tooltip="`${p.name} (pid ${p.pid})`">
+                        <li v-for="p in topProcs(t.rect)" :key="p.pid" v-gem-tooltip="`${p.name} (pid ${p.pid})`">
                             <span class="gm-top-name">{{ p.name }}</span><b>{{ p.cpu.toFixed(1) }}%</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
                         </li>
                     </ol>
@@ -90,15 +90,15 @@
                 <template v-else-if="t.kind === 'gem'">
                     <div class="gm-tile-head"><span>GEM Shell's processes</span><b>{{ s?.self?.count ?? 0 }}</b></div>
                     <ol class="gm-top">
-                        <li v-for="p in gemProcs(t.rect)" :key="p.pid" v-gex-tooltip="`${p.name} (pid ${p.pid})`">
+                        <li v-for="p in gemProcs(t.rect)" :key="p.pid" v-gem-tooltip="`${p.name} (pid ${p.pid})`">
                             <span class="gm-top-name">{{ p.name }}</span><b>{{ p.cpu.toFixed(1) }}%</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
                         </li>
                     </ol>
                 </template>
 
                 <template v-if="arranging">
-                    <button type="button" class="gm-tile-x" data-gem-skin="icon-button.remove" v-gex-tooltip="'Remove this tile'" aria-label="Remove this tile" @pointerdown.stop @click="remove(t.id)">×</button>
-                    <span class="gm-tile-grip" v-gex-tooltip="'Resize'" @pointerdown.stop="startResize($event, t.id)"></span>
+                    <button type="button" class="gm-tile-x" data-gem-skin="icon-button.remove" v-gem-tooltip="'Remove this tile'" aria-label="Remove this tile" @pointerdown.stop @click="remove(t.id)">×</button>
+                    <span class="gm-tile-grip" v-gem-tooltip="'Resize'" @pointerdown.stop="startResize($event, t.id)"></span>
                 </template>
             </div>
             <div v-if="!placed.length" class="gm-empty gm-tiles-none">

@@ -2,25 +2,25 @@
   /* 4.0.0 (2026-12-04): the shop's UI colours are GEM Shell's skin colours (the Store group, <style skin> in
      LibraryFloor.vue: they follow the theme); the materials (the wall, the units, the shelves, the signs) are the
      skin's own (the Materials group). The old skin values (skins.ts) are gone. */
-  --glu-bg: var(--gex-bg, #111820);
+  --glu-bg: var(--gem-bg, #111820);
   --glu-panel: var(--my-panel);
   --glu-panel-high: var(--my-raised);
   --glu-fg: var(--my-text);
   --glu-muted: var(--my-muted);
-  --glu-border: var(--gex-border, #40505e);
+  --glu-border: var(--gem-border, #40505e);
   --glu-accent: var(--my-accent);
   --glu-warm: var(--my-featured);
-  --glu-bg-alpha: calc(var(--gex-widget-bg-opacity, 1) * 100%);   /* 3.8.1: what fades with Widget backgrounds */
+  --glu-bg-alpha: calc(var(--gem-widget-bg-opacity, 1) * 100%);   /* 3.8.1: what fades with Widget backgrounds */
   position: relative;
   isolation: isolate;
   color: var(--glu-fg);
-  font: 14px/1.4 var(--gex-font, "Segoe UI", system-ui, sans-serif);
+  font: 14px/1.4 var(--gem-font, "Segoe UI", system-ui, sans-serif);
 }
 /* The surface is the store's room (the class three times: over the widgets' own background rules): the wall is its own
-   layer under everything (the wall slot), so Widget backgrounds (GEM Shell's --gex-widget-bg-opacity) can fade it,
+   layer under everything (the wall slot), so Widget backgrounds (GEM Shell's --gem-widget-bg-opacity) can fade it,
    pattern and light included, down to the hub's wallpaper; the racks, boxes and bars stay solid. */
 .gem-library-surface.gem-library-surface.gem-library-surface { background:none; }
-.glu-wall { position:absolute; z-index:-1; inset:0; border-radius:inherit; opacity:var(--gex-widget-bg-opacity, 1); pointer-events:none; }
+.glu-wall { position:absolute; z-index:-1; inset:0; border-radius:inherit; opacity:var(--gem-widget-bg-opacity, 1); pointer-events:none; }
 .gem-library-surface *, .gem-library-surface *::before, .gem-library-surface *::after { box-sizing:border-box; }
 .gem-library-surface button, .gem-library-surface input, .gem-library-surface select { color:inherit; font:inherit; }
 .glu-artwork { position:absolute; inset:0; display:block; background-image:var(--glu-art); background-size:300% auto; background-position:var(--glu-art-x) var(--glu-art-y); background-repeat:no-repeat; }
@@ -100,7 +100,7 @@
 /* The showroom bleeds over the scroller's padding (the widget's --glu-bleed-x / --glu-bleed-b, default the 17px / 34px
    both shops use), so the floor runs to the widget's edges and its bottom */
 .gem-library-surface .glu-floor:not(.focused) { margin:0 calc(-1 * var(--glu-bleed-x, 17px)) calc(-1 * var(--glu-bleed-b, 34px)); padding:0 var(--glu-bleed-x, 17px); height:calc(100% + var(--glu-bleed-b, 34px)); }
-.glu-floor-carpet { position:absolute; z-index:0; right:calc(-1 * var(--glu-bleed-x, 17px)); bottom:0; left:calc(-1 * var(--glu-bleed-x, 17px)); height:46px; opacity:var(--gex-widget-bg-opacity, 1); pointer-events:none; }   /* 3.8.2: fades with the wall */
+.glu-floor-carpet { position:absolute; z-index:0; right:calc(-1 * var(--glu-bleed-x, 17px)); bottom:0; left:calc(-1 * var(--glu-bleed-x, 17px)); height:46px; opacity:var(--gem-widget-bg-opacity, 1); pointer-events:none; }   /* 3.8.2: fades with the wall */
 .gem-library-surface .glu-floor-rack-grid { position:relative; z-index:1; }
 .glu-floor-rack-sign small { flex:0 0 auto; font-size:7px; letter-spacing:.06em; text-transform:uppercase; }
 .glu-floor-rack-shelves { display:grid; flex:1; min-height:0; gap:9px; align-content:start; overflow:hidden; }   /* 4.0.0: its paint is the rack-back slot's */
@@ -187,12 +187,12 @@
 .glu-sd { transition:--store-base 260ms ease,--store-accent 260ms ease,--store-text 260ms ease; }
 .glu-sd { position:absolute; z-index:10; inset:0; display:flex; flex-direction:column; overflow:hidden; color:var(--store-text); background:radial-gradient(circle at 43% 42%,color-mix(in srgb,var(--store-accent) 20%,transparent),transparent 33%),linear-gradient(128deg,#080b0d 0%,color-mix(in srgb,var(--store-base) 62%,#0a0d10) 48%,#07090b 100%); animation:glu-sd-in 220ms ease-out both; }
 .glu-sd-header { position:relative; z-index:5; flex:0 0 auto; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; padding:8px 10px; color:color-mix(in srgb,var(--store-text) 66%,transparent); border-bottom:1px solid #ffffff12; background:color-mix(in srgb,var(--store-base) 40%,#080b0ee8); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
-.glu-sd-back-button { display:grid; justify-self:start; width:calc(26 * var(--gex-px, 1px)); height:calc(26 * var(--gex-px, 1px)); padding:0; border:1px solid #ffffff16; border-radius:6px; color:var(--glu-fg); background:#0b1117a8; cursor:pointer; place-items:center; }
+.glu-sd-back-button { display:grid; justify-self:start; width:calc(26 * var(--gem-px, 1px)); height:calc(26 * var(--gem-px, 1px)); padding:0; border:1px solid #ffffff16; border-radius:6px; color:var(--glu-fg); background:#0b1117a8; cursor:pointer; place-items:center; }
 .glu-sd-back-button:hover,.glu-sd-back-button:focus-visible { border-color:color-mix(in srgb,var(--store-accent) 55%,#ffffff16); color:var(--store-accent); outline:0; }
 .glu-sd-back-button span { font-size:15px; line-height:1; }
-.glu-sd-body { display:grid; grid-template-columns:minmax(max(78px,calc(70 * var(--gex-px, 1px))),max(108px,calc(80 * var(--gex-px, 1px)))) minmax(180px,460px) minmax(max(150px,calc(110 * var(--gex-px, 1px))),max(190px,calc(130 * var(--gex-px, 1px)))); justify-content:center; align-content:safe center; overflow:auto; scrollbar-width:thin; align-items:center; gap:clamp(18px,3vw,42px); width:min(1160px,100%); flex:1 1 auto; min-height:0; margin:0 auto; padding:22px clamp(18px,4vw,55px) 30px; }
+.glu-sd-body { display:grid; grid-template-columns:minmax(max(78px,calc(70 * var(--gem-px, 1px))),max(108px,calc(80 * var(--gem-px, 1px)))) minmax(180px,460px) minmax(max(150px,calc(110 * var(--gem-px, 1px))),max(190px,calc(130 * var(--gem-px, 1px)))); justify-content:center; align-content:safe center; overflow:auto; scrollbar-width:thin; align-items:center; gap:clamp(18px,3vw,42px); width:min(1160px,100%); flex:1 1 auto; min-height:0; margin:0 auto; padding:22px clamp(18px,4vw,55px) 30px; }
 /* 3.8.5 (2026-11-15): the artwork's height leaves room for the header, which grows with the text (no scrollbar for a few px) */
-.glu-sd-wrap { position:relative; order:2; justify-self:center; width:min(100%,460px,calc((100cqh - 86px - 26 * var(--gex-px, 1px)) * var(--glu-sd-ratio))); perspective:1400px; }
+.glu-sd-wrap { position:relative; order:2; justify-self:center; width:min(100%,460px,calc((100cqh - 86px - 26 * var(--gem-px, 1px)) * var(--glu-sd-ratio))); perspective:1400px; }
 .glu-sd-stage { position:relative; width:100%; aspect-ratio:var(--glu-sd-ratio); }
 .glu-sd-case { position:absolute; z-index:2; inset:0; width:100%; padding:0; border:0; background:transparent; cursor:pointer; transform-style:preserve-3d; transition:transform 1100ms cubic-bezier(.45,.05,.25,1); }   /* 4.4.1: slower, so its spine shows as it turns (was 620ms) */
 .glu-sd-case.flipped { transform:rotateY(180deg); }
@@ -216,7 +216,7 @@
 .glu-sd-back-copy>b { margin-top:auto; padding-top:8px; font-size:clamp(7px,.8cqw,10px); font-weight:650; }
 /* Over the box: edit buttons, editors */
 .glu-sd-edit-tools { position:absolute; z-index:9; top:14px; right:14px; display:flex; gap:6px; }
-.glu-sd-edit-tools button { display:grid; width:calc(31 * var(--gex-px, 1px)); height:calc(31 * var(--gex-px, 1px)); padding:0; place-items:center; line-height:1; border:1px solid color-mix(in srgb,var(--store-text) 36%,transparent); border-radius:50%; color:var(--store-text); background:color-mix(in srgb,var(--store-base) 92%,#050607); box-shadow:0 5px 15px #000a; cursor:pointer; font-size:11px; font-weight:800; }
+.glu-sd-edit-tools button { display:grid; width:calc(31 * var(--gem-px, 1px)); height:calc(31 * var(--gem-px, 1px)); padding:0; place-items:center; line-height:1; border:1px solid color-mix(in srgb,var(--store-text) 36%,transparent); border-radius:50%; color:var(--store-text); background:color-mix(in srgb,var(--store-base) 92%,#050607); box-shadow:0 5px 15px #000a; cursor:pointer; font-size:11px; font-weight:800; }
 .glu-sd-edit-tools button:hover,.glu-sd-edit-tools button:focus-visible { color:#0b0d0f; border-color:var(--store-accent); background:var(--store-accent); outline:0; }
 .glu-sd-editor { position:absolute; z-index:10; right:7%; bottom:6%; left:7%; display:grid; gap:8px; padding:14px; border:1px solid color-mix(in srgb,var(--store-text) 35%,transparent); border-radius:5px; color:var(--store-text); background:color-mix(in srgb,var(--store-base) 97%,#050607); box-shadow:0 14px 32px #000d; text-align:left; }
 .glu-sd-editor label { font-size:9px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
@@ -255,7 +255,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 @keyframes glu-sd-fade { from { opacity:0; } }
 /* was @container (max-width:700px) */
 :where(.glu-w700) .glu-sd-body { grid-template-columns:76px minmax(180px,330px) 76px; gap:18px; }
-:where(.glu-w700) .glu-sd-wrap { width:min(100%,330px,calc((100cqh - 86px - 26 * var(--gex-px, 1px)) * var(--glu-sd-ratio))); }
+:where(.glu-w700) .glu-sd-wrap { width:min(100%,330px,calc((100cqh - 86px - 26 * var(--gem-px, 1px)) * var(--glu-sd-ratio))); }
 :where(.glu-w700) .glu-sd-controls>button { min-height:70px; padding:7px 5px; }
 :where(.glu-w700) .glu-sd-controls>button small { display:none; }
 :where(.glu-w700) .glu-sd-rating { min-height:104px; padding:10px 5px; border-radius:8px; }
@@ -265,7 +265,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 /* was @container (max-width:470px) */
 :where(.glu-w470) .glu-sd-header>span { display:none; }
 :where(.glu-w470) .glu-sd-body { grid-template-columns:58px minmax(120px,245px) 58px; gap:12px; padding:18px 8px 24px; }
-:where(.glu-w470) .glu-sd-wrap { width:min(100%,245px,calc((100cqh - 76px - 26 * var(--gex-px, 1px)) * var(--glu-sd-ratio))); }
+:where(.glu-w470) .glu-sd-wrap { width:min(100%,245px,calc((100cqh - 76px - 26 * var(--gem-px, 1px)) * var(--glu-sd-ratio))); }
 :where(.glu-w470) .glu-sd-controls>button { min-height:59px; }
 :where(.glu-w470) .glu-sd-controls>button span { font-size:17px; }
 :where(.glu-w470) .glu-sd-controls>button b { font-size:7px; }
@@ -287,7 +287,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 .glu-picker option,.glu-picker optgroup { color:var(--glu-fg); background:var(--glu-panel); }
 .glu-picker:focus-within { border-color:color-mix(in srgb,var(--glu-accent) 60%,var(--glu-border)); }
 .glu-menu { position:relative; }
-.glu-menu>summary { display:grid; width:calc(34 * var(--gex-px, 1px)); height:calc(32 * var(--gex-px, 1px)); line-height:1; border:1px solid color-mix(in srgb,var(--glu-border) 75%,transparent); border-radius:6px; background:#0b1117c9; cursor:pointer; font-size:16px; list-style:none; place-items:center; }
+.glu-menu>summary { display:grid; width:calc(34 * var(--gem-px, 1px)); height:calc(32 * var(--gem-px, 1px)); line-height:1; border:1px solid color-mix(in srgb,var(--glu-border) 75%,transparent); border-radius:6px; background:#0b1117c9; cursor:pointer; font-size:16px; list-style:none; place-items:center; }
 .glu-menu>summary::-webkit-details-marker { display:none; }
 .glu-menu[open]>summary { border-color:color-mix(in srgb,var(--glu-accent) 65%,var(--glu-border)); color:var(--glu-accent); background:color-mix(in srgb,var(--glu-panel-high) 84%,#000); }
 .glu-menu-panel { position:absolute; z-index:30; top:39px; right:0; display:flex; width:min(300px,calc(100cqw - 24px)); max-height:min(650px,calc(100cqh - 75px)); overflow:hidden; flex-direction:column; border:1px solid color-mix(in srgb,var(--glu-border) 85%,transparent); border-radius:9px; background:linear-gradient(145deg,#202b34,#121a21); box-shadow:0 18px 45px #000c,inset 0 1px #ffffff0d; }

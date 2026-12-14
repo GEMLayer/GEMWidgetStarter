@@ -17,7 +17,7 @@
         <i class="gc-probe" data-gem-skin="terminal" aria-hidden="true"></i>
         <template v-if="context === 'toolbar'">
             <button ref="toolBtn" class="gc-toolbtn" data-gem-skin="launcher" :data-gem-state="launcherState" type="button"
-                    v-gex-tooltip="toolTip" aria-label="GEM Console" :aria-expanded="popOpen" @click="togglePopover">
+                    v-gem-tooltip="toolTip" aria-label="GEM Console" :aria-expanded="popOpen" @click="togglePopover">
                 <span class="gc-prompt">&gt;_</span>
                 <span v-if="anyBusy" class="gc-busy" aria-hidden="true"></span>
             </button>

@@ -20,41 +20,41 @@ const {
     <template v-if="mode === 'standard'">
       <!-- 0.19.0: the standard bar restyled: the page's moves in one group, then chips -->
       <div class="seg" data-gem-skin="seg" role="group" aria-label="Page">
-        <button data-gem-skin="seg-button" v-gex-tooltip="'Back'" @click="page.back()">‹</button>
-        <button data-gem-skin="seg-button" v-gex-tooltip="'Forward'" @click="page.forward()">›</button>
-        <button data-gem-skin="seg-button" v-gex-tooltip="'Reload'" @click="page.reload()">⟳</button>
-        <button data-gem-skin="seg-button" v-gex-tooltip="'YouTube’s home'" @click="home">⌂</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="'Back'" @click="page.back()">‹</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="'Forward'" @click="page.forward()">›</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="'Reload'" @click="page.reload()">⟳</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="'YouTube’s home'" @click="home">⌂</button>
       </div>
       <span class="spacer"></span>
-      <span v-if="mobile" class="badge" v-gex-tooltip="{ content: 'YouTube’s mobile site', detail: 'The widget is narrow. Settings: always desktop' }">📱</span>
+      <span v-if="mobile" class="badge" v-gem-tooltip="{ content: 'YouTube’s mobile site', detail: 'The widget is narrow. Settings: always desktop' }">📱</span>
       <button v-if="sound.playing || sound.muted" class="chip" data-gem-skin="chip" @click="page.mute(!sound.muted)"
-              v-gex-tooltip="sound.muted ? 'Sound off: turn it on' : 'Playing: turn the sound off'">{{ sound.muted ? '🔇' : '🔊' }}</button>
+              v-gem-tooltip="sound.muted ? 'Sound off: turn it on' : 'Playing: turn the sound off'">{{ sound.muted ? '🔇' : '🔊' }}</button>
       <button v-if="shield" class="chip shield" data-gem-skin="chip" :data-gem-state="shield.on ? undefined : 'off'" @click="showBlocking"
-              v-gex-tooltip="shield.on ? `${shield.page} ads and trackers blocked on this page` : 'Ad blocking is off here'">
+              v-gem-tooltip="shield.on ? `${shield.page} ads and trackers blocked on this page` : 'Ad blocking is off here'">
         🛡 {{ shield.on ? shield.page : 'off' }}
       </button>
       <button class="chip" data-gem-skin="chip" :data-gem-state="tilesOn ? 'on' : undefined" @click="toggleTiles"
-              v-gex-tooltip="tilesOn ? { content: 'Videos in tiles', detail: 'The video, Up next, the comments, the channel. Click for YouTube’s whole page' } : { content: 'YouTube’s whole page', detail: 'Click for videos in tiles' }">▤ Tiles</button>
-      <button v-if="hasPages" class="chip" data-gem-skin="chip" data-gem-state="mode" @click="showPages" v-gex-tooltip="{ content: 'GEM YT', detail: 'Your channels: Feed, Creators, Discover' }">▦ GEM YT</button>
+              v-gem-tooltip="tilesOn ? { content: 'Videos in tiles', detail: 'The video, Up next, the comments, the channel. Click for YouTube’s whole page' } : { content: 'YouTube’s whole page', detail: 'Click for videos in tiles' }">▤ Tiles</button>
+      <button v-if="hasPages" class="chip" data-gem-skin="chip" data-gem-state="mode" @click="showPages" v-gem-tooltip="{ content: 'GEM YT', detail: 'Your channels: Feed, Creators, Discover' }">▦ GEM YT</button>
     </template>
     <template v-else>
       <!-- 0.4.0: GEM YT's pages -->
       <div class="grp pages" data-gem-skin="group" role="tablist" aria-label="Page">
         <span class="grp-label" data-gem-skin="group-label">Page</span>
         <button v-for="p in PAGES" :key="p.value" class="page-btn" data-gem-skin="page-tab" role="tab"
-                :aria-selected="mode === p.value" v-gex-tooltip="p.title" @click="mode === p.value ? undefined : showPage(p.value)">{{ p.label }}</button>
+                :aria-selected="mode === p.value" v-gem-tooltip="p.title" @click="mode === p.value ? undefined : showPage(p.value)">{{ p.label }}</button>
       </div>
       <!-- GEM Shell reading your channels once (a job: its card, with Pause and Stop, is in the operations tray while GEM YT isn't on screen) -->
       <span v-if="scanInfo?.running" class="scan-chip" data-gem-skin="scan" role="status"
-            v-gex-tooltip="{ content: 'Scanning your channels', detail: 'GEM Shell reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.' }">
+            v-gem-tooltip="{ content: 'Scanning your channels', detail: 'GEM Shell reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.' }">
         <span class="scan-dot" aria-hidden="true"></span>{{ scanInfo.done }} / {{ scanInfo.total }}
       </span>
       <!-- 0.3.6: the bar in labelled groups: Tag (which channels; 0.4.0: the aisles are tags), Show (which of them), the search, Channels (the list) -->
-      <button v-if="mode === 'channel'" class="btn" v-gex-tooltip="channelBackLabel" @click="closeChannel">‹ {{ channelBackLabel }}</button>
+      <button v-if="mode === 'channel'" class="btn" v-gem-tooltip="channelBackLabel" @click="closeChannel">‹ {{ channelBackLabel }}</button>
       <template v-if="mode !== 'discover' && mode !== 'channel'">
       <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Tag">
         <span class="grp-label" data-gem-skin="group-label">Tag</span>
-        <label class="pick" v-gex-tooltip="'Your tags: your channels grouped your way'">
+        <label class="pick" v-gem-tooltip="'Your tags: your channels grouped your way'">
           <span>▤</span>
           <select :value="tagId ?? (picked.length ? '__picked' : '')" @change="setTag">
             <option value="">Every channel ({{ channels.length }})</option>
@@ -70,12 +70,12 @@ const {
           <input ref="nameInput" v-model="nameDraft" class="tag-name" maxlength="40"
                  :placeholder="naming.mode === 'rename' ? 'The tag’s name' : 'New tag’s name'"
                  @keydown.enter.prevent="commitName" @keydown.esc.prevent="naming = null" />
-          <button class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Done'" @click="commitName">✓</button>
-          <button class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Cancel'" @click="naming = null">✕</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Done'" @click="commitName">✓</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Cancel'" @click="naming = null">✕</button>
         </template>
         <template v-else-if="currentTag">
-          <button class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Rename this tag'" @click="startNaming({ mode: 'rename' })">✎</button>
-          <button v-if="!confirmingDelete" class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Delete this tag (you still follow its channels)'" @click="confirmingDelete = true">🗑</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Rename this tag'" @click="startNaming({ mode: 'rename' })">✎</button>
+          <button v-if="!confirmingDelete" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Delete this tag (you still follow its channels)'" @click="confirmingDelete = true">🗑</button>
           <template v-else>
             <span class="hint">Delete “{{ currentTag.name }}”?</span>
             <button class="btn danger" data-gem-skin="danger-button" @click="deleteTag">Delete</button>
@@ -83,24 +83,24 @@ const {
           </template>
         </template>
         <template v-else-if="picked.length">
-          <button class="btn" v-gex-tooltip="'Keep the picked channels as a tag'" @click="savePick">Save as tag</button>
-          <button class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Clear the pick: every channel again'" @click="setPicked([])">✕</button>
+          <button class="btn" v-gem-tooltip="'Keep the picked channels as a tag'" @click="savePick">Save as tag</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Clear the pick: every channel again'" @click="setPicked([])">✕</button>
         </template>
       </div>
       <template v-if="mode !== 'feed'">
       <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Order">
         <span class="grp-label" data-gem-skin="group-label">Order</span>
-        <label class="pick" v-gex-tooltip="'The order of your channels'">
+        <label class="pick" v-gem-tooltip="'The order of your channels'">
           <span>⇅</span>
           <select :value="sortBy" @change="setSort">
             <option v-for="o in SORTS" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </label>
-        <button class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Back to the start'" @click="toStart">⇤</button>
+        <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Back to the start'" @click="toStart">⇤</button>
       </div>
       <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Show">
         <span class="grp-label" data-gem-skin="group-label">Show</span>
-        <label class="pick" v-gex-tooltip="'Which of your channels the page shows (and the list)'">
+        <label class="pick" v-gem-tooltip="'Which of your channels the page shows (and the list)'">
           <span>⚲</span>
           <select :value="filter" @change="setFilter">
             <option v-for="f in FILTERS" :key="f.value" :value="f.value">{{ f.label }} ({{ filterCounts.get(f.value) ?? 0 }})</option>
@@ -109,22 +109,22 @@ const {
         </label>
         <template v-if="hiddenHere">
           <span class="hint">{{ hiddenHere }} hidden</span>
-          <button class="btn" v-gex-tooltip="'Clear the filter and the search'" @click="showEverything">Show all</button>
+          <button class="btn" v-gem-tooltip="'Clear the filter and the search'" @click="showEverything">Show all</button>
         </template>
       </div>
       <span v-if="channels.length" class="search-wrap">
         <input v-model="query" class="search" type="search" placeholder="⌕  Search your channels"
-               v-gex-tooltip="'Names, descriptions, keywords and the titles of the videos known'" />
+               v-gem-tooltip="'Names, descriptions, keywords and the titles of the videos known'" />
       </span>
       <span v-else class="spacer"></span>
       <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Channels">
         <span class="grp-label" data-gem-skin="group-label">Channels</span>
         <button v-if="hasMenu" class="btn list-btn"
-                v-gex-tooltip="currentTag ? `Your channels: check them to put them in “${currentTag.name}”` : 'Your channels: go to one, or check some to show only those'"
+                v-gem-tooltip="currentTag ? `Your channels: check them to put them in “${currentTag.name}”` : 'Your channels: go to one, or check some to show only those'"
                 @click="openChannelList">
           ▦ {{ currentTag ? 'Edit the tag' : picked.length ? `Picked (${picked.length})` : 'Go to or pick' }} ▾
         </button>
-        <label v-else class="pick" v-gex-tooltip="'Open a channel’s videos'">
+        <label v-else class="pick" v-gem-tooltip="'Open a channel’s videos'">
           <span>▦</span>
           <select :value="''" @change="jump">
             <option value="" disabled>Go to…</option>
@@ -137,10 +137,10 @@ const {
       </template>
       <span v-else class="spacer"></span>
       <span v-if="loading || stocking" class="hint">Reading…</span>
-      <button v-if="ribbonLook === 'off'" class="btn icon" data-gem-skin="icon-button" v-gex-tooltip="'Show the ribbon (your picture, the creator’s banner, the plaque)'" @click="setRibbon('banner')">▭</button>
+      <button v-if="ribbonLook === 'off'" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Show the ribbon (your picture, the creator’s banner, the plaque)'" @click="setRibbon('banner')">▭</button>
       <button class="btn icon" data-gem-skin="icon-button" @click="reloadHere"
-              :disabled="loading || stocking" v-gex-tooltip="'Read YouTube again'">⟳</button>
-      <button class="btn" @click="showStandard()" v-gex-tooltip="'Standard mode: YouTube’s own pages'">▶ YouTube</button>
+              :disabled="loading || stocking" v-gem-tooltip="'Read YouTube again'">⟳</button>
+      <button class="btn" @click="showStandard()" v-gem-tooltip="'Standard mode: YouTube’s own pages'">▶ YouTube</button>
     </template>
   </div>
 </template>

@@ -7,9 +7,9 @@
        are gone); two derived ones stay: the secondary text and the cards' fill */
     --gm-muted: color-mix(in oklab, var(--my-text) 60%, transparent);
     --gm-card: color-mix(in oklab, var(--my-card) 80%, transparent);
-    --gm-mono: var(--gex-font-mono, "Cascadia Mono", Consolas, monospace);
+    --gm-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace);
     color: var(--my-text);
-    font: 12px/1.35 var(--gex-font, system-ui, "Segoe UI", sans-serif);
+    font: 12px/1.35 var(--gem-font, system-ui, "Segoe UI", sans-serif);
 }
 .gm-widget { width: 100%; height: 100%; min-height: 0; display: flex; }
 .gm-widget.p-toolbar { align-items: center; }
@@ -76,7 +76,7 @@
 .gm-line { fill: none; stroke-width: 1.5; }
 .gm-line2 { stroke-dasharray: 3 2; opacity: .8; }
 .gm-area { opacity: .16; }
-.gm-row { display: grid; grid-template-columns: minmax(calc(var(--gex-px, 1px) * 60), 1.4fr) calc(var(--gex-px, 1px) * 60) calc(var(--gex-px, 1px) * 42) 1fr 1fr; gap: 6px; align-items: center; font-size: 11px; }
+.gm-row { display: grid; grid-template-columns: minmax(calc(var(--gem-px, 1px) * 60), 1.4fr) calc(var(--gem-px, 1px) * 60) calc(var(--gem-px, 1px) * 42) 1fr 1fr; gap: 6px; align-items: center; font-size: 11px; }
 .gm-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-num { font-family: var(--gm-mono); text-align: right; white-space: nowrap; }
 .gm-bar-mini { height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--my-text) 12%, transparent); overflow: hidden; }
@@ -120,7 +120,7 @@
 .gm-top .gm-dim { font-family: var(--gm-mono); text-align: right; }
 .gm-tiles[data-gem-state~="arranging"] .gm-tile { cursor: grab; user-select: none; }   /* 1.4.0: its dashed edge: the skin's tile:arranging */
 .gm-tile[data-gem-state~="dragging"] { cursor: grabbing; z-index: 2; }   /* 1.3.0: its state's one binding (data-gem-state) */
-.gm-tile-x { position: absolute; top: 3px; right: 3px; width: calc(var(--gex-px, 1px) * 20); height: calc(var(--gex-px, 1px) * 20); border: 0; cursor: pointer; font: 13px/1 system-ui; }   /* 1.4.0: its look: the skin's icon-button.remove */
+.gm-tile-x { position: absolute; top: 3px; right: 3px; width: calc(var(--gem-px, 1px) * 20); height: calc(var(--gem-px, 1px) * 20); border: 0; cursor: pointer; font: 13px/1 system-ui; }   /* 1.4.0: its look: the skin's icon-button.remove */
 .gm-tile-grip { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; cursor: nwse-resize;
     background: linear-gradient(135deg, transparent 50%, color-mix(in oklab, var(--my-accent) 70%, transparent) 50%); border-radius: 0 0 7px 0; }
 .gm-tiles-none { grid-column: 1 / -1; }
@@ -131,7 +131,7 @@
 
 /* the graph's background line (what it is about), and the pages */
 /* 1.0.2: under the tile's head line, whatever the text size (top was 21px: at large text it covered the head) */
-.gm-tile-bg { position: absolute; left: 7px; right: 7px; top: calc(var(--gex-px, 1px) * 21); font-size: 10.5px; line-height: 1.2; color: var(--my-text); opacity: .32;
+.gm-tile-bg { position: absolute; left: 7px; right: 7px; top: calc(var(--gem-px, 1px) * 21); font-size: 10.5px; line-height: 1.2; color: var(--my-text); opacity: .32;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 0; }
 .gm-tile-head, .gm-tile-spark { position: relative; z-index: 1; }
 .gm-tile-head span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -148,7 +148,7 @@
 .gm-page-color { display: inline-flex; align-items: center; padding: 5px 6px; }
 .gm-page-color .gm-page-dot { width: 11px; height: 11px; }
 .gm-pages-sep { width: 1px; height: 14px; background: var(--my-edge); margin: 0 4px; flex: none; }
-.gm-page-input { flex: 0 1 140px; padding: 2px 6px; font-size: 11px; height: calc(var(--gex-px, 1px) * 20); box-sizing: border-box; }
+.gm-page-input { flex: 0 1 140px; padding: 2px 6px; font-size: 11px; height: calc(var(--gem-px, 1px) * 20); box-sizing: border-box; }
 .gm-tile-x, .gm-tile-grip { z-index: 2; }
 
 /* graphs: measuring a stretch (Spark selectable) */
@@ -193,7 +193,7 @@
 
 /* the recording's card (the operations tray). 1.4.0: drawn outside GEM Monitor's skin (no --my-* there): GEM Shell's
    own colours */
-.gm-card-rec { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--fg); --gm-mono: var(--gex-font-mono, "Cascadia Mono", Consolas, monospace); }
+.gm-card-rec { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--fg); --gm-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace); }
 .gm-card-rec .gm-rec-dot { background: var(--danger); }
 .gm-card-rec-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gm-card-rec-text b { font-family: var(--gm-mono); }

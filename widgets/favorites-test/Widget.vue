@@ -4,7 +4,7 @@ import type { WidgetSdk, WidgetMenuItemMessage } from 'gexplorer/widgets'
 import {
   FavoritesConfig,
   startRename,
-  type GexScrollAreaRef,
+  type GemScrollAreaRef,
 } from 'gexplorer/widgets'
 
 import { useFavoritesData } from './useFavoritesData'
@@ -69,9 +69,9 @@ const hostVars = computed(() => ({
 
 // --- DOM Refs ----------------------------------------------------------------
 const rootEl = ref<HTMLElement | null>(null)
-// 0.3.3: the list and the bar scroll in GEM Shell's <gex-scroll-area> (its ref's el is what scrolls)
-const listArea = ref<GexScrollAreaRef | null>(null)
-const toolbarArea = ref<GexScrollAreaRef | null>(null)
+// 0.3.3: the list and the bar scroll in GEM Shell's <gem-scroll-area> (its ref's el is what scrolls)
+const listArea = ref<GemScrollAreaRef | null>(null)
+const toolbarArea = ref<GemScrollAreaRef | null>(null)
 const toolbarEl = ref<HTMLElement | null>(null)
 const listEl = ref<HTMLElement | null>(null)
 
@@ -251,7 +251,7 @@ const inMenuContainer = (el: Element) => [...menuContainers.values()].some(c => 
 
 // --- Scrolling ---------------------------------------------------------------
 // 0.3.3 (GEM Shell Session N): the list (sidebar) and the bar (toolbar, grid) scroll in GEM Shell's
-// <gex-scroll-area>: its strips, the wheel turned sideways on the bar. The list's own scroller, its up strip and its
+// <gem-scroll-area>: its strips, the wheel turned sideways on the bar. The list's own scroller, its up strip and its
 // bottom handle (drag to resize, click to scroll) are gone: the sidebar row's min / max sizes it (Edit Layout).
 
 // --- Menu actions (entry.ts actions: other widgets' file menus, a tab's menu) -------------------
@@ -502,7 +502,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       </div>
 
       <!-- Vertical list (0.3.3: GEM Shell's scroll area: ▲ / ▼ strips, at least two rows shown) -->
-      <gex-scroll-area
+      <gem-scroll-area
         v-if="displayRootRows.length"
         ref="listArea"
         class="favorites-list-area"
@@ -578,7 +578,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
               </div>
             </li>
           </ul>
-      </gex-scroll-area>
+      </gem-scroll-area>
     </template>
 
     <!-- Toolbar mode -->
@@ -600,7 +600,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 
         <!-- The bar (0.3.3: GEM Shell's sideways scroll area: its strips while the favorites don't fit, the wheel
              scrolls it sideways) -->
-        <gex-scroll-area ref="toolbarArea" axis="x" fill class="favorites-toolbar-area" :min-page-step="80">
+        <gem-scroll-area ref="toolbarArea" axis="x" fill class="favorites-toolbar-area" :min-page-step="80">
           <div
             class="favorites-toolbar"
             :class="{ dense }"
@@ -681,7 +681,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
               </div>
             </template>
           </div>
-        </gex-scroll-area>
+        </gem-scroll-area>
       </div>
 
     </template>

@@ -690,7 +690,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 <template>
   <div
     ref="widgetRootEl"
-    v-gex-drop="'queue'"
+    v-gem-drop="'queue'"
     class="widget-root"
     v-gem-values="skinValues"
     @contextmenu="onPlayerMenu"

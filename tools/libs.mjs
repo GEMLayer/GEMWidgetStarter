@@ -93,7 +93,7 @@ export function sharedLibraries({ root, who, warn, onUsed }) {
     const used = new Map()
     const widgets = path.join(root, 'widgets')
     return {
-        name: 'gex-shared-libraries',
+        name: 'gem-shared-libraries',
         enforce: 'pre',
         buildStart() { used.clear() },
         async resolveId(source, importer, opts) {

@@ -13,7 +13,7 @@ const props = defineProps<{
   volume: number
   volumeIcon: string
   layoutClass?: string   // the width class; the compact strip doesn't style by it (Widget.vue doesn't pass it)
-  playTooltip: TooltipOptions | string   // a text, or the tooltip's options (v-gex-tooltip takes both)
+  playTooltip: TooltipOptions | string   // a text, or the tooltip's options (v-gem-tooltip takes both)
   isDropActive: boolean
   currentTime: number   // 1.6.0: the radio's band
   duration: number
@@ -49,13 +49,13 @@ const volPop = useVolumePopover({
     :class="layoutClass"
   >
     <!-- Title strip with volume button at right -->
-    <div class="compact-title" data-gem-skin="strip" v-gex-tooltip="playTooltip">
+    <div class="compact-title" data-gem-skin="strip" v-gem-tooltip="playTooltip">
       <span class="title-text">{{ current?.name || 'No track' }}</span>
       <button
         class="btn vol-in-title"
         data-gem-skin="button.volume"
         :data-gem-state="volume === 0 || volPop.open.value ? 'on' : undefined"
-        v-gex-tooltip="{ content: `Volume: ${Math.round(volume * 100)}%`, detail: 'Click to open volume slider' }"
+        v-gem-tooltip="{ content: `Volume: ${Math.round(volume * 100)}%`, detail: 'Click to open volume slider' }"
         :aria-expanded="volPop.open.value ? 'true' : 'false'"
         @click.stop="volPop.toggle"
       >
@@ -72,10 +72,10 @@ const volPop = useVolumePopover({
     <div class="compact-controls">
       <!-- The play-pause command (entry.ts): a click runs it as Space does; the tooltip shows its keys -->
       <button class="btn" data-gem-skin="button.play" :data-gem-state="isPlaying ? 'on' : undefined"
-              v-gex-command="{ id: 'play-pause', content: isPlaying ? 'Pause' : 'Play', detail: current?.name }" :disabled="!hasTracks">
+              v-gem-command="{ id: 'play-pause', content: isPlaying ? 'Pause' : 'Play', detail: current?.name }" :disabled="!hasTracks">
         <span v-if="isPlaying">⏸</span><span v-else>▶</span>
       </button>
-      <button class="btn" data-gem-skin="button.add" v-gex-tooltip="'Add files to the queue'" @click="emit('click-pick')">+</button>
+      <button class="btn" data-gem-skin="button.add" v-gem-tooltip="'Add files to the queue'" @click="emit('click-pick')">+</button>
     </div>
   </div>
 </template>
@@ -83,7 +83,7 @@ const volPop = useVolumePopover({
 <style scoped>
 /* 1.3.0: structure only (the look: Widget.vue's <style skin>) */
 .compact {
-  --lp-px: var(--gex-px, 1px);   /* one px at 100 % Text size (ExpandedLayout.vue says why) */
+  --lp-px: var(--gem-px, 1px);   /* one px at 100 % Text size (ExpandedLayout.vue says why) */
   position: relative;
   overflow: visible;
   display: flex;

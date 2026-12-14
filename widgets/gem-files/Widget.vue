@@ -2512,7 +2512,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     <div v-if="chips.length" ref="filterChip" class="items-filter-chips" role="status" aria-label="Filter">
       <div v-for="chip in chips" :key="chip.part" class="items-filter-chip" data-gem-skin="chip">
         <button type="button" class="items-filter-chip-open" data-gem-skin="chip-open"
-                v-gex-tooltip="{ content: chip.title, detail: chip.part === 'type' ? 'Click to choose the types (several at once).' : 'Click to change what is shown.', command: 'filter' }"
+                v-gem-tooltip="{ content: chip.title, detail: chip.part === 'type' ? 'Click to choose the types (several at once).' : 'Click to change what is shown.', command: 'filter' }"
                 @click.stop="openChipMenu(chip.part, $event.currentTarget as HTMLElement)">
           <span data-gem-skin="chip-mark" data-gem-skin-decor aria-hidden="true">⏷</span>{{ chip.label }}
         </button>
@@ -2650,7 +2650,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 
     <!-- 0.23.0: GEM Shell's scroll handle over the list's edge (the list's own scrollbar hidden), along the bottom when
          arranged in columns; the Details layout has its own over its rows -->
-    <gex-scroll-handle v-if="layout !== 'details'" :view="scrollEl" :axis="arrange === 'columns' ? 'x' : 'y'" />
+    <gem-scroll-handle v-if="layout !== 'details'" :view="scrollEl" :axis="arrange === 'columns' ? 'x' : 'y'" />
 
     <!-- 0.19.0: the notice (an empty folder, no match, an error, a slow read), over the list's middle. Rows stay mounted
          while re-listing: it shows only when there are none. Click-through but for its button. -->
@@ -2706,7 +2706,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   border-radius: var(--local-radius);
 }
 .items-scroll-container:hover{ overscroll-behavior:contain; }
-/* 0.23.0: no scrollbar of its own: GEM Shell's scroll handle floats over the edge (<gex-scroll-handle>) */
+/* 0.23.0: no scrollbar of its own: GEM Shell's scroll handle floats over the edge (<gem-scroll-handle>) */
 .items-scroll-container{ scrollbar-width:none; }
 .items-scroll-container::-webkit-scrollbar{ display:none; }
 /* 0.10.1: Arrange in columns scrolls sideways; no side gutters (the first column's gap is in the virtual list) */
@@ -2789,7 +2789,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 @look navigator-ui;
 
 @colours files "GEM Files" {
-    row "Rows": fill var(--gex-surface);
+    row "Rows": fill var(--gem-surface);
     line "Row borders": decor theme(border);
     separator "Lines": decor theme(border);
     side "Side borders": decor theme(border);

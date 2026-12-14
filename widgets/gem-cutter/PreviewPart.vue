@@ -20,11 +20,11 @@
         <div class="gf-pv-bar">
             <!-- 0.2.18 (2026-11-14, Guillaume): the label is the group's tooltip: the buttons fit a narrow part -->
             <span class="gf-pv-places" role="group" aria-label="Real placement"
-                  v-gex-tooltip="{ content: 'Real placement', detail: 'Where GEM Shell runs the preview: as it would be placed by a user.' }">
+                  v-gem-tooltip="{ content: 'Real placement', detail: 'Where GEM Shell runs the preview: as it would be placed by a user.' }">
                 <!-- 0.5.3 (2026-11-15, Guillaume): the placements its entry.ts doesn't declare are greyed -->
                 <button v-for="c in CONTEXTS" :key="c" type="button" class="gf-seg" :class="{ off: !!allowed && !allowed.includes(c) }" :aria-pressed="o.context === c"
                         :aria-disabled="!!allowed && !allowed.includes(c)"
-                        v-gex-tooltip="allowed && !allowed.includes(c) ? { content: `Not declared: ${c}`, detail: notDeclaredTip(c) } : undefined"
+                        v-gem-tooltip="allowed && !allowed.includes(c) ? { content: `Not declared: ${c}`, detail: notDeclaredTip(c) } : undefined"
                         @click="setContext(c)">{{ c }}</button>
             </span>
             <span class="gf-grow" />

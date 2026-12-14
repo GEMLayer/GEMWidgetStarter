@@ -78,7 +78,7 @@ block (Widget.vue) is its default skin, and it looks as it always did:
   `.clock` (`done`), `button`, `field`, `menu`, `menu-item` (`pointed`), `page` (`current`) and `page-dot` (`filled`):
   the tile pages' buttons, each in its page's colour (`page "A page's colour": data;`, a colour from data: the button
   sets `--my-page`, skin rules use it).
-- **Tooltips** are GEM Shell's (`v-gex-tooltip`), never the browser's `title`: a figure that changes each second
+- **Tooltips** are GEM Shell's (`v-gem-tooltip`), never the browser's `title`: a figure that changes each second
   changes in the open tooltip, it doesn't flash.
 - **Hover is a tint** (`-gem-tint`): it blends with every other state (an open toolbar button stays open under the
   pointer).

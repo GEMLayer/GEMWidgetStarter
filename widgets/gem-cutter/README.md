@@ -407,13 +407,13 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.6.3 (2026-11-16): the tab kit in the SDK's typings
 
 - GEM Forge's copy of the SDK's typings (`types/widgets-sdk.d.ts`, built in) knows GEM Shell's tab kit:
-  `useTabStrip`, `TabItem`, `TabBadge`, `TabStripOptions` from `gexplorer/widgets`, and `<gex-tab-strip>`.
+  `useTabStrip`, `TabItem`, `TabBadge`, `TabStripOptions` from `gexplorer/widgets`, and `<gem-tab-strip>`.
 - A project with its own `widgets-sdk.d.ts` (made with New ▾) keeps its copy: replace it with the starter's to get
   them there.
 
 ## 0.6.4 (2026-11-16): GEM Shell's tab strip
 
-- The editor's tabs are GEM Shell's tab strip (`<gex-tab-strip>`), as its own tabs: pinned first (📌, no ✕), dragged to
+- The editor's tabs are GEM Shell's tab strip (`<gem-tab-strip>`), as its own tabs: pinned first (📌, no ✕), dragged to
   reorder, a middle-click or the ✕ closes, and after a close the others keep their widths a moment so the next ✕ is
   under the pointer; ← / → move between tabs; Tab rows 1–3 (the tab's menu) with the rest under ▾ N; a file not
   saved shows a dot. The active tab out of sight still comes forward.

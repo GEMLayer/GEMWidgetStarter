@@ -32,7 +32,7 @@ const actual = ref(false)
         v-if="shown"
         :src="shown"
         :alt="alt ?? ''"
-        v-gex-tooltip="actual ? 'Fit to the window' : 'Actual size'"
+        v-gem-tooltip="actual ? 'Fit to the window' : 'Actual size'"
         @click="actual = !actual"
       >
       <span v-else class="viewer-note">{{ large.state === 'failed' ? 'The picture is unavailable.' : 'Loading the picture…' }}</span>

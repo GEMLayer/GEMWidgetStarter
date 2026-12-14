@@ -36,7 +36,7 @@ function sources(event: MouseEvent): void {
     </div>
     <div class="masthead-row">
       <div class="masthead-side">
-        <button v-if="leftEar" class="masthead-ear" data-gem-skin="ear" type="button" v-gex-tooltip="leftEar.title ?? ''" @click="ear('left', $event)">
+        <button v-if="leftEar" class="masthead-ear" data-gem-skin="ear" type="button" v-gem-tooltip="leftEar.title ?? ''" @click="ear('left', $event)">
           <span class="ear-kicker">{{ leftEar.kicker }}</span>
           <span v-for="(text, i) in (leftEar.lines ?? [leftEar.line])" :key="i" class="ear-line">{{ text }}</span>
           <span v-if="leftEar.detail" class="ear-detail">{{ leftEar.detail }}</span>
@@ -45,7 +45,7 @@ function sources(event: MouseEvent): void {
       </div>
       <h1 data-gem-skin="nameplate" :data-gem-state="refreshing ? 'printing' : undefined">The GEM Bugle</h1>
       <div class="masthead-side masthead-side-right">
-        <button v-if="rightEar" class="masthead-ear" data-gem-skin="ear" type="button" v-gex-tooltip="rightEar.title ?? ''" @click="ear('right', $event)">
+        <button v-if="rightEar" class="masthead-ear" data-gem-skin="ear" type="button" v-gem-tooltip="rightEar.title ?? ''" @click="ear('right', $event)">
           <span class="ear-kicker">{{ rightEar.kicker }}</span>
           <span v-for="(text, i) in (rightEar.lines ?? [rightEar.line])" :key="i" class="ear-line">{{ text }}</span>
           <span v-if="rightEar.detail" class="ear-detail">{{ rightEar.detail }}</span>

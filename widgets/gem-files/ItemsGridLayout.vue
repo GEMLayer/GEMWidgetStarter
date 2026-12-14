@@ -304,7 +304,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   font-size: var(--local-font-sm, 12px);
   line-height: 1.3;
   text-align: center;
-  cursor: var(--gex-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
 }
 .row:focus,
 .row:focus-visible {

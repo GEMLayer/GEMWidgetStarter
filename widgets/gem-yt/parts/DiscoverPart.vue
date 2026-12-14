@@ -60,9 +60,9 @@ const GEM_UNDER = 10_000
       <span class="spacer"></span>
       <template v-if="hidden">
         <span class="hint">{{ hidden }} hidden</span>
-        <button v-gex-tooltip="'Show the channels you hid again'" @click="emit('unhide')">Show them</button>
+        <button v-gem-tooltip="'Show the channels you hid again'" @click="emit('unhide')">Show them</button>
       </template>
-      <button :disabled="learning" v-gex-tooltip="'Read your home page again for more suggestions'" @click="emit('refresh')">
+      <button :disabled="learning" v-gem-tooltip="'Read your home page again for more suggestions'" @click="emit('refresh')">
         {{ learning ? 'Reading your home page…' : '⟳ Look for more' }}
       </button>
     </div>
@@ -78,29 +78,29 @@ const GEM_UNDER = 10_000
           </span>
           <span class="who">
             <span class="name">{{ c.name }}</span>
-            <span class="line" v-gex-tooltip="c.featuredBy?.length ? `Featured by ${c.featuredBy.map(b => b.name).join(', ')}` : undefined">{{ why(c, now) }}</span>
+            <span class="line" v-gem-tooltip="c.featuredBy?.length ? `Featured by ${c.featuredBy.map(b => b.name).join(', ')}` : undefined">{{ why(c, now) }}</span>
             <span v-if="c.subscribers !== undefined" class="line subs">
-              {{ compact(c.subscribers) }} subscribers<span v-if="c.subscribers < GEM_UNDER" class="gem" v-gex-tooltip="'A hidden gem: under 10K subscribers'"> · 💎 hidden gem</span>
+              {{ compact(c.subscribers) }} subscribers<span v-if="c.subscribers < GEM_UNDER" class="gem" v-gem-tooltip="'A hidden gem: under 10K subscribers'"> · 💎 hidden gem</span>
             </span>
           </span>
         </div>
         <div v-if="c.tags?.length" class="tags">
-          <span v-for="t in c.tags" :key="t.name" class="chip" data-gem-skin="tag-chip" v-gex-tooltip="`Your tag on ${t.from}, who features it`">{{ t.name }}</span>
+          <span v-for="t in c.tags" :key="t.name" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Your tag on ${t.from}, who features it`">{{ t.name }}</span>
         </div>
         <div v-if="c.videos.length" class="videos">
-          <button v-for="v in c.videos" :key="v.id" class="video" data-gem-skin="video" v-gex-tooltip="`Play ${v.title}`" @click="emit('play', v.id)">
+          <button v-for="v in c.videos" :key="v.id" class="video" data-gem-skin="video" v-gem-tooltip="`Play ${v.title}`" @click="emit('play', v.id)">
             <span class="thumb" data-gem-skin="mini-thumb" :data-gem-value="pictureOf(v.thumbnail)" :style="pictureOf(v.thumbnail) ? { backgroundImage: `url(&quot;${pictureOf(v.thumbnail)}&quot;)` } : undefined"></span>
             <span class="title">{{ v.title }}</span>
           </button>
         </div>
         <div class="actions">
-          <button data-gem-control="button-primary" v-gex-tooltip="`${c.name}’s page on YouTube: follow it there`" @click="emit('open', c.id)">Open the channel</button>
-          <button v-gex-tooltip="c.featuredBy?.length ? 'Hide it, or all a creator features' : 'Don’t suggest it again'" @click="hideMenu($event, c)">{{ c.featuredBy?.length ? 'Hide ▾' : 'Hide' }}</button>
+          <button data-gem-control="button-primary" v-gem-tooltip="`${c.name}’s page on YouTube: follow it there`" @click="emit('open', c.id)">Open the channel</button>
+          <button v-gem-tooltip="c.featuredBy?.length ? 'Hide it, or all a creator features' : 'Don’t suggest it again'" @click="hideMenu($event, c)">{{ c.featuredBy?.length ? 'Hide ▾' : 'Hide' }}</button>
         </div>
       </article>
     </div>
   </div>
-    <gex-scroll-handle :view="viewEl" />
+    <gem-scroll-handle :view="viewEl" />
   </div>
 </template>
 

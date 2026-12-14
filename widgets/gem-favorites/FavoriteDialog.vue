@@ -193,15 +193,15 @@ function cancel() { picking?.abort(); props.close?.() }
         <div v-for="(_, i) in locations" :key="i" class="fd-row">
           <!-- 0.2.3 (GEM Shell 2026-10-29): the shell's path field: the path bar's predictions (Tab takes one), %APPDATA% and
                the like; it lists as this widget. No check line: hubs and sys: pages (home:, sys:settings) are valid here. -->
-          <gex-path-input :ref="i === 0 ? ((el: any) => { firstInput = el as HTMLInputElement | null }) : undefined"
+          <gem-path-input :ref="i === 0 ? ((el: any) => { firstInput = el as HTMLInputElement | null }) : undefined"
                           v-model="locations[i]"
                           class="fd-path"
                           kind="folder"
                           :placeholder="i === 0 ? 'C:\\Users\\you\\Downloads, https://example.com, home:' : 'Another folder or web address'" />
-          <button type="button" class="fd-icon-btn" v-gex-tooltip="'Choose a folder'" @click="browse(i)">…</button>
-          <button v-if="locations.length > 1" type="button" class="fd-icon-btn" v-gex-tooltip="'Remove this place'" @click="removeRow(i)">✕</button>
+          <button type="button" class="fd-icon-btn" v-gem-tooltip="'Choose a folder'" @click="browse(i)">…</button>
+          <button v-if="locations.length > 1" type="button" class="fd-icon-btn" v-gem-tooltip="'Remove this place'" @click="removeRow(i)">✕</button>
         </div>
-        <button v-if="locations.length < MAX_LOCATIONS" type="button" class="fd-link" data-gem-control="link" v-gex-tooltip="'A favorite opens up to 4 places side by side: folders and web pages, mixed if you like'" @click="addRow">＋ A place side by side</button>
+        <button v-if="locations.length < MAX_LOCATIONS" type="button" class="fd-link" data-gem-control="link" v-gem-tooltip="'A favorite opens up to 4 places side by side: folders and web pages, mixed if you like'" @click="addRow">＋ A place side by side</button>
       </div>
 
       <label class="fd-field">
@@ -246,8 +246,8 @@ function cancel() { picking?.abort(); props.close?.() }
       <div class="fd-buttons">
         <button type="button" :disabled="saving" @click="conflict = null">Back</button>
         <span class="fd-spacer" />
-        <button type="button" :disabled="saving" v-gex-tooltip="'Two favorites will open the same place'" @click="keepBoth">Keep both</button>
-        <button type="button" data-gem-control="button-primary" :disabled="saving" v-gex-tooltip="editingId ? `“${conflict.label}” is removed` : `“${conflict.label}” takes this name and place`" @click="replaceExisting">{{ editingId ? 'Remove the other' : 'Replace it' }}</button>
+        <button type="button" :disabled="saving" v-gem-tooltip="'Two favorites will open the same place'" @click="keepBoth">Keep both</button>
+        <button type="button" data-gem-control="button-primary" :disabled="saving" v-gem-tooltip="editingId ? `“${conflict.label}” is removed` : `“${conflict.label}” takes this name and place`" @click="replaceExisting">{{ editingId ? 'Remove the other' : 'Replace it' }}</button>
       </div>
     </template>
   </form>

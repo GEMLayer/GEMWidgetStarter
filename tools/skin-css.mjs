@@ -33,7 +33,7 @@
 //       -gem-fill-opacity: <%> | <0.1-1>         the fill's opacity: picture, layers and fill, not the children
 //       -gem-bare: true | false                  the widget's own border and shadow go
 //
-// Colours: #rgb #rgba #rrggbb #rrggbbaa, theme(<key>), var(--gex-...), var(--my-<name>) (NEW M1: one of the widget's own
+// Colours: #rgb #rgba #rrggbb #rrggbbaa, theme(<key>), var(--gem-...), var(--my-<name>) (NEW M1: one of the widget's own
 // values, in a slot's rule; not in :root, a loop), none / transparent (a fill only), mix(<a> <n>%, <b>)
 // or color-mix(in srgb, <a> <n>%, <b>) (a, b: a colour, not a mix). Gradients: (repeating-)linear-gradient(<angle>deg |
 // to <side>, <stops>), (repeating-)radial-gradient([circle | ellipse] [at <x>% <y>%], <stops>); a stop's place in % or
@@ -51,7 +51,7 @@
 //                                       (aria-selected, aria-pressed, aria-current); [aria-selected="true"],
 //                                       [aria-pressed="true"], [aria-current], [aria-checked="true"] read too
 //   text, in a slot's or a decoration's rule (per state):
-//       color, font-family (theme(font) | theme(font-mono) | var(--gex-font) | var(--gex-font-mono) | sans-serif |
+//       color, font-family (theme(font) | theme(font-mono) | var(--gem-font) | var(--gem-font-mono) | sans-serif |
 //       system-ui | serif | monospace | ui-monospace | ui-rounded | a family a @font-face names: the first one written),
 //       font-weight (100-900, normal, bold), font-style (italic, normal), letter-spacing (px, normal),
 //       text-transform (uppercase lowercase capitalize none), font-variant-caps (small-caps normal),
@@ -137,8 +137,8 @@ export const PALETTE = ['bg', 'surface1', 'surface2', 'surface3', 'sunken', 'fg'
     'danger', 'success', 'warning', 'info', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'cat6']
 /** The public names widgets already know (GEM Shell's theme/global.css), and the palette's own variables. */
 const GEX = {
-    '--gex-bg': 'bg', '--gex-surface': 'surface2', '--gex-surface-2': 'surface3', '--gex-fg': 'fg', '--gex-fg-muted': 'muted',
-    '--gex-border': 'border', '--gex-accent': 'accent', '--gex-accent-fg': 'onAccent', '--gex-danger': 'danger',
+    '--gem-bg': 'bg', '--gem-surface': 'surface2', '--gem-surface-2': 'surface3', '--gem-fg': 'fg', '--gem-fg-muted': 'muted',
+    '--gem-border': 'border', '--gem-accent': 'accent', '--gem-accent-fg': 'onAccent', '--gem-danger': 'danger',
     '--bg': 'bg', '--surface-1': 'surface1', '--surface-2': 'surface2', '--surface-3': 'surface3', '--sunken': 'sunken',
     '--fg': 'fg', '--muted': 'muted', '--border': 'border', '--accent': 'accent', '--on-accent': 'onAccent',
     '--danger': 'danger', '--success': 'success', '--warning': 'warning', '--info': 'info',
@@ -156,7 +156,7 @@ const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bot
 const CASES = { uppercase: 'upper', lowercase: 'lower', capitalize: 'capitalize', none: 'none' }
 /** font-family's first name -> a text's font. */
 const GENERIC_FONTS = {
-    'theme(font)': 'theme', 'theme(font-mono)': 'theme-mono', 'var(--gex-font)': 'theme', 'var(--gex-font-mono)': 'theme-mono',
+    'theme(font)': 'theme', 'theme(font-mono)': 'theme-mono', 'var(--gem-font)': 'theme', 'var(--gem-font-mono)': 'theme-mono',
     'sans-serif': 'sans', 'system-ui': 'sans', serif: 'serif', 'ui-serif': 'serif', monospace: 'mono', 'ui-monospace': 'mono',
     'ui-rounded': 'rounded',
 }
@@ -1278,7 +1278,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
         catch (e) { problems.push(`${where}: ${e.message}`); return null }
     }
 
-    /** A palette key from theme(<key>) or var(--gex-...); undefined: not a known one; null: not that form. */
+    /** A palette key from theme(<key>) or var(--gem-...); undefined: not a known one; null: not that form. */
     function keyOf(v) {
         let m = /^theme\(\s*([A-Za-z0-9]+)\s*\)$/.exec(v)
         if (m) return PALETTE.includes(m[1]) ? m[1] : undefined
@@ -1322,9 +1322,9 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
             return `my:${own[1]}`
         }
         const key = keyOf(v)
-        if (key === undefined) { problems.push(`${where}: "${v}" isn't a theme colour: theme(<key>) with ${PALETTE.join(', ')}, or a --gex- colour.`); return null }
+        if (key === undefined) { problems.push(`${where}: "${v}" isn't a theme colour: theme(<key>) with ${PALETTE.join(', ')}, or a --gem- colour.`); return null }
         if (key) return `follows:${key}`
-        problems.push(`${where}: "${v}" isn't a colour a skin reads: #rrggbb, #rrggbbaa, theme(<key>), var(--gex-...), mix(...).`)
+        problems.push(`${where}: "${v}" isn't a colour a skin reads: #rrggbb, #rrggbbaa, theme(<key>), var(--gem-...), mix(...).`)
         return null
     }
 

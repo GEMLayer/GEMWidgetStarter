@@ -28,7 +28,7 @@
 
 import { ref, onUnmounted, type Ref, type ComputedRef, inject } from 'vue'
 import { WidgetSdk } from 'gexplorer/widgets'
-import type { GexDnDPayload, ScopedMessaging, ListingEntry, SelectionRef, FileSelectionData, FileRefData } from 'gexplorer/widgets'
+import type { GemDnDPayload, ScopedMessaging, ListingEntry, SelectionRef, FileSelectionData, FileRefData } from 'gexplorer/widgets'
 
 /** What a drag carries: the entries themselves, or a large selection as a reference. */
 export type ItemsDragSource =
@@ -145,7 +145,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     // ── Drop execution ─────────────────────────────────────────────────────────
 
     /** op: 'copy' when chosen in the right-drag menu ("Copy here"); otherwise a move. */
-    async function executeDrop(payload: GexDnDPayload, x: number, y: number, op: 'move' | 'copy' = 'move') {
+    async function executeDrop(payload: GemDnDPayload, x: number, y: number, op: 'move' | 'copy' = 'move') {
         console.log('[items] executeDrop called', {
             payloadType: payload.type,
             srcId: payload.source?.widgetId,

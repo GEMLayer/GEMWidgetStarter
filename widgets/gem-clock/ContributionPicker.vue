@@ -24,12 +24,12 @@ defineProps<{
     <p v-if="!shown.length" class="empty">No contribution shown.</p>
     <div v-for="(item, index) in shown" :key="item.id" class="row">
       <span class="name"><b>{{ item.label }}</b><small>{{ item.from }}</small></span>
-      <button type="button" :disabled="index === 0" aria-label="Move up" v-gex-tooltip="'Move up'" @click="onMove(item.id, -1)">↑</button>
-      <button type="button" :disabled="index === shown.length - 1" aria-label="Move down" v-gex-tooltip="'Move down'" @click="onMove(item.id, 1)">↓</button>
-      <button type="button" aria-label="Hide" v-gex-tooltip="'Hide'" @click="onHide(item.id)">×</button>
+      <button type="button" :disabled="index === 0" aria-label="Move up" v-gem-tooltip="'Move up'" @click="onMove(item.id, -1)">↑</button>
+      <button type="button" :disabled="index === shown.length - 1" aria-label="Move down" v-gem-tooltip="'Move down'" @click="onMove(item.id, 1)">↓</button>
+      <button type="button" aria-label="Hide" v-gem-tooltip="'Hide'" @click="onHide(item.id)">×</button>
     </div>
     <button v-for="item in hidden" :key="item.id" type="button" class="add" :disabled="shown.length >= max"
-            v-gex-tooltip="shown.length >= max ? `${max} at most: hide one first` : undefined" @click="onAdd(item.id)">
+            v-gem-tooltip="shown.length >= max ? `${max} at most: hide one first` : undefined" @click="onAdd(item.id)">
       + {{ item.label }} <small>{{ item.from }}</small>
     </button>
   </div>

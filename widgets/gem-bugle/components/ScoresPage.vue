@@ -104,7 +104,7 @@ const footer = computed(() => [
       <template v-for="{ block, continued } in shown" :key="`${block.key}${continued ? ':cont' : ''}`">
         <h3 v-if="block.kind === 'league'" class="league-head" data-gem-skin="league-head" :data-flow-key="block.key" :data-gem-state="block.stale ? 'stale' : undefined">
           {{ block.label }}<span v-if="continued" class="league-cont"> · continued</span>
-          <span v-if="block.stale" v-gex-tooltip="{ content: 'Not updated', detail: block.stale }" class="league-stale">as of the last update</span>
+          <span v-if="block.stale" v-gem-tooltip="{ content: 'Not updated', detail: block.stale }" class="league-stale">as of the last update</span>
         </h3>
         <ul v-else-if="block.kind === 'row'" class="games" :data-flow-key="block.key" :style="{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }">
           <li v-for="game in block.games" :key="game.id">
@@ -116,7 +116,7 @@ const footer = computed(() => [
               :disabled="!game.url"
               :tabindex="mode === 'measure' ? -1 : undefined"
               :aria-label="`${matchup(game)}: ${status(game)}`"
-              v-gex-tooltip="{ content: matchup(game) }"
+              v-gem-tooltip="{ content: matchup(game) }"
               @click="openGame(game)"
             >
               <span class="game-side" data-gem-skin="game-side" :data-gem-state="game.away.winner ? 'won' : undefined">
@@ -131,7 +131,7 @@ const footer = computed(() => [
             </button>
           </li>
         </ul>
-        <p v-else-if="block.detail" class="sports-quiet" :data-flow-key="block.key" v-gex-tooltip="{ content: 'Didn’t answer', detail: block.detail }">{{ block.text }}</p>
+        <p v-else-if="block.detail" class="sports-quiet" :data-flow-key="block.key" v-gem-tooltip="{ content: 'Didn’t answer', detail: block.detail }">{{ block.text }}</p>
         <p v-else class="sports-quiet" :data-flow-key="block.key">{{ block.text }}</p>
       </template>
       <p v-if="scores && !shown.length && mode === 'show'" class="sports-quiet">Nothing to show.</p>

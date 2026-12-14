@@ -14,7 +14,7 @@
     --gf-run: var(--my-run);
     --gf-bad: var(--my-bad);
     --gf-warn: var(--my-warn);
-    --gf-mono: var(--gex-font-mono, "Cascadia Mono", Consolas, monospace);
+    --gf-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace);
     height: 100%;
     min-height: 0;
     display: flex;
@@ -23,7 +23,7 @@
     padding: 8px;
     box-sizing: border-box;
     color: var(--gf-fg);
-    font: 13px/1.35 var(--gex-font, system-ui, "Segoe UI", sans-serif);
+    font: 13px/1.35 var(--gem-font, system-ui, "Segoe UI", sans-serif);
 }
 .gf button { font: inherit; color: inherit; }
 .gf-bar { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; }
@@ -43,7 +43,7 @@
 .gf-pages { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap; }
 .gf-page { background: none; padding: 3px 10px; cursor: pointer; }   /* 0.7.0: the skin's page-tab (the page shown: aria-current) */
 .gf-page-add { padding: 3px 8px; }
-.gf-page-name { width: calc(var(--gex-px, 1px) * 110); padding: 3px 8px; font: inherit; }   /* 0.7.0: GEM Shell's field */
+.gf-page-name { width: calc(var(--gem-px, 1px) * 110); padding: 3px 8px; font: inherit; }   /* 0.7.0: GEM Shell's field */
 .gf-main { flex: 1; min-height: 0; }
 .gf-grid-host { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .gf-grid { display: grid; position: relative; min-height: 100%; }
@@ -63,7 +63,7 @@
 /* Narrow: one part at a time, chosen above */
 .gf-narrow-tabs {   /* 0.6.4: GEM Shell's tab strip (header look) */
     flex: none; border-bottom: 1px solid var(--gf-line); padding-top: 2px;
-    --tab-header-h: calc(var(--gex-px, 1px) * 27);
+    --tab-header-h: calc(var(--gem-px, 1px) * 27);
     --tab-header-fg: var(--gf-dim); --tab-header-hover-fg: var(--gf-fg);
     --tab-header-hover-bg: color-mix(in oklab, var(--gf-fg) 8%, transparent);
     --tab-header-active-fg: var(--gf-fg); --tab-header-active-bg: var(--gf-tile); --tab-header-active-border: var(--gf-line);
@@ -91,7 +91,7 @@
 /* 0.6.4: the tabs are GEM Shell's tab strip (header look, rows: Tab rows 1–3, the rest under ▾), in GEM Forge's colours */
 .gf-tabs {
     flex: 1; min-width: 0; font-family: var(--gf-mono); padding-top: 2px;
-    --tab-header-h: calc(var(--gex-px, 1px) * 27);
+    --tab-header-h: calc(var(--gem-px, 1px) * 27);
     --tab-header-fg: var(--gf-dim); --tab-header-hover-fg: var(--gf-fg);
     --tab-header-hover-bg: color-mix(in oklab, var(--gf-fg) 8%, transparent);
     --tab-header-active-fg: var(--gf-fg); --tab-header-active-bg: var(--gf-tile); --tab-header-active-border: var(--gf-line);
@@ -157,9 +157,9 @@
     --gf-run: var(--my-run);
     --gf-bad: var(--my-bad);
     --gf-warn: var(--my-warn);
-    --gf-mono: var(--gex-font-mono, "Cascadia Mono", Consolas, monospace);
+    --gf-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace);
     color: var(--gf-fg);
-    font: 13px/1.35 var(--gex-font, system-ui, "Segoe UI", sans-serif);
+    font: 13px/1.35 var(--gem-font, system-ui, "Segoe UI", sans-serif);
 }
 .gf-pop button, .gf-tb button, .gf-play button { font: inherit; color: inherit; }
 .gf-play { flex: 1; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }
@@ -181,7 +181,7 @@
 .gf-pop-bar { display: flex; align-items: center; gap: 6px; }
 .gf-pop-out { max-height: 220px; min-height: 48px; border: 1px solid var(--gf-line); border-radius: 6px; }
 .gf-tb { position: relative; height: 100%; display: flex; align-items: center; }
-.gf-tb-btn { height: calc(var(--gex-px, 1px) * 28); min-width: calc(var(--gex-px, 1px) * 32); border: 0; background: none; cursor: pointer; font-size: 16px; }   /* 0.7.0: the skin's toolbar-button */
+.gf-tb-btn { height: calc(var(--gem-px, 1px) * 28); min-width: calc(var(--gem-px, 1px) * 32); border: 0; background: none; cursor: pointer; font-size: 16px; }   /* 0.7.0: the skin's toolbar-button */
 /* where a script of the toolbar's playground runs (dev.preview): 1 px, out of sight */
 .gf-tb-host { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 

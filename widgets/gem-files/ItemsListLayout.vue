@@ -180,7 +180,7 @@ function rowState(i: number): string | undefined {
   box-sizing: border-box;
   font-size: var(--local-font-md);
   text-align: var(--items-row-text-align, left);
-  cursor: var(--gex-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
 }
 
 .row:focus,

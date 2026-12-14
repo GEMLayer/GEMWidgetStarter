@@ -10,25 +10,25 @@
     <div ref="rootEl" class="cb-pad" data-gem-skin="pad" :class="{ torn: tearing, opened: !!opened, 'in-pop': inPop }" @keydown="onKey">
         <div class="cb-pad-bar">
             <template v-if="opened">
-                <button class="cb-ib" type="button" v-gex-tooltip="'Back to my page'" aria-label="Back to my page" @click="closeOpened()">←</button>
-                <span class="cb-pad-where" data-gem-skin="hand" v-gex-tooltip="opened.where">{{ opened.where }}</span>
+                <button class="cb-ib" type="button" v-gem-tooltip="'Back to my page'" aria-label="Back to my page" @click="closeOpened()">←</button>
+                <span class="cb-pad-where" data-gem-skin="hand" v-gem-tooltip="opened.where">{{ opened.where }}</span>
             </template>
             <span v-else class="cb-pad-where" data-gem-skin="hand">Quick note</span>
             <span class="cb-sp"></span>
-            <button ref="openBtn" class="cb-ib" type="button" v-gex-tooltip="'Open a note of any board here'" aria-label="Open a note" @click="openMenu">▤</button>
-            <button v-if="canBoard" class="cb-ib" type="button" v-gex-tooltip="'Show the full board here'" aria-label="Show the full board" @click="emit('board')">▦</button>
+            <button ref="openBtn" class="cb-ib" type="button" v-gem-tooltip="'Open a note of any board here'" aria-label="Open a note" @click="openMenu">▤</button>
+            <button v-if="canBoard" class="cb-ib" type="button" v-gem-tooltip="'Show the full board here'" aria-label="Show the full board" @click="emit('board')">▦</button>
         </div>
         <div class="cb-pad-sheet" :class="opened ? 'c-' + opened.color : 'c-sun'">
             <div class="cb-pad-holes" aria-hidden="true"></div>
             <div ref="pageEl" class="cb-page cb-pad-page" @focusout="onPageFocusOut"></div>
             <!-- 0.7.1: GEM Shell's scroll handle over the page's right edge (its scrollbar gone) -->
-            <gex-scroll-handle :view="pageEl" />
+            <gem-scroll-handle :view="pageEl" />
         </div>
         <div v-if="!opened" class="cb-pad-foot">
-            <button v-if="last" class="cb-pad-send" type="button" v-gex-tooltip="`Send this page to ${last.label} (Alt+Enter)`" :disabled="empty" @click="sendTo(last)">
+            <button v-if="last" class="cb-pad-send" type="button" v-gem-tooltip="`Send this page to ${last.label} (Alt+Enter)`" :disabled="empty" @click="sendTo(last)">
                 Send to {{ last.stack }}
             </button>
-            <button ref="sendBtn" class="cb-pad-send" :class="{ alt: !!last }" type="button" v-gex-tooltip="last ? 'Send to another stack' : 'Choose the board and the stack (Alt+Enter)'"
+            <button ref="sendBtn" class="cb-pad-send" :class="{ alt: !!last }" type="button" v-gem-tooltip="last ? 'Send to another stack' : 'Choose the board and the stack (Alt+Enter)'"
                     :disabled="empty" @click="sendMenu">{{ last ? '▸' : 'Send to…' }}</button>
         </div>
     </div>

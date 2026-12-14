@@ -15,7 +15,7 @@
     out of the menu when several are selected.
     0.3.0: a workspace's shared libraries under "Shared libraries" (@shared): each library's row tells its version, what
     it is and which of the workspace's widgets use it (found when the pointer first rests on it). 0.3.1: the rows'
-    tooltips are GEM Shell's (v-gex-tooltip), not the browser's title. Edited like the
+    tooltips are GEM Shell's (v-gem-tooltip), not the browser's title. Edited like the
     project's files; a file can't move between the project and a library.
 -->
 <template>
@@ -30,7 +30,7 @@
                 class="gf-row" data-gem-skin="row" :class="{ dir: r.dir, flash: r.path === flashed }" :data-row="r.path"
                 :data-gem-state="[r.path === project.state.active && 'open', r.dir && dropAt === r.path && 'drop'].filter(Boolean).join(' ') || undefined"
                 :style="{ paddingLeft: `${8 + r.depth * 14}px` }"
-                v-gex-tooltip="tipOf(r)"
+                v-gem-tooltip="tipOf(r)"
                 :aria-selected="selected.includes(r.path)"
                 @pointerenter="onRowEnter(r)"
                 @pointerdown="onRowDown($event, r)"

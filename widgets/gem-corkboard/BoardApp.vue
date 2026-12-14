@@ -7,10 +7,10 @@
 <template>
     <div ref="rootEl" class="cb-root" :class="['surf-' + (board?.surface ?? 'cork'), { narrow, tight, tiny }]" tabindex="-1" @paste="onPaste">
         <div class="cb-bar" data-gem-skin="bar">
-            <button ref="boardBtn" class="cb-boardchip" type="button" v-gex-tooltip="`Boards (${desk.d.value.boards.length})`" @click="boardMenu">
+            <button ref="boardBtn" class="cb-boardchip" type="button" v-gem-tooltip="`Boards (${desk.d.value.boards.length})`" @click="boardMenu">
                 <span class="cb-bsw" :class="'surf-' + board?.surface"></span>
                 <span class="cb-bt" data-gem-skin="hand">{{ board?.title || 'Untitled board' }}</span>
-                <span v-if="due" class="cb-bdue" v-gex-tooltip="`${due} due today or late`">{{ due }}</span>
+                <span v-if="due" class="cb-bdue" v-gem-tooltip="`${due} due today or late`">{{ due }}</span>
                 <span class="cb-caret">▾</span>
             </button>
             <div class="cb-search">
@@ -26,11 +26,11 @@
                     <div v-if="!results.length" class="cb-none">No notes contain “{{ query.trim() }}”</div>
                 </div>
             </div>
-            <button class="cb-ib" type="button" v-gex-command="'new-note'" aria-label="New note">＋</button>
+            <button class="cb-ib" type="button" v-gem-command="'new-note'" aria-label="New note">＋</button>
             <button v-if="!desk.focused.value" class="cb-ib" type="button" :aria-pressed="desk.d.value.snap"
-                    v-gex-tooltip="desk.d.value.snap ? 'Snapping to the grid (Alt while dragging: freely)' : 'Placing freely (Alt while dragging: snap)'"
+                    v-gem-tooltip="desk.d.value.snap ? 'Snapping to the grid (Alt while dragging: freely)' : 'Placing freely (Alt while dragging: snap)'"
                     aria-label="Snap to the grid" @click="toggleSnap">▦</button>
-            <button ref="moreBtn" class="cb-ib" type="button" v-gex-tooltip="'More'" aria-label="More" @click="appMenu">⋯</button>
+            <button ref="moreBtn" class="cb-ib" type="button" v-gem-tooltip="'More'" aria-label="More" @click="appMenu">⋯</button>
         </div>
         <div class="cb-main">
             <i class="cb-surface" data-gem-skin="board" aria-hidden="true"></i>

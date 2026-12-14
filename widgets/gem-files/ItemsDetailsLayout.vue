@@ -346,7 +346,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
     class="details-root"
     :data-icons="iconsTick"
     :class="{ 'date-only': fit.dateOnly }"
-    :style="{ '--cols': detailsCols, '--hdrH': `calc(var(--gex-px, 1px) * ${headerH})`, '--sbw': sbw + 'px', '--padL': padL + 'px', '--padR': padR + 'px' }"
+    :style="{ '--cols': detailsCols, '--hdrH': `calc(var(--gem-px, 1px) * ${headerH})`, '--sbw': sbw + 'px', '--padL': padL + 'px', '--padR': padR + 'px' }"
     ref="detailsRootEl"
   >
     <!-- Header OUTSIDE the scroll container -->
@@ -468,7 +468,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
     </div>
     <!-- 0.23.0: GEM Shell's scroll handle over the rows' edge (their scrollbar hidden; the header's compensation, sbw,
          is then 0) -->
-    <gex-scroll-handle :view="detailsScrollEl" />
+    <gem-scroll-handle :view="detailsScrollEl" />
   </div>
 </template>
 
@@ -522,7 +522,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   --padY: var(--space-xs);
   --gap:  var(--space-xs);
   --iconW: calc(1em * 1.4);
-  --hdrH: calc(var(--gex-px, 1px) * 36);
+  --hdrH: calc(var(--gem-px, 1px) * 36);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -584,7 +584,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 
 .resize-handle {
   position: absolute; top: 0; right: -6px; width: 12px; height: 100%;
-  cursor: var(--gex-cursor-resize-ew, col-resize); z-index: 2;
+  cursor: var(--gem-cursor-resize-ew, col-resize); z-index: 2;
 }
 
 .resize-handle::after {
@@ -624,7 +624,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   min-height: calc(var(--base-font-size) * 2.4);
   padding: var(--padY) var(--padX);
   box-sizing: border-box;
-  cursor: var(--gex-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
   font-size: var(--local-font-md);
   text-align: var(--items-row-text-align, left);
 }

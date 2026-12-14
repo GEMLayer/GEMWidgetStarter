@@ -35,7 +35,7 @@ const { dragging, fraction, valueText, onPointerDown, onPointerMove, onPointerUp
     :aria-disabled="disabled ? 'true' : undefined"
     :tabindex="disabled ? -1 : 0"
     :data-gem-state="dragging ? 'dragging' : undefined"
-    v-gex-tooltip="tooltip"
+    v-gem-tooltip="tooltip"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -52,7 +52,7 @@ const { dragging, fraction, valueText, onPointerDown, onPointerMove, onPointerUp
 <style scoped>
 /* Structure (the needle runs over the bands' width): the glass fills its row, 3 bands stacked in it, the needle across all of them (at 100 % text: --lp-px) */
 .radio-dial {
-  --lp-px: var(--gex-px, 1px);
+  --lp-px: var(--gem-px, 1px);
   position: relative;
   flex: 1 1 auto;
   min-width: calc(var(--lp-px) * 96);

@@ -1046,7 +1046,7 @@ const foundText = computed(() => {
     <i class="glu-wall" data-gem-skin="wall" aria-hidden="true"></i>
     <header class="gl-topbar" data-gem-skin="bar">
       <nav class="gl-nav" aria-label="Shop navigation">
-        <button type="button" class="gl-icon-button" :disabled="!openId && !query && !rackId" aria-label="Back" v-gex-tooltip="'Back'" @click="back">←</button>
+        <button type="button" class="gl-icon-button" :disabled="!openId && !query && !rackId" aria-label="Back" v-gem-tooltip="'Back'" @click="back">←</button>
         <ShopLogo class="gl-brand-logo" />
       </nav>
       <div class="gl-search" data-gem-skin="search" role="search">
@@ -1055,7 +1055,7 @@ const foundText = computed(() => {
         <button v-if="query" type="button" aria-label="Clear search" @click="query = ''">×</button>
       </div>
       <div class="gl-tools">
-        <label v-if="games.length" class="glu-picker" data-gem-skin="picker" v-gex-tooltip="displayMode === 'shop' ? 'Go to a rack' : 'Go to a shelf'">
+        <label v-if="games.length" class="glu-picker" data-gem-skin="picker" v-gem-tooltip="displayMode === 'shop' ? 'Go to a rack' : 'Go to a shelf'">
           <span aria-hidden="true">▦</span>
           <select :value="genreJump" aria-label="Go to a genre" @change="jumpTo(($event.target as HTMLSelectElement).value)">
             <option value="">Genres</option>
@@ -1064,7 +1064,7 @@ const foundText = computed(() => {
             </optgroup>
           </select>
         </label>
-        <label class="glu-picker gl-sort" data-gem-skin="picker" v-gex-tooltip="'Sort the games'">
+        <label class="glu-picker gl-sort" data-gem-skin="picker" v-gem-tooltip="'Sort the games'">
           <span aria-hidden="true">⇅</span>
           <select :value="sortMode" aria-label="Sort the games" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
             <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ mode.label }}</option>
@@ -1086,17 +1086,17 @@ const foundText = computed(() => {
             <template v-else>
               <div class="glu-menu-heading"><p class="glu-menu-label">Game folders</p><small>{{ folders.length }}</small></div>
               <ul v-if="folders.length" class="glu-menu-list">
-                <li v-for="folder in sharedFolders" :key="folder" v-gex-tooltip="folder" class="fixed">
+                <li v-for="folder in sharedFolders" :key="folder" v-gem-tooltip="folder" class="fixed">
                   <span><b>{{ folderName(folder) }}</b><small>{{ folder }}</small></span>
                 </li>
-                <li v-for="folder in localOnly" :key="`own:${folder}`" v-gex-tooltip="`${folder}: added in this Game Shop before 0.7.1. Add it on the settings page to keep it, or remove it here.`">
+                <li v-for="folder in localOnly" :key="`own:${folder}`" v-gem-tooltip="`${folder}: added in this Game Shop before 0.7.1. Add it on the settings page to keep it, or remove it here.`">
                   <span><b>{{ folderName(folder) }} · this Game Shop only</b><small>{{ folder }}</small></span>
                   <button type="button" :aria-label="`Remove ${folderName(folder)}`" @click="dropOwnFolder(folder)">×</button>
                 </li>
               </ul>
               <p v-else class="glu-menu-empty">No folders of yours. Steam, Epic and GOG Galaxy's usual folders are searched anyway.</p>
               <p class="glu-menu-status">Every Game Shop shares these. Add or remove them on the Game Shop's page in GEM Shell's settings (the widget's menu ▸ Configure).</p>
-              <p v-if="warnings.length" class="glu-menu-note" v-gex-tooltip="warnings.join('\n')">{{ warnings.length }} {{ warnings.length === 1 ? 'warning' : 'warnings' }}: {{ warnings[0] }}</p>
+              <p v-if="warnings.length" class="glu-menu-note" v-gem-tooltip="warnings.join('\n')">{{ warnings.length }} {{ warnings.length === 1 ? 'warning' : 'warnings' }}: {{ warnings[0] }}</p>
               <button class="glu-menu-add" type="button" :disabled="!sdk?.ui" @click="close(); addGame()"><span aria-hidden="true">＋</span>Add a game (an exe or a shortcut)</button>
               <button class="glu-menu-quiet" type="button" :disabled="scanning" @click="rescan()"><span aria-hidden="true">↻</span>{{ scanning ? 'Looking…' : 'Look for games again' }}</button>
               <p v-if="found" class="glu-menu-status">{{ foundText || 'No games found yet.' }}</p>
@@ -1130,7 +1130,7 @@ const foundText = computed(() => {
     <div v-else-if="stocking" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>Stocking shelves…<b class="gl-activity-count">{{ art.remaining.value }} to go</b></div>
     <div v-else-if="lookingUp && lookUpProgress" class="gl-activity" role="status" aria-live="polite">
       <span aria-hidden="true">◌</span>Looking up covers and details…<b class="gl-activity-count">{{ lookUpProgress.done }} of {{ lookUpProgress.total }}</b>
-      <button type="button" v-gex-tooltip="'Stops after the games it\'s on; the rest is looked up at the next start'" @click="stopLookUp()">Stop</button>
+      <button type="button" v-gem-tooltip="'Stops after the games it\'s on; the rest is looked up at the next start'" @click="stopLookUp()">Stop</button>
     </div>
     <div v-else-if="onlineNote" class="gl-activity gl-activity-note" role="status">
       <span aria-hidden="true">!</span>{{ onlineNote }}
@@ -1191,7 +1191,7 @@ const foundText = computed(() => {
       </template>
     </main>
     <!-- 0.28.0: GEM Shell's scroll handle over the shop's right edge (its thin scrollbar gone) -->
-    <gex-scroll-handle :view="browse" />
+    <gem-scroll-handle :view="browse" />
 
     <GameDetail
       v-if="openGame"
