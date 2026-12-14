@@ -794,9 +794,13 @@ onBeforeUnmount(() => {
         />
       </div>
     </header>
+    <!-- 0.22.1: the strip hangs from a zero-height holder right under the header: at the top of the shelves, taking no
+         room (it was at the foot, over the aisle's scroll handle) -->
+    <div class="media-library-activity-rail">
     <div v-if="activity && libraryItems.length" class="media-library-activity" role="status" aria-live="polite">
       <span aria-hidden="true">◌</span><span>{{ activity.text }}</span>
       <i v-if="activity.ratio != null" :style="{ width:`${activity.ratio * 100}%` }" aria-hidden="true"></i>
+    </div>
     </div>
 
     <main ref="browse" class="media-library-browse" @wheel.stop @click.capture="notePick" @contextmenu="onLibraryMenu">

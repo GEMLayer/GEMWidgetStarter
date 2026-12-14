@@ -1126,6 +1126,9 @@ const foundText = computed(() => {
         </LibraryMenu>
       </div>
     </header>
+    <!-- 0.28.1: the strip hangs from a zero-height holder right under the header: at the top of the shelves, taking no
+         room (it was at the foot, over the aisle's scroll handle) -->
+    <div class="gl-activity-rail">
     <div v-if="scanning && games.length" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>{{ scanProgress?.store ? `Looking in ${scanProgress.store}…` : 'Looking for games…' }}<b v-if="scanProgress" class="gl-activity-count">{{ scanProgress.stage }} of {{ scanProgress.stages }}</b></div>
     <div v-else-if="stocking" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>Stocking shelves…<b class="gl-activity-count">{{ art.remaining.value }} to go</b></div>
     <div v-else-if="lookingUp && lookUpProgress" class="gl-activity" role="status" aria-live="polite">
@@ -1135,6 +1138,7 @@ const foundText = computed(() => {
     <div v-else-if="onlineNote" class="gl-activity gl-activity-note" role="status">
       <span aria-hidden="true">!</span>{{ onlineNote }}
       <button type="button" @click="onlineNote = ''; lookUp()">Try again</button>
+    </div>
     </div>
 
     <main ref="browse" class="gl-browse" @wheel.stop @click.capture="notePick" @contextmenu="onShopMenu">
