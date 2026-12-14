@@ -21,6 +21,10 @@
 // favorite) makes a .url shortcut to it in the folder under the cursor (ui.createLinksFromDrop); a picture dragged
 // from a web page (its payload's data.file) is saved there as a file (ui.saveDroppedFile).
 //
+// NEW (0.24.2, Guillaume): Copy here in the folder the items are in (right-drag, dropped on the same folder) makes
+// their copies there, named by the collision pattern ("name - Copy"): the backend's copy onto its own path. Dropped
+// onto itself (a dragged folder) or into it (a folder inside one being dragged): nothing happens, without a word (it's
+// an accident); a folder being dragged isn't lit as a place to drop while it's dragged.
 // L5c: a large selection is dragged as a reference ('gex/file-selection':
 // SelectionRef + count + a sample): the backend builds the OS drag data from
 // it and a drop here moves it with fsTransfer, so no paths cross IPC.
@@ -124,6 +128,15 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     const folderDropTarget = ref<string | null>(null)
 
     let cleanupDrag: (() => void) | null = null
+    /** NEW (0.24.2): the paths this pane's last drag carries (normalized), to know a drop onto one of them. */
+    let draggedHere = new Set<string>()
+    /** <path> is (or is inside) one of the items this pane is dragging. */
+    function isDraggedHere(path: string | null | undefined): boolean {
+        const n = normalizeDir(path)
+        if (!n) return false
+        for (const d of draggedHere) if (n === d || n.startsWith(d + '\\')) return true
+        return false
+    }
 
    // true while startNativeDrag resolves async VFS extraction —
    // prevents resetDragState from firing before cleanupDrag is assigned
@@ -160,7 +173,10 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
         const el = document.elementFromPoint(x, y)
         const specificTarget = findFolderTarget(el)
 
-        if (srcId === sourceId && !specificTarget) return
+        // 0.24.2: dropped onto one of the dragged folders (or into it): nothing, silently
+        if (srcId === sourceId && isDraggedHere(specificTarget)) return
+        // Dropped back on this pane's own folder: a move has nothing to do; Copy here makes copies (0.24.2)
+        if (srcId === sourceId && !specificTarget && op !== 'copy') return
 
         try {
             const auth = await authorizeFileRefs!('gem-files', sourceId, payload)
@@ -176,7 +192,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
             // A large selection: moved by the backend as one job (any size).
             if (payload.type === 'gex/file-selection' && !isVfsPath(target)) {
                 const data = payload.data as FileSelectionData
-                if (normalizeDir(data.dir) === destNorm) return
+                if (normalizeDir(data.dir) === destNorm && op !== 'copy') return   // 0.24.2: Copy here duplicates
                 if (!fsTransfer) return
                 await fsTransfer(op, data.selection, data.dir, target, data.count)
                 refresh()
@@ -194,6 +210,10 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
                 .map(r => String(r?.path ?? ''))
                 .filter(p => {
                     if (!p) return false
+                    // 0.24.2: onto itself or into itself: left out, silently (an accident, never an error to report)
+                    const own = normalizeDir(p)
+                    if (destNorm === own || destNorm.startsWith(own + '\\')) return false
+                    if (op === 'copy') return true   // Copy here in its own folder: a copy beside it
                     const m = p.match(/^(.*[\\/])[^\\/]+$/)
                     return normalizeDir(m ? m[1] : '') !== destNorm
                 })
@@ -255,7 +275,9 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
 
     function onNativeDragOver(x: number, y: number) {
         isDropActive.value    = true
-        folderDropTarget.value = findFolderTarget(document.elementFromPoint(x, y))
+        // 0.24.2: a folder being dragged isn't a place to drop it (not lit)
+        const target = findFolderTarget(document.elementFromPoint(x, y))
+        folderDropTarget.value = isDraggedHere(target) ? null : target
     }
 
     function onNativeDragLeave() {
@@ -320,6 +342,8 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
             }
 
             if ('selection' in source) {
+                // 0.24.2: a large selection: the pressed item and the sample are known (enough for "onto itself")
+                draggedHere = new Set([entry.FullPath, ...source.sample.map(e => e.FullPath)].map(normalizeDir))
                 const data: FileSelectionData = {
                     selection: source.selection,
                     count: source.count,
@@ -355,6 +379,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
 
             const items = source.entries
             if (!items.length) { isDragging.value = false; return }
+            draggedHere = new Set(items.map(e => normalizeDir(e.FullPath)))   // 0.24.2
 
             const paths = items.map(e => e.FullPath)
             console.log('[items] onItemPointerDown threshold crossed — starting the drag', {
