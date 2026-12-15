@@ -42,8 +42,8 @@
             <div class="pe-group" role="group" aria-label="Picture">
                 <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
                 <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
-                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isShot ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'More: copy, open, discard'" aria-label="More" @click="moreMenu">⋯</button>
+                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? 'Save as…' : 'Save' }}</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'More: copy, new, open, discard'" aria-label="More" @click="moreMenu">⋯</button>
             </div>
         </header>
         <header v-else class="pe-bar" data-gem-skin="frame">
@@ -77,20 +77,25 @@
                 <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Zoom in (+)'" aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
             </div>
             <div class="pe-group" role="group" aria-label="Picture">
-                <button v-if="placed" class="pe-btn" type="button" v-gem-tooltip="'Open a picture (or drop one here)'" :disabled="!!busy" @click="onOpenClick">Open…</button>
+                <button v-if="!preview" class="pe-btn" type="button" v-gem-tooltip="'Open a picture (or drop one here)'" :disabled="!!busy" @click="onOpenClick">Open…</button>
+                <!-- 0.6.0: on the blank picture, the picture it had before, with its edits not saved -->
+                <button v-if="placed && remembered && opened?.kind === 'blank'" class="pe-btn" type="button" :disabled="!!busy"
+                        v-gem-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' •' : '' }}</button>
                 <button class="pe-btn" type="button" v-gem-command="{ id: 'copy', content: 'Copy' }" :disabled="!ready || !!busy">Copy</button>
                 <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
-                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isShot ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-btn" type="button" v-gem-tooltip="placed ? 'Drop the changes and close the picture' : 'Drop the changes and close'" :disabled="!!busy || (placed && !opened)" @click="onDiscardClick">Discard</button>
+                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? 'Save as…' : 'Save' }}</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="placed ? 'Drop the changes and close the picture' : 'Drop the changes and close'" :disabled="!!busy || (placed && (!opened || (opened.kind === 'blank' && !dirty)))" @click="onDiscardClick">Discard</button>
             </div>
         </header>
 
         <div class="pe-main">
-        <div v-if="placed && !opened && !preview" class="pe-empty">
-            <!-- 0.5.0: a placed copy with no picture: open one, drop one, or bring back the last one -->
-            <p class="pe-empty-title">No picture open</p>
+        <div v-if="!opened && !preview" class="pe-empty">
+            <!-- 0.5.0: a placed copy with no picture: open one, drop one, or bring back the last one.
+                 CHANGED (0.6.1, Guillaume): in a window too (the GEM Dock opens one empty), and a new picture to start -->
+            <p class="pe-empty-title">Open a picture, or start a new one</p>
             <div class="pe-row pe-row--center">
-                <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!!busy" @click="onOpenClick">Open a picture…</button>
+                <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!!busy" @click="onNewClick">New picture</button>
+                <button class="pe-btn" type="button" :disabled="!!busy" @click="onOpenClick">Open a picture…</button>
                 <button v-if="remembered" class="pe-btn" type="button" :disabled="!!busy" v-gem-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' (unsaved changes)' : '' }}</button>
             </div>
             <p class="pe-hint">Or drop a picture here, or right-click one in a folder ▸ Edit picture.</p>
@@ -169,7 +174,16 @@ const win = sdk.window?.() ?? null
 
 // ── What GEM Shell handed us ────────────────────────────────────────────────
 /** What a picture is: GEM Shell's hand-off (sdk.window().opened, sdk.onHandOff), or one the editor opened itself. */
-type Opened = { kind: 'file' | 'screenshot'; path: string; name: string; needsElevation?: boolean; saveIn?: string }
+type Opened = { kind: 'file' | 'screenshot' | 'blank'; path: string; name: string; needsElevation?: boolean; saveIn?: string }
+/**
+ * 0.6.0 (Guillaume: "if we just open the easel, it should at least show a blank picture, not just tell you there's
+ * nothing open"): a new picture, white, 1280 × 720, ready to draw on. CHANGED (0.6.1, Guillaume): not opened by itself;
+ * with no picture, the editor (placed or in a window) offers New picture and Open a picture…. It has no file
+ * (Save as… the first time, then it's that file); a drawing on it is kept like a picture's edits (instanceData).
+ */
+const BLANK_W = 1280
+const BLANK_H = 720
+const blankPicture = (): Opened => ({ kind: 'blank', path: '', name: 'Untitled.png' })
 /** CHANGED (0.5.0): the picture open now (a placed copy changes it: Open…, a drop, Edit picture ▸ On the hub). */
 const opened = ref<Opened | null>((win?.opened as Opened | undefined) ?? null)
 const name = computed(() => opened.value?.name ?? '')
@@ -187,6 +201,8 @@ const data = placed ? sdk.instanceData?.() ?? null : null
  * in the user's screenshots folder (opened.saveIn), under the screenshot's name.
  */
 const isShot = computed(() => opened.value?.kind === 'screenshot')
+/** 0.6.0: no file of its own to save over (a screenshot, the blank picture): Save as… */
+const isNew = computed(() => opened.value?.kind === 'screenshot' || opened.value?.kind === 'blank')
 /** The editor can't open a side larger than this (the browser's canvas limits). */
 const MAX_SIDE = 16000
 /** The largest picture file it reads. */
@@ -271,13 +287,12 @@ let languagesAsked = false
 async function load(): Promise<void> {
     const o = opened.value
     if (!o) {
-        if (!preview && !placed) problem.value = 'Open a picture with "Edit picture" (right-click it in a folder).'
         return
     }
     try {
         // FIXED (0.1.2): the bytes, shown as a blob: URL. The page's CSP keeps images off the loopback stream
         // (mintStreamHttp); a blob: picture is same-origin, so its canvas stays readable for Copy and Save.
-        const blob = await sdk.fsReadBytes!(o.path, { maxBytes: MAX_BYTES, type: mimeOf(o.name) })
+        const blob = o.kind === 'blank' ? await blankBlob() : await sdk.fsReadBytes!(o.path, { maxBytes: MAX_BYTES, type: mimeOf(o.name) })
         const url = URL.createObjectURL(blob)
         const im = new Image()
         im.decoding = 'async'
@@ -305,6 +320,17 @@ async function load(): Promise<void> {
             : err?.message
         problem.value = `${name.value || 'The picture'} could not be opened${why ? `: ${why}.` : '.'}`
     }
+}
+
+/** 0.6.0: the blank picture's bytes: white, BLANK_W × BLANK_H, as a PNG. */
+function blankBlob(): Promise<Blob> {
+    const c = document.createElement('canvas')
+    c.width = BLANK_W
+    c.height = BLANK_H
+    const g = c.getContext('2d')!
+    g.fillStyle = '#ffffff'
+    g.fillRect(0, 0, BLANK_W, BLANK_H)
+    return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('The blank picture could not be made'))), 'image/png'))
 }
 
 /** What is kept of an edit (the window's keep, a placed copy's 'picture' document): its file and the edits. */
@@ -378,7 +404,9 @@ watch([version, savedVersion, text, zoneCount], () => {
         try {
             win?.keep(edits)
             // 0.5.0: a placed copy keeps its picture (to reopen it) and its edits not saved
-            if (placed && o && o.kind === 'file') void data?.write('picture', { v: 1, path: o.path, name: o.name, ...(edits ?? {}) })
+            // 0.6.0: and a drawing on the blank picture (an untouched blank keeps the picture before it for Reopen)
+            if (placed && o && (o.kind === 'file' || (o.kind === 'blank' && edits)))
+                void data?.write('picture', { v: 1, path: o.path, name: o.name, ...(edits ?? {}) })
         } catch (err) { console.warn('[picture-editor] Not kept for a restart:', err) }
     }, 500)
 })
@@ -525,7 +553,7 @@ async function save(): Promise<void> {
     if (!dirty.value && !isShot.value) return
     if (!ready.value || !opened.value) throw new Error('The picture is not open')
     if (busy.value) throw new Error('Busy')
-    if (isShot.value) { await saveCopy(); return }   // 0.2.0: a screenshot has no original: Save as only
+    if (isNew.value) { await saveCopy(); return }   // 0.2.0: a screenshot has no original: Save as only (0.6.0: the blank picture too)
     const r = await ui.messageBox({
         title: 'Save',
         message: `Save your changes to ${name.value}?`,
@@ -567,10 +595,11 @@ async function saveOver(): Promise<void> {
 
 async function saveCopy(): Promise<void> {
     const o = opened.value!
+    const blank = o.kind === 'blank'
     const path = await ui.saveFile({
-        title: isShot.value ? 'Save the screenshot' : 'Save a copy',
-        startIn: isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
-        suggestedName: isShot.value ? o.name : `${stemOf(o.name)} (edited).png`,
+        title: blank ? 'Save the picture' : isShot.value ? 'Save the screenshot' : 'Save a copy',
+        startIn: blank ? undefined : isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
+        suggestedName: isNew.value ? o.name : `${stemOf(o.name)} (edited).png`,
         filters: [
             { label: 'PNG picture', extensions: ['png'] },
             { label: 'JPEG picture', extensions: ['jpg', 'jpeg'] },
@@ -585,6 +614,17 @@ async function saveCopy(): Promise<void> {
         await sdk.fsWriteBytes!(path, blob, { overwrite: true })
         savedVersion.value = version.value
         void ui.snack({ text: `Saved as ${path.split(/[\\/]/).pop()}.`, timeoutMs: 5000 })
+        // 0.6.0: the blank picture, saved, is that file now (opened again, clean: Save saves over it from now on)
+        if (blank) {
+            strokes = []
+            crop.value = null
+            undoStack.value = []
+            redoStack.value = []
+            savedVersion.value = ++version.value
+            ready.value = false
+            opened.value = { kind: 'file', path, name: path.split(/[\\/]/).pop() ?? path }
+            await load()
+        }
     } catch (err: any) {
         await ui.alert(String(err?.message ?? err), { title: 'Not saved', variant: 'danger' })
         throw err
@@ -608,7 +648,7 @@ function onSaveClick() { void save().catch(() => { /* said, or cancelled */ }) }
 async function onDiscardClick() {
     if (dirty.value && !(await ui.confirm('Drop your changes and close the picture?', { title: 'Discard', okLabel: 'Discard', danger: true }))) return
     discardChanges()
-    if (placed) { closePicture(); return }   // 0.5.0: a placed copy stays, empty
+    if (placed) { closePicture(); return }   // 0.5.0: a placed copy stays, empty (New picture or Open a picture…)
     await win?.close()
 }
 
@@ -617,7 +657,8 @@ const PICTURE_FILTERS = [{ label: 'Pictures', extensions: ['png', 'jpg', 'jpeg',
 const PICTURE_RE = /\.(png|jpe?g|webp|bmp)$/i
 /** The picture a placed copy had when it was last on screen (Reopen), and whether edits wait with it. */
 const remembered = ref<{ path: string; name: string; edited: boolean; kept: Kept } | null>(null)
-const saveTip = computed(() => isShot.value ? 'Save the screenshot as a file (Ctrl+S)' : 'Save your changes: over the original, or a copy (Ctrl+S)')
+const saveTip = computed(() => opened.value?.kind === 'blank' ? 'Save the picture as a file (Ctrl+S)'
+    : isShot.value ? 'Save the screenshot as a file (Ctrl+S)' : 'Save your changes: over the original, or a copy (Ctrl+S)')
 
 /** Nothing open: the empty editor (the picture's URL let go, the edits gone). */
 function closePicture(): void {
@@ -663,7 +704,10 @@ async function openPicture(o: Opened, kept?: Kept | null): Promise<void> {
     if (busy.value) return
     if (opened.value?.path.toLowerCase() === o.path.toLowerCase() && ready.value) return
     if (!(await readyForAnother())) return
+    // 0.6.0: a new blank picture over a file: that file stays offered (Reopen)
+    const before = o.kind === 'blank' && opened.value?.kind === 'file' ? opened.value : null
     closePicture()
+    if (before) remembered.value = { path: before.path, name: before.name, edited: false, kept: { v: 1, path: before.path, name: before.name } }
     opened.value = { ...o }
     if (kept) restore(kept)
     await load()
@@ -675,6 +719,9 @@ async function onOpenClick(): Promise<void> {
     const path = paths?.[0]
     if (path) await openPicture({ kind: 'file', path, name: path.split(/[\\/]/).pop() ?? path })
 }
+
+/** 0.6.1: a new picture (blank, white) to draw on. */
+async function onNewClick(): Promise<void> { await openPicture(blankPicture()) }
 
 async function onReopenClick(): Promise<void> {
     const r = remembered.value
@@ -712,13 +759,18 @@ async function pickSize(e: MouseEvent): Promise<void> {
 async function moreMenu(e: MouseEvent): Promise<void> {
     const items = [
         { id: 'copy', label: 'Copy the picture', disabled: !ready.value || !!busy.value },
-        ...(placed ? [{ id: 'open', label: 'Open a picture…', disabled: !!busy.value }] : []),
+        ...(!preview ? [{ id: 'open', label: 'Open a picture…', disabled: !!busy.value }] : []),
+        // 0.6.0
+        ...(!preview ? [{ id: 'new', label: 'New picture', disabled: !!busy.value || (opened.value?.kind === 'blank' && !dirty.value) }] : []),
+        ...(placed && remembered.value && opened.value?.kind === 'blank' ? [{ id: 'reopen', label: `Reopen ${remembered.value.name}`, disabled: !!busy.value }] : []),
         ...(crop.value ? [{ id: 'nocrop', label: 'Keep the whole picture (no crop)' }] : []),
         { id: 'discard', label: placed ? 'Discard and close the picture' : 'Discard', disabled: !!busy.value || (placed && !opened.value) },
     ]
     switch (await ui.menu(e.currentTarget as HTMLElement, items, { label: 'More' })) {
         case 'copy': void copy(); break
         case 'open': void onOpenClick(); break
+        case 'new': void onNewClick(); break
+        case 'reopen': void onReopenClick(); break
         case 'nocrop': clearCrop(); break
         case 'discard': void onDiscardClick(); break
     }
@@ -816,7 +868,7 @@ async function saveText(): Promise<void> {
     if (!text.value.trim() || !o || busy.value) return
     const path = await ui.saveFile({
         title: 'Save the text',
-        startIn: isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
+        startIn: o.kind === 'blank' ? undefined : isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
         suggestedName: `${stemOf(o.name)}.txt`,
         filters: [{ label: 'Text file', extensions: ['txt'] }],
     })
@@ -897,9 +949,15 @@ onMounted(async () => {
             stopMessages = () => msg.cleanup?.()
         }
         const r = await data?.read<Kept>('picture').catch(() => null)
-        if (r?.v === 1 && typeof r.path === 'string' && typeof r.name === 'string' && !opened.value)
-            remembered.value = { path: r.path, name: r.name, edited: !!(r.strokes?.length || r.crop || r.text || r.zones?.length), kept: r }
+        if (r?.v === 1 && typeof r.path === 'string' && typeof r.name === 'string' && !opened.value) {
+            // 0.6.0: a drawing on the blank picture comes back as it was; a picture file waits for Reopen
+            if (!r.path) { opened.value = blankPicture(); restore(r) }
+            else remembered.value = { path: r.path, name: r.name, edited: !!(r.strokes?.length || r.crop || r.text || r.zones?.length), kept: r }
+        }
     }
+    // 0.6.1: a window whose drawing on a new picture was kept for a restart: that picture again
+    const wr = win?.restored as Kept | null | undefined
+    if (!opened.value && wr?.v === 1 && wr.path === '') opened.value = blankPicture()
     restore()
     await load()
     rootEl.value?.focus({ preventScroll: true })
