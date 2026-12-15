@@ -2925,6 +2925,11 @@ declare module 'gexplorer/widgets' {
         /** Indices of names in the current order (-1 = absent). */
         find(names: string[]): Promise<number[]>
         /**
+         * NEW (2026-12-14): the first index at or after `from` (wrapping round to the start) whose name starts with
+         * `prefix`, case ignored, in the current order; -1 when none. Type to select. Older GEM Shell: absent.
+         */
+        findPrefix?(prefix: string, from?: number): Promise<number>
+        /**
          * Rows [start, end) of the current order, fetched as needed. Rejects with
          * code 'E_VERSION' if the order changes meanwhile, or if `version` is given
          * and is no longer current.

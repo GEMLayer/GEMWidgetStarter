@@ -1507,7 +1507,42 @@ function runItemsAction(action: ItemsAction): void {
   }
 }
 
+/* -----------------------------------------------
+   Type to select (0.25.0, as Windows): letters typed quickly jump to the first name starting with them; the same
+   letter again goes to the next name starting with it. What was typed is forgotten after a second's pause. The
+   search is GEM Shell's (ListingSource.findPrefix: the whole folder, not only the rows loaded).
+------------------------------------------------ */
+const TYPED_FORGET_MS = 1000
+let typed = ''
+let typedAt = 0
+let typedRun = 0
+function typeToSelect(ev: KeyboardEvent): boolean {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing || ev.key.length !== 1) return false
+  const now = performance.now()
+  if (now - typedAt > TYPED_FORGET_MS) typed = ''
+  if (ev.key === ' ' && !typed) return false   // a space starts nothing (the list's own Space)
+  const s = source.value
+  if (!s?.findPrefix) return false             // an older GEM Shell
+  typedAt = now
+  typed += ev.key
+  // the same letter again: the next name starting with it; else the first at or after the focused one
+  const one = [...typed].every(c => c.toLowerCase() === typed[0].toLowerCase())
+  const prefix = one ? typed[0] : typed
+  const focus = selection.focusIndex()
+  const from = focus == null || focus < 0 ? 0 : one ? focus + 1 : focus
+  const run = ++typedRun
+  void s.findPrefix(prefix, from).then(async (i) => {
+    if (run !== typedRun || s !== source.value || i < 0) return
+    const [e] = await s.rows(i, i + 1).catch(() => [])
+    if (!e || run !== typedRun || s !== source.value) return
+    selection.setIds([e.Name], { focusId: e.Name, anchorId: e.Name })
+    itemView.scrollToIndex(i, 'nearest')
+  }).catch(err => console.warn('[items] type to select:', err))
+  return true
+}
+
 function onKeyDown(ev: KeyboardEvent) {
+  if (typeToSelect(ev)) { ev.preventDefault(); ev.stopPropagation(); return }
   const action = KEYMAP[keyCombo(ev)]
   if (!action) return
   // CHANGED (2026-10-23): Escape with nothing selected is left alone: the shell then leaves the
