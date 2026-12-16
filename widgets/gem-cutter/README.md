@@ -428,6 +428,14 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   `id`, with comments and strings skipped (project.ts: `entryIdOf`). The Widget ▾ menu (install, uninstall, "comes
   with GEM Shell") uses it.
 
+## 0.9.1 (2026-12-16): arranging as on a hub
+
+- **✎ Arrange** is GEM Shell's `useGridArrange` (its own gesture is gone): a tile follows the pointer, a dashed outline
+  shows where it lands; the others wait until it rests over a spot, lean, then slide to the closest place along the
+  drag. Two tiles no longer trade places over and over on the line between two cells. Resizing waits the same way.
+  Esc cancels. A click on a tile's tab after dragging it no longer switches to that tab.
+- A row keeps its height while a tile is dragged; the page fits its height again at the drop.
+
 ## Files
 `entry.ts`, `Widget.vue` (the bar, the pages, the lifecycle), `layout.ts` (pages of tiles), `TileGrid.vue`, `project.ts` (the project: files, saving, the watch, running), `Explorer.vue`,
 `CodeEditor.vue`, `PreviewPart.vue`, `Problems.vue`, `Output.vue`, `commands.ts`, `samples.ts`, `templates.ts` (New ▾), `raw.d.ts`, `playground.ts`, `Playground.vue`, `PlayPopover.vue`,

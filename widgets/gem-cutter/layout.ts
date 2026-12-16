@@ -1,8 +1,8 @@
 ﻿// widgets/gem-cutter/layout.ts
 //
 // GEM CUTTER 0.1b: PAGES OF TILES (the prototype's docking, as GEM Monitor's hub). The user makes pages (with an
-// optional name) and switches between them; a page is a grid of tiles laid out with GEM Shell's own engine (gridDrag /
-// gridResize / gridFirstFree: the hubs' maths). A tile holds one part, or several as tabs.
+// optional name) and switches between them; a page is a grid of tiles arranged by GEM Shell, as a hub (useGridArrange,
+// TileGrid.vue; gridFirstFree for a new tile's spot). A tile holds one part, or several as tabs.
 //   On a tab (its ⋯ button or a right-click): Detach (its own tile), Attach to…, Move to page…, Close. ＋ Part: the
 //   parts; ✓ on this page, "✓ (on <page>)" elsewhere (picking it moves it here).
 //   ✎ arranges the page: drag a tile by its head to move it (the others make room), its corner to resize it.
@@ -15,7 +15,7 @@
 //   - parts have ids: the kind ('code') or, for a part that can be there several times (Preview), kind:n
 //     ('preview:2'): a small preview on Code and a big one on its own page. Each preview keeps its options
 //     (previews[id]: its placement and the simulated sizes).
-import { gridSnapshot, gridDrag, gridResize, gridFirstFree } from 'gexplorer/widgets'
+import { gridSnapshot, gridFirstFree } from 'gexplorer/widgets'
 import type { GridRect, DevPreviewContext } from 'gexplorer/widgets'
 
 // 'playground' (0.1d): the playground, full size (not in the usual layout: ＋ Part ▸ Playground); 'search' (0.1.11):
@@ -64,7 +64,7 @@ export type Layout = { v: 2; pages: Page[]; page: string; previews: Record<PartI
 
 export const COLS = 24
 export const MAX_PAGES = 8
-const MAX_ROWS = 48
+export const MAX_ROWS = 48
 
 let seq = 0
 export const newId = (p: string) => `${p}${Date.now().toString(36)}${(seq++).toString(36)}`
@@ -139,7 +139,6 @@ export function newPartId(l: Layout, kind: PartKind): PartId | null {
 }
 
 const snapOf = (tiles: Tile[]) => gridSnapshot(tiles.map(t => ({ id: t.id, rect: t.rect })))
-const withRects = (tiles: Tile[], rects: Map<string, GridRect>) => tiles.map(t => ({ ...t, rect: rects.get(t.id) ?? t.rect }))
 
 /** Where a part is: its page and tile, or null. */
 export function findPart(l: Layout, kind: PartId): { page: Page; tile: Tile } | null {
@@ -209,18 +208,9 @@ export function setActive(l: Layout, tileId: string, kind: PartId): Layout {
     return { ...l, pages: l.pages.map(p => ({ ...p, tiles: p.tiles.map(t => (t.id === tileId && t.parts.includes(kind) ? { ...t, active: kind } : t)) })) }
 }
 
-/** The current page's tiles moved (a drag): gridDrag's result. */
-export function dragTile(tiles: Tile[], id: string, cell: { col: number; row: number }): Tile[] {
-    return withRects(tiles, gridDrag(snapOf(tiles), COLS, id, cell, { maxBottomRow: MAX_ROWS - 1 }))
-}
-/** Resized from its corner by whole cells, or null when it can't. */
-export function resizeTile(tiles: Tile[], id: string, dCols: number, dRows: number): Tile[] | null {
-    const rects = gridResize(snapOf(tiles), COLS, id, 'se', dCols, dRows, { minCols: 1, minRows: 1, maxCols: COLS, maxRows: MAX_ROWS })
-    return rects ? withRects(tiles, rects) : null
-}
-
-export function setTiles(l: Layout, pageId: string, tiles: Tile[]): Layout {
-    return { ...l, pages: l.pages.map(p => (p.id === pageId ? { ...p, tiles } : p)) }
+/** A page's tiles arranged: their new places. */
+export function setRects(l: Layout, pageId: string, rects: Map<string, GridRect>): Layout {
+    return { ...l, pages: l.pages.map(p => (p.id === pageId ? { ...p, tiles: p.tiles.map(t => ({ ...t, rect: rects.get(t.id) ?? t.rect })) } : p)) }
 }
 
 export function addPage(l: Layout): Layout {

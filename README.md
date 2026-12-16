@@ -188,6 +188,46 @@ const geo = createVirtualGeometry({ vlist: v.lines, scrollEl, flow, count: () =>
   The Layout menu offers them after the sizes; the choice arrives in `props.config.view.arrange` and is kept
   per folder for an explorer (Items does this for Icons and Media).
 
+## Arranging a grid
+
+Items on a grid of cells that people move and resize (GEM Shell, 2026-12-16). `useGridArrange` is Edit Layout's own
+gesture: the item follows the pointer, a dashed outline shows where it lands, the others wait until it rests over a
+spot, lean, then slide out of the way. Esc cancels; the user's motion setting is followed.
+
+```vue
+<div ref="el" class="my-grid" :style="{ gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', gridAutoRows: rowH + 'px', gap: '8px' }">
+    <section v-for="t in tiles" :key="t.id" v-bind="grid.item(t.id)" @pointerdown="grid.move($event, t.id)">
+        …<span class="corner" @pointerdown.stop="grid.resize($event, t.id)" />
+    </section>
+</div>
+```
+```ts
+import { useGridArrange } from 'gexplorer/widgets'
+
+const grid = useGridArrange({
+    el,                                              // display: grid, the items its children
+    items: () => tiles.value,                        // { id, rect: { col, row, colSpan, rowSpan } }
+    columns: () => 12,
+    cell: () => ({ height: rowH.value, gap: 8 }),
+    onCommit: rects => { tiles.value = tiles.value.map(t => ({ ...t, rect: rects.get(t.id)! })); save() },
+})
+```
+
+- **`place`**, how the others make room:
+  - `'closest'` (default): as in hubs, the closest free spot along the drag;
+  - `'swap'`: the two trade places (closest when the sizes don't fit);
+  - `'stay'`: nobody moves, an item only goes where there's room;
+  - **your own rule**, `q => Map | null`: it gets every item's place, the one arranged and where it would go, and
+    answers with those that move (`null`: not there). GEM Shell still does the gesture and the motion.
+- `limits(id)`: the smallest and largest size, in cells. `rows()`: the rows that show, filled before the grid scrolls.
+  `enabled()`: only while arranging.
+- **`onCommit`** comes once, at the drop, with every item's place: update your items in it, not later.
+- Keep `cell` still during a drag: work a fitted row height out from your saved items, not from `grid.rowCount`.
+- **The look** is GEM Shell's; change it with plain CSS on `.gem-grid-held`, `.gem-grid-about` and
+  `.gem-grid-landing`.
+- A press that moves less than 4 px stays a click.
+- All by hand: `gridDrag`, `gridResize` and `gridFirstFree` are the maths alone.
+
 ## A slider
 
 `<gem-slider>` (GEM Shell, 2026-12-02) is GEM Shell's slider: a value between `min` and `max`, dragged, clicked or moved

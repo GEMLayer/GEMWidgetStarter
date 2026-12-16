@@ -2760,7 +2760,8 @@ declare module 'gexplorer/widgets' {
     // ── Grid layout: the hubs' own engine (NEW 2026-11-02, GEM Corkboard) ───
     // The layout maths GEM Shell uses to push widgets aside on a hub, for a widget laying its own things
     // out on a grid of cells (the Corkboard's stacks). Pure functions: rectangles in, rectangles out,
-    // nothing mutated, nothing kept. The pointer gesture, the pixels and the drawing stay yours:
+    // nothing mutated, nothing kept. To let people move and resize the items, use useGridArrange (below): the
+    // whole gesture, as in Edit Layout. With these alone, the gesture, the pixels and the drawing are yours:
     //   const snap = gridSnapshot(stacks.map(s => ({ id: s.id, rect: s.rect })))
     //   const next = gridDrag(snap, columns, draggedId, { col, row })   // every item, none overlapping
     //   const grown = gridResize(snap, columns, id, 'se', 1, 1, { maxCols: 2, maxRows: 2 }) // or null
@@ -2776,8 +2777,8 @@ declare module 'gexplorer/widgets' {
     export function gridSnapshot(items: readonly GridItem[]): GridSnapshot
     /**
      * `id` dropped with its top-left on `cell`: it lands there (kept within the columns), the items it covers
-     * are pushed along `intent`'s lane ('h', default: the same row, then the rows below; 'v': the same column),
-     * chain reactions resolved. Every item is in the result.
+     * each go to the closest free spot along `intent` ('h', default: their row; 'v': their columns), else the closest
+     * elsewhere, else below. Every item is in the result.
      */
     export function gridDrag(snap: GridSnapshot, columns: number, id: string, cell: { col: number; row: number },
         opts?: { intent?: 'h' | 'v'; maxBottomRow?: number }): Map<string, GridRect>
@@ -2786,6 +2787,66 @@ declare module 'gexplorer/widgets' {
         limits?: GridSizeLimits, opts?: { intent?: 'h' | 'v' }): Map<string, GridRect> | null
     /** The first free spot for a new colSpan × rowSpan item, rows top → bottom from `fromRow`, cells left → right. */
     export function gridFirstFree(snap: GridSnapshot, columns: number, colSpan?: number, rowSpan?: number, fromRow?: number): GridRect
+
+    // ── Arranging your grid (NEW 2026-12-16; README "Arranging a grid") ──────
+    /** What your own rule is asked: who goes where when `id` is put on `to`. */
+    export type GridPlaceQuestion = {
+        kind: 'move' | 'resize'
+        id: string
+        /** Every item (the arranged one included) where it was when the gesture began. */
+        items: ReadonlyMap<string, GridRect>
+        from: GridRect
+        to: GridRect
+        /** 'h': dragged sideways; 'v': up or down. */
+        axis: 'h' | 'v'
+        columns: number
+        /** The rows that show (your `rows`), or 0. */
+        rows: number
+    }
+    /**
+     * Your own rule: the items that move and where to (`id` may be among them; those left out stay), or null when `id`
+     * can't go there. Asked once per cell. An answer that overlaps or leaves the columns is refused (console error).
+     */
+    export type GridPlaceRule = (q: GridPlaceQuestion) => ReadonlyMap<string, GridRect> | null
+    /**
+     * How the others make room. 'closest' (default): as in hubs, the closest free spot along the drag; 'swap': the two
+     * trade places (closest when their sizes don't allow it; resizing: closest); 'stay': they never move, an item only
+     * goes where there's room; or your rule.
+     */
+    export type GridPlace = 'closest' | 'swap' | 'stay' | GridPlaceRule
+    export type GridArrangeOptions = {
+        /** The element the cells are in: display: grid, the items its children. */
+        el: Ref<HTMLElement | null | undefined>
+        items: () => readonly GridItem[]
+        columns: () => number
+        /** A cell's height and the gap, px (the width comes from the element). Keep them still while arranging. */
+        cell: () => { height: number; gap: number }
+        /** The rows that show without scrolling: the others go there first. */
+        rows?: () => number
+        /** A ref: a choice that changes. */
+        place?: GridPlace | Ref<GridPlace>
+        limits?: (id: string) => GridSizeLimits | null | undefined
+        /** false: presses are left alone (turning false cancels). */
+        enabled?: () => boolean
+        /** Every item's place, once, at the drop, when something changed. Update your items before returning. */
+        onCommit: (rects: Map<string, GridRect>, what: { id: string; kind: 'move' | 'resize' }) => void
+    }
+    export type GridArrange = {
+        /** v-bind it on an item: its place, and the classes gem-grid-held / gem-grid-about while arranging. */
+        item: (id: string) => Record<string, unknown>
+        /** From a pointerdown on the item or its handle. */
+        move: (e: PointerEvent, id: string) => void
+        resize: (e: PointerEvent, id: string, handle?: GridHandle) => void
+        /** The item being moved or resized, or null. */
+        active: Readonly<Ref<string | null>>
+        /** Where an item is now (while arranging: as shown). */
+        rect: (id: string) => GridRect | null
+        /** The rows the items take now. */
+        rowCount: ComputedRef<number>
+        cancel: () => void
+    }
+    /** Moving and resizing the items of your grid, with Edit Layout's pace and motion. Call it in setup. */
+    export function useGridArrange(options: GridArrangeOptions): GridArrange
 
     // ── Collapsible panels (NEW 2026-11-24, GEM YT 1.0) ─────────────────────
     // Where your tiles go in px when some are panels that fold to a strip, like a split pane folded by hand. The

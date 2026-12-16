@@ -48,7 +48,6 @@
 .gcut-grid-host { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .gcut-grid { display: grid; position: relative; min-height: 100%; }
 .gcut-tile { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }   /* 0.7.0: the skin's tile */
-.gcut-tile.dragging { outline: 2px solid var(--gcut-accent); z-index: 2; }
 .gcut-tile-head { flex: none; padding: 6px 10px; font-weight: 600; }   /* 0.7.0: the skin's tile-head */
 .gcut-tile-head.gcut-tabbed { display: flex; align-items: center; gap: 2px; padding: 0 4px 0 6px; }
 .gcut-tile-head.grab { cursor: grab; background: color-mix(in oklab, var(--gcut-accent) 10%, transparent); }
