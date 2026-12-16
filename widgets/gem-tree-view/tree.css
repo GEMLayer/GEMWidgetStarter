@@ -46,7 +46,7 @@
 .tv-scroll-hint { display:flex; align-items:center; justify-content:center; flex:0 0 17px; width:100%; z-index:2; background:linear-gradient(to bottom, color-mix(in srgb, var(--my-text) 2%, transparent), transparent)!important; }
 .tv-scroll-down { background:linear-gradient(to top, color-mix(in srgb, var(--my-text) 2%, transparent), transparent)!important; }
 .tv-scroll-hint span { font-size:8px; line-height:1; }
-.tv-narrow-level { flex:none; }
+.tv-narrow-level { flex:none; padding-inline:1px; }   /* 0.7.2 (B6): the full-width buttons' side borders stay inside the panel's clip */
 .tv-narrow-level>button,.tv-narrow-level>div { display:grid; grid-template-columns:calc(var(--gem-px, 1px) * 18) minmax(0,1fr); align-items:center; width:100%; min-height:calc(var(--gem-px, 1px) * 30); padding:4px 8px; text-align:left; }
 /* 0.5.5: the up row, split (icon: up a level here; name: the pane goes there); the level shown takes the pane there */
 .tv-narrow-level>.tv-narrow-up { display:flex; align-items:stretch; min-height:calc(var(--gem-px, 1px) * 30); padding:0; }
