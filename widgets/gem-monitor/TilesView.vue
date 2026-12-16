@@ -1,8 +1,7 @@
 ﻿<!-- widgets/monitor/TilesView.vue -->
 <!--
-    The grid's tiles: one gauge, graph or list each, on a grid of cells laid out with GEM Shell's own engine (gridDrag /
-    gridResize: the hubs' maths). ✎ arranges them: drag a tile to move it (the others make room), its corner to resize
-    it, × to remove it, ＋ to add one (✓ the kinds already on the page: picking one removes it).
+    The grid's tiles: one gauge, graph or list each, on a grid of cells arranged by GEM Shell, as a hub (useGridArrange).
+    ✎ arranges them: drag a tile to move it (the others make room), its corner to resize it, × to remove it, ＋ to add one (✓ the kinds already on the page: picking one removes it).
     Pages: several layouts, switched with the radio pills at the bottom (a colour, a name if you give one); while
     arranging, ＋ adds a page, the current one is renamed, recoloured or removed there.
     Saved in this copy's view (view.pages, view.page); two monitors in one hub show different tiles and share the
@@ -54,9 +53,9 @@
             <span v-else class="gm-dim">Reading…</span>
         </div>
 
-        <div v-else class="gm-tiles-grid" :style="gridStyle">
-            <div v-for="t in placed" :key="t.id" class="gm-tile" :class="'k-' + t.kind" data-gem-skin="tile" :data-gem-state="drag?.id === t.id ? 'dragging' : undefined"
-                 :style="cellStyle(t.rect)" @pointerdown="startMove($event, t.id)">
+        <div v-else ref="gridEl" class="gm-tiles-grid" :style="gridStyle">
+            <div v-for="t in placed" :key="t.id" class="gm-tile" :class="'k-' + t.kind" data-gem-skin="tile" :data-gem-state="grid.active.value === t.id ? 'dragging' : undefined"
+                 v-bind="grid.item(t.id)" @pointerdown="grid.move($event, t.id)">
                 <!-- a gauge -->
                 <template v-if="t.kind === 'cpu' || t.kind === 'ram' || t.kind === 'gpu' || t.kind === 'self' || t.kind === 'follow'">
                     <Gauge :value="gaugeValue(t.kind)" :label="t.kind === 'follow' ? (followName().slice(0, 11) || 'Followed') : GAUGE_LABEL[t.kind]" :text="gaugeText(t.kind)" :size="gaugeSize(t.rect)" />
@@ -98,7 +97,7 @@
 
                 <template v-if="arranging">
                     <button type="button" class="gm-tile-x" data-gem-skin="icon-button.remove" v-gem-tooltip="'Remove this tile'" aria-label="Remove this tile" @pointerdown.stop @click="remove(t.id)">×</button>
-                    <span class="gm-tile-grip" v-gem-tooltip="'Resize'" @pointerdown.stop="startResize($event, t.id)"></span>
+                    <span class="gm-tile-grip" v-gem-tooltip="'Resize'" @pointerdown.stop="grid.resize($event, t.id)"></span>
                 </template>
             </div>
             <div v-if="!placed.length" class="gm-empty gm-tiles-none">
@@ -114,7 +113,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, onBeforeUnmount } from 'vue'
-import { gridSnapshot, gridDrag, gridResize, gridFirstFree, observeSize } from 'gexplorer/widgets'
+import { gridSnapshot, gridFirstFree, useGridArrange, observeSize } from 'gexplorer/widgets'
 import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits } from 'gexplorer/widgets'
 import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
@@ -280,7 +279,7 @@ function fit(list: Tile[], c: number): Tile[] {
 
 const pages = ref<TilePage[]>(cleanPages(props.pages, props.legacyTiles))
 const pageId = ref<string>(props.page ?? '')
-watch(() => props.pages, p => { if (!drag.value && p) pages.value = cleanPages(p, undefined) })
+watch(() => props.pages, p => { if (!grid.active.value && p) pages.value = cleanPages(p, undefined) })
 watch(() => props.page, p => { if (p) pageId.value = p })
 const current = computed<TilePage>(() => pages.value.find(p => p.id === pageId.value) ?? pages.value[0])
 const committed = computed<Tile[]>(() => current.value.tiles)
@@ -288,27 +287,33 @@ const showPages = computed(() => arranging.value || pages.value.length > 1)
 /** The name being typed: its own state (a :value binding was reset by each sample's re-render while typing). */
 const nameDraft = ref('')
 watch(() => current.value.id + '\u0000' + current.value.name, () => { nameDraft.value = current.value.name }, { immediate: true })
-const preview = ref<Map<string, GridRect> | null>(null)
-const placed = computed<Tile[]>(() => {
-    const base = fit(committed.value, cols.value)
-    const p = preview.value
-    return p ? base.map(t => ({ ...t, rect: p.get(t.id) ?? t.rect })) : base
+// 1.5.0: GEM Shell's useGridArrange: the pace, the motion and the landing place of Edit Layout
+const gridEl = ref<HTMLElement | null>(null)
+const fitted = computed<Tile[]>(() => fit(committed.value, cols.value))
+const grid = useGridArrange({
+    el: gridEl,
+    items: () => fitted.value,
+    columns: () => cols.value,
+    cell: () => ({ height: rowH.value, gap: GAP }),
+    rows: () => rows.value,
+    limits: id => LIMITS[fitted.value.find(t => t.id === id)?.kind ?? 'cpu'],
+    enabled: () => arranging.value,
+    onCommit: rects => save(fitted.value.map(t => ({ ...t, rect: rects.get(t.id) ?? t.rect }))),
 })
-const rows = computed(() => Math.max(1, ...placed.value.map(t => t.rect.row + t.rect.rowSpan)))
-/** Frozen while a tile is dragged (a row that appears under it must not change the cells' size mid-gesture). */
-let frozenH = 0
+/** The tiles as shown (while arranging: where they are for now). */
+const placed = computed<Tile[]>(() => fitted.value.map(t => ({ ...t, rect: grid.rect(t.id) ?? t.rect })))
+/** The rows that share the height: the saved page's (a row that appears under a dragged tile must not change the cells' size). */
+const rows = computed(() => Math.max(1, ...fitted.value.map(t => t.rect.row + t.rect.rowSpan)))
 const rowH = computed(() => {
-    if (drag.value && frozenH) return frozenH
     const fitH = Math.floor((height.value - PAGES_H * textK.value - 2 * PAD - GAP * (rows.value - 1)) / rows.value)
     return Math.max(MIN_H * textK.value, Math.min(MAX_H * textK.value, fitH))
 })
 const cellW = computed(() => (width.value - 2 * PAD - GAP * (cols.value - 1)) / cols.value)
 const gridStyle = computed(() => ({
     gridTemplateColumns: `repeat(${cols.value}, minmax(0, 1fr))`,
-    gridTemplateRows: `repeat(${rows.value}, ${rowH.value}px)`,
+    gridTemplateRows: `repeat(${Math.max(rows.value, grid.rowCount.value)}, ${rowH.value}px)`,
     gap: `${GAP}px`,
 }))
-const cellStyle = (r: GridRect) => ({ gridColumn: `${r.col + 1} / span ${r.colSpan}`, gridRow: `${r.row + 1} / span ${r.rowSpan}` })
 
 function persist(next: TilePage[], page = current.value.id) {
     pages.value = next
@@ -484,65 +489,6 @@ function gemProcs(rect: GridRect) {
 
 // ── Arranging: move, resize, add, remove ────────────────────────────────────
 
-const drag = ref<{ id: string; kind: 'move' | 'resize'; x: number; y: number } | null>(null)
-
-function cellAt(e: PointerEvent): { col: number; row: number } {
-    const grid = rootEl.value?.querySelector('.gm-tiles-grid') as HTMLElement | null
-    const box = grid?.getBoundingClientRect()
-    if (!box) return { col: 0, row: 0 }
-    const cw = cellW.value + GAP
-    return {
-        col: Math.max(0, Math.min(cols.value - 1, Math.floor((e.clientX - box.left - PAD) / cw))),
-        row: Math.max(0, Math.floor((e.clientY - box.top - PAD + grid!.scrollTop) / (rowH.value + GAP))),
-    }
-}
-
-let grabOffset = { col: 0, row: 0 }
-function startMove(e: PointerEvent, id: string) {
-    if (!arranging.value || e.button !== 0) return
-    const t = placed.value.find(x => x.id === id)
-    if (!t) return
-    const c = cellAt(e)
-    grabOffset = { col: c.col - t.rect.col, row: c.row - t.rect.row }
-    frozenH = rowH.value
-    drag.value = { id, kind: 'move', x: e.clientX, y: e.clientY }
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp, { once: true })
-    e.preventDefault()
-}
-function startResize(e: PointerEvent, id: string) {
-    if (e.button !== 0) return
-    frozenH = rowH.value
-    drag.value = { id, kind: 'resize', x: e.clientX, y: e.clientY }
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp, { once: true })
-    e.preventDefault()
-}
-function onMove(e: PointerEvent) {
-    const d = drag.value
-    if (!d) return
-    const base = fit(committed.value, cols.value)
-    const snap = gridSnapshot(base.map(t => ({ id: t.id, rect: t.rect })))
-    if (d.kind === 'move') {
-        const c = cellAt(e)
-        preview.value = gridDrag(snap, cols.value, d.id, { col: Math.max(0, c.col - grabOffset.col), row: Math.max(0, c.row - grabOffset.row) })
-    } else {
-        const cw = cellW.value + GAP
-        const dCols = Math.round((e.clientX - d.x) / cw), dRows = Math.round((e.clientY - d.y) / (rowH.value + GAP))
-        const kind = base.find(t => t.id === d.id)?.kind ?? 'cpu'
-        const next = dCols || dRows ? gridResize(snap, cols.value, d.id, 'se', dCols, dRows, { maxCols: cols.value, ...LIMITS[kind] }) : null
-        if (next || (!dCols && !dRows)) preview.value = next
-    }
-}
-function onUp() {
-    window.removeEventListener('pointermove', onMove)
-    const p = preview.value
-    drag.value = null
-    preview.value = null
-    if (p) save(fit(committed.value, cols.value).map(t => ({ ...t, rect: p.get(t.id) ?? t.rect })))
-}
-
 function remove(id: string) { save(committed.value.filter(t => t.id !== id)) }
 
 /**
@@ -585,8 +531,5 @@ observeSize(rootEl, (_s, el) => {
     width.value = (el as HTMLElement).clientWidth || width.value
     height.value = (el as HTMLElement).clientHeight || height.value
 })
-onBeforeUnmount(() => {
-    release?.()
-    window.removeEventListener('pointermove', onMove)
-})
+onBeforeUnmount(() => release?.())
 </script>

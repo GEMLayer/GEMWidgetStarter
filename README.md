@@ -222,6 +222,16 @@ const grid = useGridArrange({
 - `limits(id)`: the smallest and largest size, in cells. `rows()`: the rows that show, filled before the grid scrolls.
   `enabled()`: only while arranging.
 - **`onCommit`** comes once, at the drop, with every item's place: update your items in it, not later.
+- **Pages**, when your element shows one page of rows at a time: `pages: { rows: () => n, current: () => i }`. Those
+  making room stay on their page while there's room; pushing one to another page is slow (1.1 s, `waitMs`), with
+  `grid.leaving` saying which and where to, for a progress bar. A drop before that puts everything back.
+- **Your own spots**: `over(e, id)` returns anything but `null` where a drop means something to you (pile onto another
+  item, a page's dot): nobody makes room there, `grid.target` holds your answer, and the drop calls
+  `onDrop(target, id, e)`. Turning your page during a drag is fine: the item goes on over the new one.
+- **Items you place yourself** (`left` / `top`, no `display: grid`): give the cell's `width`, `left`, `top` and draw
+  each item at `grid.rect(id)`. No transition on them while `grid.active.value`: GEM Shell moves them.
+- `grid.move(e, id, { colSpan, rowSpan, col, row })` takes an item that isn't on the grid. `grid.resize(…, size)` lets
+  you work out the size (an item keeping its shape).
 - Keep `cell` still during a drag: work a fitted row height out from your saved items, not from `grid.rowCount`.
 - **The look** is GEM Shell's; change it with plain CSS on `.gem-grid-held`, `.gem-grid-about` and
   `.gem-grid-landing`.

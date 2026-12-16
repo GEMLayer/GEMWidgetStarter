@@ -80,6 +80,16 @@
 .cb-item { position: absolute; isolation: isolate; cursor: grab; touch-action: none; user-select: none; transform: rotate(var(--tilt)); transition: transform .18s ease, left .16s ease, top .16s ease, width .16s ease, height .16s ease; }
 .cb-item:hover, .cb-item:focus-visible { transform: rotate(0deg) translateY(-2px); }
 .cb-item.dragging { cursor: grabbing; transform: rotate(0deg) scale(1.04); transition: none; }
+/* 0.8.0: GEM Shell moves the cards while arranging (useGridArrange): not twice */
+.cb-board.arranging .cb-item:not(.dragging) { transition-property: transform, width, height; }
+.cb-item.gem-grid-held { opacity: 1; box-shadow: none; }   /* the card's own lifted look */
+.cb-item.gem-grid-about { outline: none; }
+.cb-item.gem-grid-about .cb-paper, .cb-item.gem-grid-about .cb-gcard, .cb-item.gem-grid-about .cb-print { outline: 2px solid var(--my-accent); outline-offset: 2px; }
+.cb-board > .gem-grid-landing { border-color: var(--my-accent); background: color-mix(in srgb, var(--my-accent) 12%, transparent); }
+/* pushed to another page when it's full (as the edge's bar) */
+.cb-leaving { position: absolute; left: 6%; right: 6%; bottom: 6px; height: 5px; border-radius: 3px; z-index: 7; pointer-events: none; background: color-mix(in oklab, var(--my-accent) 25%, transparent); overflow: hidden; }
+.cb-leaving::after { content: ""; position: absolute; inset: 0; background: var(--my-accent); transform-origin: 0 50%; animation: cb-leaving var(--leave-ms, 1100ms) linear; }
+@keyframes cb-leaving { from { transform: scaleX(0); } }
 .cb-item.freeing .cb-paper, .cb-item.freeing .cb-gcard { outline: 1.5px dashed color-mix(in oklab, var(--cb-paper-fg) 40%, transparent); outline-offset: 3px; }
 .cb-item.drop-target .cb-paper, .cb-item.drop-target .cb-gcard { outline: 2.5px dashed var(--my-accent); outline-offset: 5px; }
 .cb-item.swap-target .cb-paper, .cb-item.swap-target .cb-gcard { outline: 2.5px dotted var(--cb-ink-r); outline-offset: 5px; }

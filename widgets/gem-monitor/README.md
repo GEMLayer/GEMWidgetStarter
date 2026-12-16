@@ -95,6 +95,11 @@ colours as designed.
 - **No waste:** GEM Shell reads only what is on screen (the toolbar's numbers; the tiles in a hub; a tab while it's open), once for every
   monitor.
 
+## Arranging (1.5.0, 2026-12-16)
+
+✎ is GEM Shell's `useGridArrange`, as in Edit Layout: the tile follows the pointer, a dashed outline shows where it
+lands, the others wait until it rests, lean, then slide to the closest place. Resizing waits the same way; Esc cancels.
+
 ## Not yet
 
 - Temperatures and frame rates (Windows needs administrator rights or the hardware's drivers for them).

@@ -2814,13 +2814,33 @@ declare module 'gexplorer/widgets' {
      * goes where there's room; or your rule.
      */
     export type GridPlace = 'closest' | 'swap' | 'stay' | GridPlaceRule
-    export type GridArrangeOptions = {
+    /**
+     * Your element shows one page of rows at a time: rows 0..rows-1 are page 0, and so on (an item's `row` counts from
+     * page 0). Nobody lies across two pages; those making room stay on theirs while there's any room there. Pushing one to
+     * another page takes `waitMs` (1100; `leaving` says which, for a progress bar): a drop before that puts all back.
+     */
+    export type GridPages = { rows: () => number; current: () => number; waitMs?: number }
+    /** An item that isn't on the grid yet (move's third argument): its size, and where you draw it, in cells and parts of cells. */
+    export type GridOutsider = { colSpan: number; rowSpan: number; col: number; row: number }
+    export type GridArrangeOptions<T = unknown> = {
         /** The element the cells are in: display: grid, the items its children. */
         el: Ref<HTMLElement | null | undefined>
         items: () => readonly GridItem[]
         columns: () => number
-        /** A cell's height and the gap, px (the width comes from the element). Keep them still while arranging. */
-        cell: () => { height: number; gap: number }
+        /**
+         * A cell's height and the gap, px. The width and the corner come from the element (its width, its padding) unless
+         * you give them: items you place yourself (left / top) instead of display: grid. `inset`: the landing place's
+         * margin in its cells. Keep them still while arranging.
+         */
+        cell: () => { height: number; gap: number; width?: number; left?: number; top?: number; inset?: number }
+        pages?: GridPages
+        /**
+         * Your own use for a spot (pile up, a page's dot…), asked at every frame of a move: anything but null: nobody
+         * makes room, and the drop is onDrop's. With it, an item can be dragged past the grid's edges.
+         */
+        over?: (e: PointerEvent, id: string) => T | null
+        /** Dropped on one of those. Update your items before returning: each slides to where you draw it next. */
+        onDrop?: (target: T, id: string, e: PointerEvent) => void
         /** The rows that show without scrolling: the others go there first. */
         rows?: () => number
         /** A ref: a choice that changes. */
@@ -2831,14 +2851,20 @@ declare module 'gexplorer/widgets' {
         /** Every item's place, once, at the drop, when something changed. Update your items before returning. */
         onCommit: (rects: Map<string, GridRect>, what: { id: string; kind: 'move' | 'resize' }) => void
     }
-    export type GridArrange = {
+    export type GridArrange<T = unknown> = {
         /** v-bind it on an item: its place, and the classes gem-grid-held / gem-grid-about while arranging. */
         item: (id: string) => Record<string, unknown>
         /** From a pointerdown on the item or its handle. */
-        move: (e: PointerEvent, id: string) => void
-        resize: (e: PointerEvent, id: string, handle?: GridHandle) => void
+        move: (e: PointerEvent, id: string, outsider?: GridOutsider) => void
+        /** `size`: the size in cells for a pointer dx, dy px from the press (an item keeping its shape). */
+        resize: (e: PointerEvent, id: string, handle?: GridHandle, size?: (dx: number, dy: number) => { colSpan: number; rowSpan: number }) => void
         /** The item being moved or resized, or null. */
         active: Readonly<Ref<string | null>>
+        kind: Readonly<Ref<'move' | 'resize' | null>>
+        /** What your `over` answered, or null. */
+        target: Readonly<Ref<T | null>>
+        /** Pages: the items about to go to page `to`, in `ms` from when it's set. */
+        leaving: Readonly<Ref<{ ids: ReadonlySet<string>; to: number; ms: number } | null>>
         /** Where an item is now (while arranging: as shown). */
         rect: (id: string) => GridRect | null
         /** The rows the items take now. */
@@ -2846,7 +2872,7 @@ declare module 'gexplorer/widgets' {
         cancel: () => void
     }
     /** Moving and resizing the items of your grid, with Edit Layout's pace and motion. Call it in setup. */
-    export function useGridArrange(options: GridArrangeOptions): GridArrange
+    export function useGridArrange<T = unknown>(options: GridArrangeOptions<T>): GridArrange<T>
 
     // ── Collapsible panels (NEW 2026-11-24, GEM YT 1.0) ─────────────────────
     // Where your tiles go in px when some are panels that fold to a strip, like a split pane folded by hand. The

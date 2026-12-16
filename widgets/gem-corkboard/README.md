@@ -217,6 +217,15 @@ It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
 - [ ] Draw on a picture and in a note (the ink kit): it looks as before; Ctrl+Z takes back the stroke.
 - [ ] Delete `ink.ts` and `dialogs/CopyDialog.vue`; the build still passes.
 
+## 0.8.0 (2026-12-16): arranging as on a hub
+
+- Dragging and resizing are GEM Shell's `useGridArrange` (`Board.vue`; `dragPreview`, `resizePreview` and the page
+  fixing left `layout.ts`). The others wait until the dragged stack rests, lean, then slide to the closest place along
+  the drag; a dashed outline shows where it lands. Esc puts everything back.
+- **Pages**: what is pushed stays on its page while there's any room. With none, a bar fills on it (1.1 s, as at the
+  edges) and the next page's dot lights up; then it goes. Dropped before that: everything back where it was.
+- The board's own: piling (the middle of a stack), Shift (swap), Alt (free), a pin, ‹, the page dots, the edges.
+
 ## Known limits (0.1.0, 0.2.0, 0.2.5)
 - 0.2.5: a board's pages follow the hub's height, as before; after the conversion a board taller than it was wide may move an item from the top of page 2 to the bottom of page 1 (the finer grid can fit one more row).
 - Tables: no merged cells, no sorting, no formulas (as agreed). Pasting cells into a line that has text puts the table under it. Ctrl+Z inside a cell undoes typing only.

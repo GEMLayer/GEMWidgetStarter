@@ -119,7 +119,7 @@
 .gm-top b { font: 500 11px var(--gm-mono); }
 .gm-top .gm-dim { font-family: var(--gm-mono); text-align: right; }
 .gm-tiles[data-gem-state~="arranging"] .gm-tile { cursor: grab; user-select: none; }   /* 1.4.0: its dashed edge: the skin's tile:arranging */
-.gm-tile[data-gem-state~="dragging"] { cursor: grabbing; z-index: 2; }   /* 1.3.0: its state's one binding (data-gem-state) */
+.gm-tile[data-gem-state~="dragging"] { cursor: grabbing; }   /* 1.3.0: its state's one binding (data-gem-state) */
 .gm-tile-x { position: absolute; top: 3px; right: 3px; width: calc(var(--gem-px, 1px) * 20); height: calc(var(--gem-px, 1px) * 20); border: 0; cursor: pointer; font: 13px/1 system-ui; }   /* 1.4.0: its look: the skin's icon-button.remove */
 .gm-tile-grip { position: absolute; right: 2px; bottom: 2px; width: 14px; height: 14px; cursor: nwse-resize;
     background: linear-gradient(135deg, transparent 50%, color-mix(in oklab, var(--my-accent) 70%, transparent) 50%); border-radius: 0 0 7px 0; }

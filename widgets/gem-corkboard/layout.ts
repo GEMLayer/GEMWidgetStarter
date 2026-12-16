@@ -1,16 +1,16 @@
 // widgets/corkboard/layout.ts
 //
 // WHERE THINGS GO ON A BOARD (0.1.0). A view (a board, or a group opened) is one tall grid of `cols` columns, shown
-// a page of `rows` rows at a time: rows 0..rows-1 are page 1, and so on. The pushing is GEM Shell's own hub engine
-// (gridDrag / gridResize from 'gexplorer/widgets'); what this file adds:
-//   - pages: nothing straddles two pages (a stack pushed across the line goes to the next page's top);
+// a page of `rows` rows at a time: rows 0..rows-1 are page 1, and so on. Dragging and resizing are GEM Shell's own
+// (0.8.0: useGridArrange with its pages, Board.vue); what this file adds:
+//   - pages: nothing straddles two pages;
 //   - the widget changing width: positions are kept for the column count they were made with, and re-flowed in
 //     reading order when the board shows another count (nothing saved until the user moves something);
 //   - free places (Alt): fractions of cells on a page, outside the engine (they may overlap).
 // 0.2.5: the grid is twice as fine (model GRID): the same columns as 0.2.4 split in two, each way. Items are 1 × 1 up
 // to a whole page; new ones are DEF_SPAN × DEF_SPAN.
 // Pure: no DOM.
-import { gridSnapshot, gridDrag, gridResize, type GridRect } from 'gexplorer/widgets'
+import type { GridRect } from 'gexplorer/widgets'
 import { GRID, DEF_SPAN, clamp, type Place } from './model'
 
 export type Geometry = {
@@ -101,78 +101,6 @@ export function layoutView(items: readonly { id: string; place: Place }[], store
         pages = Math.max(pages, spot.page + 1)
     }
     return { rects, free, pages }
-}
-
-/** Moves whatever crosses a page line to the next page's top (the engine pushing others as it goes). */
-function settlePages(out: Map<string, GridRect>, cols: number, rows: number): Map<string, GridRect> {
-    for (let guard = 0; guard < 64; guard++) {
-        let hit: [string, GridRect] | null = null
-        for (const e of out) if (straddles(e[1], rows)) { hit = e; break }
-        if (!hit) return out
-        const [id, r] = hit
-        out = gridDrag(gridSnapshot([...out].map(([i, rect]) => ({ id: i, rect }))), cols, id, { col: r.col, row: (pageOf(r, rows) + 1) * rows })
-    }
-    return out
-}
-
-/**
- * The layout while `id` is dragged with its top-left on `cell` (a row of the tall grid): it lands there, kept on
- * that cell's page; the stacks it covers are pushed as on a hub.
- */
-export function dragPreview(rects: Map<string, GridRect>, cols: number, rows: number, id: string, cell: { col: number; row: number }): Map<string, GridRect> {
-    const me = rects.get(id)
-    if (!me) return rects
-    const pageTop = Math.floor(Math.max(0, cell.row) / rows) * rows
-    const row = clamp(cell.row, pageTop, pageTop + rows - me.rowSpan)
-    const out = gridDrag(gridSnapshot([...rects].map(([i, rect]) => ({ id: i, rect }))), cols, id, { col: cell.col, row })
-    return keepOnPages(rects, settlePages(out, cols, rows), cols, rows, id)
-}
-/**
- * 0.2.4: an item the drag pushed off its page comes back to a free spot of that page when there is one: the
- * dragged item's old place first (two 1 × 1 trade places, as Guillaume expected), else the page's first free
- * spot. The hub engine pushes down a lane, and at a page's bottom that meant the next page (a picture under a
- * note sent to page 2).
- */
-function keepOnPages(before: Map<string, GridRect>, out: Map<string, GridRect>, cols: number, rows: number, dragged: string): Map<string, GridRect> {
-    const origin = before.get(dragged)
-    for (const [k, r] of [...out]) {
-        const b = before.get(k)
-        if (k === dragged || !b || pageOf(r, rows) === pageOf(b, rows)) continue
-        const occ = new Set<string>()
-        for (const [o, rr] of out) if (o !== k) occupy(occ, rr)
-        const page = pageOf(b, rows)
-        let spot: GridRect | null = null
-        if (origin && pageOf(origin, rows) === page) {
-            const t = { col: origin.col, row: origin.row, colSpan: b.colSpan, rowSpan: b.rowSpan }
-            if (fits(occ, t, cols, rows)) spot = t
-        }
-        for (let row = page * rows; !spot && row + b.rowSpan <= (page + 1) * rows; row++)
-            for (let col = 0; col + b.colSpan <= cols; col++) {
-                const t = { col, row, colSpan: b.colSpan, rowSpan: b.rowSpan }
-                if (fits(occ, t, cols, rows)) { spot = t; break }
-            }
-        if (spot) out.set(k, spot)
-    }
-    return out
-}
-
-/**
- * The layout while `id`'s corner is dragged by (dCols, dRows) cells from its size when the drag began: 1 × 1 to
- * its page (0.2.5; was 2 × 2 at most), never past its page's right or bottom; the stacks it now covers are
- * pushed. null: the size can't change.
- */
-export function resizePreview(rects: Map<string, GridRect>, cols: number, rows: number, id: string, dCols: number, dRows: number): Map<string, GridRect> | null {
-    const me = rects.get(id)
-    if (!me) return null
-    const roomBelow = (pageOf(me, rows) + 1) * rows - me.row
-    const limits = { minCols: 1, minRows: 1, maxCols: Math.max(1, cols - me.col), maxRows: Math.max(1, roomBelow) }
-    const out = gridResize(gridSnapshot([...rects].map(([i, rect]) => ({ id: i, rect }))), cols, id, 'se', Math.round(dCols), Math.round(dRows), limits)
-    return out ? settlePages(out, cols, rows) : null
-}
-/** 0.2.5: the same, to a size (a picture follows its own shape: Board.vue works out the cells). */
-export function resizeTo(rects: Map<string, GridRect>, cols: number, rows: number, id: string, colSpan: number, rowSpan: number): Map<string, GridRect> | null {
-    const me = rects.get(id)
-    return me ? resizePreview(rects, cols, rows, id, colSpan - me.colSpan, rowSpan - me.rowSpan) : null
 }
 
 /**
