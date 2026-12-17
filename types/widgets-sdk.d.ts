@@ -5771,6 +5771,28 @@ declare module 'vue' {
             'onUpdate:modelValue'?: (value: number) => void
             onChange?: (value: number) => void
         }>
+        // NEW (GEM Shell 2026-12-17): a swatch that opens the shell's colour picker (README "A colour"), dressed by skins
+        // (gem-color). Emits update:modelValue with the colour to show now (Cancel: as it was), change once when one is
+        // kept.
+        'gem-color-picker': import('vue').DefineComponent<{
+            /** '#rrggbb', '#rrggbbaa' with alpha; '' shows as no colour. */
+            modelValue: string
+            /** What the colour is for ("Ink"): the picker's title, its name for screen readers, its tooltip. */
+            label: string
+            /** Offers the opacity. */
+            alpha?: boolean
+            /** Your own colours to choose from, shown first. */
+            colors?: Array<string | { color: string; label?: string }>
+            /** What it is read on or with (any CSS colour, 'var(--my-card)'): the picker says how readable it is. */
+            against?: Array<{ color: string; label: string }>
+            /** None: the user's Preview tick. 'settled': given while picking. 'accept': given on Use only. */
+            apply?: 'settled' | 'accept'
+            disabled?: boolean
+            /** Its tooltip (none: the label). Not v-gem-tooltip: it has one. */
+            tip?: string
+            'onUpdate:modelValue'?: (value: string) => void
+            onChange?: (value: string) => void
+        }>
     }
 }
 

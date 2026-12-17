@@ -31,7 +31,7 @@
         <header v-if="narrow" class="pe-bar" data-gem-skin="frame">
             <div class="pe-group" role="group" aria-label="Tools">
                 <button class="pe-tool pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Tool: ${toolLabel}`" :aria-label="`Tool: ${toolLabel}`" @click="pickTool">{{ toolIcon }}<small>▾</small></button>
-                <button class="pe-swatch pe-pick-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': color }" v-gem-tooltip="'Colour'" aria-label="Colour" @click="pickColour"></button>
+                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" label="Colour" :colors="NAMED_COLORS" apply="settled" />
                 <button class="pe-size pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Size: ${SIZES[size].label}`" :aria-label="`Size: ${SIZES[size].label}`" @click="pickSize">{{ SIZES[size].id }}<small>▾</small></button>
             </div>
             <div class="pe-group" role="group" aria-label="History">
@@ -56,10 +56,10 @@
             </div>
             <div class="pe-group" role="group" aria-label="Colour">
                 <button v-for="c in COLORS" :key="c" class="pe-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': c }"
-                        :aria-label="`Colour ${c}`" :aria-pressed="color === c" v-gem-tooltip="'Colour'" @click="color = c"></button>
-                <label class="pe-custom" v-gem-tooltip="'Another colour'">
-                    <input type="color" :value="color" aria-label="Another colour" @input="color = ($event.target as HTMLInputElement).value" />
-                </label>
+                        :aria-label="COLOUR_NAMES[c]" :aria-pressed="color === c" v-gem-tooltip="COLOUR_NAMES[c]" @click="color = c"></button>
+                <!-- 0.7.0: GEM Shell's colour picker (was the browser's) -->
+                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" label="Colour" tip="Another colour" apply="settled"
+                                  :aria-pressed="!COLORS.includes(color)" />
             </div>
             <div class="pe-group" role="group" aria-label="Size">
                 <button v-for="(s, i) in SIZES" :key="s.id" class="pe-size" data-gem-skin="tool" type="button" :aria-pressed="size === i"
@@ -748,10 +748,7 @@ async function pickTool(e: MouseEvent): Promise<void> {
     const id = await ui.menu(e.currentTarget as HTMLElement, [...TOOLS.map(t => ({ id: t.id, label: `${t.icon}  ${t.label}` })), { id: 'hand', label: '✋  Move' }], { preferred: tool.value, label: 'Tool' })
     if (id) tool.value = id as Tool
 }
-async function pickColour(e: MouseEvent): Promise<void> {
-    const id = await ui.menu(e.currentTarget as HTMLElement, COLORS.map(c => ({ id: c, label: COLOUR_NAMES[c] ?? c })), { preferred: color.value, label: 'Colour' })
-    if (id) color.value = id
-}
+const NAMED_COLORS = COLORS.map(c => ({ color: c, label: COLOUR_NAMES[c] }))
 async function pickSize(e: MouseEvent): Promise<void> {
     const id = await ui.menu(e.currentTarget as HTMLElement, SIZES.map((s, i) => ({ id: String(i), label: `${s.id}  ${s.label}` })), { preferred: String(size.value), label: 'Size' })
     if (id !== null) size.value = Number(id)
@@ -1022,8 +1019,6 @@ defineExpose({ onCommand })
         background: var(--c);   /* its colour: the widget's (data), its ring the skin's */
         cursor: pointer;
     }
-    .pe-custom { display: inline-flex; width: 22px; height: 22px; overflow: hidden; border-radius: 50%; cursor: pointer; }
-    .pe-custom input { width: 34px; height: 34px; margin: -6px; padding: 0; border: 0; cursor: pointer; }
     .pe-main { display: flex; flex: 1 1 auto; min-height: 0; }
     .pe-stage {
         position: relative;

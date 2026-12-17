@@ -106,7 +106,10 @@ const INTERACTIVE_ROLES = new Set(['button', 'link', 'checkbox', 'switch', 'tab'
     'option', 'radio', 'slider', 'spinbutton', 'textbox', 'combobox', 'searchbox', 'treeitem', 'gridcell'])
 /** NEW (T3): GEM Shell's control kinds (Backend/Core/WidgetSkinManifest.cs ControlKinds). */
 export const CONTROL_KINDS = ['button', 'button-primary', 'field', 'select', 'check', 'switch', 'tab', 'link',
-    'slider', 'slider-track', 'slider-fill', 'slider-knob']   // CHANGED (2026-12-02): GEM Shell's slider (<gem-slider>) and its parts
+    'slider', 'slider-track', 'slider-fill', 'slider-knob',   // CHANGED (2026-12-02): GEM Shell's slider (<gem-slider>) and its parts
+    'color']   // NEW (2026-12-17): the swatch of GEM Shell's colour picker (<gem-color-picker>)
+/** NEW (2026-12-17): GEM Shell's colour picker in a template. */
+const COLOR_TAGS = new Set(['gem-color-picker', 'GemColorPicker'])
 /** NEW (2026-12-02): the control slots GEM Shell's <gem-slider> brings (its elements carry them; a part is a decoration of it). */
 const SLIDER_SLOTS = ['slider', 'slider-track', 'slider-fill', 'slider-knob']
 const MAX_LAYERS = 16
@@ -198,7 +201,7 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
 
     /** NEW (G3): a user acts on <node> (its tag, role, tabindex, href or a click / key handler). */
     const actedOn = (node) => {
-        if (INTERACTIVE_TAGS.has(node.tag)) return true
+        if (INTERACTIVE_TAGS.has(node.tag) || COLOR_TAGS.has(node.tag)) return true
         for (const p of node.props ?? []) {
             if (p.type === ATTRIBUTE && (p.name === 'tabindex' || p.name === 'href' || p.name === 'contenteditable')) return true
             if (p.type === ATTRIBUTE && p.name === 'role' && (p.value?.content ?? '').split(/\s+/).some(r => INTERACTIVE_ROLES.has(r))) return true
@@ -226,6 +229,13 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
         if (node.tag === 'gem-slider' || node.tag === 'GemSlider') {
             for (const k of SLIDER_SLOTS) tags.push({ where, slot: { name: `gem-${k}`, kind: 'image', label: null, min: null, max: null, slice: null,
                 control: k, as: k, layer: false, decor: k !== 'slider', states: around.map(s => ({ ...s })), interactive: true } })
+            return around
+        }
+        // NEW (2026-12-17; GEM Shell's claude/colour-picker-design.md): <gem-color-picker> is GEM Shell's swatch (gem-color),
+        // or the widget's own slot (data-gem-skin on it: read below, as any element's)
+        if (COLOR_TAGS.has(node.tag) && !(SLOT in a)) {
+            tags.push({ where, slot: { name: 'gem-color', kind: 'image', label: null, min: null, max: null, slice: null,
+                control: 'color', as: 'color', layer: false, decor: false, states: around.map(s => ({ ...s })), interactive: true } })
             return around
         }
         if (!Object.keys(a).length) {

@@ -260,6 +260,30 @@ with the keyboard. It needs no import.
   ```
   Its size: a 14 px knob and a 4 px line at 100 %; your CSS sets its width (or height, vertical).
 
+## A colour
+
+`<gem-color-picker>` (GEM Shell, 2026-12-17) is a swatch that opens GEM Shell's colour picker, the one Appearance uses. Use
+it instead of `<input type="color">`. It needs no import.
+
+```vue
+<gem-color-picker v-model="ink" label="Ink" :colors="[{ color: '#e53935', label: 'Red' }, '#1e88e5']"
+                  :against="[{ color: 'var(--my-paper)', label: 'Paper' }]" @change="save" />
+```
+
+- `v-model`: the colour to show now, `#rrggbb` (`#rrggbbaa` with `alpha`). It changes once the pointer stops or lets go,
+  never at each move, and goes back to what it was on Cancel. `''` shows as no colour.
+- `@change`: once, when the user keeps a colour. Save, or add an undo step, there.
+- `label`: what the colour is for. It is the picker's title and the swatch's tooltip (`tip` for another one; don't put
+  `v-gem-tooltip` on it).
+- `colors`: your own colours, shown first. The theme's and the last ones used always show.
+- `against`: what the colour is read on or with, as any CSS colour. The picker says how readable the pair is, by the
+  user's own setting (Settings ▸ Comfort).
+- `apply`: none (the user ticks Preview, or not), `'settled'` (always given while picking) or `'accept'` (only on Use).
+- `alpha`, `disabled`.
+- **The swatch is a skin's**: `gem-color { border-radius: 50%; }`, or your own slot with `data-gem-skin="<name>"` on the tag.
+  The colour fills the inside, so a skin can frame it but not hide it. It is 24 px at 100 %; your class sizes it.
+- For a colour in your settings page, use a `color` setting: it has the same picker.
+
 ## Tabs
 
 GEM Shell's tab strip (GEM Shell 2026-11-16), the one its main tabs, a stack's header, the sidebar's tabs and its
@@ -1329,7 +1353,7 @@ colours, borders, text looks.
 | `data-gem-skin-size="<min>-<max>"` | the size it shows at, in CSS px (or `"<max>"`; none: 16-512). A skin's picture is kept at twice max, and refused under min |
 | `data-gem-skin-slice="<n>"` or `"<t> <r> <b> <l>"` | a frame's default slice, in your own picture's pixels |
 | `data-gem-skin-label="<text>"` | its name on the Skins page (none: its name in words, "hand-hour" → "Hand hour"). Better: once, in `@slot` (below) |
-| `data-gem-control="<kind>"` | one of **GEM Shell's controls**: `button`, `button-primary`, `field`, `select`, `check`, `switch`, `tab`, `link`. All your elements of one kind are one slot, `gem-<kind>`, drawn in GEM Shell's own look first. Not with `data-gem-skin` on the same element |
+| `data-gem-control="<kind>"` | one of **GEM Shell's controls**: `button`, `button-primary`, `field`, `select`, `check`, `switch`, `tab`, `link` (`<gem-slider>` and `<gem-color-picker>` bring their own). All your elements of one kind are one slot, `gem-<kind>`, drawn in GEM Shell's own look first. Not with `data-gem-skin` on the same element |
 | `data-gem-skin-kind="<kind>"` | on `data-gem-skin`: your own slot, edited like that control (and given its states) |
 | `data-gem-skin-layer="<name>"` | an **empty element you place for art** (`aria-hidden="true"`, nothing inside): never takes the pointer, its opacity down to 0 %. 16 a widget |
 | `data-gem-skin-decor` | on `data-gem-skin`: a non-interactive slot (a ghost digit): its opacity may go to 0 % |
