@@ -3342,8 +3342,9 @@ declare module 'gexplorer/widgets' {
 
     /**
      * A tooltip shown by code in a tooltip zone (status such as "N selected").
-     * zones: the widget's choice (wins); omitted: DEFAULT_TIP_ZONES (CHANGED 2026-11-12: the top right of the
-     * main view, below the toolbar; later the user's choice). durationMs: hides that long after the last show /
+     * zones: the widget's choice (wins); omitted (CHANGED 2026-12-16): the corner the user chose in Settings >
+     * Tooltips, else DEFAULT_TIP_ZONES (the top right of the main view, below the toolbar). It goes to another
+     * corner when the pointer comes near. durationMs: hides that long after the last show /
      * update; omitted: until hide().
      * anchorEl (NEW 2026-11-12): pass your widget's root. While one of GEM Shell's questions is open (the file
      * dialog, a message box, a permission question) the tip is hidden unless its anchor is inside that question,
@@ -3363,6 +3364,8 @@ declare module 'gexplorer/widgets' {
      * v-gem-tooltip's value (or a plain string: the label). NEW (2026-10-28) command: one of this widget's
      * commands (entry.ts, its short id): what's left out comes from it when the tooltip shows (content = its
      * name, detail = its description ('' leaves it out), shortcut = the keys the user chose).
+     * A plain title="..." shows as the same tooltip (NEW 2026-12-16); v-gem-tooltip adds the detail, the keys, the
+     * icon. zones: leave it out, and the user's choice of place is followed.
      */
     export type TooltipOptions = {
         content?: string
