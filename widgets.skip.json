@@ -7,7 +7,8 @@
   "fixtures": [
     "favorites-test",
     "favorites-third",
-    "items-test"
+    "items-test",
+    "a1-test"
   ],
   "paused": [
     "gexchange"

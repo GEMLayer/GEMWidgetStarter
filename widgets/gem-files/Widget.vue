@@ -150,6 +150,8 @@ function normalizeDir(p: string | null | undefined): string {
   return p.replace(/[\\/]+/g, '\\').replace(/[\\]+$/, '').toLowerCase()
 }
 
+console.log('Hello world!');
+
 /* -----------------------------------------------
    Config / view
 ------------------------------------------------ */
