@@ -21,6 +21,8 @@
 //
 // Sizes set from code (an inline :style, el.style.fontSize) are not CSS the build sees: use textPx(13) / radiusPx(6)
 // from 'gexplorer/widgets' there (npm run check:px lists them).
+//
+// NEW (2026-12-18): pointers too, written as keywords, follow the theme's pointer set (adaptCursor, below).
 // GEM Shell has the same plugin for its own build and GEM Forge's (src/theme/appearanceCss.ts): KEEP THE TWO ALIKE.
 
 const PX = /(?<![\w.#-])(\d+(?:\.\d+)?)px\b/g
@@ -51,6 +53,29 @@ export function adaptValue(value, kind) {
     const hidden = value.replace(OWN_FALLBACK, (m) => `\u0000${kept.push(m) - 1}\u0000`)
     const out = hidden.replace(PX, (m, n) => (Number(n) === 0 ? m : to(n)))
     return out.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
+}
+
+// NEW (2026-12-18, A4; GEM Shell's claude/pointers-design.md): POINTERS THAT FOLLOW THE THEME'S SET. A cursor written as a
+// keyword goes through its role: cursor: pointer -> cursor: var(--gem-cursor-hand, pointer). The role's variable is set
+// only while a pointer set is used (GEM Shell's theme); otherwise the keyword: the system's own pointer, as before. The
+// roles are Windows' (Arrow, Hand, IBeam...), lower case, plus grab and grabbing. A cursor already written with a var()
+// or a url() is left alone; so is auto (the browser's choice between the arrow and the I-beam).
+const CURSOR_ROLES = {
+    default: 'arrow', pointer: 'hand', text: 'ibeam', 'vertical-text': 'ibeam', wait: 'wait', progress: 'appstarting',
+    'not-allowed': 'no', 'no-drop': 'no', help: 'help', crosshair: 'crosshair', cell: 'crosshair',
+    move: 'sizeall', 'all-scroll': 'sizeall',
+    'ns-resize': 'sizens', 'row-resize': 'sizens', 'n-resize': 'sizens', 's-resize': 'sizens',
+    'ew-resize': 'sizewe', 'col-resize': 'sizewe', 'e-resize': 'sizewe', 'w-resize': 'sizewe',
+    'nwse-resize': 'sizenwse', 'nw-resize': 'sizenwse', 'se-resize': 'sizenwse',
+    'nesw-resize': 'sizenesw', 'ne-resize': 'sizenesw', 'sw-resize': 'sizenesw',
+    grab: 'grab', grabbing: 'grabbing',
+}
+
+/** NEW (2026-12-18, A4): a cursor value through its role (one keyword it knows), or as it is. */
+export function adaptCursor(value) {
+    const keyword = value.trim()
+    const role = /^[a-z-]+$/i.test(keyword) ? CURSOR_ROLES[keyword.toLowerCase()] : undefined
+    return role ? `var(--gem-cursor-${role}, ${keyword})` : value
 }
 
 /** NEW (2026-11-15): <value>'s px up to BOX_MAX_PX in text form (a box sized for its rule's text). */
@@ -86,6 +111,11 @@ export function appearanceCss() {
         // FIXED (2026-11-14, a build hung on a widget's style): ONE pass over the stylesheet. A Declaration visitor is
         // run again on every declaration it changed, and the px fallback it wrote was converted again, forever.
         Once(root) {
+            // NEW (2026-12-18, A4): pointers through their roles
+            root.walkDecls('cursor', (decl) => {
+                const next = adaptCursor(decl.value)
+                if (next !== decl.value) decl.value = next
+            })
             // NEW (2026-11-15), first (it reads the text sizes as written): the small boxes of a rule with a text size
             root.walkRules((rule) => {
                 if (!setsTextSize(rule)) return

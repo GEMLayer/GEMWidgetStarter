@@ -1081,10 +1081,15 @@ const onWindows = (sdk.platform?.() ?? 'win32') === 'win32'
 
 ## Cursors
 
-GEM Shell 2026-11-13. Use GEM Shell's cursor handles instead of cursor keywords, with the keyword as the fallback:
-`cursor: var(--gem-cursor-item, default)`. Each is a CSS variable GEM Shell defines (`theme/global.css`), today the
-system's own cursor (so the user's OS cursor scheme shows in your widget); the Appearance page will let the user point
-them at their own cursors, and your widget follows without a change.
+GEM Shell 2026-11-13; CHANGED 2026-12-18 (pointer sets). **Write plain keywords** (`cursor: pointer`, `cursor: grab`):
+the build turns each into its role (`var(--gem-cursor-hand, pointer)`), so your widget follows the pointer set the user
+chose (a theme's, Appearance ▸ Pointers) and shows the system's own pointer otherwise. The roles are Windows': arrow
+(`default`), hand (`pointer`), ibeam (`text`), wait, appstarting (`progress`), no (`not-allowed`), help, crosshair,
+sizeall (`move`), sizens, sizewe, sizenwse, sizenesw (the resize keywords), plus grab and grabbing. `auto`, a `var()`
+and a `url()` are left as written. A cursor set from code (`el.style.cursor`) isn't seen by the build: write the role
+there (`'var(--gem-cursor-grabbing, grabbing)'`).
+
+The handles below still work (each goes through its role): use one where it says what the pointer is for.
 
 | Handle | For | Today |
 |---|---|---|
