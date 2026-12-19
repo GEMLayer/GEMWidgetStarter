@@ -903,6 +903,27 @@ export default {
 - Left out (most widgets): your focus never blurs the wallpaper, and clicking you ends a blur another widget started.
 - A theme whose blur is **Always** blurs whatever you declare.
 
+## Your start place (`startsAt`, GEM Shell 2026-12-19)
+
+A widget that opens a place (a folder, like a file list or a console) can have a **start place** in a hub:
+
+```ts
+export default {
+  // …
+  startsAt: { label: 'Start folder' },   // or startsAt: true ("Start place")
+}
+```
+
+- When the user places you in a hub, GEM Shell asks for it, filled in with the folder they were in (Browse… to pick
+  another). Later: **⋮ ▸ Start place…** in Edit Layout.
+- It's your config's `data.rpath`. Open it when you mount, and watch it: it changes when the user picks another one.
+- The hub opens you there when it loads and **each time GEM Shell starts**: the last folder isn't remembered. While
+  GEM Shell runs, you stay where the user browses.
+- A start folder that's gone (deleted, an unplugged drive): you're sent to the nearest folder above it that's there,
+  else the system drive. The start place itself is kept for when it's back.
+- An explorer's start place may also be a web address or the search engine's page: GEM Navigator's browser shows
+  those, so an explorer never receives them.
+
 ## Several permissions in one question
 
 Mark the permissions your widget always needs with `together: true` (GEM Shell 2026-11-06): the first time it needs
