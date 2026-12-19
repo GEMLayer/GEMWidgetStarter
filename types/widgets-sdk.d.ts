@@ -3887,6 +3887,16 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
+     * NEW (GEM Shell 2026-12-19): entry.ts `blursWallpaper`. `true`: while this widget has the focus in a hub (clicked or
+     * tabbed into), the hub's wallpaper blurs, when the theme's blur is set to "Only while a widget that asks for it has
+     * focus". For content that reads better on a calm background (a file list, a web page). Left out: your focus doesn't
+     * blur it, and the user clicking you ends a blur another widget started. README "The wallpaper's blur".
+     */
+    export type WidgetBlurDeclaration = {
+        blursWallpaper?: boolean
+    }
+
+    /**
      * NEW (GEM Shell 2026-11-06): what a `role: 'navigable'` widget exposes (`defineExpose`). Only where it is a pane
      * (a hub's grid).
      */

@@ -886,6 +886,23 @@ contexts: {
 - Your real box: `useGemContext().box` (px at 100 % text; [Writing a widget's look](#writing-a-widgets-look)), and
   `placement.size` (`width / height`, `cols / rows`).
 
+## The wallpaper's blur (`blursWallpaper`, GEM Shell 2026-12-19)
+
+A theme can blur a hub's wallpaper **only while a widget that asks for it has focus** (Appearance ▸ Wallpaper ▸ Blur).
+Ask for it if your content reads better on a calm background, like a file list or a web page:
+
+```ts
+export default {
+  // …
+  blursWallpaper: true,   // while you have the focus in a hub, its wallpaper blurs (if the theme says so)
+}
+```
+
+- The focus is yours once the user clicks you or tabs into you. Clicking another widget or an empty spot of the grid
+  ends it.
+- Left out (most widgets): your focus never blurs the wallpaper, and clicking you ends a blur another widget started.
+- A theme whose blur is **Always** blurs whatever you declare.
+
 ## Several permissions in one question
 
 Mark the permissions your widget always needs with `together: true` (GEM Shell 2026-11-06): the first time it needs

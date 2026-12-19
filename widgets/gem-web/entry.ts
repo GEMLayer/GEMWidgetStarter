@@ -11,12 +11,15 @@ export default {
     id: 'gem-web',
     displayName: 'GEM Web',
     icon,   // NEW (2026-12-11): a picture the widget ships
-    version: '0.2.2',   // 0.2.2 (2026-12-13): its icon in colour where GEM Shell shows app icons (the GEM Dock: GEM Shell's icon colours, data-gem-tile / -main / -accent on icon.svg); the theme's two tones everywhere else. 0.2.1 (2026-12-13): in a preview (the Skins page's stage, Appearance, Add widget) a sketch of a page and its loading line breathing on a loop: previews load no page (no network there, and a page can't be scaled into a stage). 0.2.0 (2026-12-13): its look is a skin: GEM Navigator's shared look (shared/navigator-ui: one skin family with GEM Files, the same colours, "Couldn't open this page" as GEM Files' messages, Retry as GEM Shell's button) and its own loading line (a skin slot: it breathes in the accent while loading, where 0.1 swept a band). 0.1.0 (2026-12-08): the first: a browsing surface filling the pane, following the page's
+    version: '0.2.3',   // 0.2.3 (2026-12-19): blursWallpaper: its focus blurs the hub's wallpaper when the theme's blur is "Only while a widget that asks for it has focus". 0.2.2 (2026-12-13): its icon in colour where GEM Shell shows app icons (the GEM Dock: GEM Shell's icon colours, data-gem-tile / -main / -accent on icon.svg); the theme's two tones everywhere else. 0.2.1 (2026-12-13): in a preview (the Skins page's stage, Appearance, Add widget) a sketch of a page and its loading line breathing on a loop: previews load no page (no network there, and a page can't be scaled into a stage). 0.2.0 (2026-12-13): its look is a skin: GEM Navigator's shared look (shared/navigator-ui: one skin family with GEM Files, the same colours, "Couldn't open this page" as GEM Files' messages, Retry as GEM Shell's button) and its own loading line (a skin slot: it breathes in the accent while loading, where 0.1 swept a band). 0.1.0 (2026-12-08): the first: a browsing surface filling the pane, following the page's
                         // history (GEM Shell's Back / Forward step the page's own), a loading line, "couldn't open" with Retry
     license: 'PolyForm-Noncommercial-1.0.0',
     Component: Widget,
     // A web browser: GEM Navigator's browser half (pane only; one browser is GEM Shell's: Settings ▸ Web)
     role: 'browser',
+    // NEW (0.2.3, GEM Shell 2026-12-19): a page reads better on a calm background: its focus blurs the hub's wallpaper
+    // (when the theme's blur waits for a widget that asks for it)
+    blursWallpaper: true,
     about: `# GEM Web
 
 GEM Shell's web browser. It shows the web pages you open in GEM Navigator: type an address (or what to search for) in
