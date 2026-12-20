@@ -322,12 +322,24 @@ const memRows = computed<KvRow[]>(() => {
         { k: 'Handles', v: m?.handles?.toLocaleString() ?? '–' },
     ]
 })
-function gpuRows(g: { engines: Record<string, number>; dedicated: number; shared: number }): KvRow[] {
-    return [
+// CHANGED (2026-12-20, 1.5.1): the GPU's sensors, when its driver reports them (sensors absent: none shown)
+type GpuSensors = { tempC: number | null; powerW: number | null; powerLimitW: number | null; clockMHz: number | null; memClockMHz: number | null; fanPct: number | null; memBusy: number | null }
+function gpuRows(g: { engines: Record<string, number>; dedicated: number; shared: number; sensors?: GpuSensors | null }): KvRow[] {
+    const s = g.sensors
+    const rows: KvRow[] = [
         ...Object.entries(g.engines).map(([k, v]) => ({ k: engineName(k), v: pct(v) })),
         { k: 'Dedicated memory', v: bytes(g.dedicated) },
         { k: 'Shared memory', v: bytes(g.shared) },
     ]
+    if (s) {
+        if (s.tempC != null) rows.push({ k: 'Temperature', v: `${Math.round(s.tempC)} °C` })
+        if (s.powerW != null) rows.push({ k: 'Power', v: s.powerLimitW != null ? `${s.powerW.toFixed(0)} W of ${s.powerLimitW.toFixed(0)} W` : `${s.powerW.toFixed(0)} W`, title: s.powerLimitW != null ? 'What it draws now, and the most it may draw' : undefined })
+        if (s.clockMHz != null) rows.push({ k: 'Clock', v: `${s.clockMHz} MHz` })
+        if (s.memClockMHz != null) rows.push({ k: 'Memory clock', v: `${s.memClockMHz} MHz` })
+        if (s.memBusy != null) rows.push({ k: 'Memory activity', v: pct(s.memBusy), title: "How much of the time its memory was being read or written" })
+        if (s.fanPct != null) rows.push({ k: 'Fan', v: pct(s.fanPct), title: 'Of its top speed' })
+    }
+    return rows
 }
 const followRows = computed<KvRow[]>(() => {
     const t = ft.value

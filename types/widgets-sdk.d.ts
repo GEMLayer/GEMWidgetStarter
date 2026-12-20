@@ -923,7 +923,7 @@ declare module 'gexplorer/widgets' {
         /** GEM Shell 2026-11-15: what was typed at the prompt was erased again (Backspace): a cd that got 'busy' can go now. */
         onReady(fn: () => void): () => void
     }
-    export type MonitorSet = 'cpu' | 'memory' | 'disks' | 'network' | 'gpu' | 'self' | 'processes'
+    export type MonitorSet = 'cpu' | 'memory' | 'disks' | 'network' | 'gpu' | 'temps' | 'self' | 'processes'
 
     export type MonitorReason = 'declined' | 'unavailable' | 'bad-argument' | 'limit' | 'failed' | 'ended'
     export type MonitorFailure = { ok: false; reason: MonitorReason; error: string; needs?: 'Performance' | 'Processes' }
@@ -977,7 +977,26 @@ declare module 'gexplorer/widgets' {
         }
         disks?: Array<{ name: string; read: number; write: number; active: number; queue: number }>
         network?: Array<{ id: string; name: string; received: number; sent: number; linkBits: number }>
-        gpu?: Array<{ name: string; total: number; engines: Record<string, number>; dedicated: number; shared: number }>
+        gpu?: Array<{
+            name: string; total: number; engines: Record<string, number>; dedicated: number; shared: number
+            /**
+             * NEW (2026-12-20): the GPU's sensors, from its vendor's library when the driver installs one (NVIDIA today);
+             * absent without one. Each figure null where the card doesn't report it (a laptop's fan, for one).
+             * tempC °C, powerW and powerLimitW watts, clockMHz and memClockMHz MHz, fanPct % of its top speed, memBusy %
+             * of the memory controller's time. Read every 2 s at most.
+             */
+            sensors?: {
+                tempC: number | null; powerW: number | null; powerLimitW: number | null; clockMHz: number | null
+                memClockMHz: number | null; fanPct: number | null; memBusy: number | null
+            } | null
+        }>
+        /**
+         * NEW (2026-12-20): the temperatures the system reports without administrator rights, read every 2 s at most.
+         * kind 'cpu': known to be the processor's (Linux: coretemp / k10temp; Windows: a thermal zone named for the CPU);
+         * 'zone': a system thermal zone whose sensor isn't known (on desktops often the motherboard, or a fixed value).
+         * Empty when the system reports none (many Windows desktops). A GPU's temperature is gpu[].sensors.tempC.
+         */
+        temps?: Array<{ id: string; name: string; kind: 'cpu' | 'zone'; celsius: number }>
         /** The busiest first, 1 024 at most. */
         processes?: MonitorProcess[]
         self?: MonitorTree
