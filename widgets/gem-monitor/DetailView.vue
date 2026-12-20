@@ -151,7 +151,9 @@
                             <td class="num" :class="heat(p.cpu)">{{ p.cpu.toFixed(1) }}</td>
                             <td class="num">{{ bytes(p.priv) }}</td>
                             <td class="num">{{ rate(p.read + p.write) }}</td>
-                            <td class="num">{{ p.gpu ? p.gpu.toFixed(1) : '' }}</td>
+                            <td class="num" v-gem-tooltip="runtimesTip(p)">{{ p.gpu ? p.gpu.toFixed(1) : '' }}</td>
+                            <!-- NEW (1.7.0): the most telling graphics / compute API it loaded; all of them in the tooltip -->
+                            <td v-if="!narrow" class="gm-api" v-gem-tooltip="runtimesTip(p)">{{ p.runtimes?.[0] ?? '' }}</td>
                             <td v-if="!narrow" class="num">{{ p.threads }}</td>
                         </tr>
                     </tbody>
@@ -356,6 +358,8 @@ const followRows = computed<KvRow[]>(() => {
         { k: 'Memory', v: bytes(t?.priv) },
         { k: 'Working set', v: bytes(t?.ws) },
         { k: 'GPU', v: t ? `${t.gpu.toFixed(1)}% · ${bytes(t.gpuMem)}` : '–' },
+        // NEW (1.7.0): the graphics / compute APIs it and the programs it started loaded
+        { k: 'Graphics APIs', v: t?.runtimes?.length ? t.runtimes.join(', ') : '–', title: RUNTIMES_NOTE },
         { k: 'I/O', v: `↓ ${rate(t?.read)} ↑ ${rate(t?.write)}`, title: IO_TITLE },
         { k: 'Threads · handles', v: `${t?.threads ?? '–'} · ${t?.handles ?? '–'}` },
         { k: 'Following since', v: followSince.value },
@@ -416,11 +420,12 @@ const ALL_COLUMNS: Array<{ id: ColId; label: string; num: boolean; w?: number; w
     { id: 'priv', label: 'Memory', num: true, w: 66 },
     { id: 'io', label: 'I/O', num: true, w: 74 },
     { id: 'gpu', label: 'GPU %', num: true, w: 52 },
+    { id: 'api', label: 'API', num: false, w: 62, wide: true },
     { id: 'threads', label: 'Threads', num: true, w: 58, wide: true },
 ]
 /** Narrow: pid and threads give their room to the names (a name too long: … and the tooltip). */
 const COLUMNS = computed(() => ALL_COLUMNS.filter(c => !c.wide || !narrow.value))
-type ColId = 'name' | 'pid' | 'cpu' | 'priv' | 'io' | 'gpu' | 'threads'
+type ColId = 'name' | 'pid' | 'cpu' | 'priv' | 'io' | 'gpu' | 'api' | 'threads'
 const sortBy = keep<ColId>(sdk, `${props.mode}:sortBy`, 'cpu')
 const sortDesc = keep(sdk, `${props.mode}:sortDesc`, true)
 const filter = keep(sdk, `${props.mode}:filter`, '')
@@ -429,7 +434,19 @@ function sortOn(id: ColId) {
     else { sortBy.value = id; sortDesc.value = id !== 'name' }
 }
 const keyOf = (p: MonitorProcess, c: ColId): number | string =>
-    c === 'name' ? p.name.toLowerCase() : c === 'io' ? p.read + p.write : (p as any)[c] as number
+    c === 'name' ? p.name.toLowerCase() : c === 'io' ? p.read + p.write : c === 'api' ? apiRank(p) : (p as any)[c] as number
+
+// ── Graphics APIs (NEW 1.7.0) ───────────────────────────────────────────────
+const RUNTIME_ORDER = ['CUDA', 'HIP', 'OpenCL', 'Vulkan', 'D3D12', 'OpenGL', 'D3D11', 'D3D10', 'D3D9']
+const RUNTIMES_NOTE = 'The graphics and compute libraries it loaded, the most telling first. Loaded doesn\'t mean used: almost every program with a window loads D3D11. Read for programs using the GPU\'s memory'
+/** Sorting: the most telling API first (none: last). */
+function apiRank(p: MonitorProcess): number {
+    const i = p.runtimes?.length ? RUNTIME_ORDER.indexOf(p.runtimes[0]) : -1
+    return i < 0 ? -1 : RUNTIME_ORDER.length - i
+}
+function runtimesTip(p: MonitorProcess): string {
+    return p.runtimes?.length ? `Graphics APIs loaded: ${p.runtimes.join(', ')} (loaded, not necessarily used)` : ''
+}
 const shownProcs = computed(() => {
     const q = filter.value.trim().toLowerCase()
     const list = (s.value?.processes ?? []).filter(p => !q || p.name.toLowerCase().includes(q))

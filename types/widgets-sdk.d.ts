@@ -963,6 +963,14 @@ declare module 'gexplorer/widgets' {
         gpuSpill: number
         /** NEW (GEM Shell 2026-12-20): an estimate of what's paged out of the GPU; null: unknown on this system. */
         gpuPaged: number | null
+        /**
+         * NEW (GEM Shell 2026-12-20): the graphics and compute APIs whose libraries it loaded, the most telling first:
+         * 'CUDA', 'HIP', 'OpenCL', 'Vulkan', 'D3D12', 'OpenGL', 'D3D11', 'D3D10', 'D3D9'. Loaded doesn't prove used
+         * (almost every program with a window loads D3D11). Read only for processes holding GPU memory, every 10 s at
+         * most; null when not read, [] when none (or the process can't be read). With the 'gpu' set only. A tree's is
+         * every API its parts loaded.
+         */
+        runtimes?: string[] | null
     }
 
     /** A process and the ones it started, summed ('self': GEM Shell; follow: a pid). */
