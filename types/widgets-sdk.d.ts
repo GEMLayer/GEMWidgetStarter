@@ -952,9 +952,17 @@ declare module 'gexplorer/widgets' {
         write: number
         threads: number
         handles: number
-        /** 0–100 (its busiest GPU engine) and its dedicated video memory: with the 'gpu' set only. */
+        /** 0–100 (its busiest GPU engine) and its video memory: with the 'gpu' set only. */
         gpu: number
+        /**
+         * CHANGED (GEM Shell 2026-12-20): the video memory it really holds (Windows' Local Usage; was Dedicated Usage,
+         * which charges a surface shared by several processes to each of them).
+         */
         gpuMem: number
+        /** NEW (GEM Shell 2026-12-20): system memory the GPU uses for it (spill). */
+        gpuSpill: number
+        /** NEW (GEM Shell 2026-12-20): an estimate of what's paged out of the GPU; null: unknown on this system. */
+        gpuPaged: number | null
     }
 
     /** A process and the ones it started, summed ('self': GEM Shell; follow: a pid). */
