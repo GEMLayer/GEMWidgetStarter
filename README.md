@@ -828,8 +828,10 @@ capabilities: [
 GEM Navigator is what a layout holds where it shows places (a folder tab's panes, a hub's explorers): one pane, two
 halves. The **explorer** (`role: 'explorer'`) draws its folders, the **browser** (`role: 'browser'`) its web addresses.
 GEM Web (`widgets/web/`) is GEM Shell's own browser; one browser is GEM Shell's (Settings ▸ Web; a second one installed
-is asked about once). A browser is **never placed on its own**: no sidebar, no toolbar, not in the widget list. The
-path bar, the tabs, Back / Forward / Up and the site button (the connection, signing out of a site) are GEM Shell's.
+is asked about once). A browser goes in a **hub's grid** too (GEM Shell 2026-12-19), never the sidebar or the toolbar:
+there it's a GEM Navigator pane starting on a page (declare `startsAt: { label: 'Start page', kind: 'page' }` so GEM
+Shell asks for it), and a folder the user opens there shows in GEM Shell's explorer, the same pane. The path bar, the
+tabs, Back / Forward / Up and the site button (the connection, signing out of a site) are GEM Shell's.
 
 What a browser does:
 
@@ -911,6 +913,7 @@ A widget that opens a place (a folder, like a file list or a console) can have a
 export default {
   // …
   startsAt: { label: 'Start folder' },   // or startsAt: true ("Start place")
+  // a browser: startsAt: { label: 'Start page', kind: 'page' }
 }
 ```
 
@@ -921,8 +924,9 @@ export default {
   GEM Shell runs, you stay where the user browses.
 - A start folder that's gone (deleted, an unplugged drive): you're sent to the nearest folder above it that's there,
   else the system drive. The start place itself is kept for when it's back.
-- An explorer's start place may also be a web address or the search engine's page: GEM Navigator's browser shows
-  those, so an explorer never receives them.
+- `kind` (GEM Shell 2026-12-19): `'folder'` (the default) asks for a folder only. `'page'` is for a browser placed on
+  its own: GEM Shell asks for a web address, or leaves it empty for the user's search engine's page (stored as
+  `gem:search-page`, it follows Settings ▸ Web when the engine changes; your pane receives the page's own address).
 
 ## Several permissions in one question
 

@@ -3901,11 +3901,13 @@ declare module 'gexplorer/widgets' {
      * config `data.rpath`: GEM Shell asks for it when you're placed (the folder the user was in, filled in), changes it
      * with ⋮ ▸ Start place… in Edit Layout, and opens you there when the hub loads and at each start of GEM Shell (never
      * at the last folder). `label`: your word for it in the question ("Start folder"); default "Start place". Watch
-     * `data.rpath` to go there when it changes. An explorer's start place may also be a web address or the search
-     * engine's page: GEM Navigator's browser shows those, you never receive them. README "Your start place".
+     * `data.rpath` to go there when it changes. CHANGED (GEM Shell 2026-12-19): `kind`: 'folder' (default: a folder
+     * only) or 'page' (a browser placed on its own: a web address, or `gem:search-page`, the search engine's page,
+     * which GEM Shell shows as that page: you receive its address). Default label for a page: "Start page".
+     * README "Your start place".
      */
     export type WidgetStartDeclaration = {
-        startsAt?: true | { label?: string }
+        startsAt?: true | { label?: string; kind?: 'folder' | 'page' }
     }
 
     /**
