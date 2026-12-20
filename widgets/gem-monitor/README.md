@@ -36,6 +36,11 @@ that use them, and what GEM Shell itself uses. Brass valve gauges, graphs of the
 - **Overview:** CPU (kernel share, each core), memory (in use, available, commit, cache, pools, processes, threads,
   handles), each GPU (per engine: 3D, copy, video; its memory; its temperature, power, clocks, memory activity and fan when
   its driver reports them, NVIDIA's today), disks (active %, read / write), network (in / out, link).
+- **Temperatures (1.6.0):** CPU and GPU temperature gauges and a temperatures graph (CPU solid, GPU dashed) among the
+  tiles; the CPU's only when the system reports one for the processor (else "Not reported", the other thermal zones
+  named as such on the Overview's CPU card).
+- **Kept across a tab switch (1.6.0):** the details open or not, their tab and pages, the processes' sort, filter,
+  freeze and page.
 - **Processes:** the busiest 200 of them, sorted by any column, filtered by name: CPU, memory, disk, GPU, threads.
 - **GEM Shell:** its own use, with each of its processes (its web view runs in processes of its own).
 - **⏱** the refresh rate: every 0.5, 1, 2 or 5 seconds.

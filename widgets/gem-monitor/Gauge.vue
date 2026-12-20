@@ -5,7 +5,7 @@
 -->
 <template>
     <svg class="gm-gauge" :class="{ mini }" :viewBox="'0 0 100 100'" :width="size" :height="size" role="img"
-         :aria-label="label ? `${label}: ${Math.round(clamped)}%` : `${Math.round(clamped)}%`">
+         :aria-label="label ? `${label}: ${text ?? `${Math.round(clamped)}%`}` : (text ?? `${Math.round(clamped)}%`)">
         <defs>
             <radialGradient :id="uid + 'b'" cx="35%" cy="30%" r="80%">
                 <!-- 1.2.0 (2026-12-01): its colours are its skin's (@colours gauge, Widget.vue; monitor.css --gm-*) -->

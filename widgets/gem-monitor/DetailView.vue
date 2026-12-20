@@ -50,7 +50,7 @@
         </div>
 
         <!-- ── Overview ── -->
-        <Pages v-else-if="tab === 'overview'" :key="'overview'" class="gm-overview" :tick="tick" label="Overview pages">
+        <Pages v-else-if="tab === 'overview'" :key="'overview'" class="gm-overview" :tick="tick" label="Overview pages" :keep="`${mode}:overview`">
             <div class="gm-prow">
             <section class="gm-card gm-cpu" data-gem-skin="card">
                 <Gauge :value="s?.cpu?.total ?? 0" label="CPU" :size="gaugeSize" />
@@ -162,7 +162,7 @@
         </div>
 
         <!-- ── The program followed (and the ones it started) ── -->
-        <Pages v-else-if="tab === 'follow' && store.st.follow" :key="'follow'" class="gm-self gm-followed" :tick="tick" label="Pages">
+        <Pages v-else-if="tab === 'follow' && store.st.follow" :key="'follow'" class="gm-self gm-followed" :tick="tick" label="Pages" :keep="`${mode}:follow`">
             <div v-if="store.st.follow.gone" class="gm-banner" data-gem-skin="banner">
                 <span><b>{{ store.st.follow.name }}</b> ended.</span>
                 <button type="button" class="gm-ib" data-gem-skin="icon-button" @click="followAgain">Follow the next {{ store.st.follow.name }}</button>
@@ -204,7 +204,7 @@
         </Pages>
 
         <!-- ── GEM Shell's own use ── -->
-        <Pages v-else :key="'self'" class="gm-self" :tick="tick" label="Pages">
+        <Pages v-else :key="'self'" class="gm-self" :tick="tick" label="Pages" :keep="`${mode}:self`">
             <section class="gm-card" data-gem-skin="card">
                 <Gauge :value="s?.self?.cpu ?? 0" label="GEM Shell" :text="`${(s?.self?.cpu ?? 0).toFixed(1)}%`" :size="gaugeSize" />
                 <div class="gm-card-side">
@@ -250,6 +250,7 @@ import KvPaged, { type KvRow } from './KvPaged.vue'
 import RowPaged from './RowPaged.vue'
 import Pager from './Pager.vue'
 import { useInlineMenu, type InlineMenuItem } from './inlineMenu'
+import { keep } from './keep'
 
 const props = defineProps<{
     store: Store
@@ -282,13 +283,16 @@ const width = ref(600)
 type TabId = 'overview' | 'processes' | 'follow' | 'self'
 const TABS = computed<Array<{ id: TabId; label: string; title?: string }>>(() => [
     // (the note was a line under the cards: it took a page of its own once the cards filled theirs)
-    { id: 'overview', label: 'Overview', title: 'Temperatures and frame rates aren\'t shown: on Windows they need administrator rights or the hardware\'s own drivers' },
+    // CHANGED (1.6.0): temperatures now show where the system or the GPU's driver reports them
+    { id: 'overview', label: 'Overview', title: 'Temperatures show where the system or the graphics driver reports them (a processor\'s often isn\'t without administrator rights). Frame rates aren\'t shown' },
     { id: 'processes', label: 'Processes' },
     ...(store.st.follow ? [{ id: 'follow' as const, label: `◎ ${store.st.follow.name.replace(/\.exe$/i, '')}`, title: `Following ${store.st.follow.name}` }] : []),
     { id: 'self', label: 'GEM Shell' },
 ])
 const tabItems = computed<TabItem[]>(() => TABS.value.map(t => ({ id: t.id, title: t.label, tip: t.title })))
-const tab = ref<TabId>(store.st.follow ? 'follow' : 'overview')
+// CHANGED (1.6.0): the tab, the processes' sort, filter, freeze and page are kept across a tab switch (keep.ts)
+const tab = keep<TabId>(sdk, `${props.mode}:tab`, store.st.follow ? 'follow' : 'overview')
+if (tab.value === 'follow' && !store.st.follow) tab.value = 'overview'
 watch(() => store.st.follow?.pid, pid => { if (!pid && tab.value === 'follow') tab.value = 'processes' })
 
 const s = computed(() => { void store.st.tick; return store.last.value })
@@ -308,6 +312,10 @@ const IO_TITLE = 'Every read and write: files, and also the pipes between progra
 const cpuRows = computed<KvRow[]>(() => [
     { k: 'Kernel', v: pct(s.value?.cpu?.kernel) },
     { k: 'Cores', v: String(info.value?.logicalCores ?? s.value?.cpu?.cores.length ?? '–') },
+    // 1.6.0: the system's temperatures (the CPU's own first; a thermal zone says so in its name)
+    ...[...(s.value?.temps ?? [])].sort((a, b) => (a.kind === 'cpu' ? 0 : 1) - (b.kind === 'cpu' ? 0 : 1))
+        .map(t => ({ k: t.name, v: `${Math.round(t.celsius)} °C`,
+            title: t.kind === 'cpu' ? 'Reported by the system for the processor' : 'A thermal zone the system reports: what it measures isn\'t said (often the motherboard, sometimes a fixed value)' })),
 ])
 const memRows = computed<KvRow[]>(() => {
     const m = s.value?.memory
@@ -389,7 +397,7 @@ function engineName(k: string): string {
 // ── What this tab needs (only that is read) ──────────────────────────────────
 
 const SETS: Record<TabId, MonitorSet[]> = {
-    overview: ['cpu', 'memory', 'gpu', 'disks', 'network'],
+    overview: ['cpu', 'memory', 'gpu', 'disks', 'network', 'temps'],
     processes: ['processes', 'gpu'],
     // the program itself comes with the watch's pid (store.follow); its GPU needs the gpu set
     follow: ['gpu'],
@@ -413,9 +421,9 @@ const ALL_COLUMNS: Array<{ id: ColId; label: string; num: boolean; w?: number; w
 /** Narrow: pid and threads give their room to the names (a name too long: … and the tooltip). */
 const COLUMNS = computed(() => ALL_COLUMNS.filter(c => !c.wide || !narrow.value))
 type ColId = 'name' | 'pid' | 'cpu' | 'priv' | 'io' | 'gpu' | 'threads'
-const sortBy = ref<ColId>('cpu')
-const sortDesc = ref(true)
-const filter = ref('')
+const sortBy = keep<ColId>(sdk, `${props.mode}:sortBy`, 'cpu')
+const sortDesc = keep(sdk, `${props.mode}:sortDesc`, true)
+const filter = keep(sdk, `${props.mode}:filter`, '')
 function sortOn(id: ColId) {
     if (sortBy.value === id) sortDesc.value = !sortDesc.value
     else { sortBy.value = id; sortDesc.value = id !== 'name' }
@@ -437,7 +445,7 @@ const shownProcs = computed(() => {
 
 // ── Rows that stay put: ❄ (until clicked again), and while the mouse is over the list (to click the right one) ──
 
-const frozen = ref(false)
+const frozen = keep(sdk, `${props.mode}:frozen`, false)
 const hovering = ref(false)
 let order: number[] = []
 function toggleFreeze() { frozen.value = !frozen.value }
@@ -445,7 +453,7 @@ function hoverFreeze(on: boolean) { hovering.value = on }
 
 // Pages of programs instead of a scrollbar: as many rows as the panel holds (measured), ‹ › / the wheel to turn them
 const procBody = ref<HTMLElement | null>(null)
-const procPage = ref(0)
+const procPage = keep(sdk, `${props.mode}:procPage`, 0)
 const perPage = ref(20)
 const procPages = computed(() => Math.max(1, Math.ceil(shownProcs.value.length / perPage.value)))
 const pagedProcs = computed(() => {

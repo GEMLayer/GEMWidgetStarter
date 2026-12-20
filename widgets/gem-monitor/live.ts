@@ -27,7 +27,7 @@ type Holder = {
 }
 
 /** NEW (1.1.0): what the graphs draw (the detail view's and the tiles'): never the process list (its cost). */
-const BACKGROUND_SETS: MonitorSet[] = ['cpu', 'memory', 'gpu', 'disks', 'network', 'self']
+const BACKGROUND_SETS: MonitorSet[] = ['cpu', 'memory', 'gpu', 'disks', 'network', 'self', 'temps']   // 1.6.0: temps (the temperatures graph)
 
 function holderOf(sdk: WidgetSdk): Holder {
     const blank = (): Holder => markRaw({ store: null, rec: null, interval: () => 1000, views: 0, background: () => false, away: null })

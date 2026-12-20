@@ -16,11 +16,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, provide } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, provide, inject } from 'vue'
 import { observeSize } from 'gexplorer/widgets'
 import Pager from './Pager.vue'
+import { keep } from './keep'
+import type { WidgetSdk } from 'gexplorer/widgets'
 
-const props = withDefaults(defineProps<{ tick?: number; label?: string; gap?: number }>(), { label: 'Pages', gap: 8 })
+// CHANGED (1.6.0): keep: the page shown is kept under this name across a tab switch (keep.ts)
+const props = withDefaults(defineProps<{ tick?: number; label?: string; gap?: number; keep?: string }>(), { label: 'Pages', gap: 8 })
 const root = ref<HTMLElement | null>(null)
 const view = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)
@@ -28,7 +31,7 @@ const W = ref(0), H = ref(0)
 const count = ref(1)
 // a page's height, for the cards' figures (KvPaged: they share what's left so a card fits one page)
 provide('gmPageH', H)
-const page = ref(0)
+const page = props.keep ? keep(inject<WidgetSdk | undefined>('widgetSdk', undefined), props.keep, 0) : ref(0)
 
 const trackStyle = computed(() => ({
     height: `${H.value}px`,
@@ -52,7 +55,8 @@ function measure() {
     if (w !== W.value || h !== H.value) { W.value = w; H.value = h; void nextTick(measure); return }
     const n = w > 0 ? Math.max(1, Math.round((t.scrollWidth + props.gap) / (w + props.gap))) : 1
     if (n !== count.value) count.value = n
-    if (page.value > n - 1) page.value = n - 1
+    // 1.6.0: only once measured (a kept page isn't lost to the first, empty measure)
+    if (w > 0 && page.value > n - 1) page.value = n - 1
 }
 function go(p: number) { page.value = Math.max(0, Math.min(count.value - 1, p)) }
 

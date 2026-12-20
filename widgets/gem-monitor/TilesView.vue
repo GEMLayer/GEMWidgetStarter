@@ -56,8 +56,13 @@
         <div v-else ref="gridEl" class="gm-tiles-grid" :style="gridStyle">
             <div v-for="t in placed" :key="t.id" class="gm-tile" :class="'k-' + t.kind" data-gem-skin="tile" :data-gem-state="grid.active.value === t.id ? 'dragging' : undefined"
                  v-bind="grid.item(t.id)" @pointerdown="grid.move($event, t.id)">
+                <!-- NEW (1.6.0): a temperature gauge (°C, 0–100, the red zone from 85 °C); the reading's source in its tooltip -->
+                <template v-if="t.kind === 'cpu-temp' || t.kind === 'gpu-temp'">
+                    <Gauge v-gem-tooltip="tempTip(t.kind)" :value="tempOf(t.kind)?.celsius ?? 0" :label="GAUGE_LABEL[t.kind]" :text="tempText(t.kind)" :size="gaugeSize(t.rect)" :red-from="85" />
+                    <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gem-tooltip="tempTip(t.kind)">{{ tempSub(t.kind) }}</div>
+                </template>
                 <!-- a gauge -->
-                <template v-if="t.kind === 'cpu' || t.kind === 'ram' || t.kind === 'gpu' || t.kind === 'self' || t.kind === 'follow'">
+                <template v-else-if="t.kind === 'cpu' || t.kind === 'ram' || t.kind === 'gpu' || t.kind === 'self' || t.kind === 'follow'">
                     <Gauge :value="gaugeValue(t.kind)" :label="t.kind === 'follow' ? (followName().slice(0, 11) || 'Followed') : GAUGE_LABEL[t.kind]" :text="gaugeText(t.kind)" :size="gaugeSize(t.rect)" />
                     <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gem-tooltip="tileSub(t.kind)">{{ tileSub(t.kind) }}</div>
                 </template>
@@ -118,13 +123,15 @@ import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits } from 'gexplorer/
 import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
-import { pct, bytes, rate, clock, followTree, type Store } from './store'
+import { pct, bytes, rate, clock, followTree, cpuTempOf, gpuTempOf, type Store } from './store'
 import type { Recorder } from './recorder'
 import InlineMenu from './InlineMenu.vue'
 import { useInlineMenu, type InlineMenuItem } from './inlineMenu'
 
 export type TileKind = 'cpu' | 'cpu-graph' | 'cores' | 'ram' | 'ram-graph' | 'gpu' | 'gpu-graph' | 'disk' | 'net'
     | 'self' | 'self-graph' | 'self-mem' | 'gem' | 'top' | 'follow' | 'follow-graph'
+    // NEW (1.6.0): temperatures
+    | 'cpu-temp' | 'gpu-temp' | 'temp-graph'
 export type Tile = { id: string; kind: TileKind; rect: GridRect }
 export type TilePage = { id: string; name: string; color: number; tiles: Tile[] }
 export type TileLayout = { pages: TilePage[]; page: string }
@@ -160,25 +167,28 @@ const CELL_W = 150, MIN_H = 96, MAX_H = 230, GAP = 6, PAD = 6, PAGES_H = 33
 /** 1.0.2 (2026-11-14): the sizes above that hold text (a cell's width and height, the pages bar, a tile's head) are at
  *  100 % text: times the text scale, so at large text the cells grow and fewer columns fit (was: text over text). */
 const textK = computed(() => props.textScale && props.textScale > 0 ? props.textScale : 1)
-const KINDS: TileKind[] = ['cpu', 'cpu-graph', 'cores', 'ram', 'ram-graph', 'gpu', 'gpu-graph', 'disk', 'net', 'top', 'follow', 'follow-graph', 'self', 'self-graph', 'self-mem', 'gem']
+const KINDS: TileKind[] = ['cpu', 'cpu-graph', 'cores', 'ram', 'ram-graph', 'gpu', 'gpu-graph', 'cpu-temp', 'gpu-temp', 'temp-graph', 'disk', 'net', 'top', 'follow', 'follow-graph', 'self', 'self-graph', 'self-mem', 'gem']
 const TITLES: Record<TileKind, string> = {
     cpu: 'CPU gauge', 'cpu-graph': 'CPU graph', cores: 'Cores', ram: 'Memory gauge', 'ram-graph': 'Memory graph', gpu: 'GPU gauge',
     'gpu-graph': 'GPU graph', disk: 'Disks graph', net: 'Network graph', top: 'Busiest programs',
     self: 'GEM Shell gauge', 'self-graph': 'GEM Shell CPU graph', 'self-mem': 'GEM Shell memory graph', gem: 'GEM Shell\'s processes',
     follow: 'Followed program gauge', 'follow-graph': 'Followed program graph',
+    'cpu-temp': 'CPU temperature gauge', 'gpu-temp': 'GPU temperature gauge', 'temp-graph': 'Temperatures graph',
 }
 const GRAPH_TITLE: Partial<Record<TileKind, string>> = {
     'cpu-graph': 'CPU', 'ram-graph': 'Memory', 'gpu-graph': 'GPU', disk: 'Disks', net: 'Network', 'self-graph': 'GEM Shell CPU', 'self-mem': 'GEM Shell memory',
-    'follow-graph': 'Followed',
+    'follow-graph': 'Followed', 'temp-graph': 'Temperatures',
 }
-const GRAPHS: TileKind[] = ['cpu-graph', 'ram-graph', 'gpu-graph', 'disk', 'net', 'self-graph', 'self-mem', 'follow-graph']
+const GRAPHS: TileKind[] = ['cpu-graph', 'ram-graph', 'gpu-graph', 'disk', 'net', 'self-graph', 'self-mem', 'follow-graph', 'temp-graph']
 const isGraph = (k: TileKind) => GRAPHS.includes(k)
-const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: 'CPU', ram: 'Memory', gpu: 'GPU', self: 'GEM Shell', follow: 'Followed' }
+const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: 'CPU', ram: 'Memory', gpu: 'GPU', self: 'GEM Shell', follow: 'Followed', 'cpu-temp': 'CPU temp', 'gpu-temp': 'GPU temp' }
 const SETS: Record<TileKind, MonitorSet[]> = {
     cpu: ['cpu'], 'cpu-graph': ['cpu'], cores: ['cpu'], ram: ['memory'], 'ram-graph': ['memory'], gpu: ['gpu'], 'gpu-graph': ['gpu'],
     disk: ['disks'], net: ['network'], self: ['self'], 'self-graph': ['self'], 'self-mem': ['self'], gem: ['self'], top: ['processes'],
     // the followed program comes with the watch's pid (store.follow): nothing more to read
     follow: [], 'follow-graph': [],
+    // 1.6.0: the GPU's temperature comes with its sensors (the gpu set), the system's with temps
+    'cpu-temp': ['temps'], 'gpu-temp': ['gpu'], 'temp-graph': ['temps', 'gpu'],
 }
 const GAUGE_LIMITS: GridSizeLimits = { maxCols: 3, maxRows: 3 }
 const GRAPH_LIMITS: GridSizeLimits = { maxRows: 3 }
@@ -187,9 +197,10 @@ const LIMITS: Record<TileKind, GridSizeLimits> = {
     'cpu-graph': GRAPH_LIMITS, 'ram-graph': GRAPH_LIMITS, 'gpu-graph': GRAPH_LIMITS, disk: GRAPH_LIMITS, net: GRAPH_LIMITS,
     'self-graph': GRAPH_LIMITS, 'self-mem': GRAPH_LIMITS, cores: { maxRows: 3 },
     top: { minCols: 2, minRows: 1, maxRows: 4 }, gem: { minCols: 2, minRows: 1, maxRows: 4 },
+    'cpu-temp': GAUGE_LIMITS, 'gpu-temp': GAUGE_LIMITS, 'temp-graph': GRAPH_LIMITS,
 }
 /** New tiles: a graph or a list two columns wide (narrower works: it's only cramped). */
-const NEW_COLS: Partial<Record<TileKind, number>> = { 'follow-graph': 2, cores: 2, 'cpu-graph': 2, 'ram-graph': 2, 'gpu-graph': 2, disk: 2, net: 2, 'self-graph': 2, 'self-mem': 2, top: 2, gem: 2 }
+const NEW_COLS: Partial<Record<TileKind, number>> = { 'temp-graph': 2, 'follow-graph': 2, cores: 2, 'cpu-graph': 2, 'ram-graph': 2, 'gpu-graph': 2, disk: 2, net: 2, 'self-graph': 2, 'self-mem': 2, top: 2, gem: 2 }
 const PAGE_COLORS = ['#5aa9d6', '#b07ee8', '#6fc28b', '#e0a84a', '#e36f8f', '#4fc1c1', '#d8d25a', '#9a9aa6']
 const MAX_PAGES = 8
 const r = (col: number, row: number, colSpan = 1, rowSpan = 1): GridRect => ({ col, row, colSpan, rowSpan })
@@ -409,6 +420,30 @@ function tileSub(k: TileKind): string {
     if (k === 'follow') return !store.st.follow ? 'Follow a program: ☰, Processes, ◎' : store.st.follow.gone ? `${store.st.follow.name} ended` : `${store.st.follow.name} · ${bytes(ft.value?.priv)}`
     return x?.self ? `${bytes(x.self.priv)} in ${x.self.count} processes` : ''
 }
+// ── Temperatures (NEW 1.6.0) ────────────────────────────────────────────────
+
+function tempOf(k: TileKind) { return k === 'cpu-temp' ? cpuTempOf(s.value) : gpuTempOf(s.value) }
+function tempText(k: TileKind): string {
+    const t = tempOf(k)
+    return t ? `${Math.round(t.celsius)} °C` : 'Not reported'
+}
+function tempSub(k: TileKind): string {
+    if (k === 'cpu-temp') return cpuTempOf(s.value)?.name ?? 'The system reports no CPU temperature'
+    const g = gpuTempOf(s.value)
+    if (!g) return 'The graphics driver reports no temperature'
+    return [g.name, g.powerW != null ? `${Math.round(g.powerW)} W` : '', g.fanPct != null ? `fan ${Math.round(g.fanPct)}%` : ''].filter(Boolean).join(' · ')
+}
+function tempTip(k: TileKind): string {
+    if (k === 'cpu-temp') {
+        const c = cpuTempOf(s.value)
+        if (c) return `${c.name}: ${Math.round(c.celsius)} °C`
+        const zones = (s.value?.temps ?? []).filter(t => t.kind === 'zone')
+        return 'The system reports no temperature for the processor here (on many computers it needs administrator rights or the hardware\'s own drivers).'
+            + (zones.length ? ` Other readings it reports: ${zones.map(z => `${z.name} ${Math.round(z.celsius)} °C`).join(', ')} (☰, Overview).` : '')
+    }
+    return tempSub(k)
+}
+
 function gaugeSize(r: GridRect): number {
     const w = r.colSpan * cellW.value + (r.colSpan - 1) * GAP, h = r.rowSpan * rowH.value + (r.rowSpan - 1) * GAP - (r.colSpan > 1 || r.rowSpan > 1 ? 26 : 12) * textK.value
     return Math.max(60 * textK.value, Math.min(w - 12, h))
@@ -422,21 +457,23 @@ function graph(k: TileKind): [number[], number[] | undefined] {
         case 'self-graph': return [hist.self, undefined]
         case 'self-mem': return [hist.selfMem, undefined]
         case 'follow-graph': return [hist.followCpu, hist.followGpu]
+        case 'temp-graph': return [hist.cpuTemp, hist.gpuTemp]
         default: return [hist.netIn, hist.netOut]
     }
 }
 function graphMax(k: TileKind): number | undefined {
-    if (k === 'cpu-graph' || k === 'ram-graph' || k === 'gpu-graph') return 100
+    if (k === 'cpu-graph' || k === 'ram-graph' || k === 'gpu-graph' || k === 'temp-graph') return 100
     // GEM Shell's memory barely moves: headroom, so the line isn't pinned to the top
     if (k === 'self-mem') return Math.max(1, ...hist.selfMem) * 1.25
     return undefined
 }
 const graphColor = (k: TileKind) => ({
     'cpu-graph': 'var(--my-accent)', 'ram-graph': 'var(--my-memory)', 'gpu-graph': 'var(--my-graphics)', disk: 'var(--my-disks)', net: 'var(--my-network)',
-    'self-graph': 'var(--my-accent)', 'self-mem': 'var(--my-memory)', 'follow-graph': 'var(--my-disks)',
+    'self-graph': 'var(--my-accent)', 'self-mem': 'var(--my-memory)', 'follow-graph': 'var(--my-disks)', 'temp-graph': 'var(--my-graphics)',
 } as Record<string, string>)[k]
 /** How a measured stretch is written. */
-const graphFormat = (k: TileKind) => (k === 'disk' || k === 'net') ? rate : k === 'self-mem' ? (v: number) => bytes(v) : undefined
+const graphFormat = (k: TileKind) => (k === 'disk' || k === 'net') ? rate : k === 'self-mem' ? (v: number) => bytes(v)
+    : k === 'temp-graph' ? (v: number) => `${Math.round(v)} °C` : undefined
 /** The value in the tile's title; `narrow` (one column): a single figure. */
 function graphText(k: TileKind, narrow = false): string {
     const x = s.value
@@ -449,6 +486,11 @@ function graphText(k: TileKind, narrow = false): string {
         case 'self-graph': return x?.self ? `${x.self.cpu.toFixed(1)}%` : ''
         case 'self-mem': return x?.self ? bytes(x.self.priv) : ''
         case 'follow-graph': return store.st.follow ? `${followName().slice(0, 14)} ${(ft.value?.cpu ?? 0).toFixed(1)}%` : '–'
+        case 'temp-graph': {
+            const c = cpuTempOf(x), g = gpuTempOf(x)
+            if (narrow) return c ? `${Math.round(c.celsius)} °C` : g ? `${Math.round(g.celsius)} °C` : '–'
+            return [c ? `CPU ${Math.round(c.celsius)} °C` : '', g ? `GPU ${Math.round(g.celsius)} °C` : ''].filter(Boolean).join('  ') || '–'
+        }
         default: return x?.network ? io(x.network.reduce((a, n) => a + n.received, 0), x.network.reduce((a, n) => a + n.sent, 0)) : ''
     }
 }
@@ -469,6 +511,10 @@ function graphInfo(k: TileKind): string {
             if (f.gone) return `${f.name} ended`
             const t = ft.value
             return t ? `${f.name} · ${bytes(t.priv)} · GPU ${t.gpu.toFixed(0)}% (dashed)${t.count > 1 ? ` · ${t.count} processes` : ''}` : f.name
+        }
+        case 'temp-graph': {
+            const c = cpuTempOf(x), g = gpuTempOf(x)
+            return `CPU: ${c ? c.name : 'not reported'} · GPU (dashed): ${g ? g.name : 'not reported'}`
         }
         default: return ''
     }

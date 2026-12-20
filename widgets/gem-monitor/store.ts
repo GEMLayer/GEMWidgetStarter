@@ -33,6 +33,25 @@ export type History = {
     followMem: number[]
     followGpu: number[]
     followIo: number[]
+    /** NEW (1.6.0): the CPU's hottest reading and the GPUs' (°C); a point only when there is one */
+    cpuTemp: number[]
+    gpuTemp: number[]
+}
+
+/** NEW (1.6.0): the CPU's temperature: its hottest reading known to be the CPU's (never a plain thermal zone). */
+export function cpuTempOf(s: MonitorSample | null | undefined): { celsius: number; name: string } | null {
+    let best: { celsius: number; name: string } | null = null
+    for (const t of s?.temps ?? []) if (t.kind === 'cpu' && (!best || t.celsius > best.celsius)) best = { celsius: t.celsius, name: t.name }
+    return best
+}
+/** NEW (1.6.0): the hottest GPU's temperature, when its driver reports one. */
+export function gpuTempOf(s: MonitorSample | null | undefined): { celsius: number; name: string; powerW: number | null; fanPct: number | null } | null {
+    let best: { celsius: number; name: string; powerW: number | null; fanPct: number | null } | null = null
+    for (const g of s?.gpu ?? []) {
+        const c = g.sensors?.tempC
+        if (c != null && (!best || c > best.celsius)) best = { celsius: c, name: g.name, powerW: g.sensors?.powerW ?? null, fanPct: g.sensors?.fanPct ?? null }
+    }
+    return best
 }
 
 /** The followed program's tree, or null (gone, or not followed). */
@@ -61,7 +80,7 @@ export function createStore(sdk: WidgetSdk, opts: { intervalMs?: () => number } 
     const last = shallowRef<MonitorSample | null>(null)
     const hist: History = markRaw({
         cpu: [], kernel: [], cores: [], ram: [], gpu: [], diskRead: [], diskWrite: [], netIn: [], netOut: [], self: [], selfMem: [],
-        followCpu: [], followMem: [], followGpu: [], followIo: [],
+        followCpu: [], followMem: [], followGpu: [], followIo: [], cpuTemp: [], gpuTemp: [],
     })
     const listeners = new Set<(s: MonitorSample) => void>()
 
@@ -88,6 +107,11 @@ export function createStore(sdk: WidgetSdk, opts: { intervalMs?: () => number } 
         }
         if (s.memory && s.memory.total > 0) ring(hist.ram, (s.memory.total - s.memory.available) * 100 / s.memory.total)
         if (s.gpu) ring(hist.gpu, Math.max(0, ...s.gpu.map(g => g.total)))
+        // 1.6.0: temperatures, a point only when there's a reading (none: the graph stays empty, not at 0 °C)
+        const ct = s.temps ? cpuTempOf(s) : null
+        if (ct) ring(hist.cpuTemp, ct.celsius)
+        const gt = s.gpu ? gpuTempOf(s) : null
+        if (gt) ring(hist.gpuTemp, gt.celsius)
         if (s.disks) {
             ring(hist.diskRead, s.disks.reduce((a, d) => a + d.read, 0))
             ring(hist.diskWrite, s.disks.reduce((a, d) => a + d.write, 0))

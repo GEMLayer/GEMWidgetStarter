@@ -46,6 +46,7 @@ import DetailView from './DetailView.vue'
 import TilesView, { type TileLayout } from './TilesView.vue'
 import { pct, bytes, rate, clock } from './store'
 import { enterLive } from './live'
+import { keep } from './keep'
 
 const props = defineProps<{
     sourceId: string
@@ -94,7 +95,8 @@ function setBackground(on: boolean) { void settings?.set?.('background', on) }
 function saveView(patch: Record<string, unknown>) { void sdk.setView?.(patch) }
 /** The grid's pages of tiles, as arranged, and the one shown (this copy's view: another copy in the same hub keeps its own). */
 function saveTiles(layout: TileLayout) { saveView({ pages: layout.pages, page: layout.page }) }
-const showDetails = ref(false)
+// CHANGED (1.6.0): kept across a tab switch, with the details' own tab and pages (keep.ts)
+const showDetails = keep(sdk, 'details', false)
 function setRefresh(ms: number) {
     void settings?.set?.('intervalMs', ms)
     // 1.1.2: GEM Shell reads the graphics card once a second at most (its counters are the costly ones)
