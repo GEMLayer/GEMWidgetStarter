@@ -36,6 +36,13 @@ const tick = setInterval(() => {
   if (minute !== reminderMinute) { reminderMinute = minute; syncActiveReminders(false) }
 }, 10)
 onBeforeUnmount(() => clearInterval(tick))
+// NEW (0.19.0): a click on Clock's notification opens its page (a calendar reminder: Calendar; a timer: Timers)
+const stopNotifyActions = sdk?.notify?.()?.onAction(a => {
+  if (a.action !== 'open') return
+  const tab: ClockTab = a.id.startsWith('cal-') ? 'calendar' : 'timers'
+  if (pageAvailable.value[tab]) setTab(tab)
+})
+onBeforeUnmount(() => stopNotifyActions?.())
 
 // 0.15.0: the size class is GEM Shell's (entry.ts sizes, the context: the clock's CSS and its skins read the same)
 const ctx = useGemContext()
@@ -169,8 +176,15 @@ async function openViewMenu(event: MouseEvent) {
     { id: 'calendar', label: appointment ? `Calendar · ${appointment}` : 'Calendar', disabled: !pageAvailable.value.calendar, title: pageAvailable.value.calendar ? undefined : 'Make the widget larger to use Calendar' },
     { id: 'timers', label: timerCount ? `Timers · ${timerCount} active` : 'Timers', disabled: !pageAvailable.value.timers, title: pageAvailable.value.timers ? undefined : 'Make the widget larger to use Timers' },
     { id: 'stopwatch', label: runtime?.stopwatch.status === 'running' ? 'Stopwatch · running' : 'Stopwatch', disabled: !pageAvailable.value.stopwatch, title: pageAvailable.value.stopwatch ? undefined : 'Make the widget larger to use Stopwatch' },
+    // NEW (0.19.0): after notifications were declined, asked again from here
+    ...(runtime?.notificationsAvailable && runtime.notifications.value === 'off'
+      ? [{ id: 'notifications', label: 'Ring while GEM Shell is closed…', title: 'Reminders and timers as the computer\'s notifications' }] : []),
   ], { preferred: selectedTab.value, label: 'Clock view' })
   if (choice === 'clock' || choice === 'calendar' || choice === 'timers' || choice === 'stopwatch') setTab(choice)
+  else if (choice === 'notifications') {
+    runtime?.allowNotifications()
+    notify('Clock asks for notifications with your next reminder or timer.')
+  }
 }
 async function openContextMenu(event: MouseEvent) {
   if (!sdk?.ui) return
@@ -290,13 +304,14 @@ function updateCalendarOccurrence(id: string, originalStartsAt: number, event: O
   calendarSource.updateOccurrence(id, originalStartsAt, event)
   syncActiveReminders(true)
 }
+// CHANGED (0.19.0): a removal is the user's change: its notification is taken back (true)
 function removeCalendarEvent(id: string) {
   calendarSource.remove(id)
-  syncActiveReminders(false)
+  syncActiveReminders(true)
 }
 function removeCalendarOccurrence(id: string, originalStartsAt: number) {
   calendarSource.removeOccurrence(id, originalStartsAt)
-  syncActiveReminders(false)
+  syncActiveReminders(true)
 }
 function saveContributions(ids: string[]) {
   contributionLayout.value = ids.slice(0, 3)
@@ -355,7 +370,7 @@ function moveContribution(id: string, delta: number) {
             <input v-model="timerLabel" class="compact-timer-name" maxlength="80" aria-label="Timer name" placeholder="Timer name" />
             <label class="compact-minutes"><input v-model.number="timerMinutes" type="number" min="1" max="10080" aria-label="Minutes" /><span>min</span></label>
             <!-- 0.18.0: a toggle of its own (its look the skin's sound-toggle; was a hidden checkbox and a span painted by its CSS) -->
-            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" aria-label="Audible alarm" v-gem-tooltip="'Audible alarm'" @click="timerAudible = !timerAudible">🔔</button>
+            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" aria-label="Alarm" v-gem-tooltip="'Alarm: rings until you answer it'" @click="timerAudible = !timerAudible">🔔</button>
             <button type="button" class="compact-start" data-gem-control="button-primary" @click="addTimer()">Start</button>
           </div>
           <article v-if="nextTimer" :class="nextTimer.status" data-gem-skin="timer-card" :data-gem-state="nextTimer.status">
@@ -396,10 +411,11 @@ function moveContribution(id: string, delta: number) {
         <div class="timer-create">
           <label><span>Name</span><input v-model="timerLabel" maxlength="80" /></label>
           <label><span>Minutes</span><input v-model.number="timerMinutes" type="number" min="1" max="10080" /></label>
-          <label class="audible"><input v-model="timerAudible" type="checkbox" /><span>Audible alarm</span></label>
+          <label class="audible" v-gem-tooltip="'Rings until you answer it. Off: a notification with the usual sound.'"><input v-model="timerAudible" type="checkbox" /><span>Alarm</span></label>
           <button type="button" class="primary" data-gem-control="button-primary" @click="addTimer()">Start timer</button>
         </div>
-        <div class="alarm-sound" :class="{ disabled: !timerAudible }">
+        <!-- CHANGED (0.19.0): Clock's own tone only while it rings itself (notifications not allowed): else the system's alarm -->
+        <div v-if="runtime?.notifications.value !== 'on'" class="alarm-sound" :class="{ disabled: !timerAudible }">
           <label><span>Alarm sound</span><select v-model="chosenAlarmSound" :disabled="!timerAudible"><option v-for="sound in ALARM_SOUNDS" :key="sound.id" :value="sound.id">{{ sound.label }}</option></select></label>
           <span>{{ ALARM_SOUNDS.find(sound => sound.id === chosenAlarmSound)?.description }}</span>
           <button type="button" :disabled="!timerAudible" @click="previewAlarmSound">▶ Preview</button>

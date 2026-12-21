@@ -2,6 +2,7 @@ import { markRaw, ref, type Ref } from 'vue'
 import type { AudioHandle, WidgetJob, WidgetPendingJob, WidgetSdk } from 'gexplorer/widgets'
 import { alarmToneBlob, validAlarmSound, type AlarmSoundId } from './alarmTone.ts'
 import { durationText } from './time.ts'
+import { createClockNotify } from './clockNotify.ts'
 
 export type StopwatchData = { status: 'idle' | 'running' | 'paused'; startedAt: number; elapsedMs: number; laps: number[] }
 export type ClockTimer = {
@@ -9,6 +10,8 @@ export type ClockTimer = {
   status: 'running' | 'paused' | 'ringing' | 'done'; audible: boolean
   source?: 'timer' | 'calendar'; sourceId?: string
   snoozed?: boolean
+  /** NEW (0.19.0): a calendar reminder's appointment start (its notification says when). */
+  startsAt?: number
 }
 
 const blankStopwatch = (): StopwatchData => ({ status: 'idle', startedAt: 0, elapsedMs: 0, laps: [] })
@@ -25,7 +28,7 @@ function validTimers(raw: unknown): ClockTimer[] {
       && Number.isFinite(t.remainingMs) && Number.isFinite(t.endAt) && ['running', 'paused', 'ringing', 'done'].includes(t.status)
       ? [{ ...t, label: t.label.slice(0, 80), durationMs: Math.max(1000, t.durationMs), remainingMs: Math.max(0, t.remainingMs), audible: t.audible !== false,
           source: t.source === 'calendar' ? 'calendar' : 'timer', sourceId: typeof t.sourceId === 'string' ? t.sourceId : undefined,
-          snoozed: t.snoozed === true }]
+          snoozed: t.snoozed === true, ...(Number.isFinite(t.startsAt) ? { startsAt: t.startsAt } : {}) }]
       : []
   }).slice(0, 20)
 }
@@ -42,6 +45,10 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
   let previewAlarm: AudioHandle | null = null
   let previewUrl: string | null = null
   let titledAt = 0, checkpointedAt = 0
+  // NEW (0.19.0): the computer's notifications (clockNotify.ts). One GEM Shell holds (covers) rings there, open or
+  // closed; Clock rings itself only for what it doesn't hold (not allowed, declined, or not set yet).
+  const notifier = createClockNotify(sdk)
+  const syncNotifications = (opts: { ask?: boolean; prune?: boolean } = {}) => notifier.sync(timers.value, opts)
 
   function stopwatchElapsed(at = stamp.value) {
     return stopwatch.elapsedMs + (stopwatch.status === 'running' ? Math.max(0, at - stopwatch.startedAt) : 0)
@@ -54,7 +61,8 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
   function nextTimer() { return timers.value.filter(t => t.status === 'running').sort((a, b) => a.endAt - b.endAt)[0] ?? null }
   function syncSchedulerCloseWarning() {
     if (!schedulerJob?.alive) return
-    const active = timers.value.filter(t => t.status === 'running' || t.status === 'ringing')
+    // CHANGED (0.19.0): what GEM Shell holds rings while it's closed: no warning for those
+    const active = timers.value.filter(t => (t.status === 'running' && !notifier.covers(t)) || t.status === 'ringing')
     schedulerJob.update({ closeWarning: active.length === 0 ? null
       : active.length === 1 ? `Clock: “${active[0].label}” is active.`
       : `Clock: ${active.length} timers or reminders are active.` })
@@ -150,10 +158,15 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       replaceTimers(timers.value.map(t => t.status === 'running' ? { ...t, status: 'paused', remainingMs: Math.max(0, t.endAt - at), endAt: 0 } : t.status === 'ringing' ? { ...t, status: 'done' } : t))
       alarm?.pause(); schedulerJob = null; alarm = null
     }
+    let handedOver = false
     const next = timers.value.map(t => {
       if (t.status !== 'running') return t
       const remainingMs = Math.max(0, t.endAt - at)
       if (remainingMs > 0) return remainingMs === t.remainingMs ? t : { ...t, remainingMs }
+      // NEW (0.19.0): what GEM Shell holds isn't known yet (Clock just started): wait, so it doesn't ring twice
+      if (!notifier.loaded()) return remainingMs === t.remainingMs ? t : { ...t, remainingMs }
+      // NEW (0.19.0): GEM Shell's notification rings it (its Snooze is GEM Shell's): done here
+      if (notifier.covers(t)) { handedOver = true; return { ...t, remainingMs: 0, endAt: 0, status: 'done' as const } }
       return { ...t, remainingMs: 0, status: 'ringing' as const }
     })
     const rang = next.find((t, i) => t.status === 'ringing' && timers.value[i]?.status === 'running') ?? null
@@ -165,6 +178,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       const upcoming = nextTimer(), paused = timers.value.find(t => t.status === 'paused')
       schedulerJob.update({ title: upcoming ? `${upcoming.label} · ${durationText(upcoming.remainingMs)}` : paused ? `${paused.label} paused · ${durationText(paused.remainingMs)}` : 'Clock timers' })
     }
+    if (handedOver) finishSchedulerIfIdle()
     if (at - titledAt > 5000) titledAt = at
     syncSchedulerCloseWarning()
     if (at - checkpointedAt > 2000) {
@@ -197,16 +211,19 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     const duration = Math.max(1000, Math.min(7 * 24 * 3600_000, Math.round(durationMs)))
     const at = Date.now()
     replaceTimers([...timers.value.filter(t => t.status !== 'done'), { id: `t-${at}-${Math.random().toString(36).slice(2, 7)}`, label: label.trim() || 'Timer', durationMs: duration, remainingMs: duration, endAt: at + duration, status: 'running', audible, source: 'timer' }])
+    syncNotifications({ ask: true, prune: true })
     await ensureSchedulerJob(true); tick()
   }
   function pauseTimer(id: string) {
-    const at = Date.now(); replaceTimers(timers.value.map(t => t.id === id && t.status === 'running' ? { ...t, status: 'paused', remainingMs: Math.max(0, t.endAt - at), endAt: 0 } : t)); finishSchedulerIfIdle()
+    const at = Date.now(); replaceTimers(timers.value.map(t => t.id === id && t.status === 'running' ? { ...t, status: 'paused', remainingMs: Math.max(0, t.endAt - at), endAt: 0 } : t))
+    syncNotifications({ prune: true }); finishSchedulerIfIdle()
   }
   function resumeTimer(id: string) {
-    const at = Date.now(); replaceTimers(timers.value.map(t => t.id === id && t.status === 'paused' ? { ...t, status: 'running', endAt: at + t.remainingMs } : t)); void ensureSchedulerJob(true); tick()
+    const at = Date.now(); replaceTimers(timers.value.map(t => t.id === id && t.status === 'paused' ? { ...t, status: 'running', endAt: at + t.remainingMs } : t))
+    syncNotifications({ ask: true, prune: true }); void ensureSchedulerJob(true); tick()
   }
   function dismissTimer(id: string) {
-    replaceTimers(timers.value.map(t => t.id === id ? { ...t, status: 'done', remainingMs: 0, endAt: 0 } : t)); stopAlarmIfQuiet(); finishSchedulerIfIdle()
+    replaceTimers(timers.value.map(t => t.id === id ? { ...t, status: 'done', remainingMs: 0, endAt: 0 } : t)); syncNotifications({ prune: true }); stopAlarmIfQuiet(); finishSchedulerIfIdle()
   }
   function snoozeTimer(id: string, minutes = 5) {
     const delay = Math.max(60_000, Math.min(60 * 60_000, Math.round(minutes * 60_000))), at = Date.now()
@@ -217,21 +234,31 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       return { ...t, durationMs: delay, remainingMs: delay, endAt: at + delay, status: 'running', snoozed: true }
     }))
     if (!changed) return false
-    stopAlarmIfQuiet(); void ensureSchedulerJob(true); tick()
+    syncNotifications({ ask: true, prune: true }); stopAlarmIfQuiet(); void ensureSchedulerJob(true); tick()
     return true
   }
-  function removeTimer(id: string) { replaceTimers(timers.value.filter(t => t.id !== id)); stopAlarmIfQuiet(); finishSchedulerIfIdle() }
-  async function syncCalendarReminders(reminders: Array<{ id: string; label: string; at: number; audible: boolean }>, userGesture = false) {
+  function removeTimer(id: string) { replaceTimers(timers.value.filter(t => t.id !== id)); syncNotifications({ prune: true }); stopAlarmIfQuiet(); finishSchedulerIfIdle() }
+  // CHANGED (0.19.0): a reminder's appointment start comes along (its notification's text); a user's change (userGesture)
+  // may ask for notifications and takes away what was removed
+  async function syncCalendarReminders(reminders: Array<{ id: string; label: string; at: number; audible: boolean; startsAt?: number }>, userGesture = false) {
     const at = Date.now(), existing = new Map(timers.value.filter(t => t.source === 'calendar').map(t => [t.sourceId, t]))
     const calendar = reminders.filter(r => Number.isFinite(r.at) && r.at >= at - 30 * 60_000).slice(0, 200).map(r => {
       const old = existing.get(r.id)
       if (old?.snoozed && old.status !== 'done') return old
-      if (old && old.endAt === r.at && old.status !== 'done') return old
+      // FIX (0.19.0): a reminder already answered (or handed to GEM Shell) stays done: it was made again, running, and
+      // rang once more for the half hour it stays in the list
+      if (old?.status === 'done' && r.at <= at) return old
+      // CHANGED (0.19.0): a new title or Alarm applies to one already counting (it kept the old one)
+      if (old && old.endAt === r.at && old.status !== 'done')
+        return old.label === r.label.slice(0, 80) && old.audible === r.audible && old.startsAt === r.startsAt ? old
+          : { ...old, label: r.label.slice(0, 80), audible: r.audible, ...(r.startsAt !== undefined ? { startsAt: r.startsAt } : {}) }
       const durationMs = Math.max(1000, r.at - at)
       return { id: `calendar-${r.id}`, source: 'calendar' as const, sourceId: r.id, label: r.label.slice(0, 80), durationMs,
-        remainingMs: Math.max(0, r.at - at), endAt: r.at, status: 'running' as const, audible: r.audible }
+        remainingMs: Math.max(0, r.at - at), endAt: r.at, status: 'running' as const, audible: r.audible,
+        ...(r.startsAt !== undefined ? { startsAt: r.startsAt } : {}) }
     })
     replaceTimers([...timers.value.filter(t => t.source !== 'calendar'), ...calendar])
+    syncNotifications({ ask: userGesture, prune: userGesture })
     // A recurring reminder falls out of the rolling window after it rang. Do not
     // leave its Audio Rack loop playing merely because later reminders keep this job alive.
     stopAlarmIfQuiet()
@@ -253,12 +280,14 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     const params = pending.params as { timers?: unknown } | undefined
     const saved = validTimers(pending.state ?? params?.timers)
     if (saved.length) replaceTimers(saved)
-    schedulerJob = pending.resume({ title: 'Clock timers' }); void ensureSchedulerJob(false); tick()
+    schedulerJob = pending.resume({ title: 'Clock timers' }); void ensureSchedulerJob(false); syncNotifications(); tick()
   })
 
   return markRaw({
     stamp, stopwatch, timers, alarmSound, stopwatchElapsed, startStopwatch, pauseStopwatch, resetStopwatch, lapStopwatch,
     setAlarmSound, previewAlarmSound,
+    notifications: notifier.mode, notificationsAvailable: notifier.available,
+    allowNotifications() { notifier.allow(timers.value) },
     addTimer, pauseTimer, resumeTimer, snoozeTimer, dismissTimer, removeTimer, syncCalendarReminders, nextTimer,
     dispose() { clearInterval(interval); unsubStopwatch?.(); unsubScheduler?.(); stopPreview(); alarm?.pause(); if (alarmUrl) URL.revokeObjectURL(alarmUrl) },
   })

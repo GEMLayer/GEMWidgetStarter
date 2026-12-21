@@ -63,6 +63,7 @@ export function clockEventReminders(events: ClockEvent[], now = Date.now()) {
   const oneOff = events.filter(e => (e.recurrence ?? 'none') === 'none').map(e => ({ ...e, seriesId: e.id, occurrenceId: e.id, endsAt: e.startsAt + (e.durationMinutes ?? 60) * 60_000 }))
   return [...oneOff, ...recurring].flatMap(event => event.reminderMinutes === undefined ? [] : [{
     id: event.occurrenceId, label: event.title, at: event.startsAt - event.reminderMinutes * 60_000, audible: event.audible !== false,
+    startsAt: event.startsAt,   // NEW (0.19.0): its notification says when it starts
   }]).filter(reminder => reminder.at >= now - 30 * 60_000).sort((a, b) => a.at - b.at).slice(0, 20)
 }
 

@@ -1,5 +1,24 @@
 # GEM Clock
 
+## 0.19.0 — reminders ring while GEM Shell is closed (2026-12-20)
+
+GEM Shell's notifications (`sdk.notify`, its A11) carry Clock's reminders and timers (`clockNotify.ts`).
+
+- **The computer's own notifications.** A calendar reminder or a running timer is handed to GEM Shell ahead of time
+  (the next 30 days). It shows at its time whether GEM Shell is open or closed. A computer that was off or asleep shows
+  it on return, marked "Missed at …". Clock no longer rings what GEM Shell holds: one path, open or closed.
+- **Alarm** (was Sound, and the timers' Audible alarm): ticked, it stays on screen and rings until answered (the system's
+  alarm sound); unticked, an ordinary notification with the usual sound. Snooze is GEM Shell's (5 minutes).
+- **Asked after a click** (saving a reminder, starting a timer), never at start. Until it's allowed, or once declined,
+  Clock rings itself as before (its tone, the close warning). After a decline, Clock's menu has "Ring while GEM Shell is
+  closed…".
+- **The close warning** names only what GEM Shell doesn't hold. Clock's own alarm sound picker shows only while Clock
+  rings itself.
+- **A click on a notification** opens GEM Shell on Clock's Calendar (a reminder) or Timers (a timer) page.
+- A new title or Alarm applies to a reminder already counting. Removing an appointment takes its notification back
+  (only a user's change does: a calendar still loading never does).
+- Fix: an answered reminder no longer rings again for the half hour it stays in the list.
+
 ## 0.18.1 — two fixes (2026-12-03)
 
 - Dragging an appointment to another day no longer selects text.

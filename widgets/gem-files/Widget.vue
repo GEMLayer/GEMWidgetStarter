@@ -1349,7 +1349,23 @@ function onSurfaceClick(ev: MouseEvent) {
 /* -----------------------------------------------
    Row gestures
 ------------------------------------------------ */
+// NEW (0.26.0, B15, Guillaume): a slow second click on the one selected item renames it, as in Windows: it was the
+// only one selected before the press, a plain left click, no drag, and no double click follows (the timer waits a
+// little longer than a double click's pause; the second click of a double click cancels it).
+const SLOW_RENAME_MS = 650
+let slowRename: { index: number; name: string; x: number; y: number } | null = null
+let slowRenameTimer: ReturnType<typeof setTimeout> | null = null
+function cancelSlowRename() {
+  if (slowRenameTimer) clearTimeout(slowRenameTimer)
+  slowRenameTimer = null
+}
+
 function onRowDown({ index, ev }: { index: number; ev: PointerEvent }) {
+  cancelSlowRename()
+  const plain = ev.button === 0 && !ev.ctrlKey && !ev.metaKey && !ev.shiftKey && !ev.altKey
+  const entry = rowAt(index)
+  slowRename = plain && entry && selection.count() === 1 && selection.isSelected(index)
+    ? { index, name: entry.Name, x: ev.clientX, y: ev.clientY } : null
   if (ev.button === 1) return
   // Right press: select the row unless it is already part of the selection
   // (the context menu then acts on the whole selection); no modifiers.
@@ -1372,10 +1388,27 @@ function keepKeyboardFocus() {
   }, 0)
 }
 
-function onRowMove({ x, y }: { x: number; y: number }) { selection.rowMove(x, y) }
-function onRowUp({ index }: { index: number }) { selection.rowUp(index) }
+function onRowMove({ x, y }: { x: number; y: number }) {
+  if (slowRename && Math.hypot(x - slowRename.x, y - slowRename.y) > 4) slowRename = null   // a drag, not a click
+  selection.rowMove(x, y)
+}
+function onRowUp({ index }: { index: number }) {
+  selection.rowUp(index)
+  const armed = slowRename
+  slowRename = null
+  if (!armed || armed.index !== index) return
+  cancelSlowRename()
+  slowRenameTimer = setTimeout(() => {
+    slowRenameTimer = null
+    if (selection.count() !== 1) return
+    const one = selection.sample(1)[0]
+    if (one && basename(one.path) === armed.name) void startItemRename(one.path)
+  }, SLOW_RENAME_MS)
+}
+onBeforeUnmount(cancelSlowRename)
 
 function onRowDblClick({ index }: { index: number }) {
+  cancelSlowRename()   // NEW (0.26.0): a double click opens, it doesn't rename
   const e = rowAt(index)
   if (e) void openEntry(e)
 }
