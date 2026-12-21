@@ -1403,6 +1403,11 @@ declare module 'gexplorer/widgets' {
         at?: number | Date
         /** A scheduled one the computer was off or asleep for: 'show' (default: shown on return, "Missed at …") or 'skip' (dropped after an hour). */
         late?: 'show' | 'skip'
+        /**
+         * GEM Shell 2026-12-20: 'default' (the system's usual sound), 'alarm' (stays on screen and rings until answered,
+         * for what mustn't be missed; Linux: rings once, where the desktop plays sounds) or 'none'.
+         */
+        sound?: 'default' | 'alarm' | 'none'
     }
     /** action: 'open' (the notification itself was clicked) or one of your buttons' ids. */
     export type NotifyAction = { id: string; action: string }

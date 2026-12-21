@@ -591,7 +591,7 @@ await n?.show({
   reminder: true,                               // stays on screen until answered
 })
 // Later, shown even while GEM Shell is closed (the system starts it for a moment):
-await n?.show({ id: 'dentist-2026-12-21', title: 'Dentist at 14:00', at: new Date('2026-12-21T13:45'), reminder: true })
+await n?.show({ id: 'dentist-2026-12-21', title: 'Dentist at 14:00', at: new Date('2026-12-21T13:45'), sound: 'alarm' })
 await n?.cancel('dentist-2026-12-21')          // or cancelAll()
 const stop = n?.onAction(a => {                 // a click ('open') or your button's id
   if (a.action === 'directions') showDirections(a.id)
@@ -601,6 +601,8 @@ onBeforeUnmount(() => stop?.())
 
 - **Clicks and buttons** bring GEM Shell forward and come to the copy that showed it (else another copy of yours, else
   the next one to mount). Snooze and the OS's own Dismiss need nothing of yours.
+- **Sound:** `'alarm'` stays on screen and rings until answered (Windows' alarm sound; on Linux it rings once, where
+  the desktop plays sounds). `'none'` is silent. Keep alarms for what mustn't be missed, and let the user choose.
 - **Data only:** a title, a body, up to 3 buttons. No HTML, no pictures yet.
 - **Later (`at`):** kept by GEM Shell and shown at its time, running or closed. If the computer was off or asleep then:
   shown when it's back, with "Missed at 13:45" (`late: 'skip'`: dropped once more than an hour late). It never wakes the
