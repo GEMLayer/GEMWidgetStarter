@@ -15,6 +15,7 @@ import {
   type WeatherReport,
   type WeatherDay,
 } from "./weather";
+import { sampleFetch } from "./sample";
 
 const props = defineProps<{
   sourceId?: string;
@@ -197,7 +198,9 @@ const {
   minPageStep: 48,
 });
 // 2.0.0 (2026-12-01): its colours are its skin's (@colours weather, below: --my-*); the theme prop's are gone
+// 2.3.3: in a preview, the sample forecast (sample.ts): a preview never reaches the network
 const provider = createOpenMeteo(async (url) => {
+  if (sdk?.inPreview?.()) return sampleFetch(url);
   if (!sdk?.networkFetch)
     throw new Error(
       "Network access is unavailable. Enable the weather widget’s Network capability in the shell.",

@@ -45,6 +45,32 @@ export type Tab = {
 
 export type ConsoleState = 'loading' | 'ready' | 'unavailable' | 'declined' | 'no-api'
 
+/**
+ * NEW (0.4.4, 2026-12-21; GEM Shell B13: previews are samples): what a preview shows (Add widget, Appearance, the
+ * Skins page). A preview never runs a shell (GEM Shell refuses sdk.terminal() there): one tab, as a PowerShell console
+ * looks, printed and inert. Colours are the 16 ANSI ones, so a skin's terminal colours show on it.
+ */
+const PREVIEW_SAMPLE = [
+    '\x1b[90mPowerShell 7.4.6\x1b[0m',
+    '',
+    '\x1b[32mPS\x1b[0m C:\\Users\\you> \x1b[93mGet-ChildItem\x1b[0m',
+    '',
+    '    Directory: C:\\Users\\you',
+    '',
+    '\x1b[32mMode                 LastWriteTime         Length Name\x1b[0m',
+    '\x1b[32m----                 -------------         ------ ----\x1b[0m',
+    'd----          2026-12-18    09:12                \x1b[1;34mDesktop\x1b[0m',
+    'd----          2026-12-20    17:40                \x1b[1;34mDocuments\x1b[0m',
+    'd----          2026-12-21    01:05                \x1b[1;34mDownloads\x1b[0m',
+    '-a---          2026-12-19    14:22           2048 notes.txt',
+    '',
+    '\x1b[32mPS\x1b[0m C:\\Users\\you> \x1b[93mgit\x1b[0m status',
+    'On branch \x1b[36mmain\x1b[0m',
+    'nothing to commit, working tree clean',
+    '',
+    '\x1b[32mPS\x1b[0m C:\\Users\\you> ',
+].join('\n')
+
 const PREFERRED = ['pwsh', 'powershell', 'cmd', 'bash']
 const SCROLLBACK = 5000
 
@@ -139,10 +165,12 @@ export function linksIn(text: string): Array<{ start: number; url: string }> {
 }
 
 export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
-    const api: WidgetTerminal | null = typeof sdk.terminal === 'function' ? sdk.terminal() : null
+    // 0.4.4: a preview shows a sample (PREVIEW_SAMPLE) and never asks for a shell
+    const inPreview = !!sdk.inPreview?.()
+    const api: WidgetTerminal | null = !inPreview && typeof sdk.terminal === 'function' ? sdk.terminal() : null
     const tabs = shallowRef<Tab[]>([])
     const st = reactive({
-        state: (api ? 'loading' : 'no-api') as ConsoleState,
+        state: (inPreview ? 'ready' : api ? 'loading' : 'no-api') as ConsoleState,
         reason: '',
         shells: [] as TerminalShellInfo[],
         active: null as number | null,
@@ -337,6 +365,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     }
 
     async function init() {
+        if (inPreview) { printOutput(PREVIEW_SAMPLE, 'PowerShell'); return }   // 0.4.4
         if (!api) return
         const res = await api.shells()
         if (!res.ok) {
@@ -368,6 +397,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
 
     /** A new tab (from a click). Resolves with the failure's text, or null. */
     async function open(shell: string | null, cwd?: string): Promise<string | null> {
+        if (inPreview) return 'Not in the preview: consoles run where Console is placed.'   // 0.4.4
         if (!api) return 'This GEM Shell has no consoles yet.'
         const id = shell ?? defaultShell()
         if (!id) return 'No shells were found on this computer.'
@@ -497,13 +527,13 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
      * 0.2.0: text shown in the "Tool output" tab (made the first time and shown then; later, a dot on it while another
      * tab is shown). Line ends become the terminal's (\r\n). Nothing reaches a shell.
      */
-    function printOutput(text: string) {
+    function printOutput(text: string, label = 'Tool output') {   // 0.4.4: label (the preview's sample tab)
         let tab = tabs.value.find(t => t.kind === 'output') ?? null
         let made = false
         if (!tab) {
             const { term, fit } = makeTerminal(false)
             tab = reactive({
-                key: ++seq, kind: 'output', shell: '', label: 'Tool output', cwd: '', busy: false, ended: false,
+                key: ++seq, kind: 'output', shell: '', label, cwd: '', busy: false, ended: false,
                 exitCode: null, pending: null, prompted: false, pendingRun: null, unread: false,
                 rt: markRaw({ session: null, term, fit, offs: [] as Array<() => void> }),
             }) as Tab

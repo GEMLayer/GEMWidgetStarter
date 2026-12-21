@@ -12,6 +12,7 @@
 //   onSample(fn)       every sample, as it comes (the recorder)
 import { reactive, shallowRef, markRaw } from 'vue'
 import type { WidgetSdk, WidgetMonitor, MonitorWatch, MonitorSet, MonitorSample, MonitorInfo, MonitorTree } from 'gexplorer/widgets'
+import { sampleMonitor } from './sample'   // 1.7.1
 
 export const HISTORY = 120
 
@@ -66,7 +67,9 @@ function ring(a: number[], v: number) {
 }
 
 export function createStore(sdk: WidgetSdk, opts: { intervalMs?: () => number } = {}) {
-    const api: WidgetMonitor | null = typeof sdk.monitor === 'function' ? sdk.monitor() : null
+    // 1.7.1: in a preview, sample readings (sample.ts): a preview never reads the computer nor asks Performance
+    const api: WidgetMonitor | null = sdk.inPreview?.() ? sampleMonitor()
+        : typeof sdk.monitor === 'function' ? sdk.monitor() : null
     const st = reactive({
         state: (api ? 'idle' : 'no-api') as StoreState,
         reason: '',
