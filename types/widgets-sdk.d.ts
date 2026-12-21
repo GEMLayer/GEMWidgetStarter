@@ -883,7 +883,7 @@ declare module 'gexplorer/widgets' {
         | 'Processes'
         /** 2026-11-07: build widgets from a project's files (sdk.dev). GEM Forge's only: refused to any other widget. */
         | 'Develop'
-        /** 2026-12-20: the computer's own notifications (sdk.notify), also while GEM Shell is closed (reminders: coming). */
+        /** 2026-12-20: the computer's own notifications (sdk.notify), also while GEM Shell is closed (`at`). */
         | 'Notifications'
         /**
          * 2026-11-22 (older GEM Shells: ignored): your sites' own page data, read by GEM Shell with YOUR rules files and
@@ -1396,12 +1396,24 @@ declare module 'gexplorer/widgets' {
         snooze?: boolean
         /** It stays on screen until answered, with the system's reminder sound. */
         reminder?: boolean
+        /**
+         * GEM Shell 2026-12-20 (batch 2): when to show it (ms since 1970, or a Date), a year ahead at most. Kept and shown
+         * then, GEM Shell running or not (closed: the system starts it briefly). Past or absent: now.
+         */
+        at?: number | Date
+        /** A scheduled one the computer was off or asleep for: 'show' (default: shown on return, "Missed at …") or 'skip' (dropped after an hour). */
+        late?: 'show' | 'skip'
     }
     /** action: 'open' (the notification itself was clicked) or one of your buttons' ids. */
     export type NotifyAction = { id: string; action: string }
     export type NotifyFailure = { ok: false; reason: 'declined' | 'unavailable' | 'bad-argument' | 'limit' | 'failed'; error: string }
     export type WidgetNotify = {
-        show(opts: NotifyOptions): Promise<{ ok: true } | NotifyFailure>
+        /** scheduled: true when it waits for its `at`. */
+        show(opts: NotifyOptions): Promise<{ ok: true; scheduled: boolean } | NotifyFailure>
+        /** GEM Shell 2026-12-20 (batch 2): a waiting one no longer shown (an answer to one already shown is ignored). */
+        cancel(id: string): Promise<{ ok: true } | NotifyFailure>
+        /** All of yours. */
+        cancelAll(): Promise<{ ok: true } | NotifyFailure>
         /**
          * A click or a button: handed to the copy that showed it, else another copy of your widget, else kept until one
          * listens (a click that opened GEM Shell: you get it once you mount). Returns: stop listening.

@@ -590,6 +590,9 @@ await n?.show({
   snooze: true,                                 // "Snooze 5 min": GEM Shell shows it again itself
   reminder: true,                               // stays on screen until answered
 })
+// Later, shown even while GEM Shell is closed (the system starts it for a moment):
+await n?.show({ id: 'dentist-2026-12-21', title: 'Dentist at 14:00', at: new Date('2026-12-21T13:45'), reminder: true })
+await n?.cancel('dentist-2026-12-21')          // or cancelAll()
 const stop = n?.onAction(a => {                 // a click ('open') or your button's id
   if (a.action === 'directions') showDirections(a.id)
 })
@@ -599,8 +602,11 @@ onBeforeUnmount(() => stop?.())
 - **Clicks and buttons** bring GEM Shell forward and come to the copy that showed it (else another copy of yours, else
   the next one to mount). Snooze and the OS's own Dismiss need nothing of yours.
 - **Data only:** a title, a body, up to 3 buttons. No HTML, no pictures yet.
-- **Limits:** 32 at a time per widget; one lives 7 days, or until it's answered.
-- **Coming (GEM Shell's next batch):** `at` (a time): shown even while GEM Shell is closed.
+- **Later (`at`):** kept by GEM Shell and shown at its time, running or closed. If the computer was off or asleep then:
+  shown when it's back, with "Missed at 13:45" (`late: 'skip'`: dropped once more than an hour late). It never wakes the
+  computer. A click on it after a close starts GEM Shell, and your widget gets the action once it mounts.
+- **Limits:** 64 per widget (waiting or shown), a year ahead at most; a shown one lives 7 days, or until it's answered.
+  Taking the permission back drops yours.
 
 ## A console (`Terminal`)
 
