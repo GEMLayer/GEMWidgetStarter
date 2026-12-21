@@ -156,6 +156,12 @@ declare module 'gexplorer/widgets' {
          */
         monitor?: () => WidgetMonitor
         /**
+         * GEM Shell 2026-12-20 ('Notifications' declared): the computer's own notifications, in its look, with your name
+         * on them. show({ id, title, body?, buttons?, snooze?, reminder? }); onAction(fn): a click ({ id, action: 'open' })
+         * or one of your buttons ({ id, action: '<button id>' }). Asked the first time. README "Notifications".
+         */
+        notify?: () => WidgetNotify
+        /**
          * GEM Shell 2026-11-07 ('Develop' declared): GEM Forge's own; GEM Shell refuses it to every other widget.
          * build(files) compiles and bundles a project's files into a widget's bundle (never run).
          */
@@ -877,6 +883,8 @@ declare module 'gexplorer/widgets' {
         | 'Processes'
         /** 2026-11-07: build widgets from a project's files (sdk.dev). GEM Forge's only: refused to any other widget. */
         | 'Develop'
+        /** 2026-12-20: the computer's own notifications (sdk.notify), also while GEM Shell is closed (reminders: coming). */
+        | 'Notifications'
         /**
          * 2026-11-22 (older GEM Shells: ignored): your sites' own page data, read by GEM Shell with YOUR rules files and
          * handed to you as items (README "Page data"). Declared with `rules: [ruleFile, ...]` (JSON files you import);
@@ -1371,6 +1379,35 @@ declare module 'gexplorer/widgets' {
         close(): void
     }
     export type DevConsoleMessage = { project: string; level: 'log' | 'info' | 'warn' | 'error' | 'debug'; text: string; at: number }
+
+    // ── Notifications (sdk.notify(), GEM Shell 2026-12-20) ─────────────────
+    /** A button of yours: id a-z 0-9 _ - (not "open" or "snooze"), a short label. */
+    export type NotifyButton = { id: string; label: string }
+    export type NotifyOptions = {
+        /** Yours, 1-64 letters, digits, . _ : - ; showing the same id again replaces the earlier notification. */
+        id: string
+        /** 120 characters at most. */
+        title: string
+        /** 400 characters at most. */
+        body?: string
+        /** 3 at most. */
+        buttons?: NotifyButton[]
+        /** A "Snooze 5 min" button: GEM Shell shows it again itself (no code of yours runs). */
+        snooze?: boolean
+        /** It stays on screen until answered, with the system's reminder sound. */
+        reminder?: boolean
+    }
+    /** action: 'open' (the notification itself was clicked) or one of your buttons' ids. */
+    export type NotifyAction = { id: string; action: string }
+    export type NotifyFailure = { ok: false; reason: 'declined' | 'unavailable' | 'bad-argument' | 'limit' | 'failed'; error: string }
+    export type WidgetNotify = {
+        show(opts: NotifyOptions): Promise<{ ok: true } | NotifyFailure>
+        /**
+         * A click or a button: handed to the copy that showed it, else another copy of your widget, else kept until one
+         * listens (a click that opened GEM Shell: you get it once you mount). Returns: stop listening.
+         */
+        onAction(fn: (a: NotifyAction) => void): () => void
+    }
 
     export type WidgetMonitor = {
         info(): Promise<{ ok: true; available: boolean; reason?: string; info?: MonitorInfo } | MonitorFailure>

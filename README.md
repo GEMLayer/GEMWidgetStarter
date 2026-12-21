@@ -567,8 +567,40 @@ if (r?.ok) onBeforeUnmount(() => r.watch.stop())
   (500 ms at the fastest). Stop or narrow your watch (`change`) when you show less (folded, hidden).
 - **Ends:** `stop()`, your widget removed, or a permission taken back (`onEnded`). 8 watches per copy.
 - **Never:** a command line, a window title, a file, a user; nothing can be changed or stopped.
-- **Not there yet:** temperatures and frame rates (they need administrator rights or drivers on Windows); Linux
-  answers `available: false` for now.
+- **Temperatures (2026-12-20):** the `temps` set (what the system reports without administrator rights: kind `cpu` or
+  a thermal `zone`) and each GPU's `sensors` (its driver's: NVIDIA today). Frame rates: not there. Linux answers
+  `available: false` for now.
+
+## Notifications (`Notifications`)
+
+GEM Shell 2026-12-20. The computer's own notifications (Windows' toasts; the desktop's on Linux with the port), in its
+look, with your widget's name on them. Asked the first time (no click needed):
+
+```ts
+capabilities: [{ cap: 'Notifications', reason: 'Reminds you of your appointments.' }],
+```
+
+```ts
+const n = sdk.notify?.()
+await n?.show({
+  id: 'dentist-2026-12-21',                    // the same id again replaces it
+  title: 'Dentist at 14:00',
+  body: 'In 15 minutes',
+  buttons: [{ id: 'directions', label: 'Directions' }],
+  snooze: true,                                 // "Snooze 5 min": GEM Shell shows it again itself
+  reminder: true,                               // stays on screen until answered
+})
+const stop = n?.onAction(a => {                 // a click ('open') or your button's id
+  if (a.action === 'directions') showDirections(a.id)
+})
+onBeforeUnmount(() => stop?.())
+```
+
+- **Clicks and buttons** bring GEM Shell forward and come to the copy that showed it (else another copy of yours, else
+  the next one to mount). Snooze and the OS's own Dismiss need nothing of yours.
+- **Data only:** a title, a body, up to 3 buttons. No HTML, no pictures yet.
+- **Limits:** 32 at a time per widget; one lives 7 days, or until it's answered.
+- **Coming (GEM Shell's next batch):** `at` (a time): shown even while GEM Shell is closed.
 
 ## A console (`Terminal`)
 
