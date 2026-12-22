@@ -118,8 +118,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, onBeforeUnmount } from 'vue'
-import { gridSnapshot, gridFirstFree, useGridArrange, observeSize } from 'gexplorer/widgets'
-import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits } from 'gexplorer/widgets'
+import { gridSnapshot, gridFirstFree, useGridArrange, observeSize, gridBandOf, gridBandLayout, gridBandSave } from 'gexplorer/widgets'
+import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits, GridBand, GridBandLayouts } from 'gexplorer/widgets'
 import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
@@ -133,7 +133,8 @@ export type TileKind = 'cpu' | 'cpu-graph' | 'cores' | 'ram' | 'ram-graph' | 'gp
     // NEW (1.6.0): temperatures
     | 'cpu-temp' | 'gpu-temp' | 'temp-graph'
 export type Tile = { id: string; kind: TileKind; rect: GridRect }
-export type TilePage = { id: string; name: string; color: number; tiles: Tile[] }
+/** CHANGED (1.9.0): a layout per size band (GEM Shell's gridBandLayout: narrow up to 4 columns, medium to 8, wide). */
+export type TilePage = { id: string; name: string; color: number; layouts: GridBandLayouts<Tile> }
 export type TileLayout = { pages: TilePage[]; page: string }
 
 const props = defineProps<{
@@ -163,7 +164,7 @@ const width = ref(600)
 const height = ref(400)
 
 /** A column is at least CELL_W wide; rows share the height (MIN_H to MAX_H each), so the usual tiles fit without a scrollbar. */
-const CELL_W = 150, MIN_H = 96, MAX_H = 230, GAP = 6, PAD = 6, PAGES_H = 33
+const CELL_W = 150, MIN_H = 96, MAX_H = 360, GAP = 6, PAD = 6, PAGES_H = 33   // 1.8.0: MAX_H 360 (was 230: a 3-row page left a tall hub's bottom empty)
 /** 1.0.2 (2026-11-14): the sizes above that hold text (a cell's width and height, the pages bar, a tile's head) are at
  *  100 % text: times the text scale, so at large text the cells grow and fewer columns fit (was: text over text). */
 const textK = computed(() => props.textScale && props.textScale > 0 ? props.textScale : 1)
@@ -224,19 +225,71 @@ const newId = () => `t${Date.now().toString(36)}${(seq++).toString(36)}`
 const cols = computed(() => Math.max(1, Math.min(12, Math.floor((width.value - 2 * PAD + GAP) / (CELL_W * textK.value + GAP)))))
 
 const fresh = (list: Array<{ kind: TileKind; rect: GridRect }>): Tile[] => list.map(u => ({ id: newId(), kind: u.kind, rect: { ...u.rect } }))
-const usualPages = (): TilePage[] => [
-    { id: newId(), name: 'Overview', color: 0, tiles: fresh(USUAL) },
-    { id: newId(), name: 'GEM Shell', color: 1, tiles: fresh(USUAL_GEM) },
+// NEW (1.9.0, 2026-12-22, Guillaume: "more graphs when there's more space"): the usual pages per size band. Medium
+// (8 columns) adds the memory graph; wide (12) the GPU, its graph, the temperatures and the busiest programs, the
+// cores and the graphs wider. Narrow is the usual 4-column page of before.
+const USUAL_M: Array<{ kind: TileKind; rect: GridRect }> = [
+    { kind: 'cpu', rect: r(0, 0, 2) }, { kind: 'cores', rect: r(2, 0, 4) }, { kind: 'ram', rect: r(6, 0, 2) },
+    { kind: 'cpu-graph', rect: r(0, 1, 4) }, { kind: 'ram-graph', rect: r(4, 1, 4) },
+    { kind: 'net', rect: r(0, 2, 3) }, { kind: 'disk', rect: r(3, 2, 3) }, { kind: 'gpu', rect: r(6, 2, 2) },
 ]
+const USUAL_W: Array<{ kind: TileKind; rect: GridRect }> = [
+    { kind: 'cpu', rect: r(0, 0, 2) }, { kind: 'cores', rect: r(2, 0, 4) }, { kind: 'ram', rect: r(6, 0, 2) },
+    { kind: 'gpu', rect: r(8, 0, 2) }, { kind: 'cpu-temp', rect: r(10, 0, 2) },
+    { kind: 'cpu-graph', rect: r(0, 1, 4) }, { kind: 'ram-graph', rect: r(4, 1, 4) }, { kind: 'gpu-graph', rect: r(8, 1, 4) },
+    { kind: 'net', rect: r(0, 2, 3) }, { kind: 'disk', rect: r(3, 2, 3) }, { kind: 'temp-graph', rect: r(6, 2, 3) }, { kind: 'top', rect: r(9, 2, 3) },
+]
+const USUAL_GEM_M: Array<{ kind: TileKind; rect: GridRect }> = [
+    { kind: 'self', rect: r(0, 0, 2) }, { kind: 'self-graph', rect: r(2, 0, 6) },
+    { kind: 'gem', rect: r(0, 1, 4, 2) }, { kind: 'self-mem', rect: r(4, 1, 4, 2) },
+]
+const USUAL_GEM_W: Array<{ kind: TileKind; rect: GridRect }> = [
+    { kind: 'self', rect: r(0, 0, 2) }, { kind: 'self-graph', rect: r(2, 0, 5) }, { kind: 'self-mem', rect: r(7, 0, 5) },
+    { kind: 'gem', rect: r(0, 1, 7, 2) }, { kind: 'top', rect: r(7, 1, 5, 2) },
+]
+const usualOverview = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL), medium: fresh(USUAL_M), wide: fresh(USUAL_W) })
+const usualGem = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL_GEM), medium: fresh(USUAL_GEM_M), wide: fresh(USUAL_GEM_W) })
+const usualPages = (): TilePage[] => [
+    { id: newId(), name: 'Overview', color: 0, layouts: usualOverview() },
+    { id: newId(), name: 'GEM Shell', color: 1, layouts: usualGem() },
+]
+
+/** The same kinds at the same places (ids aside). */
+function sameTiles(list: Tile[], usual: Array<{ kind: TileKind; rect: GridRect }>): boolean {
+    const key = (k: string, x: GridRect) => `${k}@${x.col},${x.row},${x.colSpan},${x.rowSpan}`
+    const a = list.map(t => key(t.kind, t.rect)).sort(), b = usual.map(u => key(u.kind, u.rect)).sort()
+    return a.length === b.length && a.every((v, i) => v === b[i])
+}
+
+/**
+ * 1.9.0: a page saved before the bands (one list of tiles): an unchanged usual page gets the usual layouts for every
+ * band; another, its tiles as the band they were arranged for (the columns they reach).
+ */
+function migrate(tiles: Tile[]): GridBandLayouts<Tile> {
+    if (sameTiles(tiles, USUAL)) return usualOverview()
+    if (sameTiles(tiles, USUAL_GEM)) return usualGem()
+    const used = Math.max(1, ...tiles.map(t => t.rect.col + t.rect.colSpan))
+    return { [gridBandOf(used)]: tiles }
+}
+
+function cleanLayouts(v: unknown): GridBandLayouts<Tile> | null {
+    if (!v || typeof v !== 'object') return null
+    const out: GridBandLayouts<Tile> = {}
+    for (const b of ['narrow', 'medium', 'wide'] as GridBand[]) {
+        const list = (v as any)[b]
+        if (Array.isArray(list)) out[b] = clean(list)
+    }
+    return Object.keys(out).length ? out : null
+}
 
 /** The saved pages, checked (they come from the view: anything odd is dropped). 0.2.0's single list becomes one page. */
 function cleanPages(pages: unknown, legacy: unknown): TilePage[] {
-    if (!Array.isArray(pages)) return Array.isArray(legacy) ? [{ id: newId(), name: '', color: 0, tiles: clean(legacy) }] : usualPages()
+    if (!Array.isArray(pages)) return Array.isArray(legacy) ? [{ id: newId(), name: '', color: 0, layouts: migrate(clean(legacy)) }] : usualPages()
     const out: TilePage[] = []
     for (const p of pages as any[]) {
         if (!p || typeof p.id !== 'string') continue
         out.push({ id: p.id.slice(0, 40), name: typeof p.name === 'string' ? p.name.slice(0, 24) : '',
-            color: Math.abs(Math.floor(Number(p.color) || 0)) % PAGE_COLORS.length, tiles: clean(p.tiles) })
+            color: Math.abs(Math.floor(Number(p.color) || 0)) % PAGE_COLORS.length, layouts: cleanLayouts(p.layouts) ?? migrate(clean(p.tiles)) })
         if (out.length >= MAX_PAGES) break
     }
     return out.length ? out : usualPages()
@@ -253,6 +306,23 @@ function clean(list: unknown): Tile[] {
         if (out.length >= 40) break
     }
     return out
+}
+
+/**
+ * 1.8.0 (2026-12-22, Guillaume: "the monitor doesn't use the full hub width"): WIDER than the page was arranged for (its
+ * tiles reach fewer columns than there are), the page is stretched across them all: each tile's edges mapped to the new
+ * columns (start × k, end × k, rounded: as GEM Shell's hub rescale), so tiles that touched still touch and none overlaps.
+ * Was: the usual 4 columns stayed on the left of a 11-column hub. What's saved stays as arranged (fit runs on display).
+ */
+function widen(list: Tile[], c: number): Tile[] {
+    const used = Math.max(0, ...list.map(t => t.rect.col + t.rect.colSpan))
+    if (used <= 0 || used >= c) return list
+    const k = c / used
+    return list.map(t => {
+        const col = Math.round(t.rect.col * k)
+        const end = Math.max(col + 1, Math.round((t.rect.col + t.rect.colSpan) * k))
+        return { ...t, rect: { ...t.rect, col, colSpan: Math.min(end, c) - col } }
+    })
 }
 
 /**
@@ -276,7 +346,7 @@ function fit(list: Tile[], c: number): Tile[] {
         if (rect.col + rect.colSpan > c || kept.some(k => hits(k.rect, rect))) rect = gridFirstFree(snapOf(), c, colSpan, rect.rowSpan, 0)
         kept.push({ ...t, rect })
     }
-    if (!narrower) return kept
+    if (!narrower) return widen(kept, c)
     // 1.2.1: each tile, the rightmost first, takes the free columns on its right (on all of its rows)
     for (const t of [...kept].sort((a, b) => b.rect.col - a.rect.col)) {
         while (t.rect.col + t.rect.colSpan < c) {
@@ -293,7 +363,11 @@ const pageId = ref<string>(props.page ?? '')
 watch(() => props.pages, p => { if (!grid.active.value && p) pages.value = cleanPages(p, undefined) })
 watch(() => props.page, p => { if (p) pageId.value = p })
 const current = computed<TilePage>(() => pages.value.find(p => p.id === pageId.value) ?? pages.value[0])
-const committed = computed<Tile[]>(() => current.value.tiles)
+// 1.9.0: the band's layout (GEM Shell's gridBandLayout): its own, else the nearest band's (fitted below)
+const shown = computed(() => gridBandLayout(current.value.layouts, cols.value))
+const committed = computed<Tile[]>(() => shown.value.items)
+/** A page's tiles at this width (its band's, else the nearest). */
+const tilesOf = (p: TilePage): Tile[] => gridBandLayout(p.layouts, cols.value).items
 const showPages = computed(() => arranging.value || pages.value.length > 1)
 /** The name being typed: its own state (a :value binding was reset by each sample's re-render while typing). */
 const nameDraft = ref('')
@@ -330,19 +404,21 @@ function persist(next: TilePage[], page = current.value.id) {
     pages.value = next
     pageId.value = page
     props.onSave?.({
-        pages: next.map(p => ({ ...p, tiles: p.tiles.map(t => ({ id: t.id, kind: t.kind, rect: { ...t.rect } })) })),
+        pages: next.map(p => ({ ...p, layouts: Object.fromEntries(Object.entries(p.layouts).map(([b, list]) =>
+            [b, (list ?? []).map(t => ({ id: t.id, kind: t.kind, rect: { ...t.rect } }))])) })),
         page,
     })
 }
-/** The current page's tiles, changed. */
+/** The current page's tiles, changed: saved as the band shown (1.9.0). */
 function save(list: Tile[]) {
     const id = current.value.id
-    persist(pages.value.map(p => p.id === id ? { ...p, tiles: list } : p))
+    const band = shown.value.band
+    persist(pages.value.map(p => p.id === id ? { ...p, layouts: gridBandSave(p.layouts, band, list) } : p))
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────────
 
-const pageTitle = (p: TilePage, i: number) => `${p.name || `Page ${i + 1}`} (${p.tiles.length} tiles)`
+const pageTitle = (p: TilePage, i: number) => `${p.name || `Page ${i + 1}`} (${tilesOf(p).length} tiles)`
 function goPage(id: string) {
     if (id === current.value.id) return
     persist(pages.value, id)
@@ -360,7 +436,7 @@ function addPage() {
     if (pages.value.length >= MAX_PAGES) return
     const used = new Set(pages.value.map(p => p.color))
     const color = PAGE_COLORS.findIndex((_, i) => !used.has(i))
-    const p: TilePage = { id: newId(), name: '', color: color < 0 ? pages.value.length % PAGE_COLORS.length : color, tiles: [] }
+    const p: TilePage = { id: newId(), name: '', color: color < 0 ? pages.value.length % PAGE_COLORS.length : color, layouts: {} }
     persist([...pages.value, p], p.id)
 }
 function rename(name: string) {
@@ -374,7 +450,8 @@ function recolor() {
 async function removePage() {
     if (pages.value.length < 2) return
     const p = current.value
-    if (p.tiles.length && !(await ui.confirm(`Remove the page "${p.name || 'this page'}" and its ${p.tiles.length} tiles?`, { title: 'Remove a page', okLabel: 'Remove', danger: true }))) return
+    const n = Object.values(p.layouts).reduce((m, list) => Math.max(m, list?.length ?? 0), 0)
+    if (n && !(await ui.confirm(`Remove the page "${p.name || 'this page'}" and its ${n} tiles?`, { title: 'Remove a page', okLabel: 'Remove', danger: true }))) return
     const i = pages.value.findIndex(x => x.id === p.id)
     const next = pages.value.filter(x => x.id !== p.id)
     persist(next, next[Math.max(0, i - 1)].id)
@@ -547,7 +624,7 @@ async function addTile() {
     const elsewhere = new Map<TileKind, TilePage[]>()
     for (const p of pages.value) {
         if (p.id === current.value.id) continue
-        for (const t of p.tiles) if (!on.has(t.kind)) elsewhere.set(t.kind, [...(elsewhere.get(t.kind) ?? []).filter(x => x.id !== p.id), p])
+        for (const t of tilesOf(p)) if (!on.has(t.kind)) elsewhere.set(t.kind, [...(elsewhere.get(t.kind) ?? []).filter(x => x.id !== p.id), p])
     }
     const pageName = (p: TilePage) => p.name || `page ${pages.value.indexOf(p) + 1}`
     const items: InlineMenuItem[] = KINDS.map(k => {
@@ -570,7 +647,11 @@ async function addTile() {
     save([...base, { id: newId(), kind, rect }])
 }
 
-function resetTiles() { save(fresh(USUAL)) }
+// CHANGED (1.9.0): the usual Overview for every band
+function resetTiles() {
+    const id = current.value.id
+    persist(pages.value.map(p => p.id === id ? { ...p, layouts: usualOverview() } : p))
+}
 
 // 2026-12-03: GEM Shell's observeSize (with the widget's box, at the pace the page can take while it resizes)
 observeSize(rootEl, (_s, el) => {

@@ -238,6 +238,32 @@ const grid = useGridArrange({
 - A press that moves less than 4 px stays a click.
 - All by hand: `gridDrag`, `gridResize` and `gridFirstFree` are the maths alone.
 
+## A layout per size (GEM Shell 2026-12-22)
+
+Your grid gets as many columns as your width allows, and one layout can't be right at 4 columns and at 12: stretched,
+a wide place shows the same few items, only larger. Keep a layout per **band** of columns instead, each arranged on its
+own:
+
+| Band | Columns |
+|---|---|
+| `narrow` | up to 4 |
+| `medium` | 5 to 8 |
+| `wide` | 9 and more |
+
+```ts
+import { gridBandLayout, gridBandSave, type GridBandLayouts } from 'gexplorer/widgets'
+
+// a page holds { layouts: GridBandLayouts<Tile> }; ship your own default per band
+const shown = computed(() => gridBandLayout(page.value.layouts, columns.value))   // { band, from, own, items }
+// show shown.items, fitted to the columns (a band never arranged shows the nearest band's)
+// arranging: save to the band shown
+onCommit: items => { page.value.layouts = gridBandSave(page.value.layouts, shown.value.band, items) }
+```
+
+`gridBandOf(columns)` names a band; `GRID_BANDS` lists them narrowest first. A band with no layout of its own shows the
+nearest band's (on a tie, the wider one): fit it, shrinking or stretching, as GEM Monitor does. Pure helpers: no DOM.
+GEM Monitor 1.9.0 is the example (`widgets/gem-monitor/TilesView.vue`).
+
 ## A slider
 
 `<gem-slider>` (GEM Shell, 2026-12-02) is GEM Shell's slider: a value between `min` and `max`, dragged, clicked or moved

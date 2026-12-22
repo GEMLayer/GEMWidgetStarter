@@ -108,6 +108,17 @@ colours as designed.
 ✎ is GEM Shell's `useGridArrange`, as in Edit Layout: the tile follows the pointer, a dashed outline shows where it
 lands, the others wait until it rests, lean, then slide to the closest place. Resizing waits the same way; Esc cancels.
 
+**Wide and tall places (1.8.0, 2026-12-22):** a page arranged on fewer columns than the place has is stretched across
+all of them (each tile's edges mapped, so neighbours still touch), and rows grow up to 360 px, so a page fills a big
+hub. Narrower than arranged, tiles shrink or move down as before (1.2.1). What's saved is the page as arranged.
+
+**A layout per size (1.9.0, 2026-12-22):** each page keeps its tiles per size band (GEM Shell's `gridBandLayout`:
+narrow up to 4 columns, medium to 8, wide), arranged on their own: ✎ saves to the size on screen; a size never arranged
+shows the nearest one's, fitted. The usual pages add graphs as there's room: medium the memory graph; wide the GPU and
+its graph, the CPU temperature, temperatures and the busiest programs (and, on the GEM Shell page, the busiest programs
+beside GEM Shell's). A page from before keeps its tiles as the size they were arranged for; an unchanged usual page gets
+the new ones; "Put the usual ones back" puts back all three.
+
 ## Not yet
 
 - Temperatures and frame rates (Windows needs administrator rights or the hardware's drivers for them).

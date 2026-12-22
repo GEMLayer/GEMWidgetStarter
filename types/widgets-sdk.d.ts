@@ -2877,6 +2877,30 @@ declare module 'gexplorer/widgets' {
     /** The first free spot for a new colSpan × rowSpan item, rows top → bottom from `fromRow`, cells left → right. */
     export function gridFirstFree(snap: GridSnapshot, columns: number, colSpan?: number, rowSpan?: number, fromRow?: number): GridRect
 
+    // ── A layout per size band (NEW 2026-12-22; README "A layout per size") ──
+    // Your grid has as many columns as your width allows; one layout can't be right at 4 columns and at 12. Keep one
+    // per BAND of columns, each arranged on its own: narrow (up to 4), medium (5 to 8), wide (9 and more). Show your
+    // band's layout; a band never arranged shows the nearest band's (fit it: shrink or stretch); save an arrangement
+    // to the band shown. Ship your own defaults per band. Pure helpers (no DOM).
+    //   const shown = gridBandLayout(page.layouts, columns)     // { band, from, own, items }
+    //   onCommit: page.layouts = gridBandSave(page.layouts, shown.band, items)
+    export type GridBand = 'narrow' | 'medium' | 'wide'
+    /** The bands, narrowest first. */
+    export const GRID_BANDS: readonly GridBand[]
+    /** The most columns of each band but the last: { narrow: 4, medium: 8 }. */
+    export const GRID_BAND_MAX_COLUMNS: Readonly<Record<'narrow' | 'medium', number>>
+    /** A layout per band; a band left out has none of its own. */
+    export type GridBandLayouts<T> = Partial<Record<GridBand, T[]>>
+    /** The band of a grid of `columns` columns. */
+    export function gridBandOf(columns: number): GridBand
+    /**
+     * The layout to show at `columns`: its band's own, else the nearest band's (a tie: the wider one), else none.
+     * `band`: the band shown (save there); `from`: the band the items are from (null: none); `own`: band === from.
+     */
+    export function gridBandLayout<T>(layouts: GridBandLayouts<T> | null | undefined, columns: number): { band: GridBand; from: GridBand | null; own: boolean; items: T[] }
+    /** `layouts` with `items` as `band`'s own (a new object; the others kept). */
+    export function gridBandSave<T>(layouts: GridBandLayouts<T> | null | undefined, band: GridBand, items: T[]): GridBandLayouts<T>
+
     // ── Arranging your grid (NEW 2026-12-16; README "Arranging a grid") ──────
     /** What your own rule is asked: who goes where when `id` is put on `to`. */
     export type GridPlaceQuestion = {
