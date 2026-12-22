@@ -51,6 +51,7 @@
 
         <!-- ── Overview ── -->
         <Pages v-else-if="tab === 'overview'" :key="'overview'" class="gm-overview" :tick="tick" label="Overview pages" :keep="`${mode}:overview`">
+            <!-- CHANGED (1.10.0): the gauge cards (CPU, memory, every GPU) in one row that fills the width (wraps when narrower) -->
             <div class="gm-prow">
             <section class="gm-card gm-cpu" data-gem-skin="card">
                 <Gauge :value="s?.cpu?.total ?? 0" label="CPU" :size="gaugeSize" />
@@ -70,9 +71,7 @@
                     <Spark :values="hist.ram" :tick="tick" :max="100" color="var(--my-memory)" selectable :step-ms="interval.value" />
                 </div>
             </section>
-            </div>
 
-            <div v-if="s?.gpu?.length" class="gm-prow">
             <section v-for="g in s?.gpu ?? []" :key="g.name" class="gm-card" data-gem-skin="card">
                 <Gauge :value="g.total" label="GPU" :size="gaugeSize" />
                 <div class="gm-card-side">
@@ -83,6 +82,8 @@
             </section>
             </div>
 
+            <!-- CHANGED (1.10.0): disks and network side by side when there's room (each at least 420 px), else stacked -->
+            <div class="gm-prow gm-prow-io">
             <section class="gm-card gm-wide" data-gem-skin="card">
                 <div class="gm-title">Disks <span class="gm-dim">read {{ rate(sumRead) }} · write {{ rate(sumWrite) }}</span></div>
                 <Spark :values="hist.diskRead" :values2="hist.diskWrite" :tick="tick" color="var(--my-disks)" selectable :format="rate" :step-ms="interval.value" />
@@ -113,6 +114,7 @@
                     </template>
                 </RowPaged>
             </section>
+            </div>
         </Pages>
 
         <!-- ── Processes ── -->

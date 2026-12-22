@@ -37,7 +37,8 @@ const trackStyle = computed(() => ({
     height: `${H.value}px`,
     '--gm-page-h': `${H.value}px`,
     // the cards' height: two rows of them fill a page when the page can hold two decent ones, else one fills it
-    '--gm-card-h': `${H.value >= 2 * 200 + props.gap ? Math.min(260, Math.floor((H.value - props.gap) / 2)) : Math.min(H.value, 226)}px`,
+    // CHANGED (1.10.0): up to 400 px (was 260): on a tall page the cards grow, their figures show more rows (KvPaged)
+    '--gm-card-h': `${H.value >= 2 * 200 + props.gap ? Math.min(400, Math.floor((H.value - props.gap) / 2)) : Math.min(H.value, 226)}px`,
     // FIX (1.4.1, 2026-12-02): the track exactly one page wide. It was as wide as its box, fractions included, and a
     // column's width is only a least one: the browser widened each column by that fraction, so every page sat a little
     // further right than the shift below, and a later page's left edge was cut (the cards' left border)

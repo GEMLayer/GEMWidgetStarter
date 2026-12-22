@@ -119,6 +119,10 @@ its graph, the CPU temperature, temperatures and the busiest programs (and, on t
 beside GEM Shell's). A page from before keeps its tiles as the size they were arranged for; an unchanged usual page gets
 the new ones; "Put the usual ones back" puts back all three.
 
+**The details' Overview, wide (1.10.0, 2026-12-22):** CPU, memory and every GPU share one row that fills the width
+(two per row when narrower), disks and network sit side by side when each has 420 px, and the cards grow with the
+height up to 400 px, so their figures show more rows.
+
 ## Not yet
 
 - Temperatures and frame rates (Windows needs administrator rights or the hardware's drivers for them).
