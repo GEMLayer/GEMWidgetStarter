@@ -3851,7 +3851,11 @@ declare module 'gexplorer/widgets' {
         fit?: 'cover' | 'contain'
         /** 'jpeg' (default) or 'png' (keeps transparency). */
         format?: 'jpeg' | 'png'
-        /** 'cache' (default) or 'persistent'. */
+        /**
+         * 'cache' (default) or 'persistent'. A cached image unused for 30 days goes (ask again: it's made again).
+         * GEM Shell 2026-12-23: a cached image from a url goes 90 days after it was fetched, however often it's used
+         * (some services' terms limit caching: TMDB's, 6 months); asked again after that, it's fetched again.
+         */
         storage?: 'cache' | 'persistent'
         /**
          * GEM Shell 2026-12-07: find the picture's focus (`focus` in the result): the faces in it (the system's own face
