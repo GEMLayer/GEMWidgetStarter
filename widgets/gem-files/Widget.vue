@@ -70,7 +70,7 @@ import ItemsTypesPanel from './ItemsTypesPanel.vue'
 // 0.12.0 (GEM Shell 2026-11-05, H4b): the Properties window
 import PropertiesWindow from './PropertiesWindow.vue'
 import {
-  applyFilterChoice, applySortChoice, clearPart, effectiveFilter, EMPTY_REGISTRY, filterChips, filterMenu, filterMenuParts, isFiltering,
+  applyFilterChoice, applySortChoice, clearPart, effectiveFilter, EMPTY_REGISTRY, GROUP_IDS, filterChips, filterMenu, filterMenuParts, isFiltering,
   listingKinds, NO_FILTER, quickFilterOf, registryOf, SHOW_LABELS, showMenuRows, SORT_COLUMNS, toggleType, TYPE_GROUPS, typeMenuRows,
   typeRefOfMenuId, typesLabel, TYPES_DOCUMENT, type QuickFilter, type TypeRegistry,
 } from './quickFilter'
@@ -177,9 +177,28 @@ const activeFilter = computed<ItemsFilter | null>(() => {
  * on an older shell, and in the file dialog when its caller asks for hidden files.
  */
 const quickFilter = ref<QuickFilter>(quickFilterOf(props.config?.view?.quickFilter))
-const typeRegistry = ref<TypeRegistry>(EMPTY_REGISTRY)
-void sdk?.configRead?.(TYPES_DOCUMENT).then((saved: unknown) => { typeRegistry.value = registryOf(saved) })
-  .catch((err: unknown) => console.warn('[items] could not read the file types:', err))
+// CHANGED (0.27.0, 2026-12-22): the types are GEM Shell's (sdk.fileTypes(): the same list as the menus' "Applies to"
+// and every widget); the ones made here before move there once (importOwn), the 'file-types' document then marked
+// movedToShell. An older GEM Shell (no fileTypes): this widget's own list, as before.
+const shellTypes = sdk?.fileTypes?.() ?? null
+const ownTypes = ref<TypeRegistry>(EMPTY_REGISTRY)
+const typeRegistry = computed<TypeRegistry>(() => {
+  if (!shellTypes) return ownTypes.value
+  const listed = shellTypes.list
+  return {
+    custom: listed.filter(t => !t.builtIn).map(t => ({ id: t.id, label: t.label, exts: [...t.exts] })),
+    hidden: GROUP_IDS.filter(id => !listed.some(t => t.builtIn && t.id === id)),
+  }
+})
+void sdk?.configRead?.(TYPES_DOCUMENT).then(async (saved: unknown) => {
+  const own = registryOf(saved)
+  ownTypes.value = own
+  if (!shellTypes || (saved as { movedToShell?: boolean } | null)?.movedToShell) return
+  if (!own.custom.length && !own.hidden.length) return
+  const { added } = await shellTypes.importOwn(own.custom.map(c => ({ label: c.label, exts: c.exts })), { hidden: own.hidden })
+  console.info('[items] file types moved to GEM Shell:', added)
+  await sdk?.configWrite?.(TYPES_DOCUMENT, { ...own, movedToShell: true })
+}).catch((err: unknown) => console.warn('[items] could not read (or move) the file types:', err))
 const shellPrefs = sdk.prefs?.() ?? null
 const showHiddenLocal = computed<boolean>(() => {
   const asked = !!(props.config?.view?.showHidden ?? false)
@@ -1812,8 +1831,8 @@ function setFilter(next: QuickFilter) {
 }
 
 function saveTypes(next: TypeRegistry) {
-  typeRegistry.value = registryOf(next)
-  void Promise.resolve(sdk?.configWrite?.(TYPES_DOCUMENT, typeRegistry.value))
+  ownTypes.value = registryOf(next)   // an older GEM Shell only (GEM Shell's File types otherwise)
+  void Promise.resolve(sdk?.configWrite?.(TYPES_DOCUMENT, ownTypes.value))
     .catch((err: unknown) => console.warn('[items] could not save the file types:', err))
   // update() REPLACES the panel's props: all of them again (0.7.1 sent only the registry, and the
   // panel lost onChange: the next Delete or Add type did nothing until it was reopened).
@@ -1897,6 +1916,12 @@ const stopPropertiesRequests = ui.onPropertiesRequest?.(req => openProperties(re
 
 /** "Edit types…": a panel in the middle of the window (0.7.2: was a popover at the pane's corner). */
 function openTypesEditor() {
+  // CHANGED (0.27.0): GEM Shell's File types dialog (the menu's choice lends this widget the click)
+  if (shellTypes) {
+    void shellTypes.edit({ suggestions: folderExtensions() })
+      .catch((err: unknown) => console.warn('[items] File types not opened:', err))
+    return
+  }
   const anchor = rootEl.value
   if (!anchor) return
   typesPanel?.close()

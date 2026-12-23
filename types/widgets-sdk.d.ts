@@ -231,6 +231,14 @@ declare module 'gexplorer/widgets' {
          */
         platform?: () => 'win32' | 'darwin' | 'linux'
         /**
+         * NEW (GEM Shell 2026-12-22): GEM Shell's file types (Pictures, Videos, Music, Documents, Archives and the user's
+         * own): offer these instead of a list of your own, so every widget and the menus' "Applies to" mean the same
+         * files. list (reactive), get(id), edit() (GEM Shell's File types dialog, right after the user's own click in
+         * the widget), importOwn() (move the types your widget kept itself to GEM Shell, once). No capability. Absent on
+         * older shells. Same object on every call.
+         */
+        fileTypes?: () => WidgetFileTypes
+        /**
          * Where this widget sends the user (the runAction prop they replaced is gone). Each resolves to { ok: true } or
          * { ok: false, reason: 'no-gesture' | 'not-on-screen' | 'bad-argument' }.
          *   navigate   a place: one location (a folder, a hub "home:", a sys: page) or 2-4 folders side by side
@@ -2000,6 +2008,37 @@ declare module 'gexplorer/widgets' {
         list(): Promise<InstanceDocInfo[]>
         copies(): Promise<WidgetCopyInfo[]>
         of(id: string): WidgetInstanceData
+    }
+
+    /** NEW (GEM Shell 2026-12-22): one of GEM Shell's file types (sdk.fileTypes()). Extensions lowercase, no dot. */
+    export interface WidgetFileType {
+        readonly id: string
+        readonly label: string
+        readonly icon: string
+        readonly exts: readonly string[]
+        /** One of GEM Shell's own (Pictures…); false: one the user made. */
+        readonly builtIn: boolean
+    }
+
+    /** NEW (GEM Shell 2026-12-22): sdk.fileTypes(). */
+    export interface WidgetFileTypes {
+        /** The types to offer, in order: the built-in ones the user didn't leave out, then the user's own. Reactive. */
+        readonly list: readonly WidgetFileType[]
+        /** Resolves once the user's own types are read. */
+        readonly ready: Promise<void>
+        /** A type by id, one the user left out too (a filter saved with it still works); undefined: no such type. */
+        get(id: string): WidgetFileType | undefined
+        /**
+         * GEM Shell's File types dialog: the user leaves built-in types out, makes and edits their own; list follows.
+         * Only right after the user's own click or key press in the widget (else it throws). suggestions: extensions
+         * (no dot) offered as one-click tags (the files on screen).
+         */
+        edit(opts?: { suggestions?: string[] }): Promise<void>
+        /**
+         * Moves the types your widget kept itself to GEM Shell, once per widget type: those whose name isn't taken are
+         * added; hidden: built-in ids your widget left out (left out of the lists). Again later: { added: 0 }.
+         */
+        importOwn(types: Array<{ label: string; exts: string[] }>, opts?: { hidden?: string[] }): Promise<{ added: number }>
     }
 
     /** sdk.prefs() (2026-10-31): GEM Shell's file preferences, the user's, read-only. */
