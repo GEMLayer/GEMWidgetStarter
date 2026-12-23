@@ -1118,11 +1118,12 @@ sdk.jobs!().whenPending('scan', p => p.resume())         // resumed with its sav
   screen. Have one writer at a time: while the job runs, send your widget's own changes to it
   (`job.worker.call('patch', …)`) instead of writing the same document beside it.
 - **The user's files** (GEM Shell 2026-12-06): `import { files } from 'gexplorer/worker'`; `files.list(path, { exts })`
-  (a folder's entries, read whole), `files.readText(path)`, `files.stat(path)`, `files.expand('%PROGRAMDATA%\\Epic')`
-  and `files.mediaInfo(paths)` are your widget's own `openListing`, `fsReadText`, `fsValidate`, `expandPath` and
-  `mediaInfo`: what your widget may read (its Read capability; Media for `mediaInfo`), nothing more. A scan of the
-  folders the user picked runs whole in the worker. Reading only: anything that writes or picks wants the user's
-  click, in your widget.
+  (a folder's entries, read whole), `files.readText(path)`, `files.stat(path)`, `files.expand('%PROGRAMDATA%\\Epic')`,
+  `files.mediaInfo(paths)` and `files.dates(paths)` (GEM Shell 2026-12-23) are your widget's own `openListing`,
+  `fsReadText`, `fsValidate`, `expandPath`, `mediaInfo` and `fsDates`: what your widget may read (its Read
+  capability; Media for `mediaInfo`), nothing more. A scan of the folders the user picked runs whole in the worker
+  (and with `files.dates`, a second scan lists only the folders whose date changed: GEM Video Club's scan-index.ts).
+  Reading only: anything that writes or picks wants the user's click, in your widget.
 - **One per widget** (`jobs: { scan: { …, scope: 'widget' } }`): one running job of the kind for every copy of your
   widget (placed in two hub tabs, a grid and a sidebar): `ensure()` and `current()` from any copy find it. Right for
   work on documents every copy shares (a library's details). Default `'owner'`: one per copy.

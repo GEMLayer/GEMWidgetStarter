@@ -60,6 +60,8 @@ declare module 'gexplorer/worker' {
         expand(text: string): Promise<string>
         /** Media details of files (sdk.mediaInfo; the Media capability): 500 paths a call at most. */
         mediaInfo(paths: string[]): Promise<import('gexplorer/widgets').MediaInfoItem[]>
+        /** NEW (GEM Shell 2026-12-23): folders' dates (sdk.fsDates; Read): 1,000 paths a call at most. */
+        dates(paths: string[]): Promise<import('gexplorer/widgets').FsDatesItem[]>
     }
 
     /**

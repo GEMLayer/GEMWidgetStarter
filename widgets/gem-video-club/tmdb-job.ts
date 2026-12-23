@@ -26,13 +26,27 @@ export type TmdbMetadataStore = {
   misses?:string[]
   fingerprints?:Record<string,string>
   parser?:number
+  /** NEW (0.24.0): when each record was fetched from TMDB (ms). TMDB's terms: nothing kept longer than 6 months. */
+  askedAt?:Record<string,number>
 }
+
+/**
+ * NEW (0.24.0, TMDB's API Terms of Use 1.C: "Cache, for longer than 6 months, any information obtained through or from
+ * TMDB": not allowed). A record older than this (or saved before 0.24.0, its age unknown) is dropped when the document
+ * is read: the title is asked again at the next scan. Records past REFRESH are asked again quietly before that.
+ */
+export const TMDB_KEEP_MS = 180 * 86_400_000
+export const TMDB_REFRESH_MS = 150 * 86_400_000
+/** How many aging titles one pass asks again (the rest at the next passes). */
+export const TMDB_REFRESH_BATCH = 50
 
 /** A change to the document: a record set (null: taken out), a miss noted (false: no longer), a file's fingerprint. */
 export type TmdbPatch = {
   records?:Record<string,PersistedTmdbMetadata | null>
   misses?:Record<string,boolean>
   fingerprints?:Record<string,string>
+  /** NEW (0.24.0): when the records set here were fetched (ms); none: now. */
+  askedAt?:Record<string,number>
 }
 
 /** all: every title again ("Refresh matches"); new: the titles never looked up (after a scan). */
@@ -54,35 +68,53 @@ export function tmdbJobTitle(done: number, total: number): string {
 }
 
 export function emptyTmdbStore(): TmdbMetadataStore {
-  return { version:1, records:{}, misses:[], fingerprints:{}, parser:PARSER_VERSION }
+  return { version:1, records:{}, misses:[], fingerprints:{}, parser:PARSER_VERSION, askedAt:{} }
 }
 
 /** The document as read: a missing or odd one is empty; misses found by an older parser are dropped (asked again). */
-export function readTmdbStore(saved: unknown): TmdbMetadataStore {
+// CHANGED (0.24.0): records older than TMDB_KEEP_MS, or with no date (saved before 0.24.0), are left out (asked again)
+export function readTmdbStore(saved: unknown, now = Date.now()): TmdbMetadataStore {
   const doc = saved as Partial<TmdbMetadataStore> | null | undefined
   if (doc?.version !== 1) return emptyTmdbStore()
+  const savedAt = doc.askedAt && typeof doc.askedAt === 'object' ? doc.askedAt : {}
+  const records: Record<string,PersistedTmdbMetadata> = {}
+  const askedAt: Record<string,number> = {}
+  for (const [path, record] of Object.entries(doc.records && typeof doc.records === 'object' ? doc.records : {})) {
+    const at = savedAt[path]
+    if (!record || typeof at !== 'number' || !(now - at <= TMDB_KEEP_MS)) continue
+    records[path] = record
+    askedAt[path] = at
+  }
   return {
     version:1,
-    records:doc.records && typeof doc.records === 'object' ? { ...doc.records } : {},
+    records,
     misses:Array.isArray(doc.misses) && doc.parser === PARSER_VERSION ? doc.misses.filter(path => typeof path === 'string') : [],
     fingerprints:doc.fingerprints && typeof doc.fingerprints === 'object' ? { ...doc.fingerprints } : {},
     parser:PARSER_VERSION,
+    askedAt,
   }
+}
+
+/** NEW (0.24.0): the records past TMDB_REFRESH_MS (oldest first): asked again quietly, before TMDB_KEEP_MS drops them. */
+export function agingTmdbPaths(askedAt: Record<string,number> | undefined, now = Date.now()): string[] {
+  return Object.entries(askedAt ?? {}).filter(([, at]) => now - at > TMDB_REFRESH_MS).sort((a, b) => a[1] - b[1]).map(([path]) => path)
 }
 
 /** The document with the patch on it (a new object; `doc` is left as it was). */
 export function applyTmdbPatch(doc: TmdbMetadataStore, patch: TmdbPatch): TmdbMetadataStore {
   const records = { ...doc.records }
+  const askedAt = { ...doc.askedAt }
+  const now = Date.now()
   for (const [path, record] of Object.entries(patch.records ?? {})) {
-    if (record) records[path] = record
-    else delete records[path]
+    if (record) { records[path] = record; askedAt[path] = patch.askedAt?.[path] ?? now }
+    else { delete records[path]; delete askedAt[path] }
   }
   const misses = new Set(doc.misses ?? [])
   for (const [path, missed] of Object.entries(patch.misses ?? {})) {
     if (missed) misses.add(path)
     else misses.delete(path)
   }
-  return { version:1, records, misses:[...misses], fingerprints:{ ...doc.fingerprints, ...patch.fingerprints }, parser:PARSER_VERSION }
+  return { version:1, records, misses:[...misses], fingerprints:{ ...doc.fingerprints, ...patch.fingerprints }, parser:PARSER_VERSION, askedAt }
 }
 
 /** Two patches as one (`later` wins where both say something). */
@@ -91,6 +123,7 @@ export function mergeTmdbPatches(earlier: TmdbPatch, later: TmdbPatch): TmdbPatc
     records:{ ...earlier.records, ...later.records },
     misses:{ ...earlier.misses, ...later.misses },
     fingerprints:{ ...earlier.fingerprints, ...later.fingerprints },
+    askedAt:{ ...earlier.askedAt, ...later.askedAt },
   }
 }
 
@@ -105,13 +138,15 @@ export function tmdbPatchSize(patch: TmdbPatch): number {
 export function patchOfResults(items: MovieItem[], record: (item: MovieItem) => PersistedTmdbMetadata | undefined): TmdbPatch {
   const records: Record<string,PersistedTmdbMetadata> = {}
   const misses: Record<string,boolean> = {}
+  const askedAt: Record<string,number> = {}
+  const now = Date.now()
   for (const item of items) {
     if (!item.path || !item.tmdbMatchAttempted) continue
     const metadata = record(item)
-    if (metadata) records[item.path] = metadata
+    if (metadata) { records[item.path] = metadata; askedAt[item.path] = now }
     misses[item.path] = item.tmdbId == null
   }
-  return { records, misses }
+  return { records, misses, askedAt }
 }
 
 /** Where the documents are: sdk.configRead / configWrite on the page, the store relay in the worker. */

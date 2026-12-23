@@ -7,13 +7,19 @@
 // the operations tray while the Video Club is off screen; the shelves fill with what's found as it comes (a first scan:
 // a rescan keeps the shelves it has); a scan still running when the Video Club comes back is followed, one that ended
 // meanwhile taken from its cell. On the page as before where GEM Shell has no jobs in a worker.
+// CHANGED (0.25.0, 2026-12-23, Guillaume: "only rescan what's necessary on going back to the Video Club"): the last
+// scan is kept in the 'scan-index' document (scan-index.ts). On mount the shelves come at once (this session's last
+// scan, else the saved one), then the folders' dates are read in one call: nothing changed, nothing more (no strip;
+// "Checking the media folders" only past QUIET_MS); else only the changed folders are listed, with any new folder
+// under them. A full scan once a day (FULL_SCAN_MS), and ⚙ ▸ Scan again. Adding or removing a source lists only it.
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 import type { WidgetJob } from 'gexplorer/widgets'
 import type { MovieItem } from './movie-types'
 import { copyItems, errorText, type LibraryContext } from './context'
 import { bundleMovieExtras, createScannedLibrary, flattenLibraryExtras } from './media'
 import { loadScanHistory, mediaPathKey, mergeScanHistory, saveScanHistory } from './scan-history'
-import { scanVideoSources, type ScannedVideo, type ScanProgress, type ScanResult } from './scanner'
+import { scanVideoSources, type ScannedVideo, type ScanProgress, type ScanResult, type ScanSeed } from './scanner'
+import { diffFolders, indexFor, loadScanIndex, needsFullScan, nothingChanged, saveScanIndex, type ScanIndex } from './scan-index'
 import { SCAN_DONE_CELL, SCAN_FOUND_CELL, SCAN_JOB, SCAN_PROGRESS_CELL, scanLine, type ScanBegin, type ScanDone, type ScanFound, type ScanMessage } from './scan-job'
 import { loadMediaSources, saveMediaSources } from './sources'
 import type { Covers } from './useCovers'
@@ -25,6 +31,8 @@ export type ScanState = 'idle' | 'scanning' | 'ready' | 'error'
 
 /** 0.21.0: the shelves rebuilt from what's found at most this often (a big library's first scan) */
 const SHOW_FOUND_MS = 2000
+/** 0.25.0: the check for changes says so only when it takes longer than this */
+const QUIET_MS = 2000
 
 /** A plain copy (Vue's reactive objects can't be sent to a worker) */
 const plain = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -47,6 +55,10 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   const truncated = ref(false)
   const error = ref('')
   let knownPaths = new Set<string>()
+  /** 0.25.0: the last scan, as saved (scan-index.ts) */
+  let index: ScanIndex | null = null
+  /** 0.25.0: how many videos the last scan found that weren't there before (0: none, or nothing scanned) */
+  const added = ref(0)
 
   async function loadSources() {
     try {
@@ -70,6 +82,12 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
       knownPaths = new Set(await loadScanHistory(sdk, ctx.owner))
     } catch (failure) {
       console.warn('[Media Library] Could not load scan history:', failure)
+    }
+    // 0.25.0: and the last scan (the shelves at once, only the changes listed)
+    try {
+      index = await loadScanIndex(sdk, ctx.owner)
+    } catch (failure) {
+      console.warn('[Media Library] Could not load the last scan:', failure)
     }
   }
 
@@ -116,7 +134,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   }
 
   /** 0.21.0: the scan as a job (a newer one ends the one running); null when GEM Shell has no jobs in a worker */
-  async function scanByJob(revision: number, key: string, previous: ScannedVideo[]): Promise<{ result: ScanResult | null } | null> {
+  async function scanByJob(revision: number, key: string, previous: ScannedVideo[], seed?: ScanSeed): Promise<{ result: ScanResult | null } | null> {
     const jobs = sdk?.jobs?.()
     if (!jobs) return null
     jobs.current(SCAN_JOB)?.end()
@@ -126,7 +144,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
     found.value = { sourceKey:key, videos:[] }
     ended.value = null
     const following = followScan(job, revision, key, !previous.length)
-    const begin: ScanBegin = { roots:plain(sources.value), previous:plain(previous), details:!!sdk?.mediaInfo }
+    const begin: ScanBegin = { roots:plain(sources.value), previous:plain(previous), details:!!sdk?.mediaInfo, ...(seed ? { seed:plain(seed) } : {}) }
     try { await job.worker.call('begin', begin) } catch (failure) {
       console.warn("[Media Library] the scan's job didn't start", failure)
       job.end()
@@ -136,10 +154,13 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   }
 
   /** The scan's result on the shelves: matched titles, New arrivals, the history, the lifecycle cache. */
-  async function finishScan(revision: number, key: string, result: ScanResult): Promise<boolean> {
+  async function finishScan(revision: number, key: string, result: ScanResult, before: ScannedVideo[] = []): Promise<boolean> {
     await tmdb.noteScanned(result.videos)
     if (revision !== ctx.revision()) return false
     const discovered = new Set(result.videos.map(video => mediaPathKey(video.path)).filter(path => !knownPaths.has(path)))
+    // 0.25.0: the shelves were up already: what changed, in a word (the strip only showed while folders were listed)
+    if (before.length) noteChanges(discovered.size, before, result.videos)
+    added.value = discovered.size
     const restored = restorePersistedTmdbMetadata(createScannedLibrary(result.videos, ['',''], new Map()), tmdb.records.value)
     items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(item => {
       const decorated = decorate(item)
@@ -167,16 +188,91 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
       truncated:result.truncated,
     }
     void covers.hydratePreferred(result.videos, revision)
+    await keepIndex(result)
     return true
+  }
+
+  /** 0.25.0: the scan saved for the next start (scan-index.ts); a scan from an older version (no folders): not */
+  async function keepIndex(result: ScanResult) {
+    if (!result.folders?.length) return
+    const now = Date.now()
+    index = {
+      fullAt:result.full !== false ? now : (index?.fullAt ?? 0),
+      savedAt:now,
+      folders:result.folders,
+      videos:plain(result.videos),
+      warnings:[...result.warnings],
+      truncated:result.truncated,
+    }
+    try {
+      await saveScanIndex(sdk, ctx.owner, index)
+    } catch (failure) {
+      console.warn('[Media Library] Could not save the last scan:', failure)
+    }
+  }
+
+  /** 0.25.0: "3 new videos on the shelves" (and the ones gone), after a scan of shelves already up. */
+  function noteChanges(added: number, before: ScannedVideo[], after: ScannedVideo[]) {
+    const now = new Set(after.map(video => mediaPathKey(video.path)))
+    const gone = before.filter(video => !now.has(mediaPathKey(video.path))).length
+    const plural = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'video' : 'videos'}`
+    const parts = [added ? `${plural(added)} new on the shelves` : '', gone ? `${plural(gone)} gone` : ''].filter(Boolean)
+    if (parts.length) ctx.snack('changes', `${parts.join(', ')}.`, 4000)
+  }
+
+  /** 0.25.0: the saved scan on the shelves (a new start: no scan of this session yet) */
+  function showIndex(saved: ScanIndex, revision: number, key: string) {
+    const restored = restorePersistedTmdbMetadata(createScannedLibrary(saved.videos, ['',''], new Map()), tmdb.records.value)
+    items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(decorate))
+    tmdb.noteRestored(restored.restored)
+    warnings.value = [...saved.warnings]
+    truncated.value = saved.truncated
+    state.value = 'ready'
+    progress.value = null
+    scanShelf.value = {
+      sourceKey:key,
+      videos:saved.videos.map(video => ({ ...video, probe:video.probe ? { ...video.probe } : undefined })),
+      items:copyItems(items.value),
+      warnings:[...saved.warnings],
+      truncated:saved.truncated,
+    }
+    void covers.hydratePreferred(saved.videos, revision)
+  }
+
+  /**
+   * 0.25.0: the saved folders' dates, read in one call: 'same' (nothing to list), a seed (the folders to list again),
+   * 'full' (couldn't tell: a full scan), null (a newer scan began). Quiet unless it takes longer than QUIET_MS.
+   */
+  async function checkIndex(saved: ScanIndex, revision: number): Promise<ScanSeed | 'same' | 'full' | null> {
+    const timer = setTimeout(() => {
+      if (revision !== ctx.revision()) return
+      state.value = 'scanning'
+      progress.value = { phase:'check', folders:saved.folders.length, videos:saved.videos.length, current:'' }
+    }, QUIET_MS)
+    try {
+      const dates = await sdk!.fsDates!(saved.folders.map(folder => folder.path))
+      if (revision !== ctx.revision()) return null
+      const diff = diffFolders(saved.folders, dates)
+      if (nothingChanged(diff, sources.value)) return 'same'
+      console.info(`[Media Library] ${diff.changed.length} changed and ${diff.gone.length} removed of ${saved.folders.length} folders: listing those again.`)
+      return { unchanged:diff.unchanged, changed:diff.changed }
+    } catch (failure) {
+      console.warn("[Media Library] Could not read the folders' dates: a full scan.", failure)
+      return 'full'
+    } finally {
+      clearTimeout(timer)
+    }
   }
 
   /**
    * Scans the sources. Without `force`: a scan that ended while the Video Club was away is taken, one still running is
-   * followed (0.21.0), else the lifecycle cache of the same sources is used when there is one.
+   * followed (0.21.0), else (0.25.0) the shelves come at once (the lifecycle cache, else the saved scan) and only the
+   * folders whose date changed are listed again (none: no scan at all). `force`: every folder (⚙ ▸ Scan again).
    */
   async function scan(force = false): Promise<boolean> {
     const revision = ctx.nextRevision()
-    covers.resetForScan()
+    added.value = 0
+    covers.resetForScan(force)
     warnings.value = []
     truncated.value = false
     error.value = ''
@@ -211,27 +307,56 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
           ended.value = null
           return await finishScan(revision, key, result)
         }
-        if (cached?.sourceKey === key) {
-          restoreCached(cached, revision)
-          return true
+        // 0.25.0: the shelves at once (this session's last scan, else the saved one), then only what changed
+        const shown = cached?.sourceKey === key
+        if (shown) restoreCached(cached, revision)
+        const saved = indexFor(index, sources.value)
+        if (!shown && saved?.videos.length) showIndex(saved, revision, key)
+        // No saved scan yet (this session scanned with an older version) or GEM Shell can't date folders: as before
+        if (shown && (!saved || !sdk.fsDates)) return true
+        if (saved && sdk.fsDates && !needsFullScan(saved, Date.now())) {
+          const plan = await checkIndex(saved, revision)
+          if (plan === null || revision !== ctx.revision() || unmounted) return false
+          if (plan === 'same') {
+            if (!shown && !saved.videos.length) showIndex(saved, revision, key)
+            state.value = 'ready'
+            progress.value = null
+            return true
+          }
+          if (plan !== 'full') return await scanFolders(revision, key, saved.videos, plan)
         }
+        return await scanFolders(revision, key, shown ? cached!.videos : saved?.videos ?? [])
       }
+      return await scanFolders(revision, key, cached?.sourceKey === key ? cached.videos : indexFor(index, sources.value)?.videos ?? [])
+    } catch (failure) {
+      if (revision !== ctx.revision()) return false
+      error.value = errorText(failure)
+      state.value = 'error'
+      return false
+    }
+  }
+
+  /**
+   * The folders listed (0.25.0: those of <seed> only, else all of them), as a job when GEM Shell can. <previous>: the
+   * videos already on the shelves (they stay up while a big library is read again; their media details kept).
+   */
+  async function scanFolders(revision: number, key: string, previous: ScannedVideo[], seed?: ScanSeed): Promise<boolean> {
+    try {
       // The shelves stay up while the folders are read again (a rescan of a big library takes a while).
-      const previous = cached?.sourceKey === key ? cached.videos : []
       if (!previous.length) items.value = []
       state.value = 'scanning'
       progress.value = { phase:'folders', folders:0, videos:0, current:sources.value[0] }
       const onProgress = (next: ScanProgress) => { if (revision === ctx.revision()) progress.value = next }
       const isCancelled = () => revision !== ctx.revision()
       // 0.21.0: the scan's job (its worker), else on the page as before
-      const byJob = await scanByJob(revision, key, previous)
-      const result = byJob ? byJob.result : await scanVideoSources(sdk, sources.value, `${ctx.owner}:scan:${revision}`, onProgress, isCancelled, previous)
+      const byJob = await scanByJob(revision, key, previous, seed)
+      const result = byJob ? byJob.result : await scanVideoSources(sdk!, sources.value, `${ctx.owner}:scan:${revision}`, onProgress, isCancelled, previous, seed)
       if (revision !== ctx.revision()) return false
       // Off screen now: the result waits in its cell for the next mount
       if (unmounted) return false
       if (!result) return stoppedScan(previous.length > 0)
       ended.value = null
-      return await finishScan(revision, key, result)
+      return await finishScan(revision, key, result, previous)
     } catch (failure) {
       if (revision !== ctx.revision()) return false
       error.value = errorText(failure)
@@ -283,7 +408,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
     await persistSources()
   }
 
-  return { state, progress, warnings, truncated, error, loadSources, loadHistory, scan, addSource, removeSource }
+  return { state, progress, warnings, truncated, error, added, loadSources, loadHistory, scan, addSource, removeSource }
 }
 
 export type LibraryScan = ReturnType<typeof useLibraryScan>

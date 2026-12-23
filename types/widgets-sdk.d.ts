@@ -308,6 +308,14 @@ declare module 'gexplorer/widgets' {
          */
         fsProperties?: (paths: string[]) => Promise<FsPropertiesItem[]>
         /**
+         * NEW (GEM Shell 2026-12-23). Read or Metadata capability. Whether each path is there, a folder, and its modified
+         * date, many at once (one item per path, in order). A folder's date changes when an entry is added, removed or
+         * renamed in it, not when a file inside is overwritten in place (and some network drives don't keep it). For a
+         * widget that keeps an index of the folders it scanned: only those whose date changed need listing again.
+         * Never prompts. Older GEM Shell: absent.
+         */
+        fsDates?: (paths: string[]) => Promise<FsDatesItem[]>
+        /**
          * GEM Shell 2026-11-05 (H4b). Write capability. Read-only (files) and hidden (Windows) of one item: a Write
          * grant on it is asked once ("This file" suggested); refused by its own permissions: GEM Shell offers
          * "Retry as administrator". Rejects with an Error whose `code` is E_PERMISSION, E_NOT_FOUND, E_UNSUPPORTED,
@@ -3803,6 +3811,14 @@ declare module 'gexplorer/widgets' {
         kind?: 'value' | 'client-credentials'
         /** With kind 'client-credentials': where they are traded for tokens (https, fixed when asked). */
         tokenUrl?: string
+        /**
+         * NEW (GEM Shell 2026-12-23): where to get one, for the shell box (not a container): "Don't have one?", the
+         * steps (6 at most, 200 characters each) and "Open <host>". The page opens in a GEM Navigator window and the box
+         * steps aside; it comes back when that window closes, and the prompt answers then. https only. Older shells
+         * ignore it. goal (https): the page with the key, a button in the window's guide bar ("When you're signed in:
+         * <label>"), next to "I've copied it" (closes the window). Start url: a sign-up or sign-in page.
+         */
+        help?: { url: string; steps?: string[]; goal?: { label: string; url: string } }
     }
 
     export interface WidgetSecrets {
@@ -5341,6 +5357,9 @@ declare module 'gexplorer/widgets' {
         iso?: number | null
         focalLengthMm?: number | null
     }
+
+    /** GEM Shell 2026-12-23: one item of sdk.fsDates(). modified: Unix ms (UTC), null: not known; exists null: couldn't tell. */
+    export type FsDatesItem = { path: string; exists: boolean | null; isDir: boolean; modified: number | null }
 
     /** GEM Shell 2026-11-05: one item of sdk.fsProperties(). Dates: Unix ms (UTC); null: not known. */
     export type FsPropertiesItem = {

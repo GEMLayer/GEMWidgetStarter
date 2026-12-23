@@ -13,6 +13,7 @@ import { sourceLabel } from './useLibraryScan'
 import type { TmdbState } from './useTmdbMatching'
 import type { TmdbProgress } from './tmdb'
 import type { BackgroundMode } from './useParkedPlayback'
+import tmdbLogo from './assets/tmdb-logo.png?inline'   // NEW (0.23.0): TMDB's attribution, with its logo
 
 defineProps<{
   displayMode: DisplayMode
@@ -129,7 +130,8 @@ defineExpose({ close, open:(tab?: string) => menu.value?.open(tab) })
           </button>
         </div>
         <p v-if="tmdb.message" class="media-library-tmdb-status" :class="{ error:tmdb.state === 'error' }">{{ tmdb.message }}</p>
-        <p class="media-library-tmdb-credit"><b>TMDB</b> This product uses the TMDB API but is not endorsed or certified by TMDB. Posters and episode stills are cached by GEM Shell.</p>
+        <!-- CHANGED (0.23.0): TMDB's required notice, word for word (API Terms of Use, 3), with its logo (smaller than ours) -->
+        <p class="media-library-tmdb-credit"><img :src="tmdbLogo" alt="TMDB" style="height:10px;width:auto;vertical-align:middle;margin-right:5px;"> This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Posters and episode stills are cached by GEM Shell.</p>
       </template>
     </template>
   </LibraryMenu>

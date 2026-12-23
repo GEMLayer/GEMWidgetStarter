@@ -155,6 +155,8 @@ const activity = computed<{ text:string; ratio:number | null } | null>(() => {
   const step = (label: string, done: number, total: number) => ({ text:`${label} ${count(done)} of ${count(total)}`, ratio:total ? Math.min(1, done / total) : null })
   const scanning = scan.progress.value
   if (scan.state.value === 'scanning' && scanning) {
+    // 0.25.0: the saved folders' dates (shown only past 2 s)
+    if (scanning.phase === 'check') return { text:'Checking the media folders for changes', ratio:null }
     return scanning.phase === 'metadata' && scanning.total
       ? step('Reading movie details', scanning.videos, scanning.total)
       : { text:`Searching ${sourceLabel(scanning.current)} · ${count(scanning.videos)} found`, ratio:null }
@@ -170,7 +172,7 @@ watch(() => props.config?.data?.sources, value => {
   const next = [...(value ?? [])]
   if (JSON.stringify(next) === JSON.stringify(sources.value)) return
   sources.value = next
-  void scan.scan(true)
+  void scanChanges()   // 0.25.0: only the folders added (the saved scan has the others)
 })
 watch(scannedMovies, (list: MovieItem[]) => {
   if (list.length && !list.some(item => item.id === selectedId.value)) selectedId.value = list[0].id
@@ -567,16 +569,24 @@ async function scanAndMatch() {
   if (await scan.scan(true) && tmdb.secret.value.set) await tmdb.matchNew()
 }
 
+/**
+ * NEW (0.25.0): only what changed listed (the folders whose date changed, a source just added); connected to TMDB, the
+ * videos it found are matched (as after Scan again).
+ */
+async function scanChanges() {
+  if (await scan.scan() && scan.added.value && tmdb.secret.value.set) await tmdb.matchNew()
+}
+
 async function addSource() {
   if (!await scan.addSource()) return
   saveConfig()
-  void scanAndMatch()
+  void scanChanges()   // CHANGED (0.25.0): only the new folder is read (was every folder)
 }
 
 async function removeSource(path: string) {
   await scan.removeSource(path)
   saveConfig()
-  void scan.scan(true)
+  void scanChanges()   // CHANGED (0.25.0): its videos leave the shelves, nothing is read again
 }
 
 // ── Menus and commands (entry.ts menuContexts / menus / commands) ───────────
@@ -700,7 +710,7 @@ onMounted(async () => {
     tmdb.load(), edits.load(), tmdb.refreshSecret(), watchProgress.load(),
   ])
   reopenPlayer()
-  void scan.scan()
+  void scanChanges()   // CHANGED (0.25.0): the shelves at once, then only what changed (was scan(): every folder after a restart)
 })
 /** The movie playing when the library left the screen. */
 function reopenPlayer() {

@@ -25,7 +25,8 @@ import {
   type PersistedTmdbMetadata, type TmdbProgress,
 } from './tmdb'
 import {
-  applyTmdbPatch, PARSER_VERSION, patchOfResults, readTmdbStore, saveTmdbPatch, TMDB_JOB, TMDB_METADATA_STORE,
+  agingTmdbPaths, applyTmdbPatch, PARSER_VERSION, patchOfResults, readTmdbStore, saveTmdbPatch, TMDB_JOB, TMDB_METADATA_STORE,
+  TMDB_REFRESH_BATCH,
   TMDB_PROGRESS_CELL, TMDB_STATE_CELL, tmdbJobTitle,
   type TmdbMessage, type TmdbMetadataStore, type TmdbMode, type TmdbParams, type TmdbPatch, type TmdbTotals,
 } from './tmdb-job'
@@ -50,6 +51,8 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   const records = ref<Record<string,PersistedTmdbMetadata>>({})
   let misses = new Set<string>()
   let fingerprints: Record<string,string> = {}
+  /** NEW (0.24.0): when each record was fetched (tmdb-job.ts TMDB_KEEP_MS). */
+  let askedAt: Record<string,number> = {}
   const secret = ref<SecretStatus>({ set:false })
   const secretBusy = ref(false)
   const queryBusy = ref(false)
@@ -61,10 +64,11 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
 
   /** The document as this copy knows it, with a patch on it. */
   function takePatch(change: TmdbPatch) {
-    const doc = applyTmdbPatch({ version:1, records:records.value, misses:[...misses], fingerprints, parser:PARSER_VERSION }, change)
+    const doc = applyTmdbPatch({ version:1, records:records.value, misses:[...misses], fingerprints, parser:PARSER_VERSION, askedAt }, change)
     records.value = doc.records
     misses = new Set(doc.misses)
     fingerprints = doc.fingerprints ?? {}
+    askedAt = doc.askedAt ?? {}
   }
 
   /**
@@ -89,6 +93,8 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
         // Misses found by an older parser get one more chance (Batman Beyond, 2026-10-26): readTmdbStore drops them
         misses = new Set(doc.misses)
         fingerprints = doc.fingerprints ?? {}
+        // NEW (0.24.0): records past 6 months (TMDB's terms) were left out by readTmdbStore: asked again at the next scan
+        askedAt = doc.askedAt ?? {}
       } catch (error) {
         console.warn('[Media Library] Could not load saved TMDB metadata:', error)
       }
@@ -102,7 +108,8 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
    * record and miss, so it is matched again. Files seen for the first time are only noted.
    */
   async function noteScanned(videos: ScannedVideo[]) {
-    const change: Required<TmdbPatch> = { records:{}, misses:{}, fingerprints:{} }
+    // FIXED (0.25.0): askedAt (0.24.0) isn't one of a file note's parts (the typecheck asked for it)
+    const change: Required<Omit<TmdbPatch, 'askedAt'>> = { records:{}, misses:{}, fingerprints:{} }
     let forgot = 0
     let noted = false
     for (const video of videos) {
@@ -285,9 +292,15 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
    */
   async function matchNew(): Promise<number> {
     if (!sdk?.networkFetch || !secret.value.set) return 0
-    const fresh = flattenLibraryExtras(items.value).filter(item => item.path && !item.tmdbMatchAttempted)
-    if (!fresh.length) return 0
-    return await start({ mode:'new', items:fresh.map(providerBase) }) ? fresh.length : 0
+    const all = flattenLibraryExtras(items.value)
+    const fresh = all.filter(item => item.path && !item.tmdbMatchAttempted)
+    // NEW (0.24.0): and quietly, the titles matched over 5 months ago (a few a pass), before TMDB's 6 months run out
+    const aging = new Set(agingTmdbPaths(askedAt).slice(0, TMDB_REFRESH_BATCH))
+    const refresh = aging.size ? all.filter(item => item.path && item.tmdbMatchAttempted && aging.has(item.path)) : []
+    const list = [...fresh, ...refresh]
+    if (!list.length) return 0
+    if (refresh.length) console.info(`[Media Library] ${refresh.length} TMDB ${refresh.length === 1 ? 'match' : 'matches'} over 5 months old asked again (TMDB's terms keep them 6 months at most).`)
+    return await start({ mode:'new', items:list.map(providerBase) }) ? list.length : 0
   }
 
   /** Looks one title up (the candidates are logged to the console for diagnosis). */
@@ -347,7 +360,21 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     secretBusy.value = true
     message.value = ''
     try {
-      const result = await sdk.secrets().prompt({ name:TMDB_SECRET_NAME, label:'TMDB API Read Access Token', hosts:[...TMDB_SECRET_HOSTS] })
+      // CHANGED (0.23.0): with GEM Shell's "Don't have one?" help (GEM Shell 2026-12-23; older shells ignore it): TMDB's
+      // API page opens in a GEM Navigator window, and the box comes back when it closes, for the token to be pasted
+      const result = await sdk.secrets().prompt({
+        name:TMDB_SECRET_NAME, label:'TMDB API Read Access Token', hosts:[...TMDB_SECRET_HOSTS],
+        help:{
+          url:'https://www.themoviedb.org/signup',
+          goal:{ label:'Go to the API page', url:'https://www.themoviedb.org/settings/api' },
+          steps:[
+            'Create a free TMDB account (or log in), and confirm your email if TMDB asks.',
+            'Click "Go to the API page" in the window\'s bar, and request a key. For your own video library, that is personal use.',
+            'Copy the "API Read Access Token" (the long one), then click "I\'ve copied it".',
+            'Paste it in the field below (Ctrl+V) and save.',
+          ],
+        },
+      })
       if (result.saved) {
         await refreshSecret()
         state.value = 'idle'

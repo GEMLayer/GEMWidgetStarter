@@ -8,7 +8,7 @@
 //
 // The folders and the previous scan's videos aren't the job's params (GEM Shell keeps a job's params small): the Video
 // Club hands them over with the worker's `begin` call, at once.
-import type { ScannedVideo, ScanProgress, ScanResult } from './scanner'
+import type { ScannedVideo, ScanProgress, ScanResult, ScanSeed } from './scanner'
 
 export const SCAN_JOB = 'scan'
 /** Where the scan is (the card reads it first, then follows the worker; the Video Club back on screen too) */
@@ -18,7 +18,8 @@ export const SCAN_FOUND_CELL = 'media-library.scanFound'
 /** A scan that ended while the Video Club was off screen: taken when it's back (sourceKey) */
 export const SCAN_DONE_CELL = 'media-library.scanDone'
 
-export type ScanBegin = { roots: string[]; previous: ScannedVideo[]; details: boolean }
+/** CHANGED (0.25.0): <seed>: only the changed folders listed (scan-index.ts) */
+export type ScanBegin = { roots: string[]; previous: ScannedVideo[]; details: boolean; seed?: ScanSeed }
 
 export type ScanMessage =
   | { t: 'step'; progress: ScanProgress; found: ScannedVideo[] }
@@ -30,6 +31,7 @@ export type ScanDone = { sourceKey: string; result: ScanResult }
 /** The card's and the job's line: "Searching Movies · 1,204 found", "Reading movie details 300 of 1,200" */
 export function scanLine(p: ScanProgress | null): { text: string; done: number | null; total: number | null } {
   if (!p) return { text: 'Scanning the media folders', done: null, total: null }
+  if (p.phase === 'check') return { text: 'Checking the media folders for changes', done: null, total: null }
   if (p.phase === 'metadata' && p.total) return { text: 'Reading movie details', done: p.videos, total: p.total }
   const folder = p.current.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || p.current
   return { text: `Searching ${folder || 'the media folders'} · ${p.videos.toLocaleString()} found`, done: null, total: null }

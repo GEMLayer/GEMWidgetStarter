@@ -3,7 +3,10 @@
 // Case artwork: the user's own covers (persistent assets, kept by media path in the
 // 'custom-covers' document) and the artwork the library prepares by itself, in priority order:
 // custom > TMDB poster > sidecar image beside the video > the OS's video thumbnail.
-import { ref } from 'vue'
+// CHANGED (0.25.0, 2026-12-23): the pictures made this session are remembered (a lifecycle cell): a return to the
+// Video Club puts them back at once, with no request and no strip; only new titles get a picture made. (Every return
+// asked GEM Shell again for every poster, still and thumbnail: ~450 requests, "Importing TMDB artwork".)
+import { ref, type Ref } from 'vue'
 import type { MediaImage, MediaImageOptions } from 'gexplorer/widgets'
 import type { LibraryArtwork } from '@shared/library-ui'
 import type { MovieItem } from './movie-types'
@@ -50,6 +53,8 @@ export function useCovers(ctx: LibraryContext) {
   /** Paths whose case shows a TMDB poster (the sidecar / thumbnail pass leaves them alone). */
   const remoteArtworkPaths = new Set<string>()
   const openRequests = new Set<string>()
+  /** 0.25.0: the pictures made this session: what was asked (source and size) → its asset's URL (stable) */
+  const made: Ref<Record<string,string>> = ctx.life?.persistRef<Record<string,string>>('media-library.artwork-made', {}, { transient:true }) ?? ref({})
 
   function setItems(map: (item: MovieItem) => MovieItem) {
     items.value = items.value.map(map)
@@ -92,7 +97,9 @@ export function useCovers(ctx: LibraryContext) {
   }
 
   /** A new scan starts: progress and the poster bookkeeping belong to the previous one. */
-  function resetForScan() {
+  /** CHANGED (0.25.0): <everything> (⚙ ▸ Scan again): the pictures made this session are asked again too */
+  function resetForScan(everything = false) {
+    if (everything) made.value = {}
     artworkProgress.value = null
     tmdbArtworkProgress.value = null
     remoteArtworkPaths.clear()
@@ -138,12 +145,26 @@ export function useCovers(ctx: LibraryContext) {
       return source === 'sidecar' || source === 'thumbnail'
     })
     if (!pending.length) return
-    artworkProgress.value = { completed:0, total:pending.length }
+    // 0.25.0: the ones made this session already: back at once (one pass over the items), the rest asked
+    const localKey = (video: ScannedVideo) => video.coverPath ? `file:${video.coverPath}` : `thumbnail:${video.path}`
+    const known = new Map<string,string>()
+    const asking: ScannedVideo[] = []
+    for (const video of pending) {
+      const url = made.value[localKey(video)]
+      if (url) known.set(video.path, url)
+      else asking.push(video)
+    }
+    if (known.size) setItems(item => {
+      const url = item.path ? known.get(item.path) : undefined
+      return url && !customCovers.value[item.path!] && !remoteArtworkPaths.has(item.path!) ? { ...item, artwork:cover(url) } : item
+    })
+    if (!asking.length) { ctx.sync(); return }
+    artworkProgress.value = { completed:0, total:asking.length }
     const shared = new Map<string,Promise<MediaImage>>()
     let cursor = 0
 
     function imageFor(video: ScannedVideo): Promise<MediaImage> {
-      const key = video.coverPath ? `file:${video.coverPath}` : `thumbnail:${video.path}`
+      const key = localKey(video)
       let task = shared.get(key)
       if (!task) {
         const thumbnail = () => create({ type:'thumbnail', path:video.path, size:768 }, POSTER)
@@ -156,10 +177,11 @@ export function useCovers(ctx: LibraryContext) {
     }
 
     async function worker() {
-      while (cursor < pending.length && revision === ctx.revision()) {
-        const video = pending[cursor++]
+      while (cursor < asking.length && revision === ctx.revision()) {
+        const video = asking[cursor++]
         try {
           const image = await imageFor(video)
+          made.value[localKey(video)] = image.url
           if (revision !== ctx.revision() || customCovers.value[video.path] || remoteArtworkPaths.has(video.path)) continue
           setArtworkAt(video.path, cover(image.url))
         } catch {
@@ -171,7 +193,7 @@ export function useCovers(ctx: LibraryContext) {
       }
     }
 
-    await Promise.all(Array.from({ length:Math.min(3, pending.length) }, () => worker()))
+    await Promise.all(Array.from({ length:Math.min(3, asking.length) }, () => worker()))
     if (revision === ctx.revision()) artworkProgress.value = null
     ctx.sync()
   }
@@ -190,10 +212,31 @@ export function useCovers(ctx: LibraryContext) {
       if (still) jobs.push({ id:item.id, path:item.path, kind:'still', url:still, options:STILL })
     }
     if (!jobs.length) return { imported:0, failed:0 }
+    // 0.25.0: the ones made this session already: back at once (one pass over the items), the rest asked
+    const jobKey = (job: Job) => `${job.url}|${job.options.width}x${job.options.height}`
+    const ready = jobs.filter(job => made.value[jobKey(job)])
+    if (ready.length) {
+      const byId = new Map<string, Job[]>()
+      for (const job of ready) byId.set(job.id, [...(byId.get(job.id) ?? []), job])
+      for (const job of ready) if (job.kind === 'poster' && job.path) remoteArtworkPaths.add(job.path)
+      setItems(item => {
+        let next = item
+        for (const job of byId.get(item.id) ?? []) {
+          const url = made.value[jobKey(job)]
+          if (job.kind === 'still') next = { ...next, previewImageSrc:url }
+          else if (next.path && preferredCoverSource({ custom:!!customCovers.value[next.path], tmdb:true }) === 'tmdb') next = { ...next, artwork:cover(url) }
+        }
+        return next
+      })
+      const left = jobs.filter(job => !made.value[jobKey(job)])
+      jobs.length = 0
+      jobs.push(...left)
+      if (!jobs.length) { ctx.sync(); return { imported:ready.length, failed:0 } }
+    }
     tmdbArtworkProgress.value = { completed:0, total:jobs.length }
     const shared = new Map<string,Promise<MediaImage>>()
     let cursor = 0
-    let imported = 0
+    let imported = ready.length
     let failed = 0
     let networkDenied = false
 
@@ -203,13 +246,14 @@ export function useCovers(ctx: LibraryContext) {
         processed += 1
         const job = jobs[cursor++]
         try {
-          const key = `${job.url}|${job.options.width}x${job.options.height}`
+          const key = jobKey(job)
           let task = shared.get(key)
           if (!task) {
             task = create({ type:'url', url:job.url }, job.options)
             shared.set(key, task)
           }
           const image = await task
+          made.value[key] = image.url
           if (revision !== ctx.revision()) return
           if (job.kind === 'poster' && job.path) remoteArtworkPaths.add(job.path)
           setItems(item => item.id !== job.id ? item

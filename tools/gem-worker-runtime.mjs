@@ -18,7 +18,7 @@ export const store = Object.freeze({
 /**
  * NEW (2026-12-06): your widget's own reading of the user's files (its Read capability; Media for mediaInfo), through
  * GEM Shell: list(path, { exts, showHidden, consent }), readText(path, { maxBytes }), stat(path), expand(text),
- * mediaInfo(paths).
+ * mediaInfo(paths), dates(paths) (NEW 2026-12-23: folders' dates, sdk.fsDates).
  */
 export const files = Object.freeze({
     list: (path, options) => gem.files.list(path, options),
@@ -26,6 +26,7 @@ export const files = Object.freeze({
     stat: (path) => gem.files.stat(path),
     expand: (text) => gem.files.expand(text),
     mediaInfo: (paths) => gem.files.mediaInfo(paths),
+    dates: (paths) => gem.files.dates(paths),
 })
 
 export const net = Object.freeze({

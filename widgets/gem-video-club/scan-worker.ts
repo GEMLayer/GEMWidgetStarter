@@ -9,6 +9,8 @@
 //                  <details>, its Media capability), a step a second: each step posts its progress and the videos it
 //                  found (ScanMessage 'step'); 'done' with the result. Stop: it ends after the step it's on.
 //   begin(what)    the folders, the previous scan's videos (their details kept when unchanged) and <details> (ScanBegin)
+//                  CHANGED (0.25.0): and its <seed>: only the folders whose date changed are listed (scan-index.ts);
+//                  the folders are dated with GEM Shell's files.dates just before they're listed, for the next scan
 import { files, type WorkerJob } from 'gexplorer/worker'
 import { createVideoScan, LISTED_EXTENSIONS, type FolderPort, type MediaProbe } from './scanner.ts'
 import { scanLine, type ScanBegin, type ScanMessage } from './scan-job.ts'
@@ -23,6 +25,8 @@ export function filesFolderPort(details: boolean): FolderPort {
   return {
     list: path => files.list(path, { exts:LISTED_EXTENSIONS, showHidden:false, consent:true }),
     ...(details ? { mediaInfo:(paths: string[]) => files.mediaInfo(paths) as Promise<MediaProbe[]> } : {}),
+    // 0.25.0: folders' dates (an older GEM Shell has none: the call fails, the folders are listed again next time)
+    dates:paths => files.dates(paths),
   }
 }
 
@@ -44,7 +48,7 @@ export async function run(job: WorkerJob): Promise<void> {
   early = null
   if (!what || job.stopped) return
   const post = (m: ScanMessage) => job.post(m)
-  const scan = createVideoScan(filesFolderPort(what.details), what.roots, what.previous)
+  const scan = createVideoScan(filesFolderPort(what.details), what.roots, what.previous, undefined, what.seed)
   let sent = 0
   while (!job.stopped) {
     const step = await scan.step(STEP_MS, () => job.stopped)

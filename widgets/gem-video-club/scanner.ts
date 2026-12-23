@@ -1,4 +1,5 @@
 import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gexplorer/widgets'
+import { folderKey, parentFolderKey, type FolderDate, type IndexedFolder } from './scan-index.ts'
 
 export const VIDEO_EXTENSIONS = ['mp4','m4v','mkv','avi','mov','wmv','webm','mpg','mpeg','ts','m2ts'] as const
 export const COVER_EXTENSIONS = ['jpg','jpeg','png','webp'] as const
@@ -30,7 +31,8 @@ export type ScannedVideo = {
 }
 
 export type ScanProgress = {
-  phase: 'folders' | 'metadata'
+  /** NEW (0.25.0) 'check': the saved folders' dates being read (shown only when it takes a while) */
+  phase: 'check' | 'folders' | 'metadata'
   folders: number
   /** folders: videos found so far; metadata: videos whose details were read. */
   videos: number
@@ -43,7 +45,19 @@ export type ScanResult = {
   videos: ScannedVideo[]
   warnings: string[]
   truncated: boolean
+  /** NEW (0.25.0): the folders, with their dates, for the next scan (scan-index.ts); absent: from an older version */
+  folders?: IndexedFolder[]
+  /** NEW (0.25.0): every folder listed (false: only those whose date changed) */
+  full?: boolean
+  /** NEW (0.25.0): how many folders were listed */
+  listed?: number
 }
+
+/**
+ * NEW (0.25.0): where an incremental scan starts (scan-index.ts diffFolders): the unchanged folders keep the previous
+ * scan's videos, the changed ones are listed again (and any new folder under them).
+ */
+export type ScanSeed = { unchanged: IndexedFolder[]; changed: IndexedFolder[] }
 
 function hasVideoEvidence(probe: MediaProbe | undefined): boolean {
   return !!probe && (
@@ -62,6 +76,8 @@ const MAX_DEPTH = 32
 const ROWS_PAGE = 1000
 /** Media details are asked for this many files at a time. */
 const DETAILS_BATCH = 100
+/** NEW (0.25.0): folders' dates are asked for this many at a time (GEM Shell's files.dates: 1,000 a call at most) */
+const DATES_BATCH = 1000
 
 /** What identifies one version of a file: a changed size or date means it was replaced. */
 export function videoFingerprint(video: Pick<ScannedVideo, 'size' | 'modifiedAt'>): string {
@@ -89,6 +105,8 @@ export interface FolderPort {
   list(path: string): Promise<ListingEntry[]>
   /** Missing: no media details (the widget has no Media capability). */
   mediaInfo?(paths: string[]): Promise<MediaProbe[]>
+  /** NEW (0.25.0): folders' dates (GEM Shell's fsDates); missing (older GEM Shell): every scan lists every folder. */
+  dates?(paths: string[]): Promise<FolderDate[]>
 }
 
 /** The page's FolderPort: GEM Shell's listings (consent asked when a folder is denied) and mediaInfo. */
@@ -117,6 +135,7 @@ export function sdkFolderPort(sdk: WidgetSdk, owner: string): FolderPort {
       }
     },
     ...(sdk.mediaInfo ? { mediaInfo:(paths: string[]) => sdk.mediaInfo!(paths) as Promise<MediaProbe[]> } : {}),
+    ...(sdk.fsDates ? { dates:(paths: string[]) => sdk.fsDates!(paths) } : {}),
   }
 }
 
@@ -147,11 +166,40 @@ export function createVideoScan(
   /** The previous scan's videos: an unchanged file (same size and date) keeps its media details. */
   previous: ScannedVideo[] = [],
   onProgress?: (progress: ScanProgress) => void,
+  /** NEW (0.25.0): only the changed folders listed (the unchanged ones keep <previous>'s videos); absent: all of them */
+  seed?: ScanSeed,
 ) {
   const known = new Map(previous.filter(video => video.probe).map(video => [video.path.toLocaleLowerCase(), video]))
-  const queue = roots.map(path => ({ path, sourceRoot:path, depth:0 }))
+  /** modifiedAt undefined: not dated yet (dated in batches just before they're listed) */
+  type Queued = { path: string; sourceRoot: string; depth: number; modifiedAt?: number | null }
+  const queue: Queued[] = []
+  const queued = new Set<string>()
   const seen = new Set<string>()
   const videos: ScannedVideo[] = []
+  /** 0.25.0: the folders for the next scan's index */
+  const indexed: IndexedFolder[] = []
+  const enqueue = (item: Queued) => {
+    const key = folderKey(item.path)
+    if (queued.has(key) || seen.has(key)) return
+    queued.add(key)
+    queue.push(item)
+  }
+  if (seed) {
+    // 0.25.0: the unchanged folders aren't listed: their videos (and media details) are the previous scan's
+    const keep = new Set<string>()
+    for (const folder of seed.unchanged) {
+      const key = folderKey(folder.path)
+      seen.add(key)
+      keep.add(key)
+      indexed.push({ ...folder })
+    }
+    for (const video of previous) {
+      if (keep.has(parentFolderKey(video.path))) videos.push({ ...video, probe:video.probe ? { ...video.probe } : undefined })
+    }
+    for (const folder of seed.changed) enqueue({ path:folder.path, sourceRoot:folder.sourceRoot, depth:folder.depth, modifiedAt:folder.modifiedAt })
+  }
+  // A source not in the index (just added), or every source (a full scan)
+  for (const root of roots) enqueue({ path:root, sourceRoot:root, depth:0 })
   const warnings: string[] = []
   let folders = 0
   let truncated = false
@@ -162,19 +210,41 @@ export function createVideoScan(
   let progress: ScanProgress = { phase:'folders', folders:0, videos:0, current:roots[0] ?? '' }
   const report = (next: ScanProgress) => { progress = next; onProgress?.(next) }
 
+  /**
+   * 0.25.0: the dates of the next folders to list, read before they're listed (a change after that only makes the next
+   * scan list them again). Without dates (older GEM Shell, or the call failed): null, listed again next time.
+   */
+  async function dateQueue(): Promise<void> {
+    const batch: Queued[] = []
+    for (let i = head; i < queue.length && batch.length < DATES_BATCH; i++) {
+      if (queue[i].modifiedAt === undefined) batch.push(queue[i])
+    }
+    if (!port.dates) { for (const item of batch) item.modifiedAt = null; return }
+    try {
+      const dates = await port.dates(batch.map(item => item.path))
+      const byKey = new Map(dates.map(date => [folderKey(date.path), date]))
+      for (const item of batch) item.modifiedAt = byKey.get(folderKey(item.path))?.modified ?? null
+    } catch {
+      for (const item of batch) item.modifiedAt = null
+    }
+  }
+
   async function readFolder(): Promise<void> {
+    if (queue[head].modifiedAt === undefined) await dateQueue()
     const next = queue[head++]
-    const identity = next.path.toLocaleLowerCase()
+    const identity = folderKey(next.path)
     if (seen.has(identity)) return
     seen.add(identity)
     report({ phase:'folders', folders, videos:videos.length, current:next.path })
+    const where = { path:next.path, sourceRoot:next.sourceRoot, depth:next.depth }
     try {
       const entries = await port.list(next.path)
       folders += 1
+      indexed.push({ ...where, modifiedAt:next.modifiedAt ?? null })
       const images = entries.filter(entry => entry.Kind === 'file' && coverExts.has(entry.Ext.toLocaleLowerCase()))
       for (const entry of entries) {
         if (entry.Kind === 'dir') {
-          if (next.depth < MAX_DEPTH) queue.push({ path:entry.FullPath, sourceRoot:next.sourceRoot, depth:next.depth + 1 })
+          if (next.depth < MAX_DEPTH) enqueue({ path:entry.FullPath, sourceRoot:next.sourceRoot, depth:next.depth + 1 })
           else truncated = true
         }
         if (entry.Kind !== 'file' || !videoExts.has(entry.Ext.toLocaleLowerCase())) continue
@@ -189,6 +259,8 @@ export function createVideoScan(
         })
       }
     } catch (error) {
+      // 0.25.0: in the index with no date: listed again next time
+      indexed.push({ ...where, modifiedAt:null })
       if (warnings.length < 8) warnings.push(`${next.path}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
@@ -221,7 +293,7 @@ export function createVideoScan(
     if (!unread) sortUnread()
     const accepted = videos.filter(video => !ambiguousVideoExts.has(video.extension) || hasVideoEvidence(video.probe))
     report({ phase:'metadata', folders, videos:accepted.length, total:accepted.length, current:'' })
-    result = { videos:accepted, warnings, truncated }
+    result = { videos:accepted, warnings, truncated, folders:indexed, full:!seed, listed:folders }
     return result
   }
 
@@ -257,8 +329,10 @@ export async function scanVideoSources(
   isCancelled: () => boolean,
   /** The previous scan's videos: an unchanged file (same size and date) keeps its media details. */
   previous: ScannedVideo[] = [],
+  /** NEW (0.25.0): only the changed folders listed */
+  seed?: ScanSeed,
 ): Promise<ScanResult> {
-  const scan = createVideoScan(sdkFolderPort(sdk, owner), roots, previous, onProgress)
+  const scan = createVideoScan(sdkFolderPort(sdk, owner), roots, previous, onProgress, seed)
   const done = await scan.step(Infinity, isCancelled)
   return done.result!
 }
