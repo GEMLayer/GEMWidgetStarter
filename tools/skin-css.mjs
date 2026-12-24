@@ -87,6 +87,17 @@
 //                        field), :root colours and @variant; nothing else nests (no @font-face, @opaque, other @size).
 //                        NEW (2026-12-01): `x::after { content: none }` there takes the skin's decoration away
 //
+// NEW (2026-12-24; GEM Shell's docs/design/design-2026-12-24-window-headers.md): ITS WINDOWS' TITLE BAR.
+//   @window { ... }   the title bar GEM Shell draws on every window the widget opens (sdk.ui().openWindow, and its
+//                     window context): values only, GEM Shell draws it (the name, the stripe and Close always stay).
+//       -gem-shape: standard | slim | tucked       -gem-buttons: plain | round | square | minimal
+//       -gem-shadow: none | soft | strong          border-radius: 0-16px      border-width: 0-3px
+//       background, color (the title), -gem-name-color (the name and the stripe), border-color:
+//           #rrggbb, #rgb or the theme's: theme(surface2) theme(bg) theme(accent) theme(fg) theme(muted)
+//       background-image: url(<file>)   a picture over the bar's colour (background needed: it is read on it)
+//       font-family: theme(font) | theme(font-mono) | a family this skin's @font-face names
+//   A title or name colour that doesn't read on the bar (4.5:1) is left out where it's drawn (the theme's shows).
+//
 // NEW (2026-11-30, GEM Shell Session O, F3; claude/skin-abilities-motion-design.md): MOTION.
 //   @keyframes <name> { from | to | <n>% [, ...] { ... } }   up to 8 frames, 16 keyframes a skin; a frame holds what
 //                        animates: opacity, filter, translate, rotate, scale, background-color, background-position,
@@ -278,7 +289,8 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
             return
         }
         if (overlay && node.name !== 'variant') { problems.push(`${at(node)}: @${node.name} isn't a size's or a place's: rules, :root and @variant only.`); return }
-        if (node.name !== 'variant' && node.name !== 'opaque') { problems.push(`${at(node)}: @${node.name}: a skin knows @variant, @opaque, @font-face, @keyframes, @size and @context only.`); return }
+        if (node.name === 'window') return windowRule(node)   // NEW (2026-12-24)
+        if (node.name !== 'variant' && node.name !== 'opaque') { problems.push(`${at(node)}: @${node.name}: a skin knows @variant, @opaque, @font-face, @keyframes, @window, @size and @context only.`); return }
         if (node.nodes) { problems.push(`${at(node)}: @${node.name} takes no block: @${node.name} ${parts.join(' ')};`); return }
         if (node.name === 'variant') {
             const [name, option, ...rest] = parts
@@ -890,6 +902,59 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
     }
 
     // ── NEW (T3): @font-face, a font the skin carries ──
+    // ── NEW (2026-12-24): @window, its windows' title bar (GEM Shell's ui/windowKnobs.ts: the same names and ranges) ──
+    let windowKnobs = null
+    const WINDOW_COLOURS = { surface2: 'surface', bg: 'bg', accent: 'accent', fg: 'fg', muted: 'muted' }
+    function windowRule(node) {
+        const where = at(node)
+        if (windowKnobs) { problems.push(`${where}: @window is written twice: one block.`); return }
+        if (!node.nodes || node.params.trim()) { problems.push(`${where}: @window { ... } (a block of its values).`); return }
+        const k = {}
+        const word = (v, ok, dw, what) => { if (ok.includes(v)) return v; problems.push(`${dw}: ${what} is ${ok.join(' | ')}.`); return undefined }
+        const colourOfWindow = (v, dw) => {
+            const h = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(v) ? v.toLowerCase() : null
+            if (h) return h
+            const m = /^theme\(\s*([A-Za-z0-9]+)\s*\)$/.exec(v)
+            if (m && WINDOW_COLOURS[m[1]]) return WINDOW_COLOURS[m[1]]
+            problems.push(`${dw}: a title bar's colour is #rrggbb, #rgb or theme(surface2 | bg | accent | fg | muted).`); return undefined
+        }
+        const px = (v, lo, hi, dw, what) => {
+            const n = lengthOf(v)
+            if (n !== null && Number.isInteger(n) && n >= lo && n <= hi) return n
+            problems.push(`${dw}: ${what} is ${lo}-${hi}px.`); return undefined
+        }
+        for (const d of node.nodes) {
+            if (d.type === 'comment') continue
+            if (d.type !== 'decl') { problems.push(`${at(d)}: nothing nests in @window.`); continue }
+            const v = clean(d.value), dw = at(d)
+            const put = (name, value) => { if (value !== undefined && value !== null) k[name] = value }
+            switch (d.prop.toLowerCase()) {
+                case '-gem-shape': put('shape', word(v, ['standard', 'slim', 'tucked'], dw, '-gem-shape')); break
+                case '-gem-buttons': put('buttons', word(v, ['plain', 'round', 'square', 'minimal'], dw, '-gem-buttons')); break
+                case '-gem-shadow': put('shadow', word(v, ['none', 'soft', 'strong'], dw, '-gem-shadow')); break
+                case 'background': case 'background-color': put('background', colourOfWindow(v, dw)); break
+                case 'color': put('text', colourOfWindow(v, dw)); break
+                case '-gem-name-color': put('name', colourOfWindow(v, dw)); break
+                case 'border-color': put('edge', colourOfWindow(v, dw)); break
+                case 'border-radius': put('radius', px(v, 0, 16, dw, 'border-radius')); break
+                case 'border-width': put('edgeWidth', px(v, 0, 3, dw, 'border-width')); break
+                case 'background-image': put('picture', pictureOf(v, dw)); break
+                case 'font-family': {
+                    const first = splitTop(v)[0]?.trim() ?? ''
+                    const bare = first.replace(/^(["'])(.*)\1$/, '$2').trim()
+                    const g = GENERIC_FONTS[first.replace(/\s+/g, '')]
+                    if (g === 'theme' || g === 'theme-mono') { put('font', g); break }
+                    const f = fonts.find(x => x.family.toLowerCase() === bare.toLowerCase() && !x.face)
+                    if (f) { put('font', `skin:${f.id}`); break }
+                    problems.push(`${dw}: a title bar's font-family is theme(font), theme(font-mono) or a family this skin's @font-face names.`); break
+                }
+                default: problems.push(`${dw}: @window takes -gem-shape, -gem-buttons, -gem-shadow, background, background-image, color, -gem-name-color, font-family, border-radius, border-color and border-width.`)
+            }
+        }
+        if (k.picture && !k.background) problems.push(`${where}: a background-image needs a background colour under it (the title is read on it).`)
+        windowKnobs = k
+    }
+
     function fontFace(node) {
         const where = at(node)
         if (!node.nodes) { problems.push(`${where}: @font-face holds its declarations in a block.`); return }
@@ -1519,7 +1584,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
         if (node.type === 'comment') return
         if (node.type === 'atrule') return atRule(node)
         if (node.type === 'rule') return rule(node)
-        problems.push(`${at(node)}: a skin holds rules, @variant, @opaque, @font-face, @size and @context only.`)
+        problems.push(`${at(node)}: a skin holds rules, @variant, @opaque, @font-face, @keyframes, @window, @size and @context only.`)
     })
 
     // ── Put each slot together (CHANGED T3: its decorations, "<slot>::before" / "::after", first, then attached) ──
@@ -1663,6 +1728,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
     if (fonts.length && !overlay) body.fonts = fonts   // NEW (T3)
     if (Object.keys(when).length) body.when = when   // NEW (G3)
     if (!overlay && Object.keys(keyframes).length) body.keyframes = keyframes   // NEW (F3)
+    if (!overlay && windowKnobs && Object.keys(windowKnobs).length) body.window = windowKnobs   // NEW (2026-12-24)
     return body
 }
 

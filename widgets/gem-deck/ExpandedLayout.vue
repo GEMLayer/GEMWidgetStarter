@@ -48,6 +48,7 @@ const props = defineProps<{
   // UI
   layoutClass: string
   showQueue: boolean
+  canPopOut?: boolean   // NEW (1.9.0): ⧉ (into a window of its own: GEM Shell's sdk.ui().popOut)
   isDropActive: boolean
   
   // Marquee
@@ -77,6 +78,7 @@ const emit = defineEmits<{
   (e: 'start-row-drag', index: number, event: MouseEvent): void
   (e: 'remove-at', index: number): void
   (e: 'row-menu', track: Track, event: MouseEvent): void
+  (e: 'pop-out'): void   // NEW (1.9.0)
 }>()
 
 
@@ -295,6 +297,18 @@ defineExpose({ controlsEl, queueEl })
         >
           {{ volumeIcon }}
         </button>
+
+        <!-- NEW (1.9.0, Guillaume): into a window of its own (the same deck moves; its place says so) -->
+        <button
+          v-if="canPopOut"
+          class="btn narrow"
+          data-gem-skin="button.window"
+          type="button"
+          v-gem-tooltip="{ content: 'Open in a window', detail: 'GEM Deck moves into a window of its own; closing it brings it back' }"
+          @click="emit('pop-out')"
+        >
+          ⧉
+        </button>
         </div>
       </div>
 
@@ -313,7 +327,8 @@ defineExpose({ controlsEl, queueEl })
     </div>
 
     <!-- NEW (1.7.0, 2026-12-24): the music's bars (GEM Shell's sdk.mediaVisual), where there's room -->
-    <Visualizer v-if="!compact" :playing="isPlaying" :title="current?.name ?? ''" :pos="currentTime" :len="duration" />
+    <!-- CHANGED (1.9.0): in its window, it grows with the window -->
+    <Visualizer v-if="!compact || ctx.place === 'window'" :playing="isPlaying" :title="current?.name ?? ''" :pos="currentTime" :len="duration" :grow="ctx.place === 'window'" />
 
     <!-- 1.6.0: the skin's cassette (variant cassette). CHANGED (1.6.2, Guillaume): it is the queue's head then: its
          label the queue's name (✎ renames; a double-click, Enter or Space folds the list), 🗑 on its bottom edge at the

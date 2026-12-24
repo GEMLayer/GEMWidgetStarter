@@ -17,6 +17,7 @@ const props = defineProps<{
   isDropActive: boolean
   currentTime: number   // 1.6.0: the radio's band
   duration: number
+  canPopOut?: boolean   // NEW (1.9.0): ⧉
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +25,7 @@ const emit = defineEmits<{
   (e: 'vol-input', value: number): void
   (e: 'toggle-mute'): void
   (e: 'seek', fraction: number): void   // 1.6.0
+  (e: 'pop-out'): void   // NEW (1.9.0)
 }>()
 
 // NEW (1.6.0, 2026-12-03; GEM Shell's claude/cassette-deck-design.md 4): a small radio when the skin asks for one
@@ -69,13 +71,16 @@ const volPop = useVolumePopover({
     </div>
 
     <!-- Single-row controls -->
-    <div class="compact-controls">
+    <div class="compact-controls" :class="{ three: canPopOut }">
       <!-- The play-pause command (entry.ts): a click runs it as Space does; the tooltip shows its keys -->
       <button class="btn" data-gem-skin="button.play" :data-gem-state="isPlaying ? 'on' : undefined"
               v-gem-command="{ id: 'play-pause', content: isPlaying ? 'Pause' : 'Play', detail: current?.name }" :disabled="!hasTracks">
         <span v-if="isPlaying">⏸</span><span v-else>▶</span>
       </button>
       <button class="btn" data-gem-skin="button.add" v-gem-tooltip="'Add files to the queue'" @click="emit('click-pick')">+</button>
+      <!-- NEW (1.9.0): into a window of its own -->
+      <button v-if="canPopOut" class="btn" data-gem-skin="button.window"
+              v-gem-tooltip="{ content: 'Open in a window', detail: 'GEM Deck moves into a window of its own; closing it brings it back' }" @click="emit('pop-out')">⧉</button>
     </div>
   </div>
 </template>
@@ -129,6 +134,7 @@ const volPop = useVolumePopover({
   align-items: stretch;
   justify-items: stretch;
 }
+.compact-controls.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }   /* 1.9.0: ⧉ */
 
 .btn {
   font-family: inherit; font-size: inherit;   /* a <button> doesn't inherit the text size by itself */

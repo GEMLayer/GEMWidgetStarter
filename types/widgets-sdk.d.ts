@@ -674,6 +674,16 @@ declare module 'gexplorer/widgets' {
          *   if ('error' in viz) console.warn(viz.error); else viz.setTrack({ title, cover })
          */
         mediaVisualization?: (canvas: HTMLCanvasElement, viz: string | object) => MediaVisualization | { error: string; errors: string[] }
+        /**
+         * NEW (GEM Shell 2026-12-24, V6). Media cap, right after the user's click or key in your widget (a choice in
+         * your ui.menu counts). A visualization (as mediaVisualization's `viz`) as GEM's TEMPORARY WALLPAPER: behind
+         * the hubs wherever the wallpaper shows, while your own music plays; paused, the wallpaper fades back. Dimmed
+         * for reading: GEM's card in the operations tray has the user's Dim slider and Stop. One for all of GEM (a
+         * newer one, yours or another widget's, replaces it); not saved, it ends with GEM. `on` turns false when it
+         * ended (the user's Stop too): keep the handle (a lifecycle cell) to show On / Off in your menu.
+         *   const w = sdk.mediaWallpaper!('rings'); if (!('error' in w)) w.setTrack({ title })
+         */
+        mediaWallpaper?: (viz: string | object) => MediaWallpaper | { error: string; errors: string[] }
 
         /** A stream URL for a file, for this widget. Rejects E_NOT_FOUND when the file is not there. */
         mintStreamHttp?: (path: string, mimeHint?: string) => Promise<{ url: string; mimeType?: string; expiresAt?: string }>
@@ -4327,6 +4337,14 @@ declare module 'gexplorer/widgets' {
         setTrack(t: { title?: string; artist?: string; pos?: number; len?: number; cover?: string }): void
         stop(): void
     }
+    /** GEM Shell 2026-12-24: what sdk.mediaWallpaper() returns. */
+    export interface MediaWallpaper {
+        readonly name: string
+        /** Still on the wallpaper (false once stopped: by you, the user's Stop, another one, or GEM closing). */
+        readonly on: boolean
+        setTrack(t: { title?: string; artist?: string; pos?: number; len?: number }): void
+        stop(): void
+    }
     // ── Audio (sdk.audio()) ─────────────────────────────────────────────
     export type AudioCategory = 'music' | 'sfx' | 'voice' | 'custom'
     export interface AudioHandle {
@@ -5100,6 +5118,18 @@ declare module 'gexplorer/widgets' {
          */
         openWindow?(opts: WidgetWindowOptions): WidgetWindowHandle | null
         /**
+         * GEM Shell 2026-12-24: THIS placed copy itself moves into a window of its own (your widget drawn in the
+         * window context: declare `contexts.window` in entry.ts, with its layouts), the same copy: its state, jobs and
+         * music go on. Its place shows that it's in its window (Show it, Bring back: GEM Shell's); closing the window
+         * puts it back. GEM Shell draws the window's title bar (your skin's @window gives its values). Folded into the
+         * operations tray, its card shows `contexts.window.card` (a component of yours, 72 px high at most, with
+         * props.show() and your SDK) under GEM Shell's title, Show and Close. Its place and size are remembered. Not
+         * kept across a restart: it starts in its place. Same gesture and on-screen rules as openWindow; false:
+         * refused (no contexts.window, a global widget, one following a pane). Older GEM Shell: absent.
+         *   <button v-if="ui.popOut" @click="ui.popOut({ width: 560, height: 420 })">⧉</button>
+         */
+        popOut?(opts?: { width?: number; height?: number; title?: string }): Promise<boolean>
+        /**
          * GEM Shell 2026-11-05: FILE EXPLORERS ONLY (entry.ts role: 'explorer'). GEM Shell's Properties entries (your
          * file menu, other widgets' file menus) hand the items to your instance, with the user's click as your own
          * gesture: show them (openWindow), reading them as yourself. The latest call wins; returns the unsubscribe
@@ -5626,6 +5656,13 @@ declare module 'gexplorer/widgets' {
          * question counts it. Call props.setDraft(null) on unmount.
          */
         saveFooter?: boolean
+        /**
+         * GEM Shell 2026-12-24: a component of yours shown in the window's card in the operations tray while it is
+         * folded, under GEM Shell's title, Show and Close (72 px high at most; your skin's colours): the window's props
+         * (update() too), props.show() (back from the tray), props.close() and inject('widgetSdk'). A card that throws
+         * is left out. Older GEM Shell: ignored.
+         */
+        card?: Component
     }
 
     /** GEM Shell 2026-11-05: what a window's content gives props.setDraft (openWindow saveFooter). */

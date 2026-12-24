@@ -1539,6 +1539,26 @@ slots (a card holding several) keep `data-gem-skin-states` on themselves.
 **One binding per state.** The state an element is in is `:data-gem-state`, nothing else: your scoped CSS reads
 `[data-gem-state~="open"]`, not a second `:class="{ open }"`.
 
+#### Your windows' title bar: `@window` (GEM Shell 2026-12-24)
+
+```css
+@window {
+    -gem-shape: slim;          /* standard | slim | tucked (a 4 px line that opens when the pointer comes near) */
+    -gem-buttons: minimal;     /* plain | round | square | minimal */
+    background: theme(surface2);
+    color: theme(fg);          /* the title */
+    -gem-name-color: theme(accent);   /* your widget's name, and the stripe on the window's left edge */
+}
+```
+
+GEM Shell draws the title bar of every window your widget opens (`ui.openWindow`, `ui.popOut`): your skin only gives
+it values, so your name, the stripe and Close are always there. Colours: `#rrggbb`, `#rgb` or the theme's
+(`theme(surface2 | bg | accent | fg | muted)`); a title or name colour that doesn't read on the bar (4.5:1) is left out
+where it's drawn. Also `font-family` (`theme(font)`, `theme(font-mono)` or a family your `@font-face` names),
+`background-image: url(<file>)` (over a `background` colour), `border-radius` (0-16px), `border-color`, `border-width`
+(0-3px) and `-gem-shadow: none | soft | strong`. Anything left out is the theme's (Appearance ▸ Colours ▸ Widget
+windows); a user's skin changes it value by value (the skin editor's Window, after Fonts).
+
 #### Widgets sharing skins: `@family`
 
 ```css
@@ -2227,6 +2247,19 @@ default: `resizable: true` (a corner grip) and `remember: '<key>'` (its place, a
 kept across restarts). The component gets `props.close()` and `inject('widgetSdk')`; a click in it counts
 as your widget's own gesture (it may `sdk.reveal`, open a menu...).
 
+**A card of yours while it's folded** (GEM Shell 2026-12-24). `card: MyCard` shows your component in the window's card
+in the operations tray while the window is folded, under GEM Shell's title, Show and Close: 72 px high at most, in
+your skin's colours, with the window's props, `props.show()` (back from the tray) and `inject('widgetSdk')`. GEM Deck's
+shows the music live with its buttons (`widgets/gem-deck/DeckCard.vue`).
+
+**Your widget itself in a window: `ui.popOut`** (GEM Shell 2026-12-24). Declare `contexts: { window: { layouts: [...],
+card?: MyCard } }` in entry.ts and `ui.popOut?.({ width, height, title? })` (right after the user's click, while on
+screen) moves this placed copy into a window of its own: the same copy, its state, jobs and music go on, drawn in the
+window context (`useGemContext().place === 'window'`). Its place shows that it's in its window (Show it, Bring back:
+GEM Shell's); closing the window puts it back. Its place and size are remembered; it isn't kept across a restart (it
+starts in its place). Refused (false) for a global widget, one following a pane, or without `contexts.window`. GEM
+Deck's ⧉ is the example.
+
 **Saving what a window edits.** `saveFooter: true` puts GEM Shell's Discard / Save footer at the bottom,
 always (greyed while nothing changed), for the whole window: register one draft covering everything your
 window edits, every tab, and nothing changes before Save:
@@ -2266,6 +2299,11 @@ music: one of GEM Layer's (`'bars'`, `'scope'`, `'rings'`, `'tunnel'`, `'cover-g
 check comes back as `{ error, errors }`. GEM limits flashing to 3 a second and follows reduce motion; `setTrack({ title,
 artist, pos, len, cover })` feeds its text layers and cover; `stop()` when your view goes. GEM Deck 1.8.0 is the
 example (`Visualizer.vue`).
+`sdk.mediaWallpaper(viz)` (2026-12-24): the same visualization as GEM's temporary wallpaper, behind the hubs wherever
+the wallpaper shows, while your own music plays (paused: the wallpaper fades back). Right after the user's click (a
+choice in your `ui.menu` counts). Dimmed for reading: GEM's tray card has the user's Dim slider and Stop. One at a time
+for all of GEM, never saved; the handle's `on` says whether it's still there. GEM Deck 1.10.0's visualizer menu
+(right-click ▸ On the wallpaper) is the example.
 
 **Permissions** (GEM Shell 2026-11-05). The same words on Windows and Linux: No access, Read, Read & run,
 Read & write, Full control (`special`: a mix none of them says, sent back as it is). Reading needs Metadata:

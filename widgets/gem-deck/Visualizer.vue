@@ -7,10 +7,14 @@
 // Drawn only while the music plays (and a moment after, as the bars settle); the reading is closed when it goes.
 // NEW (1.8.0): a click changes the look: these bars ('classic'), or one of GEM Layer's visualizations drawn by GEM
 // Shell's renderer (sdk.mediaVisualization: bars, scope, rings, tunnel, cover-glow), kept per copy (instanceData).
+// NEW (1.10.0, Guillaume): right-click ▸ On the wallpaper: the look shown here as GEM's temporary wallpaper while the
+// music plays (GEM Shell's sdk.mediaWallpaper; its Dim and Stop are GEM's tray card); its own bars become GEM's Bars
+// there. The handle is kept in a lifecycle cell (the copy's, across leaving and coming back).
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { WidgetSdk, MediaVisual, MediaVisualization } from 'gexplorer/widgets'
+import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 'gexplorer/widgets'
 
-const props = defineProps<{ playing: boolean; title?: string; pos?: number; len?: number }>()
+// NEW (1.9.0): grow: it fills the room it is given (GEM Deck's window: the bigger the window, the bigger the picture)
+const props = defineProps<{ playing: boolean; title?: string; pos?: number; len?: number; grow?: boolean }>()
 
 const LOOKS = [
     { id: 'classic', name: 'Bars (GEM Deck)' },
@@ -132,10 +136,37 @@ async function nextLook() {
     look.value = LOOKS[(i + 1) % LOOKS.length].id
     stopAll()
     start()
+    if (wallpaper.value?.on) putOnWallpaper()   // 1.10.0: the wallpaper follows the new look
     try { await data?.write('visualizer', { look: look.value }) } catch { /* kept for this run only */ }
 }
 
-watch(() => [props.title, props.pos, props.len], () => drawing?.setTrack({ title: props.title ?? '', pos: props.pos ?? 0, len: props.len ?? 0 }))
+// ── 1.10.0: on the wallpaper ──
+const wallpaper = sdk?.lifecycle ? sdk.lifecycle().cell<MediaWallpaper | null>('vizWallpaper', null) : ref<MediaWallpaper | null>(null)
+const wallLook = () => (look.value === 'classic' ? 'bars' : look.value)
+function trackNow() { return { title: props.title ?? '', pos: props.pos ?? 0, len: props.len ?? 0 } }
+function putOnWallpaper() {
+    if (!sdk?.mediaWallpaper) return
+    const w = sdk.mediaWallpaper(wallLook())
+    if ('error' in w) { console.warn('[gem-deck] wallpaper:', w.error); return }
+    w.setTrack(trackNow())
+    wallpaper.value = w
+}
+async function onMenu(e: MouseEvent) {
+    if (!sdk?.ui || !sdk.mediaWallpaper) return
+    const on = !!wallpaper.value?.on
+    const id = await sdk.ui().menu(e, [
+        on ? { id: 'wall-off', label: 'Off the wallpaper' } : { id: 'wall-on', label: 'On the wallpaper' },
+        { id: 'next', label: 'Next look' },
+    ])
+    if (id === 'wall-on') putOnWallpaper()
+    else if (id === 'wall-off') { wallpaper.value?.stop(); wallpaper.value = null }
+    else if (id === 'next') void nextLook()
+}
+
+watch(() => [props.title, props.pos, props.len], () => {
+    drawing?.setTrack({ title: props.title ?? '', pos: props.pos ?? 0, len: props.len ?? 0 })
+    if (wallpaper.value?.on) wallpaper.value.setTrack(trackNow())   // 1.10.0
+})
 
 onMounted(async () => {
     try {
@@ -150,17 +181,19 @@ onBeforeUnmount(stopAll)
 
 <template>
   <!-- The bars: a skin styles the strip (its height, background) and the bars' colours (custom properties) -->
-  <div ref="box" class="deck-viz" :class="{ gem: look !== 'classic' }" data-gem-skin="visualizer" role="button" tabindex="0"
-       :aria-label="`Visualization: ${lookName}. Click for the next one`" v-gem-tooltip="{ content: lookName, detail: 'Click for the next visualization' }"
-       @click="nextLook" @keydown.enter.prevent="nextLook" @keydown.space.prevent="nextLook">
+  <div ref="box" class="deck-viz" :class="{ gem: look !== 'classic', grow }" data-gem-skin="visualizer" role="button" tabindex="0"
+       :aria-label="`Visualization: ${lookName}. Click for the next one`" v-gem-tooltip="{ content: lookName, detail: 'Click for the next visualization · Right-click: on the wallpaper' }"
+       @click="nextLook" @keydown.enter.prevent="nextLook" @keydown.space.prevent="nextLook" @contextmenu.prevent.stop="onMenu">
     <canvas ref="canvas" class="deck-viz-canvas"></canvas>
     <span ref="probe" class="deck-viz-probe"></span>
   </div>
 </template>
 
 <style scoped>
-.deck-viz { position: relative; height: calc(var(--gem-px, 1px) * 56); flex: none; cursor: pointer; }
-.deck-viz.gem { height: calc(var(--gem-px, 1px) * 120); }   /* GEM's need room to breathe */
+.deck-viz { position: relative; height: var(--deck-viz-h, calc(var(--gem-px, 1px) * 56)); flex: none; cursor: pointer; }
+.deck-viz.gem { height: var(--deck-viz-h, calc(var(--gem-px, 1px) * 120)); }   /* GEM's need room to breathe */
+/* NEW (1.9.0): in its window, it takes the room left (at least GEM's 120; --deck-viz-h: a fixed height, the card's) */
+.deck-viz.grow { flex: 1 1 0; height: auto; min-height: var(--deck-viz-h, calc(var(--gem-px, 1px) * 120)); }
 .deck-viz:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .deck-viz-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .deck-viz-probe { position: absolute; width: 0; height: 0; overflow: hidden; }

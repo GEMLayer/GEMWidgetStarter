@@ -179,6 +179,8 @@ const hostLayout = computed<string>(() =>
     // 2. variant (Sidebar prop)
     // 3. Default to 'expanded'
     // 1.6.6: placement.layout dropped (GEM Shell set it from config.view.layout: the same choice)
+    // 1.9.0: its window shows the full player (the place's layout copied in may be another)
+    (gem.place === 'window' ? 'expanded' : undefined) ??
     props.config?.view?.layout ??
     props.variant ??
     'expanded'
@@ -197,6 +199,16 @@ const hostWidth = computed(() =>
 // only where the place said it resized). Outside GEM Shell (a preview): its own width, through observeSize.
 const ownWidth = ref(0)
 observeSize(widgetRootEl, (size) => { ownWidth.value = Math.round(size.width) })
+
+// NEW (1.9.0, Guillaume): ⧉, this GEM Deck into a window of its own (GEM Shell's sdk.ui().popOut: the same deck moves,
+// its place says it's there; closing the window brings it back). Not offered in the window itself.
+const canPopOut = computed(() => typeof ui.popOut === 'function' && gem.place !== 'window')
+// 1.9.1 (Guillaume: "a default window size akin to Winamp"): a tall, narrow player (Winamp's main window over its
+// playlist), at the current text size; GEM Shell keeps the size the user gives it after that
+function popOut() {
+    const s = gem.textScale || 1
+    void ui.popOut?.({ width: Math.round(340 * s), height: Math.round(660 * s) })
+}
 
 const layoutClass = computed(() => {
     // 1.0.6 (2026-11-14): "as at 100 %" text (the thresholds below are at 100 %; 1.6.6: GEM Shell's ctx.textScale)
@@ -708,10 +720,12 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       :play-tooltip="`${state.isPlaying.value ? 'Pause' : 'Play'}${state.current.value ? '\n' + state.current.value.name : ''}`"
       :current-time="state.currentTime.value"
       :duration="state.duration.value"
+      :can-pop-out="canPopOut"
       @seek="seek"
       @click-pick="clickPick"
       @vol-input="volInput"
       @toggle-mute="toggleMute"
+      @pop-out="popOut"
     />
 
     <!-- Expanded Layout -->
@@ -741,6 +755,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       :sortable-state="dnd.sortableState.value"
       :layout-class="layoutClass"
       :show-queue="showQueue"
+      :can-pop-out="canPopOut"
       :marquee-on="marquee.marqueeOn.value"
       :marquee-dir="marquee.marqueeDir.value"
       :resize-phase="props.placement?.resizePhase"
@@ -766,6 +781,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       @drag-over="onDragOver"
       @drag-leave="onDragLeave"
       @drop="onDrop"
+      @pop-out="popOut"
     />
   </div>
 </template>
@@ -792,6 +808,16 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
     text "Text": theme(fg) on(base);
     edge "Lines": decor theme(border) on(base);
     accent "Highlight": control theme(accent) on(base);
+}
+
+/* NEW (1.9.0, Guillaume: "reminiscent of Winamp"): its window's title bar, GEM Shell's slim one in the deck's colours
+   (GEM Shell draws it: its name, the stripe and Close always stay) */
+@window {
+    -gem-shape: slim;
+    -gem-buttons: minimal;
+    background: theme(surface2);
+    color: theme(fg);
+    -gem-name-color: theme(accent);
 }
 
 /* 1.4.0: the values it exposes (set on its root: v-gem-values); a skin uses them as states (:playing) or with from() */

@@ -211,6 +211,8 @@ function mergeBodies(a, b, file, problems, how = { library: false, fromLibrary: 
         own(key, b[key], out[key], key === 'slots' ? 'the slot' : key === 'colours' ? 'the colour' : key === 'variants' ? 'the variant' : '@keyframes')
     }
     if (b.opaque) out.opaque = [...new Set([...(out.opaque ?? []), ...b.opaque])]
+    // NEW (2026-12-24): its windows' title bar (@window): each value written once, or over a library's
+    if (b.window) { out.window = { ...(out.window ?? {}) }; own('window', b.window, out.window, '@window\'s value') }
     if (b.fonts) out.fonts = [...(out.fonts ?? []), ...b.fonts.filter(f => !(out.fonts ?? []).some(x => x.id === f.id))]
     if (b.when) {
         out.when = { ...(out.when ?? {}) }
