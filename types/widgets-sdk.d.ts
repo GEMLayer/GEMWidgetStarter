@@ -1895,7 +1895,11 @@ declare module 'gexplorer/widgets' {
          * with no instance open. name and hosts as in secrets().prompt. It has no value in `values`: when the user
          * saves or forgets it there, the instances hear onChange(values, <this field's key>).
          */
-        | (WidgetSettingBase & { type: 'secret'; name: string; hosts: string[]; kind?: 'value' | 'client-credentials'; tokenUrl?: string })
+        | (WidgetSettingBase & {
+            type: 'secret'; name: string; hosts: string[]; kind?: 'value' | 'client-credentials'; tokenUrl?: string
+            /** NEW (GEM Shell 2026-12-23): its "Don't have one?" help in GEM Shell's box, as secrets().prompt's `help`. */
+            help?: { url: string; steps?: string[]; goal?: { label: string; url: string }; copy?: Array<{ label: string; value: string }> }
+        })
     /** entry.ts `settings`. */
     export type WidgetSettingsDecl = {
         fields: WidgetSettingField[]
@@ -3818,7 +3822,8 @@ declare module 'gexplorer/widgets' {
          * ignore it. goal (https): the page with the key, a button in the window's guide bar ("When you're signed in:
          * <label>"), next to "I've copied it" (closes the window). Start url: a sign-up or sign-in page.
          */
-        help?: { url: string; steps?: string[]; goal?: { label: string; url: string } }
+        /** copy (GEM Shell 2026-12-23): values the user types on that site, each a copy button in the window's bar (4 at most). */
+        help?: { url: string; steps?: string[]; goal?: { label: string; url: string }; copy?: Array<{ label: string; value: string }> }
     }
 
     export interface WidgetSecrets {
