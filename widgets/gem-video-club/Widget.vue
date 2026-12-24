@@ -566,7 +566,28 @@ function choosePlayerCover() {
 
 /** Scans the folders again; connected to TMDB, the titles found since are matched too. */
 async function scanAndMatch() {
-  if (await scan.scan(true) && tmdb.secret.value.set) await tmdb.matchNew()
+  if (!await scan.scan(true)) return
+  if (tmdb.secret.value.set) await tmdb.matchNew()
+  else void nudgeTmdb()
+}
+
+/** NEW (0.25.1): what a scan without TMDB gives, after one that found new videos (until "Don't show again") */
+const TMDB_NUDGE = "New videos are on the shelves, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Shell guides you through the free setup."
+async function nudgeTmdb() {
+  const ui = sdk?.ui?.()
+  if (tmdb.secret.value.set || !sdk?.secrets || !scan.added.value || !ui?.snackOnce) return
+  const answer = await ui.snackOnce('media-library.tmdb-nudge', {
+    id:'media-library-tmdb-nudge', text:TMDB_NUDGE, actions:[{ id:'connect', label:'Connect TMDB' }],
+    neverLabel:"Don't show again", timeoutMs:20_000, dedupe:'replace',
+  })
+  if (answer.type === 'action') await connectTmdb()
+}
+
+/** NEW (0.25.1): Connect TMDB (⚙, the nudge): a first connection matches the library at once (a replaced token doesn't) */
+async function connectTmdb() {
+  const had = tmdb.secret.value.set
+  await tmdb.promptSecret()
+  if (!had && tmdb.secret.value.set && scannedMovies.value.length) await tmdb.matchAll()
 }
 
 /**
@@ -574,7 +595,9 @@ async function scanAndMatch() {
  * videos it found are matched (as after Scan again).
  */
 async function scanChanges() {
-  if (await scan.scan() && scan.added.value && tmdb.secret.value.set) await tmdb.matchNew()
+  if (!await scan.scan() || !scan.added.value) return
+  if (tmdb.secret.value.set) await tmdb.matchNew()
+  else void nudgeTmdb()   // 0.25.1
 }
 
 async function addSource() {
@@ -798,7 +821,7 @@ onBeforeUnmount(() => {
           @add-source="addSource"
           @remove-source="removeSource"
           @scan="scanAndMatch"
-          @tmdb-connect="tmdb.promptSecret"
+          @tmdb-connect="connectTmdb"
           @tmdb-forget="tmdb.forgetSecret"
           @tmdb-match="tmdb.matchAll()"
         />
@@ -816,7 +839,7 @@ onBeforeUnmount(() => {
     <main ref="browse" class="media-library-browse" @wheel.stop @click.capture="notePick" @contextmenu="onLibraryMenu">
       <EmptyClub v-if="!sources.length" :can-add="!!sdk?.ui" @add-source="addSource" />
       <div v-else-if="scan.state.value === 'scanning' && !libraryItems.length" class="media-library-empty media-library-scanning"><span>◌</span><strong>Stocking the shelves</strong><p>{{ scan.progress.value?.phase === 'metadata' ? 'Reading movie details' : `Searching ${sourceLabel(scan.progress.value?.current || '')}` }} · {{ scan.progress.value?.videos ?? 0 }} found</p></div>
-      <div v-else-if="!shelves.length" class="media-library-empty"><span>⌕</span><strong>{{ query ? 'No movie found' : scan.state.value === 'error' ? 'Could not scan the library' : 'No videos found' }}</strong><p>{{ query ? 'Try a title, year, or genre.' : scan.error.value || 'Add another folder or scan again.' }}</p><button v-if="query" type="button" @click="query = ''">Clear search</button><button v-else-if="sources.length" type="button" @click="scanAndMatch">Scan again</button></div>
+      <div v-else-if="!shelves.length" class="media-library-empty"><span>⌕</span><strong>{{ query ? 'No movie found' : scan.state.value === 'error' ? 'Could not scan the library' : 'No videos found' }}</strong><p>{{ query ? 'Try a title, year, or genre.' : scan.error.value || 'Add another folder or scan again.' }}</p><button v-if="query" type="button" @click="query = ''">Clear search</button><button v-else-if="sources.length" type="button" @click="scanAndMatch">Scan the folders</button></div>
       <StoreFloor
         v-else-if="libraryMode === 'store'"
         :shelves="genreShelves"

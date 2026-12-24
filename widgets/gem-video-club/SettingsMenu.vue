@@ -113,8 +113,11 @@ defineExpose({ close, open:(tab?: string) => menu.value?.open(tab) })
         <p v-if="artworkProgress" class="glu-menu-note">Preparing artwork {{ artworkProgress.completed }}/{{ artworkProgress.total }}…</p>
         <p v-if="tmdbArtworkProgress" class="glu-menu-note">Importing TMDB artwork {{ tmdbArtworkProgress.completed }}/{{ tmdbArtworkProgress.total }}…</p>
         <button class="glu-menu-add" type="button" :disabled="!canAddSource" @click="addSource"><span aria-hidden="true">＋</span>Add media folder</button>
-        <button v-if="sources.length && canScan" class="glu-menu-quiet" type="button" :disabled="scanState === 'scanning'" @click="emit('scan')"><span aria-hidden="true">↻</span>{{ scanState === 'scanning' ? 'Scanning…' : 'Scan again' }}</button>
-        <p v-if="sources.length && canScan && tmdb.secretSet" class="glu-menu-status">New titles found by a scan are matched with TMDB.</p>
+        <!-- CHANGED (0.25.1, Guillaume: a scan for the files, and one online): "Scan the folders" (was "Scan again") -->
+        <button v-if="sources.length && canScan" class="glu-menu-quiet" type="button" :disabled="scanState === 'scanning'" @click="emit('scan')"><span aria-hidden="true">↻</span>{{ scanState === 'scanning' ? 'Scanning the folders…' : 'Scan the folders' }}</button>
+        <p v-if="sources.length && canScan && tmdb.secretSet" class="glu-menu-status">Finds new and removed videos; new titles are matched with TMDB.</p>
+        <!-- NEW (0.25.1): without TMDB, what a scan does and doesn't, and the way to more -->
+        <p v-else-if="sources.length && canScan && tmdb.available" class="glu-menu-status">A scan adds new videos to the Video Club, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Shell guides you through the free setup. <button type="button" class="media-library-tmdb-nudge" :disabled="tmdb.busy" @click="emit('tmdb-connect')">Connect TMDB</button></p>
 
         <div class="glu-menu-heading ruled"><p class="glu-menu-label">TMDB metadata</p><small>{{ tmdb.state === 'ready' ? '✓' : tmdb.state === 'matching' ? '…' : 'β' }}</small></div>
         <div class="media-library-tmdb-secret" :class="{ connected:tmdb.secretSet }">
