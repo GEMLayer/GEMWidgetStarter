@@ -6,6 +6,7 @@ import type { Track } from './usePlayerState'
 import { reasonText } from './usePlaylist'
 import { useVolumePopover } from './useVolumePopover'
 import Timeline from './Timeline.vue'   // 1.3.0: the timeline drawn from the widget's own elements
+import Visualizer from './Visualizer.vue'   // NEW (1.7.0): the music's bars
 
 /**
  * A track's tooltip: its name, then its length (the playing one: the element's); a greyed
@@ -108,6 +109,7 @@ const cassetteLine = computed(() => {
 
 // Narrow classes: two fixed control rows (transport, then the rest) instead of clipping.
 const compact = computed(() => ['narrow', 'ultra', 'micro'].includes(props.layoutClass))
+// NEW (1.7.0): the bars under the controls, where there's room for them
 
 const playTooltip = computed((): TooltipOptions => {
   const head = props.isPlaying ? 'Pause' : 'Play'
@@ -309,6 +311,9 @@ defineExpose({ controlsEl, queueEl })
         <span v-if="layoutClass === 'wide'" class="mono time-label" data-gem-skin="time">-{{ fmtTime(Math.max(0, (duration || 0) - currentTime)) }}</span>
       </div>
     </div>
+
+    <!-- NEW (1.7.0, 2026-12-24): the music's bars (GEM Shell's sdk.mediaVisual), where there's room -->
+    <Visualizer v-if="!compact" :playing="isPlaying" :title="current?.name ?? ''" :pos="currentTime" :len="duration" />
 
     <!-- 1.6.0: the skin's cassette (variant cassette). CHANGED (1.6.2, Guillaume): it is the queue's head then: its
          label the queue's name (✎ renames; a double-click, Enter or Space folds the list), 🗑 on its bottom edge at the

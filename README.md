@@ -2253,6 +2253,20 @@ unmount. `req`: `{ paths, count, folder, from? }` (a sample of paths when many: 
 { readOnly?, hidden? })` (Write). A folder's size isn't read yet: it comes with GEM Shell's indexer. The
 GExplorer's window (`widgets/items/PropertiesWindow.vue`, Alt+Enter) is the example.
 
+**The music as numbers, for visualizations** (GEM Shell 2026-12-24, Media). `sdk.mediaVisual()` → `{ read(),
+close() }`: call `read()` each frame (`requestAnimationFrame`) for `{ bands, wave, level, bass, mid, treble, beat,
+bpm, t, playing }` (64 bands 0-1, 256 waveform samples -1..1, `beat` 1 on a beat falling to 0 over 200 ms, `bpm` 0
+while unsure). Only your own widget type's music: another widget's, or nothing playing, reads as silence
+(`playing: false`). You never get the sound itself. `close()` when your view goes (it's closed with your widget
+too); once every reader is closed, GEM Shell stops listening.
+`sdk.mediaVisualization(canvas, viz)` (2026-12-24): GEM Shell draws a visualization on your `<canvas>` from the same
+music: one of GEM Layer's (`'bars'`, `'scope'`, `'rings'`, `'tunnel'`, `'cover-glow'`) or your own `.gemviz` object
+(layers, a trail, and numbers that follow the music, such as `"0.25 + beat * 0.05"`: GEM Shell's
+`docs/design/design-2026-12-24-visualizations.md` and `src/viz/gemviz.ts` list it all). A file that doesn't pass the
+check comes back as `{ error, errors }`. GEM limits flashing to 3 a second and follows reduce motion; `setTrack({ title,
+artist, pos, len, cover })` feeds its text layers and cover; `stop()` when your view goes. GEM Deck 1.8.0 is the
+example (`Visualizer.vue`).
+
 **Permissions** (GEM Shell 2026-11-05). The same words on Windows and Linux: No access, Read, Read & run,
 Read & write, Full control (`special`: a mix none of them says, sent back as it is). Reading needs Metadata:
 `sdk.fsPermissions(path)` → `{ owner, group, entries, inherits, yourAccess, unixMode, features }` (`entries`:

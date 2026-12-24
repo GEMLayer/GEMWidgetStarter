@@ -654,6 +654,26 @@ declare module 'gexplorer/widgets' {
          * E_UNSUPPORTED (no ffmpeg), E_TIMEOUT, E_CODEC.
          */
         mediaProbe?: (path: string) => Promise<MediaProbe>
+        /**
+         * NEW (2026-12-24, V6). Media cap. The music as numbers, to draw a visualization: call read() each frame
+         * (requestAnimationFrame) and close() when done (it's closed with the widget too). Only your own widget
+         * type's music: while another widget's plays, or nothing does, read() gives silence (playing false). Never
+         * the sound itself.
+         *   const v = sdk.mediaVisual!()
+         *   const draw = () => { const r = v.read(); bars(r.bands); if (r.beat > 0.5) flash(); raf = requestAnimationFrame(draw) }
+         */
+        mediaVisual?: () => MediaVisual
+        /**
+         * NEW (2026-12-24, V6). Media cap. GEM draws a visualization on your <canvas>, from your own music (the same
+         * rule as mediaVisual): one of GEM Layer's ('bars', 'scope', 'rings', 'tunnel', 'cover-glow') or a .gemviz
+         * object (GEM Shell's docs/design/design-2026-12-24-visualizations.md: layers, a trail, numbers that follow
+         * the music: "0.25 + beat * 0.05"). A file that doesn't pass the check comes back as { error, errors }.
+         * GEM limits flashing (no more than 3 a second) and follows reduce motion. setTrack() gives the text layers'
+         * words and the cover; stop() when your view goes (it's stopped with your widget too).
+         *   const viz = sdk.mediaVisualization!(canvas, 'rings')
+         *   if ('error' in viz) console.warn(viz.error); else viz.setTrack({ title, cover })
+         */
+        mediaVisualization?: (canvas: HTMLCanvasElement, viz: string | object) => MediaVisualization | { error: string; errors: string[] }
 
         /** A stream URL for a file, for this widget. Rejects E_NOT_FOUND when the file is not there. */
         mintStreamHttp?: (path: string, mimeHint?: string) => Promise<{ url: string; mimeType?: string; expiresAt?: string }>
@@ -4273,6 +4293,40 @@ declare module 'gexplorer/widgets' {
      * Throws outside a WidgetHost. Call in setup().
      */
     export function useWidgetChrome(active?: Ref<boolean> | ComputedRef<boolean> | (() => boolean) | boolean): WidgetChrome
+    // ── The music as numbers (sdk.mediaVisual()) ── NEW (2026-12-24, V6) ─
+    export interface MediaVisualReading {
+        /** 64 frequency bands, 0-1, log-spaced from 30 Hz to 16 kHz (bass first). Your own copy. */
+        bands: Float32Array
+        /** 256 samples of the waveform, -1..1. Your own copy. */
+        wave: Float32Array
+        /** The loudness, 0-1. */
+        level: number
+        /** 20-250 Hz, 250 Hz-2 kHz, 2-16 kHz, each 0-1. */
+        bass: number
+        mid: number
+        treble: number
+        /** 1 on a beat, falling to 0 over 200 ms. */
+        beat: number
+        /** The tempo from the last beats (0 while unsure). */
+        bpm: number
+        /** Seconds since mediaVisual() was called. */
+        t: number
+        /** Your music is playing (false: silence in every other field). */
+        playing: boolean
+    }
+    export interface MediaVisual {
+        read(): MediaVisualReading
+        close(): void
+    }
+    export interface MediaVisualization {
+        /** The visualization's name. */
+        readonly name: string
+        /** What its check noticed without refusing it (keys it doesn't use). */
+        readonly warnings: readonly string[]
+        /** The words its text layers show and the cover's picture (an address your widget may show). */
+        setTrack(t: { title?: string; artist?: string; pos?: number; len?: number; cover?: string }): void
+        stop(): void
+    }
     // ── Audio (sdk.audio()) ─────────────────────────────────────────────
     export type AudioCategory = 'music' | 'sfx' | 'voice' | 'custom'
     export interface AudioHandle {
