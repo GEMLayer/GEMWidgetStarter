@@ -4581,6 +4581,16 @@ declare module 'gexplorer/widgets' {
         resume(opts?: { title?: string }): WidgetJob
         /** Forgets it. */
         discard(): void
+        /**
+         * GEM Shell 2026-12-24: kept for later (your user said so): its card in the operations tray asks again ("Open and
+         * resume", "Resume when opened", Discard), and no copy is handed it meanwhile. Older GEM Shell: absent.
+         */
+        later?(): void
+        /**
+         * GEM Shell 2026-12-24: another copy of your widget started it, and that copy is gone (removed, its hub deleted):
+         * the user asked this one to continue it. Its `state` may not fit this copy (a player's queue): check, or ask.
+         */
+        readonly adopted?: boolean
     }
     /** NEW (GEM Shell 2026-12-06): sdk.workers(). */
     export interface WidgetWorkers {

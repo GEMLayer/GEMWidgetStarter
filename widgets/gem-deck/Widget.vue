@@ -98,27 +98,95 @@ function bindHeaderStatus() {
     update()
 }
 
-// Where it is, for recovery (the host saves it at most every 2 s): track, time, playing.
+// 1.11.0 (Guillaume): the job keeps its PLAYLIST too, so another GEM Deck can bring it back (its own copy gone): each
+// folder once, then the files (93 tracks: about 3 KB). None when a track has no file (dropped from outside) or it
+// would pass 12 KB (a checkpoint is 16 KB at most): then only the track and the time, as before.
+type QueueSnap = { name: string; dirs: string[]; items: Array<[number, string, string?]> }
+const queueSnap = computed<QueueSnap | null>(() => {
+    const dirs: string[] = [], at = new Map<string, number>(), items: QueueSnap['items'] = []
+    for (const t of state.queue.value) {
+        const p = t.sourcePath
+        if (!p) return null
+        const cut = Math.max(p.lastIndexOf('\\'), p.lastIndexOf('/'))
+        const dir = p.slice(0, cut + 1), file = p.slice(cut + 1)
+        let i = at.get(dir)
+        if (i === undefined) { i = dirs.length; dirs.push(dir); at.set(dir, i) }
+        const base = file.replace(/\.[^.]+$/, '')
+        items.push(t.name && t.name !== file && t.name !== base ? [i, file, t.name] : [i, file])
+    }
+    const snap = { name: state.queueName.value || '', dirs, items }
+    return JSON.stringify(snap).length <= 12_000 ? snap : null
+})
+const snapPaths = (q: QueueSnap) => q.items.map(([d, f, title]) => ({ path: (q.dirs[d] ?? '') + f, ...(title ? { title } : {}) }))
+
+// Where it is, for recovery (the host saves it at most every 2 s): track, time, playing (1.11.0: and the playlist).
 function checkpointPlayback() {
     jobs.current('playback')?.checkpoint({
         trackId: state.current.value?.id ?? null,
         index: state.currentIndex.value,
         position: state.music.currentTime || 0,
         playing: !state.music.paused,
+        queue: queueSnap.value,
     })
 }
 
 // The last run stopped while it played (entry.ts: recovery 'resume'): the queue came back
 // with the player's state; continue at the same track and time (paused if it was).
-const stopWhenPending = jobs.whenPending('playback', p => {
-    const st = (p.state ?? {}) as { trackId?: string | null; index?: number; position?: number; playing?: boolean }
-    // By the track (the restored queue may be older than the checkpoint), else by its place
-    const byId = st.trackId ? state.queue.value.findIndex(t => t.id === st.trackId) : -1
-    const index = byId >= 0 ? byId : typeof st.index === 'number' ? st.index : -1
-    if (index < 0 || index >= state.queue.value.length) { p.discard(); return }
-    p.resume({ title: 'Music' }).hold(state.music)
-    void resumeAt(index, Number(st.position) || 0, st.playing !== false)
-})
+// CHANGED (1.11.0, Guillaume): with its playlist saved, it is compared with this deck's: the same (its own copy), it
+// continues; this deck's queue empty, the playlist comes back and it continues; another playlist, the user chooses:
+// replace the queue and continue, keep it for later (its card asks again), or forget it. A job saved without its
+// playlist (older) continues only on its own track: by its id, or by its place in its own copy (not an adopted one).
+const stopWhenPending = jobs.whenPending('playback', p => { void takePending(p) })
+async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>[0]) {
+    const st = (p.state ?? {}) as { trackId?: string | null; index?: number; position?: number; playing?: boolean; queue?: QueueSnap | null }
+    const position = Number(st.position) || 0, playing = st.playing !== false
+    const go = (index: number) => { p.resume({ title: 'Music' }).hold(state.music); void resumeAt(index, position, playing) }
+    const own = state.queue.value
+    const snap = st.queue && Array.isArray(st.queue.items) && Array.isArray(st.queue.dirs) ? st.queue : null
+    if (snap) {
+        const theirs = snapPaths(snap)
+        const index = typeof st.index === 'number' ? st.index : -1
+        if (index < 0 || index >= theirs.length) { p.discard(); return }
+        const same = own.length === theirs.length && own.every((t, i) => (t.sourcePath ?? '').toLowerCase() === theirs[i].path.toLowerCase())
+        if (same) { go(index); return }
+        if (own.length) {
+            const n = theirs.length, title = theirs[index].title ?? theirs[index].path.replace(/^.*[\\/]/, '')
+            const r = await ui.messageBox({
+                title: 'Continue the music',
+                message: `Continue "${title}" from ${snap.name ? `"${snap.name}" (${n} track${n === 1 ? '' : 's'})` : `a playlist of ${n} track${n === 1 ? '' : 's'}`}?`,
+                detail: `It was playing in another GEM Deck. Continuing replaces this queue (${own.length} track${own.length === 1 ? '' : 's'}): save it first to keep it.`,
+                variant: 'question',
+                buttons: [
+                    { label: 'Forget it', id: 'forget' },
+                    { label: 'Keep it for later', id: 'later', cancel: true },
+                    { label: 'Replace and continue', id: 'replace', default: true },
+                ],
+            })
+            if (r.button === 'forget') { p.discard(); return }
+            if (r.button !== 'replace') { p.later?.(); return }
+        }
+        await playlist.restoreQueue(theirs, snap.name)
+        go(index)
+        return
+    }
+    // Saved without its playlist (an older GEM Deck): its own track only
+    const byId = st.trackId ? own.findIndex(t => t.id === st.trackId) : -1
+    const index = byId >= 0 ? byId : !p.adopted && typeof st.index === 'number' ? st.index : -1
+    if (index >= 0 && index < own.length) { go(index); return }
+    if (!p.adopted) { p.discard(); return }
+    const r = await ui.messageBox({
+        title: 'Continue the music',
+        message: 'The song it was playing isn\'t in this GEM Deck\'s queue.',
+        detail: 'It was saved by an older GEM Deck, without its playlist.',
+        variant: 'info',
+        buttons: [
+            { label: 'Keep it for later', id: 'later', cancel: true },
+            { label: 'Forget it', id: 'forget', default: true },
+        ],
+    })
+    if (r.button === 'forget') p.discard()
+    else p.later?.()
+}
 
 async function resumeAt(index: number, position: number, playing: boolean) {
     console.log('[gem-deck] resuming', { index, track: state.queue.value[index]?.name, position, playing })

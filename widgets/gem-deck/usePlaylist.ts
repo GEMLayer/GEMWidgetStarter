@@ -204,6 +204,21 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
   }
 
   /**
+   * NEW (1.11.0): the queue becomes these files (named <name>), nothing played: an interrupted job's playlist brought
+   * back (Widget.vue's whenPending), which then plays its own track at its own time. Order kept: the job's index fits.
+   */
+  async function restoreQueue(entries: PlaylistEntry[], name?: string) {
+    const { tracks } = await tracksFor(entries)
+    music.pause()
+    for (const t of queue.value) revokeOwnedBlob(t)
+    queue.value = tracks
+    currentIndex.value = -1
+    if (name !== undefined) queueName.value = name
+    sync(false)
+    void probeDurations()
+  }
+
+  /**
    * What a list of paths gives, in its order: audio files as they are, playlist files expanded
    * where they stand (read and parsed; nothing minted yet). Other files and folders are counted
    * apart (never expanded: Guillaume).
@@ -511,6 +526,7 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
   return {
     addPaths,
     addFiles,
+    restoreQueue,   // 1.11.0
     openViaDialog,
     openPlaylistViaDialog,
     replaceItem,
