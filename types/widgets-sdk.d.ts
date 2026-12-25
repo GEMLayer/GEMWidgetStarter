@@ -4193,6 +4193,8 @@ declare module 'gexplorer/widgets' {
         readonly opened: Readonly<WidgetWindowOpen> | null
         /** What you kept (keep) before GEM Shell closed, back when the user chose Resume; null otherwise. */
         readonly restored: unknown
+        /** GEM Shell 2026-12-24: what the copy it was opened from handed it (ui.onOpenInWindow), or null. */
+        readonly relay?: unknown
         /** The window's title, after your widget's name (which you can't change). 80 characters. */
         setTitle(title: string): void
         /**
@@ -4575,7 +4577,8 @@ declare module 'gexplorer/widgets' {
         readonly state: unknown
         /** The widget was updated since and its kind migrates: `state` is the old version's. */
         readonly stale: boolean
-        readonly reason: 'crash' | 'handover' | 'session'
+        /** GEM Shell 2026-12-24: 'close', kept through a normal close (its kind's restartOnLaunch). */
+        readonly reason: 'crash' | 'handover' | 'session' | 'close'
         readonly savedAt: number
         /** Starts the job again (same params); apply `state` yourself. */
         resume(opts?: { title?: string }): WidgetJob
@@ -4628,7 +4631,11 @@ declare module 'gexplorer/widgets' {
          * <fn> gets this instance's interrupted job of <kind> once it may be resumed (at once, or
          * when the user answers its card). Call in setup(); returns the unsubscribe (call it on unmount).
          */
-        whenPending(kind: string, fn: (job: WidgetPendingJob) => void): () => void
+        /**
+         * GEM Shell 2026-12-25: opts.rank, how well this copy fits a job ADOPTED from a copy that's gone (`adopted`):
+         * the highest takes it, ties go to the copy used last (GEM Deck: playing 2, with songs 1, empty 0).
+         */
+        whenPending(kind: string, fn: (job: WidgetPendingJob) => void, opts?: { rank?: () => number }): () => void
     }
 
     export type RenameOptions = {
@@ -5139,6 +5146,15 @@ declare module 'gexplorer/widgets' {
          *   <button v-if="ui.popOut" @click="ui.popOut({ width: 560, height: 420 })">⧉</button>
          */
         popOut?(opts?: { width?: number; height?: number; title?: string }): Promise<boolean>
+        /**
+         * GEM Shell 2026-12-24: GEM Shell's "Open in a window" (a sidebar widget's header menu, for a widget declaring
+         * contexts.window) opens a NEW copy of your widget in a window (unlike popOut: two copies; the window's goes when
+         * it closes). fn runs when the user picks it: its result (plain data, 16 KB as JSON at most) is handed to the new
+         * copy as `sdk.window().relay`; do what fits after (GEM Deck empties and stops: the window takes over its music).
+         * label: the item's words (40 characters; default "Open in a window"); width / height: the window's first size.
+         * Returns the unregister (call it on unmount). Older GEM Shell: absent.
+         */
+        onOpenInWindow?(fn: () => unknown, opts?: { label?: string; width?: number; height?: number }): () => void
         /**
          * GEM Shell 2026-11-05: FILE EXPLORERS ONLY (entry.ts role: 'explorer'). GEM Shell's Properties entries (your
          * file menu, other widgets' file menus) hand the items to your instance, with the user's click as your own

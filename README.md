@@ -2260,6 +2260,12 @@ GEM Shell's); closing the window puts it back. Its place and size are remembered
 starts in its place). Refused (false) for a global widget, one following a pane, or without `contexts.window`. GEM
 Deck's ⧉ is the example.
 
+**A new copy in a window: `ui.onOpenInWindow`** (GEM Shell 2026-12-24). A sidebar widget declaring `contexts.window`
+gets GEM Shell's **Open in a window** on its header's menu: a NEW copy in a window of its own (two copies; the window's
+goes when it closes). `ui.onOpenInWindow?.(fn, { label?, width?, height? })` names the item ("Play in a window") and
+hands the new copy fn's result (plain data, 16 KB), read there as `sdk.window().relay`. GEM Deck's is the example: its
+queue and place go to the window, the sidebar deck empties and stops.
+
 **Saving what a window edits.** `saveFooter: true` puts GEM Shell's Discard / Save footer at the bottom,
 always (greyed while nothing changed), for the whole window: register one draft covering everything your
 window edits, every tab, and nothing changes before Save:

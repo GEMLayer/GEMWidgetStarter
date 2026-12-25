@@ -37,6 +37,19 @@ const capHold = new Float32Array(BARS)
 let visual: MediaVisual | null = null
 let raf = 0
 let quietSince = 0
+// 1.12.1 (Guillaume: after a resumed job the bars stayed still until pause / play): quiet, the loop stops; this wakes
+// it when the music starts (4 times a second), whatever "playing" said meanwhile (a resume says playing at once,
+// the file starting more than a second later at GEM's start)
+let idle: ReturnType<typeof setTimeout> | null = null
+function sleepUntilMusic() {
+    if (idle) clearTimeout(idle)
+    idle = setTimeout(() => {
+        idle = null
+        if (!visual || raf) return
+        if (visual.read().playing) { quietSince = 0; raf = requestAnimationFrame(frame) }
+        else sleepUntilMusic()
+    }, 250)
+}
 let colours = { bar: '', cap: '', bg: '' }
 
 /** The colours as the canvas takes them (rgb): resolved through a probe, so a theme's var() or color-mix() works. */
@@ -99,6 +112,7 @@ function frame(now: number) {
     if (r.playing) quietSince = 0
     else if (!quietSince) quietSince = now
     if (!settled || now - quietSince < 1000) raf = requestAnimationFrame(frame)
+    else sleepUntilMusic()   // 1.12.1
 }
 
 function start() {
@@ -121,6 +135,8 @@ function startGem() {
 function stopAll() {
     if (raf) cancelAnimationFrame(raf)
     raf = 0
+    if (idle) clearTimeout(idle)   // 1.12.1
+    idle = null
     visual?.close()
     visual = null
     drawing?.stop()

@@ -136,10 +136,18 @@ function checkpointPlayback() {
 // continues; this deck's queue empty, the playlist comes back and it continues; another playlist, the user chooses:
 // replace the queue and continue, keep it for later (its card asks again), or forget it. A job saved without its
 // playlist (older) continues only on its own track: by its id, or by its place in its own copy (not an adopted one).
-const stopWhenPending = jobs.whenPending('playback', p => { void takePending(p) })
+// 1.12.3 (Guillaume's rule): with several decks, the one playing takes an adopted job, else one with songs, else
+// the one used last (GEM Shell's tie-break)
+const stopWhenPending = jobs.whenPending('playback', p => { void takePending(p) },
+    { rank: () => (!state.music.paused ? 2 : state.queue.value.length ? 1 : 0) })
+/** 1.12.2: where this deck is, in words (the question says which deck it means). */
+function where(): string {
+    return gem.place === 'window' ? 'in its window' : gem.place === 'sidebar' ? 'in the sidebar' : gem.place === 'toolbar' ? 'in the toolbar' : 'on this hub'
+}
 async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>[0]) {
     const st = (p.state ?? {}) as { trackId?: string | null; index?: number; position?: number; playing?: boolean; queue?: QueueSnap | null }
-    const position = Number(st.position) || 0, playing = st.playing !== false
+    // 1.12.0: kept through a normal close (restartOnLaunch): back paused, a click on Play away
+    const position = Number(st.position) || 0, playing = st.playing !== false && p.reason !== 'close'
     const go = (index: number) => { p.resume({ title: 'Music' }).hold(state.music); void resumeAt(index, position, playing) }
     const own = state.queue.value
     const snap = st.queue && Array.isArray(st.queue.items) && Array.isArray(st.queue.dirs) ? st.queue : null
@@ -154,7 +162,8 @@ async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>
             const r = await ui.messageBox({
                 title: 'Continue the music',
                 message: `Continue "${title}" from ${snap.name ? `"${snap.name}" (${n} track${n === 1 ? '' : 's'})` : `a playlist of ${n} track${n === 1 ? '' : 's'}`}?`,
-                detail: `It was playing in another GEM Deck. Continuing replaces this queue (${own.length} track${own.length === 1 ? '' : 's'}): save it first to keep it.`,
+                // 1.12.2: which deck asks (two may be open: the sidebar's and a window's)
+                detail: `It was playing in another GEM Deck. Continuing replaces the queue of this GEM Deck ${where()} (${own.length} track${own.length === 1 ? '' : 's'}): save it first to keep it.`,
                 variant: 'question',
                 buttons: [
                     { label: 'Forget it', id: 'forget' },
@@ -177,7 +186,7 @@ async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>
     const r = await ui.messageBox({
         title: 'Continue the music',
         message: 'The song it was playing isn\'t in this GEM Deck\'s queue.',
-        detail: 'It was saved by an older GEM Deck, without its playlist.',
+        detail: 'It was saved without its playlist (by an older GEM Deck, or GEM Deck was updated since).',
         variant: 'info',
         buttons: [
             { label: 'Keep it for later', id: 'later', cancel: true },
@@ -647,6 +656,28 @@ function hydrateFromHandle() {
 
 // ===== LIFECYCLE =====
 
+// 1.12.0 (Guillaume): the sidebar header's menu ▸ Play in a window (GEM Shell's ui.onOpenInWindow): a new GEM Deck in a
+// window takes over the queue and the song where it is; this one empties and stops (it stays in the sidebar).
+const offOpenInWindow = gem.place !== 'window' && ui.onOpenInWindow
+    ? ui.onOpenInWindow(() => {
+        const snap = queueSnap.value
+        if (!snap || !state.queue.value.length) return null
+        const relay = { queue: snap, index: state.currentIndex.value, position: state.music.currentTime || 0, playing: !state.music.paused }
+        setTimeout(() => { state.music.pause(); playlist.clearQueue() }, 0)
+        return relay
+    }, { label: 'Play in a window', width: Math.round(340 * (gem.textScale || 1)), height: Math.round(660 * (gem.textScale || 1)) })
+    : undefined
+onBeforeUnmount(() => offOpenInWindow?.())
+/** 1.12.0: in its window, what the deck it came from handed over: its queue, then its song at its time. */
+async function takeRelay() {
+    const r = sdk?.window?.()?.relay as { queue?: QueueSnap; index?: number; position?: number; playing?: boolean } | null | undefined
+    if (!r?.queue || !Array.isArray(r.queue.items) || !Array.isArray(r.queue.dirs)) return
+    const theirs = snapPaths(r.queue)
+    const index = typeof r.index === 'number' && r.index >= 0 && r.index < theirs.length ? r.index : 0
+    await playlist.restoreQueue(theirs, r.queue.name)
+    await resumeAt(index, Number(r.position) || 0, r.playing !== false)
+}
+
 onMounted(async () => {
     state.music.addEventListener('play', onMediaPlay)
     state.music.addEventListener('pause', onMediaPause)
@@ -669,6 +700,7 @@ onMounted(async () => {
     await nextTick()
 
     hydrateFromHandle()
+    if (gem.place === 'window') void takeRelay()   // 1.12.0
 
     applyPlaybackRate()
 
