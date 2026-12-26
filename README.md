@@ -51,6 +51,8 @@ npm run test -- media-library
 npm run typecheck -- media-library
 npm run typecheck -- --all                     # every widget; the errors in dist/typecheck/report.txt
 npm run check:px                               # text sizes / corners set from code (see "Text sizes and corners")
+npm run remove -- crash-test                   # what removing its builds would delete (every installTo folder, dist/)
+npm run remove -- crash-test --yes             # remove them (its source and GEM Shell's signed list: said, not touched)
 ```
 
 `widgets.skip.json` lists widgets `--all` and `check:px` leave out (`deprecated`: not supported any more;
@@ -2310,6 +2312,11 @@ the wallpaper shows, while your own music plays (paused: the wallpaper fades bac
 choice in your `ui.menu` counts). Dimmed for reading: GEM's tray card has the user's Dim slider and Stop. One at a time
 for all of GEM, never saved; the handle's `on` says whether it's still there. GEM Deck 1.10.0's visualizer menu
 (right-click ▸ On the wallpaper) is the example.
+`sdk.visualizations()` (2026-12-25): the visualizations you may draw, GEM Layer's first, then the user's own (the
+`.gemviz` files they added in GEM: Appearance ▸ Visualizations, or by opening one from GEM Files), each
+`{ id, name, author, description, license, mine }`. Pass the id to `mediaVisualization` or `mediaWallpaper` (yours are
+`'mine:<id>'`). Read it again each time you show a choice: the user adds and removes theirs. GEM Deck 1.13.0's
+visualizer lists every look in its right-click menu.
 
 **Permissions** (GEM Shell 2026-11-05). The same words on Windows and Linux: No access, Read, Read & run,
 Read & write, Full control (`special`: a mix none of them says, sent back as it is). Reading needs Metadata:

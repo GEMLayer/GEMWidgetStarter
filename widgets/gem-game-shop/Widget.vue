@@ -31,7 +31,7 @@ import { SGDB_HOSTS, SGDB_SECRET } from './online/sgdb'
 import { IGDB_SECRET, igdbImage, igdbSession, searchIgdb, shelfGenres, type IgdbGame } from './online/igdb'
 import { pickQuip, QUIPS } from './playtime-quips'
 import { titleKey } from './games'
-import { fetchOwned, normalizeOwned, OWNED_DOC, ownedDue, ownedSession, STEAM_API_SECRET, type OwnedDoc } from './online/steam-owned'
+import { fetchOwned, normalizeOwned, OWNED_DOC, ownedDue, ownedSession, STEAM_API_HOSTS, STEAM_API_SECRET, type OwnedDoc } from './online/steam-owned'
 import { filePortFor, findSteamId, SCAN_STAGES, scanGames, type AppsPort, type ScanPartial, type ScanResult, type ScanSettings } from './scan'
 import type { AppsAnswer } from './scan-worker'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, scanTitle, type ScanBegin, type ScanMessage, type ScanProgressNote } from './scan-job'
@@ -103,6 +103,8 @@ const ownedDoc = ref<OwnedDoc>({ version: 1, games: [] })
 /** Shown: the setting, Steam searched, details online. */
 const ownedOn = computed(() => settings?.values?.owned !== false && settings?.values?.steam !== false && settings?.values?.online !== false)
 const steamKeySet = ref(false)
+/** NEW (0.30.0): the key is GEM Layer's (yours isn't set). */
+const steamKeyProvided = ref(false)
 /** Why the owned games aren't shown (no account found, the profile private, the key refused), for ⚙. */
 const ownedNote = ref('')
 let ownedRun = 0
@@ -115,7 +117,13 @@ async function refreshOwned(force = false): Promise<string> {
     if (!ownedOn.value || !sdk?.networkFetch || !sdk.secrets) return ''
     const run = ++ownedRun
     let keySet: boolean
-    try { keySet = !!(await sdk.secrets().status(STEAM_API_SECRET))?.set } catch { return '' }
+    // CHANGED (0.30.0, W4): GEM Layer's key serves it when yours isn't set (GEM Shell relays the request through GEM
+    // Layer's API: provided); yours, when set, is used instead
+    try {
+        const st = await sdk.secrets().status(STEAM_API_SECRET, { hosts: [...STEAM_API_HOSTS] })
+        keySet = !!st?.set || !!st?.provided
+        steamKeyProvided.value = !st?.set && !!st?.provided
+    } catch { return '' }
     steamKeySet.value = keySet
     if (!keySet) {
         // The key forgotten: the owned games go with it
@@ -1117,7 +1125,7 @@ const foundText = computed(() => {
               <p v-if="onlineNote" class="glu-menu-note">{{ onlineNote }}</p>
               <p v-if="online" class="glu-menu-status">
                 <template v-if="!ownedOn">The Steam games you haven't installed are hidden (GEM Shell's settings).</template>
-                <template v-else-if="steamKeySet && ownedDoc.games.length">Steam: <b>{{ ownedDoc.games.length }}</b> games you own<template v-if="result?.scan.notInstalled">, {{ result.scan.notInstalled }} not installed (shrink-wrapped)</template>.</template>
+                <template v-else-if="steamKeySet && ownedDoc.games.length">Steam: <b>{{ ownedDoc.games.length }}</b> games you own<template v-if="result?.scan.notInstalled">, {{ result.scan.notInstalled }} not installed (shrink-wrapped)</template>.<template v-if="steamKeyProvided"> Read with GEM Layer's key.</template></template>
                 <template v-else-if="!steamKeySet">The Steam games you own but haven't installed, with your play time: add your Steam Web API key on the Game Shop's page in GEM Shell's settings.</template>
               </p>
               <p v-if="online && ownedOn && ownedNote" class="glu-menu-note">{{ ownedNote }}</p>

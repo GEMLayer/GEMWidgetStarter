@@ -105,6 +105,7 @@ const USAGE = `Usage:
   npm run typecheck -- <type>                          (or --all: the errors in dist/typecheck/report.txt)
   npm run build     -- --lib <name> [--no-install]     (every widget using shared/<name>)
   npm run test      -- --lib <name>
+  npm run remove    -- <type> [--yes]                  (its builds out of every installTo folder and dist/)
 <type>: a folder of widgets/ (its entry.ts declares the same id). <name>: a folder of shared/ (a library).
 <rule>: a packaging check rule allowed for this build only (${RULES.map(r => r.id).join(', ')}); to allow one for good,
 with its reason: widgets/<type>/review.allow.json.`
@@ -119,6 +120,7 @@ function parseArgs(argv) {
         if (a === '--no-install') opts.install = false
         else if (a === '--sourcemap') opts.sourcemap = true
         else if (a === '--all') opts.all = true
+        else if (a === '--yes') opts.yes = true   // NEW (2026-12-25): remove
         else if (a === '--lib') {
             const name = rest[++i]
             if (!name || name.startsWith('-')) fail('--lib: a library name (a folder of shared/).')
@@ -143,7 +145,7 @@ function parseArgs(argv) {
         else if (opts.type) fail(`one widget at a time (got ${opts.type} and ${a})\n${USAGE}`)
         else opts.type = a
     }
-    const known = { build: ['install', 'sourcemap', 'all', 'lib', 'allow'], watch: ['install', 'allow'], preview: ['port', 'text'], test: ['lib'], typecheck: ['all'] }
+    const known = { build: ['install', 'sourcemap', 'all', 'lib', 'allow'], watch: ['install', 'allow'], preview: ['port', 'text'], test: ['lib'], typecheck: ['all'], remove: ['yes'] }
     if (!command || !(command in known)) fail(`unknown command "${command ?? ''}"\n${USAGE}`)
     const allowed = new Set(known[command])
     if (!opts.install && !allowed.has('install')) fail(`--no-install: not an option of ${command}`)
@@ -155,8 +157,54 @@ function parseArgs(argv) {
     if (opts.lib && !allowed.has('lib')) fail(`--lib: not an option of ${command}`)
     if (opts.allow.length && !allowed.has('allow')) fail(`--allow: not an option of ${command}`)
     if (opts.lib && (opts.type || opts.all)) fail('--lib, a widget or --all: one of them')
+    if (opts.yes && !allowed.has('yes')) fail(`--yes: not an option of ${command}`)
     if (!opts.all && !opts.type && !opts.lib) fail(`which widget? ${listWidgets().join(', ') || '(none in widgets/)'}\n${USAGE}`)
     return opts
+}
+
+// ── NEW (2026-12-25, Guillaume: "if I forget one it reappears"): remove a widget's builds ─────────────────────────
+//
+// A build is copied to every installTo folder (widget.build.json), and GEM Shell's own builds copy
+// UserInterface/public on to dist and wwwroot: one copy left brings the others back. remove <type> lists, then (with
+// --yes) deletes its folder in each installTo folder that exists and the starter's dist/runtime-widgets/<type> and
+// dist/reviews/<type>.json. Only a folder holding a build (index.js, default.gemskin) is deleted: anything else in it
+// stops the removal of that one (said why). Left to you, and said: its source (widgets/<type>/: git rm -r), the signed
+// widget list (GEM Shell's Resources/widget-list.txt: a listed name stays GEM's until the list is signed again), and
+// what GEM Shell keeps about it in your profile (its settings and places: harmless, its places say it isn't there).
+function removeWidget(type, yes) {
+    if (!TYPE.test(type)) fail(`"${type}" isn't a widget id (lowercase letters, digits and dashes).`)
+    const BUILD_FILES = new Set(['index.js', DEFAULT_SKIN_FILE])
+    const found = []
+    for (const dir of installDirs()) {
+        const d = path.join(dir, type)
+        if (fs.existsSync(d)) found.push(d)
+    }
+    const distDir = path.join(DIST, type)
+    if (fs.existsSync(distDir)) found.push(distDir)
+    const review = path.join(ROOT, 'dist', 'reviews', `${type}.json`)
+    const files = fs.existsSync(review) ? [review] : []
+    if (!found.length && !files.length) log(`${type}: no build found in the installTo folders nor in dist/.`)
+    const refused = []
+    for (const d of found) {
+        const extra = fs.readdirSync(d).filter(n => !BUILD_FILES.has(n))
+        if (extra.length) refused.push(`${d}: holds ${extra.join(', ')} (not a build's): left as it is`)
+    }
+    const ok = found.filter(d => !refused.some(r => r.startsWith(`${d}:`)))
+    for (const d of ok) log(`${yes ? 'removing' : 'would remove'} ${d}`)
+    for (const f of files) log(`${yes ? 'removing' : 'would remove'} ${f}`)
+    for (const r of refused) log(`not removed: ${r}`)
+    if (yes) {
+        for (const d of ok) fs.rmSync(d, { recursive: true, force: true })
+        for (const f of files) fs.rmSync(f, { force: true })
+        const back = ok.filter(d => fs.existsSync(d))
+        if (back.length) fail(`still there (in use? GEM Shell running?): ${back.join(', ')}`)
+        log(`${type}: ${ok.length + files.length} removed.`)
+    } else if (ok.length || files.length) log(`nothing removed yet: npm run remove -- ${type} --yes`)
+    // What this tool doesn't touch
+    if (fs.existsSync(path.join(WIDGETS, type))) log(`its source stays: widgets/${type}/ (git rm -r widgets/${type} to drop it).`)
+    log('if GEM Shell\'s signed widget list names it (Resources/widget-list.txt), sign the list again without it (tools/widget-list).')
+    log('GEM Shell\'s own builds copy UserInterface/public to dist and wwwroot: with it gone from public, it stays gone.')
+    return refused.length ? 1 : 0
 }
 
 // ── Widgets ────────────────────────────────────────────────────────────────
@@ -723,6 +771,7 @@ async function main() {
         case 'preview': await preview(opts.type, opts.port, opts.text); return null
         case 'test': return test(opts.type, opts.lib)
         case 'typecheck': return opts.all ? typecheckAll() : typecheck(opts.type)
+        case 'remove': return removeWidget(opts.type, opts.yes === true)   // NEW (2026-12-25)
     }
 }
 

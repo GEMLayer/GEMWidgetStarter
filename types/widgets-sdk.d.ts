@@ -684,6 +684,14 @@ declare module 'gexplorer/widgets' {
          *   const w = sdk.mediaWallpaper!('rings'); if (!('error' in w)) w.setTrack({ title })
          */
         mediaWallpaper?: (viz: string | object) => MediaWallpaper | { error: string; errors: string[] }
+        /**
+         * NEW (GEM Shell 2026-12-25, V6). Media cap. The visualizations you may draw: GEM Layer's (id 'bars'…), then
+         * the user's own, the .gemviz files they added in GEM (Appearance ▸ Visualizations; id 'mine:<id>'). Pass an
+         * id to mediaVisualization / mediaWallpaper. Read it again each time you show a choice: the user adds and
+         * removes theirs (a removed one's id comes back as { error }).
+         *   const looks = await sdk.visualizations!()   // [{ id, name, author, description, license, mine }]
+         */
+        visualizations?: () => Promise<WidgetVisualizationInfo[]>
 
         /** A stream URL for a file, for this widget. Rejects E_NOT_FOUND when the file is not there. */
         mintStreamHttp?: (path: string, mimeHint?: string) => Promise<{ url: string; mimeType?: string; expiresAt?: string }>
@@ -3861,7 +3869,9 @@ declare module 'gexplorer/widgets' {
         prompt(opts: SecretPromptOptions): Promise<{ saved: boolean }>
         /** hint: the value's last 4 characters (none for values under 8 characters). */
         /** 2026-12-07: a sign-in (sdk.signIn) is kind 'oauth', with the scopes granted and when it expires (ms; none: not said). */
-        status(name: string): Promise<{ set: boolean; hint?: string; hosts?: string[]; label?: string; updatedAt?: number; kind?: 'value' | 'client-credentials' | 'oauth'; tokenHeld?: boolean; scopes?: string[]; expiresAt?: number }>
+        /** CHANGED (GEM Shell 2026-12-26, W4): { hosts } adds `provided`: not set, but GEM Layer's key serves one of those
+         *  hosts for this widget (GEM Layer's own widgets; GEM Shell relays the requests through GEM Layer's API). */
+        status(name: string, opts?: { hosts?: string[] }): Promise<{ set: boolean; provided?: boolean; hint?: string; hosts?: string[]; label?: string; updatedAt?: number; kind?: 'value' | 'client-credentials' | 'oauth'; tokenHeld?: boolean; scopes?: string[]; expiresAt?: number }>
         delete(name: string): Promise<boolean>
     }
 
@@ -4338,6 +4348,15 @@ declare module 'gexplorer/widgets' {
         /** The words its text layers show and the cover's picture (an address your widget may show). */
         setTrack(t: { title?: string; artist?: string; pos?: number; len?: number; cover?: string }): void
         stop(): void
+    }
+    /** GEM Shell 2026-12-25: one of sdk.visualizations(). mine: one the user added (id 'mine:<id>'). */
+    export interface WidgetVisualizationInfo {
+        readonly id: string
+        readonly name: string
+        readonly author: string
+        readonly description: string
+        readonly license: string
+        readonly mine: boolean
     }
     /** GEM Shell 2026-12-24: what sdk.mediaWallpaper() returns. */
     export interface MediaWallpaper {

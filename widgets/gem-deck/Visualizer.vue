@@ -13,16 +13,22 @@
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 'gexplorer/widgets'
 
+// NEW (1.13.0, Guillaume): the looks are GEM Shell's list (sdk.visualizations()): GEM Layer's, then the user's own
+// (the .gemviz files they added: Appearance ▸ Visualizations), read again at each click and menu; right-click lists
+// them all. A saved look that's gone (removed) falls back to the classic bars.
 // NEW (1.9.0): grow: it fills the room it is given (GEM Deck's window: the bigger the window, the bigger the picture)
 const props = defineProps<{ playing: boolean; title?: string; pos?: number; len?: number; grow?: boolean }>()
 
-const LOOKS = [
-    { id: 'classic', name: 'Bars (GEM Deck)' },
-    { id: 'bars', name: 'Bars' }, { id: 'scope', name: 'Scope' }, { id: 'rings', name: 'Rings' },
+type Look = { id: string; name: string }
+const CLASSIC: Look = { id: 'classic', name: 'Bars (GEM Deck)' }
+// Before GEM Shell's list (older shells: GEM Layer's five)
+const FIRST_LOOKS: Look[] = [
+    CLASSIC, { id: 'bars', name: 'Bars' }, { id: 'scope', name: 'Scope' }, { id: 'rings', name: 'Rings' },
     { id: 'tunnel', name: 'Tunnel' }, { id: 'cover-glow', name: 'Cover glow' },
-] as const
+]
+const looks = ref<Look[]>(FIRST_LOOKS)
 const look = ref<string>('classic')
-const lookName = computed(() => LOOKS.find(l => l.id === look.value)?.name ?? look.value)
+const lookName = computed(() => looks.value.find(l => l.id === look.value)?.name ?? look.value)
 let drawing: MediaVisualization | null = null
 
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -127,7 +133,11 @@ function start() {
 function startGem() {
     if (drawing || !sdk?.mediaVisualization || !canvas.value) return
     const v = sdk.mediaVisualization(canvas.value, look.value)
-    if ('error' in v) { console.warn('[gem-deck] visualization:', v.error); return }
+    if ('error' in v) {
+        console.warn('[gem-deck] visualization:', v.error)
+        if (look.value !== 'classic') { look.value = 'classic'; start() }   // 1.13.0: one of yours removed
+        return
+    }
     drawing = v
     drawing.setTrack({ title: props.title ?? '', pos: props.pos ?? 0, len: props.len ?? 0 })
 }
@@ -147,9 +157,22 @@ function stopAll() {
 }
 
 const data = sdk?.instanceData?.()
+/** 1.13.0: GEM Shell's list, read again (the user adds and removes theirs). */
+async function readLooks(): Promise<Look[]> {
+    if (!sdk?.visualizations) return looks.value
+    try {
+        const list = await sdk.visualizations()
+        looks.value = [CLASSIC, ...list.map(v => ({ id: v.id, name: v.mine ? `${v.name} (yours)` : v.name }))]
+    } catch { /* the list as it was */ }
+    return looks.value
+}
 async function nextLook() {
-    const i = LOOKS.findIndex(l => l.id === look.value)
-    look.value = LOOKS[(i + 1) % LOOKS.length].id
+    const list = await readLooks()
+    const i = list.findIndex(l => l.id === look.value)
+    await useLook(list[(i + 1) % list.length].id)
+}
+async function useLook(id: string) {
+    look.value = id
     stopAll()
     start()
     if (wallpaper.value?.on) putOnWallpaper()   // 1.10.0: the wallpaper follows the new look
@@ -170,13 +193,17 @@ function putOnWallpaper() {
 async function onMenu(e: MouseEvent) {
     if (!sdk?.ui || !sdk.mediaWallpaper) return
     const on = !!wallpaper.value?.on
+    const list = await readLooks()
+    // 1.13.0: every look (flat menus hold 30: the first 27)
     const id = await sdk.ui().menu(e, [
         on ? { id: 'wall-off', label: 'Off the wallpaper' } : { id: 'wall-on', label: 'On the wallpaper' },
         { id: 'next', label: 'Next look' },
+        ...list.slice(0, 27).map(l => ({ id: `look:${l.id}`, label: `${l.id === look.value ? '✓ ' : ''}${l.name}`.slice(0, 80) })),
     ])
     if (id === 'wall-on') putOnWallpaper()
     else if (id === 'wall-off') { wallpaper.value?.stop(); wallpaper.value = null }
     else if (id === 'next') void nextLook()
+    else if (id?.startsWith('look:')) void useLook(id.slice('look:'.length))
 }
 
 watch(() => [props.title, props.pos, props.len], () => {
@@ -187,7 +214,8 @@ watch(() => [props.title, props.pos, props.len], () => {
 onMounted(async () => {
     try {
         const saved = await data?.read<{ look?: string }>('visualizer')
-        if (saved?.look && LOOKS.some(l => l.id === saved.look)) look.value = saved.look
+        const list = await readLooks()   // 1.13.0: yours too (a removed one: the classic bars)
+        if (saved?.look && list.some(l => l.id === saved.look)) look.value = saved.look
     } catch { /* the classic bars */ }
     if (props.playing || look.value !== 'classic') start()
 })
