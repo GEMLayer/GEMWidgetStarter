@@ -529,6 +529,8 @@ async function leaveGoneFolder(gone: string) {
    Virtual rows
 ------------------------------------------------ */
 const rootEl = ref<HTMLElement | null>(null)
+/** NEW (0.27.1): the window the pane is shown in (GEM Shell's main window or another of its windows, one per screen). */
+const paneWin = (): Window => rootEl.value?.ownerDocument?.defaultView ?? window
 const scrollEl = ref<HTMLElement | null>(null)          // List / Grid scroller
 const detailsLayoutRef = ref<any>(null)
 const detailsScrollEl = ref<HTMLElement | null>(null)   // Details scroller (inside the layout)
@@ -1316,7 +1318,8 @@ function onSurfacePointerDown(ev: PointerEvent) {
   geo.consumeScrollDelta()
   driver.pointerDown(ev, modsFromEvent(ev))
 
-  window.addEventListener('pointerup', onSurfacePointerUp, { once: true })
+  // CHANGED (0.27.1): the pane's own window (GEM Shell may show it in another of its windows)
+  paneWin().addEventListener('pointerup', onSurfacePointerUp, { once: true })
   ev.preventDefault()
 }
 
@@ -1342,7 +1345,7 @@ function onSurfacePointerUp(ev: PointerEvent) {
     driver.recomputeNow('plane:flush-before-up')
   }
   driver.pointerUp(ev)
-  window.removeEventListener('pointerup', onSurfacePointerUp)
+  paneWin().removeEventListener('pointerup', onSurfacePointerUp)
 
   // A plain click on the background (no marquee) clears the selection.
   if (fromSurface && !wasMarquee && pointerInsideScroller(ev.clientX, ev.clientY) && !isOverSelectedRowAtPoint(ev.clientX, ev.clientY)) {
@@ -1351,7 +1354,7 @@ function onSurfacePointerUp(ev: PointerEvent) {
 }
 
 function isOverSelectedRowAtPoint(cx: number, cy: number) {
-  const row = (document.elementFromPoint(cx, cy) as HTMLElement | null)?.closest('.row[data-index]') as HTMLElement | null
+  const row = ((rootEl.value?.ownerDocument ?? document).elementFromPoint(cx, cy) as HTMLElement | null)?.closest('.row[data-index]') as HTMLElement | null
   if (!row) return false
   const i = Number(row.dataset.index)
   return Number.isFinite(i) && selection.isSelected(i)
@@ -2223,6 +2226,7 @@ const {
   dispose
 } = useItemsDragDrop({
   sourceId: props.sourceId,
+  rootEl,   // NEW (0.27.1): its points and presses read in the pane's own window
   messaging,
   cwd,
   merged,

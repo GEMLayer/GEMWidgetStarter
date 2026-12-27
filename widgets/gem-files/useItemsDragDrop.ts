@@ -46,6 +46,11 @@ export interface UseItemsDragDropOptions {
     cwd:            Ref<string>
     merged:         ComputedRef<any>
     marqueeActive:  ComputedRef<boolean>
+    /**
+     * NEW (0.27.1): the pane's root element. GEM Shell can show a widget in another of its windows (one per screen):
+     * its points and its press are read in the window the pane is in, never the main one (`document`).
+     */
+    rootEl?:        Ref<HTMLElement | null>
     /** What to drag when `entry` is pressed: the selection if it contains it, else just it. */
     dragSource:     (entry: ListingEntry) => Promise<ItemsDragSource>
     /** A drag crossed the threshold (keeps a multi-selection from collapsing). */
@@ -123,6 +128,9 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     const ui = sdk?.ui?.()
     const { send, on } = messaging
 
+    /** NEW (0.27.1): the document the pane is shown in (GEM Shell's main window or another of its windows). */
+    const paneDoc = (): Document => options.rootEl?.value?.ownerDocument ?? document
+
     const isDragging       = ref(false)
     const isDropActive     = ref(false)
     const folderDropTarget = ref<string | null>(null)
@@ -163,14 +171,14 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
             payloadType: payload.type,
             srcId: payload.source?.widgetId,
             sourceId,
-            specificTarget: findFolderTarget(document.elementFromPoint(x, y)),
+            specificTarget: findFolderTarget(paneDoc().elementFromPoint(x, y)),
             cwd: cwd.value,
         })
         if (payload.type !== 'gex/file-refs' && payload.type !== 'gex/file-selection') return
 
         const srcId = payload.source?.widgetId
 
-        const el = document.elementFromPoint(x, y)
+        const el = paneDoc().elementFromPoint(x, y)
         const specificTarget = findFolderTarget(el)
 
         // 0.24.2: dropped onto one of the dragged folders (or into it): nothing, silently
@@ -243,7 +251,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     on('dnd:drop', async (msg: any) => {
         const { x, y, data: payload, link, copy } = msg.payload
         isDropActive.value    = true
-        folderDropTarget.value = findFolderTarget(document.elementFromPoint(x, y))
+        folderDropTarget.value = findFolderTarget(paneDoc().elementFromPoint(x, y))
         if (payload?.type === 'gex/url') {
             // 0.18.0: a picture from a web page: saved here; a web link: a .url shortcut to it
             const target = folderDropTarget.value ?? cwd.value ?? merged.value?.rpath ?? ''
@@ -276,7 +284,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     function onNativeDragOver(x: number, y: number) {
         isDropActive.value    = true
         // 0.24.2: a folder being dragged isn't a place to drop it (not lit)
-        const target = findFolderTarget(document.elementFromPoint(x, y))
+        const target = findFolderTarget(paneDoc().elementFromPoint(x, y))
         folderDropTarget.value = isDraggedHere(target) ? null : target
     }
 
@@ -421,14 +429,17 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
         function onUp() { teardown() }
 
         function teardown() {
-            document.removeEventListener('pointermove', onMove)
-            document.removeEventListener('pointerup', onUp)
-            document.removeEventListener('pointercancel', onUp)
+            doc.removeEventListener('pointermove', onMove)
+            doc.removeEventListener('pointerup', onUp)
+            doc.removeEventListener('pointercancel', onUp)
         }
 
-        document.addEventListener('pointermove', onMove)
-        document.addEventListener('pointerup', onUp)
-        document.addEventListener('pointercancel', onUp)
+        // CHANGED (0.27.1): the press's own document (the pane may be in another of GEM Shell's windows: `document` is
+        // the main one's, which sees none of these moves)
+        const doc = (ev.target as Node | null)?.ownerDocument ?? paneDoc()
+        doc.addEventListener('pointermove', onMove)
+        doc.addEventListener('pointerup', onUp)
+        doc.addEventListener('pointercancel', onUp)
     }
 
     // ── Cleanup ────────────────────────────────────────────────────────────────
