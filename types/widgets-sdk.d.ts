@@ -1649,6 +1649,21 @@ declare module 'gexplorer/widgets' {
         /** 2026-11-25: a video of the page is in picture in picture now (onMedia's `pip` says when it changes). */
         readonly inPip?: boolean
         /**
+         * 2026-12-28 (older GEM Shells: absent): this view waits. Your widget copy is shown on two screens and its page
+         * is live on the other one (surface(el, { screens: 'one' }), the default); GEM draws a card over this view
+         * ("Playing on screen N · Click to view here"), and a click there brings the page, live. Nothing to do for
+         * most widgets; dim your own page controls here if you like.
+         */
+        readonly elsewhere?: boolean
+        /** 2026-12-28 (older GEM Shells: absent): this view started or stopped waiting. Returns the unsubscribe. */
+        onElsewhere?(cb: (info: WebElsewhere) => void): () => void
+        /**
+         * 2026-12-28 (older GEM Shells: absent): the page brought here from the other screen, live (no reload), right
+         * after a click or key press in your widget (no-gesture otherwise); not-allowed when this view isn't waiting.
+         * For your own "Watch here" button; GEM's card does the same.
+         */
+        viewHere?(): WebResult
+        /**
          * 2026-11-25 (older GEM Shells: absent): the page goes over another element of your widget (its box, one of
          * its open popovers or floating windows) as it is: no reload, a playing video goes on. Send its regions again
          * for the new element's size. false: not an element of your widget.
@@ -1734,6 +1749,8 @@ declare module 'gexplorer/widgets' {
     export type WebBlocked = { page: number; total: number; blocking: boolean; /** 2026-11-24 */ encouraged?: number; /** 2026-11-24 */ creatorEncouraged?: boolean }
     /** 2026-11-22: a surface's sound. */
     export type WebAudio = { playing: boolean; muted: boolean }
+    /** 2026-12-28: a view waiting (its page live on another screen: that screen's number when known), or holding it again. */
+    export type WebElsewhere = { elsewhere: boolean; screen?: number }
     /** 2026-11-24: the page's main video / audio (WebSurface.onMedia): seconds. */
     /** 2026-11-25: pip, a video of the page is in picture in picture (older GEM Shells: absent). */
     export type WebMedia = { playing: boolean; time: number; duration: number; ended: boolean; pip?: boolean }
@@ -1845,8 +1862,15 @@ declare module 'gexplorer/widgets' {
          * NEW (GEM Shell 2026-12-10): `pageMenu` (default true): a right-click on your page opens GEM Shell's page menu
          * (Copy, Paste, Open in a new tab, Copy link address, Open in your browser…), arranged by the user in the context
          * menu editor ("Web pages"). `false`: no menu (a page that is your widget's own interface: a game, a map).
+         *
+         * NEW (GEM Shell 2026-12-28, several screens): `screens` ('one' by default): your widget copy shown on two
+         * screens keeps one live page per surface; the other screen's view waits with GEM's card ("Playing on screen
+         * N · Click to view here"), and a click brings the page over, live: a video plays once, where the user looks.
+         * `'each'`: a page per screen (a map or a dashboard both live). `name` (letters, digits, - and _, 40 at most):
+         * a copy showing several pages at once names each (unnamed, the two screens' views may pair the wrong pages). WebSurface's
+         * `elsewhere`, `onElsewhere`, `viewHere`.
          */
-        surface(el: HTMLElement, opts: { url: string; version?: WebVersion; key?: string; browse?: boolean; pageMenu?: boolean }): Promise<WebSurface | { ok: false; reason: WebReason; error?: string }>
+        surface(el: HTMLElement, opts: { url: string; version?: WebVersion; key?: string; browse?: boolean; pageMenu?: boolean; screens?: 'one' | 'each'; name?: string }): Promise<WebSurface | { ok: false; reason: WebReason; error?: string }>
         /**
          * userAdded only, right after the user's click or key press in your widget: the consent dialog for that domain.
          * CHANGED (GEM Shell 2026-12-06): asked for its site (news.bbc.co.uk → bbc.co.uk, as siteOf names it); `domain`

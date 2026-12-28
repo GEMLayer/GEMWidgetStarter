@@ -937,6 +937,40 @@ s.onLoaded?.(l => { if (!l.ok && l.error !== 'OperationCanceled') showFailure(l.
 defineExpose({ applyExternalCwd, getNavState })
 ```
 
+## GEM on several screens (GEM Layer 2026-12-27)
+
+GEM can be open on every screen: one window per screen, drawn by the same page. Your widget stays a plain Vue app;
+GEM does the rest:
+
+- **Copies** (`entry.ts` `screens`): `'mirror'` (the default) shows one copy in both windows, its data shared;
+  `'perWindow'` gives the other screen a copy of its own, starting empty; `'single'` keeps one (the other screen
+  shows "in the other window" with **Bring it here**). Saves are shared: a copy that read a document another copy
+  saved restarts.
+- **Your listeners and reads** on `window` / `document` work in every window: your input listeners hear every
+  window, and `document.elementFromPoint`, `window.innerWidth` / `innerHeight`, `devicePixelRatio`, `matchMedia`,
+  `getSelection` and `document.activeElement` answer for **the window the user acts in**. That's right for what a
+  click or a key starts.
+- **Measuring otherwise** (on a timer, at mount): ask for your own window.
+  - `sdk.ui().viewport()`: `{ width, height, scale }` now;
+  - `sdk.ui().useViewport()`: the same kept up to date (reactive; call it in `setup`, it stops on unmount);
+  - `sdk.ui().matchMedia(query)`: in your own window.
+
+```ts
+const vp = sdk.ui().useViewport()
+const narrow = computed(() => vp.width < 900)
+```
+
+- **Teleports:** a `<Teleport to="body">` of yours lands in your own window.
+- **Your web pages** (`sdk.web().surface`, GEM Layer 2026-12-28): a `'mirror'` copy shown on two screens keeps **one
+  live page** per surface. The other screen's view waits with GEM's black card, "Playing on screen 1 · Click to view
+  here", and a click there brings the page over, live (no reload: a video goes on, and plays once). Nothing to do.
+  - `surface(el, { url, screens: 'each' })`: a page per screen instead (a map or a dashboard, both live).
+  - `surface(el, { url, name: 'player' })`: a copy showing several pages at once names each, so each pairs with its own
+    on the other screen.
+  - `s.elsewhere` (this view waits), `s.onElsewhere(({ elsewhere, screen }) => …)` (to dim your own page controls), and
+    `s.viewHere()` after the user's click in your widget (your own "Watch here" button; GEM's card does the same).
+  - Older GEM Shells: absent (`s.elsewhere === undefined`), a page per screen.
+
 ## Your size in a hub
 
 Give your limits in **pixels** (GEM Shell 2026-11-06): what your content needs, and what it can use.
