@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
 // widgets/items/PrincipalPicker.vue
 //
-// NEW (0.13.0, GEM Shell 2026-11-05, H4c-3): people and groups by name, for the Permissions tab (a new owner, an
+// NEW (0.13.0, GEM Layer 2026-11-05, H4c-3): people and groups by name, for the Permissions tab (a new owner, an
 // allowed or a denied row). Opened by a click (openPicker): its first search asks for the Permissions grant once
 // and lists the well-known ones (Everyone, Users, Administrators, SYSTEM...); typing searches this computer, then
 // the domain when the PC is joined (it may not answer in time: said, and "DOMAIN\name" still works through
@@ -10,7 +10,7 @@
 // Windows lets own it only with administrator rights is tagged "needs admin" (still allowed: Save offers "Retry as
 // administrator").
 import { ref, onMounted } from 'vue'
-import type { FsPrincipal } from 'gexplorer/widgets'
+import type { FsPrincipal } from 'gem/widgets'
 import type { PermissionsDraft } from './permissionsDraft'
 
 const props = defineProps<{ d: PermissionsDraft }>()
@@ -56,7 +56,7 @@ function kindOf(p: FsPrincipal): string {
 
 <style scoped>
 /* 0.19.1 (2026-12-13): the box and its rows are GEM Files' slots (picker, pick-row; Widget.vue's <style skin>), its
-   field and buttons GEM Shell's controls, its colours the skin's. Here: the structure. */
+   field and buttons GEM Layer's controls, its colours the skin's. Here: the structure. */
 .ipp { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .ipp-head { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
 .ipp-input { padding: 3px 6px; font-size: 12px; }

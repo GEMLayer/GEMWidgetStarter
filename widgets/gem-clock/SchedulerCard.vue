@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// 0.18.0 (2026-12-02): a card in GEM Shell's operations tray, outside any skin: GEM Shell's colours (were written)
+// 0.18.0 (2026-12-02): a card in GEM Layer's operations tray, outside any skin: GEM Layer's colours (were written)
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { clockRuntime } from './runtime'
 import { durationText } from './time'
 const sdk = inject<WidgetSdk>('widgetSdk')

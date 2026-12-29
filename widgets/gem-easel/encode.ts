@@ -3,7 +3,7 @@
 // THE PICTURE, SAVED (0.1.0): the picture with the strokes drawn in and the crop applied (the ink kit's flattenInk:
 // PNG), then in the format asked: PNG as it is; JPEG and WebP at 92 % (over white: they would turn transparent parts
 // black); BMP written here (24 bits, over white: the browser can't encode it).
-import { flattenInk, type InkStroke, type InkLook } from 'gexplorer/widgets'
+import { flattenInk, type InkStroke, type InkLook } from 'gem/widgets'
 
 export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'bmp'
 

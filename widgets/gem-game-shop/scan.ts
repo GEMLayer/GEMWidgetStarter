@@ -5,7 +5,7 @@
 // (MicrosoftGame.config in the Xbox games folders, 0.8.0), and the games the user added. Reads through a small port (FilePort) so the tests can run
 // it on an in-memory copy of real folders; filePortFor(sdk) is the real one (Read capability: no prompt, the
 // shell audits each folder once).
-import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gexplorer/widgets'
+import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gem/widgets'
 import { chooseSteamArt, isSteamTool, parseAppManifest, parseLibraryFolders, STEAM_DEFAULT_FOLDER } from './stores/steam.ts'
 import { EPIC_MANIFESTS_FOLDER, parseCatalogCache, parseEpicItem } from './stores/epic.ts'
 import { GOG_DEFAULT_FOLDERS, isGogInfoFile, parseGogInfo } from './stores/gog.ts'
@@ -25,13 +25,13 @@ export interface FilePort {
   /** 'dir', 'file' or null (nothing there). */
   kind(path: string): Promise<'dir' | 'file' | null>
   /**
-   * 0.12.0: "%PROGRAMDATA%\Epic" made a real path (GEM Shell's folder variables): the usual folders are found on
+   * 0.12.0: "%PROGRAMDATA%\Epic" made a real path (GEM Layer's folder variables): the usual folders are found on
    * any computer, not taken for C:. Missing: the path as given.
    */
   expand?(path: string): Promise<string>
 }
 
-/** Windows' installed programs (GEM Shell's sdk.installedApps().list(), part B); null when GEM Shell can't. */
+/** Windows' installed programs (GEM Layer's sdk.installedApps().list(), part B); null when GEM Layer can't. */
 export interface AppsPort {
   list(): Promise<{ apps: InstalledAppLike[] } | { error: string }>
 }
@@ -178,7 +178,7 @@ export async function curseforgeRootOf(fs: FilePort, settings: ScanSettings = {}
   return firstFolder(fs, [named, await expand(CURSEFORGE_USUAL_ROOT)])
 }
 
-/** The desktop programs of GEM Shell's list (asked once per scan: the shell keeps the list two minutes). */
+/** The desktop programs of GEM Layer's list (asked once per scan: the shell keeps the list two minutes). */
 async function programsOf(apps: AppsPort | undefined): Promise<InstalledAppLike[]> {
   if (!apps) return []
   try {
@@ -268,7 +268,7 @@ async function gogReleases(fs: FilePort, folders: string[], warnings: string[], 
 }
 
 /** Rockstar, EA, Ubisoft, Battle.net: their games in Windows' installed programs (not those in Steam's or Epic's folders). */
-/** The Store apps of GEM Shell's list (0.11.2); none when it can't give them. */
+/** The Store apps of GEM Layer's list (0.11.2); none when it can't give them. */
 async function storeAppsOf(apps: AppsPort | undefined): Promise<InstalledAppLike[]> {
   if (!apps) return []
   try {
@@ -315,10 +315,10 @@ async function xboxReleases(fs: FilePort, folders: string[], warnings: string[],
         try { xml = await fs.readText(join(dir, 'MicrosoftGame.config')) } catch { continue }
         const config = parseGameConfig(xml)
         const appId = config ? await xboxAppId(config).catch(() => null) : null
-        if (!config || !appId) { if (warnings.length < 20) warnings.push(`${dir}: not an Xbox game GEM Shell can start`); break }
+        if (!config || !appId) { if (warnings.length < 20) warnings.push(`${dir}: not an Xbox game GEM Layer can start`); break }
         if (seen.has(appId.toLowerCase())) break
         seen.add(appId.toLowerCase())
-        // The name Windows shows (GEM Shell's list) when the config's is a resource name it can't read
+        // The name Windows shows (GEM Layer's list) when the config's is a resource name it can't read
         out.push(xboxRelease({ appId, title: config.displayName || names.get(appId.toLowerCase()) || titleFromFolder(dir), installDir: dir }))
         if (config.logos[0]) logos.set(appId, join(dir, config.logos[0].replace(/\//g, '\\')))
         break
@@ -442,7 +442,7 @@ export async function scanGames(fs: FilePort, settings: ScanSettings = {}, apps?
     const own = (settings.xboxFolders ?? []).filter(f => f.trim())
     const usual: string[] = []
     if (!own.length) for (const f of [await expand('%SYSTEMDRIVE%\\XboxGames'), ...XBOX_DEFAULT_FOLDERS]) if (!usual.some(u => u.toLowerCase() === f.toLowerCase()) && (await fs.kind(f).catch(() => null)) === 'dir') usual.push(f)
-    // 0.11.2: and the Xbox games folders of every drive, from GEM Shell's list of Store apps (asked once already)
+    // 0.11.2: and the Xbox games folders of every drive, from GEM Layer's list of Store apps (asked once already)
     const storeApps = await storeAppsOf(apps)
     const names = new Map(storeApps.filter(a => a.appId).map(a => [a.appId!.toLowerCase(), a.name]))
     const folders = [...(own.length ? own : usual)]
@@ -472,7 +472,7 @@ export async function scanGames(fs: FilePort, settings: ScanSettings = {}, apps?
   return { games: assemble(), warnings, found, notInstalled }
 }
 
-// ── The real port: GEM Shell's listing and file reading ─────────────────────────────────────────────────────────
+// ── The real port: GEM Layer's listing and file reading ─────────────────────────────────────────────────────────
 
 function settled(source: ListingSource): Promise<ListingSnapshot> {
   return new Promise(resolve => {
@@ -491,7 +491,7 @@ export function filePortFor(sdk: WidgetSdk, owner: string): FilePort {
   let count = 0
   return {
     async list(path) {
-      if (!sdk.openListing) throw new Error('GEM Shell gave this widget no folder listings.')
+      if (!sdk.openListing) throw new Error('GEM Layer gave this widget no folder listings.')
       const source = sdk.openListing(path, { owner: `${owner}:${count++}`, autoRefresh: false, sort: { key: 'name', dir: 'asc', foldersFirst: true } })
       try {
         const snapshot = await settled(source)
@@ -506,7 +506,7 @@ export function filePortFor(sdk: WidgetSdk, owner: string): FilePort {
       }
     },
     async readText(path, maxBytes = 1024 * 1024) {
-      if (!sdk.fsReadText) throw new Error('GEM Shell gave this widget no file reading.')
+      if (!sdk.fsReadText) throw new Error('GEM Layer gave this widget no file reading.')
       return (await sdk.fsReadText(path, { maxBytes })).text
     },
     async expand(path) {

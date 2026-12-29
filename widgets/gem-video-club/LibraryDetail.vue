@@ -7,7 +7,7 @@
 //     the disc that slides out on Play, the ✎ artwork button, renaming the title (T).
 //   - classic: the details page (glu-detail), the Video Club's own.
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { startRename, observeSize } from 'gexplorer/widgets'
+import { startRename, observeSize } from 'gem/widgets'
 import { ArtworkFrame, StoreDetail, formatYear } from '@shared/library-ui'
 import { extraDisplayName, formatCue, formatRuntime, type MovieItem } from './movie-types'
 
@@ -98,7 +98,7 @@ function onExtrasWheel(event: WheelEvent) {
   lastExtrasWheel = now
   turnExtras(event.deltaY > 0 ? 1 : -1)
 }
-// 2026-12-03: the extras' row through GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 2026-12-03: the extras' row through GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 observeSize(() => {
   const aside = (extrasPanel.value as HTMLElement | null)?.closest('.glu-sd-side') as HTMLElement | null | undefined
   return aside ? aside.parentElement ?? aside : null
@@ -504,7 +504,7 @@ onBeforeUnmount(() => {
                 <span class="glu-store-extra-icon" aria-hidden="true">▶</span>
                 <small>{{ formatRuntime(extra.runtimeMinutes) }}</small>
               </button>
-              <button v-if="extra.path && canShowInFolder" type="button" class="glu-store-extra-find" :aria-label="`Show ${extraDisplayName(extra, item.title)} in GExplorer`" v-gem-tooltip="'Show in GExplorer'" @click="emit('show-extra-in-folder', extra)"><span aria-hidden="true">⌖</span><b>Find</b></button>
+              <button v-if="extra.path && canShowInFolder" type="button" class="glu-store-extra-find" :aria-label="`Show ${extraDisplayName(extra, item.title)} in GemLayer`" v-gem-tooltip="'Show in GemLayer'" @click="emit('show-extra-in-folder', extra)"><span aria-hidden="true">⌖</span><b>Find</b></button>
             </div>
           </div>
         </div>

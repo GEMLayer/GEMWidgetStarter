@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { WebSurface, WidgetWeb } from 'gexplorer/widgets'
+import type { WebSurface, WidgetWeb } from 'gem/widgets'
 import type { BugleItem } from '../model'
 import { webReasonText } from '../reader'
 

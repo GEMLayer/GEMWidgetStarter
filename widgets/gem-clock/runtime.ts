@@ -1,5 +1,5 @@
 import { markRaw, ref, type Ref } from 'vue'
-import type { AudioHandle, WidgetJob, WidgetPendingJob, WidgetSdk } from 'gexplorer/widgets'
+import type { AudioHandle, WidgetJob, WidgetPendingJob, WidgetSdk } from 'gem/widgets'
 import { alarmToneBlob, validAlarmSound, type AlarmSoundId } from './alarmTone.ts'
 import { durationText } from './time.ts'
 import { createClockNotify } from './clockNotify.ts'
@@ -45,7 +45,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
   let previewAlarm: AudioHandle | null = null
   let previewUrl: string | null = null
   let titledAt = 0, checkpointedAt = 0
-  // NEW (0.19.0): the computer's notifications (clockNotify.ts). One GEM Shell holds (covers) rings there, open or
+  // NEW (0.19.0): the computer's notifications (clockNotify.ts). One GEM Layer holds (covers) rings there, open or
   // closed; Clock rings itself only for what it doesn't hold (not allowed, declined, or not set yet).
   const notifier = createClockNotify(sdk)
   const syncNotifications = (opts: { ask?: boolean; prune?: boolean } = {}) => notifier.sync(timers.value, opts)
@@ -61,7 +61,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
   function nextTimer() { return timers.value.filter(t => t.status === 'running').sort((a, b) => a.endAt - b.endAt)[0] ?? null }
   function syncSchedulerCloseWarning() {
     if (!schedulerJob?.alive) return
-    // CHANGED (0.19.0): what GEM Shell holds rings while it's closed: no warning for those
+    // CHANGED (0.19.0): what GEM Layer holds rings while it's closed: no warning for those
     const active = timers.value.filter(t => (t.status === 'running' && !notifier.covers(t)) || t.status === 'ringing')
     schedulerJob.update({ closeWarning: active.length === 0 ? null
       : active.length === 1 ? `Clock: “${active[0].label}” is active.`
@@ -163,9 +163,9 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       if (t.status !== 'running') return t
       const remainingMs = Math.max(0, t.endAt - at)
       if (remainingMs > 0) return remainingMs === t.remainingMs ? t : { ...t, remainingMs }
-      // NEW (0.19.0): what GEM Shell holds isn't known yet (Clock just started): wait, so it doesn't ring twice
+      // NEW (0.19.0): what GEM Layer holds isn't known yet (Clock just started): wait, so it doesn't ring twice
       if (!notifier.loaded()) return remainingMs === t.remainingMs ? t : { ...t, remainingMs }
-      // NEW (0.19.0): GEM Shell's notification rings it (its Snooze is GEM Shell's): done here
+      // NEW (0.19.0): GEM Layer's notification rings it (its Snooze is GEM Layer's): done here
       if (notifier.covers(t)) { handedOver = true; return { ...t, remainingMs: 0, endAt: 0, status: 'done' as const } }
       return { ...t, remainingMs: 0, status: 'ringing' as const }
     })
@@ -245,7 +245,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     const calendar = reminders.filter(r => Number.isFinite(r.at) && r.at >= at - 30 * 60_000).slice(0, 200).map(r => {
       const old = existing.get(r.id)
       if (old?.snoozed && old.status !== 'done') return old
-      // FIX (0.19.0): a reminder already answered (or handed to GEM Shell) stays done: it was made again, running, and
+      // FIX (0.19.0): a reminder already answered (or handed to GEM Layer) stays done: it was made again, running, and
       // rang once more for the half hour it stays in the list
       if (old?.status === 'done' && r.at <= at) return old
       // CHANGED (0.19.0): a new title or Alarm applies to one already counting (it kept the old one)

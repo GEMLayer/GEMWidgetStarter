@@ -3,8 +3,8 @@
 // IGDB (0.11.0, step 4): Twitch's game database. Every platform (the SNES's too), store ids linked to games (so
 // a Steam game is found by its app id, not its title), summaries, genres, release dates, ratings, covers,
 // artworks and screenshots. It takes the user's own Twitch app (dev.twitch.tv ▸ Applications): its client id and
-// secret are kept by GEM Shell as the widget's secret 'igdb' of kind client-credentials (part C2), traded at
-// id.twitch.tv for tokens GEM Shell keeps. The widget names the parts in its headers and never sees either.
+// secret are kept by GEM Layer as the widget's secret 'igdb' of kind client-credentials (part C2), traded at
+// id.twitch.tv for tokens GEM Layer keeps. The widget names the parts in its headers and never sees either.
 // Requests: POST https://api.igdb.com/v4/<endpoint> with an Apicalypse query as the body; 4 a second at most.
 // Pictures: https://images.igdb.com/igdb/image/upload/t_<size>/<image_id>.jpg (no key).
 import { createPaced, type FetchPort, type PacedSession } from './paced.ts'

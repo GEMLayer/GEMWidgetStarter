@@ -11,12 +11,12 @@ import { nextTier, tierOf } from '../core/plaque'
 
 const props = defineProps<{
   look: 'banner' | 'picture' | 'theme'
-  /** the banner or your picture (GEM Shell's address); none: the theme's look */
+  /** the banner or your picture (GEM Layer's address); none: the theme's look */
   image?: string
   /** whose banner it is */
   credit?: string
   channels: number
-  /** creators you encourage; null: this GEM Shell can't say yet */
+  /** creators you encourage; null: this GEM Layer can't say yet */
   encouraged: number | null
 }>()
 const emit = defineEmits<{ menu: [ev: MouseEvent] }>()

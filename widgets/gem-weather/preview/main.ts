@@ -24,9 +24,9 @@ createApp({ setup() { return () => h(Widget, { config: config.value, onEvent: (e
   })
   .provide('widgetSdk', { networkFetch: async (url: string) => {
     if (fail) throw new Error('Simulated network failure')
-    return sampleFetch(url)   // 2.3.3: the same answers as GEM Shell's previews (../sample.ts)
+    return sampleFetch(url)   // 2.3.3: the same answers as GEM Layer's previews (../sample.ts)
   } })
-  // 2.2.0: GEM Shell's context, as WidgetHost gives it, with Weather's sizes (entry.ts: S under 132 px high, L from 280);
+  // 2.2.0: GEM Layer's context, as WidgetHost gives it, with Weather's sizes (entry.ts: S under 132 px high, L from 280);
   // ?width= / ?height= (the box at 100 % text), ?context=toolbar|sidebar
   .provide('gemContext', readonly({
     size: boxHeight < 132 ? 's' : boxHeight >= 280 ? 'l' : 'm',

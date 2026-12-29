@@ -1,5 +1,5 @@
 .gem-library-surface {
-  /* 4.0.0 (2026-12-04): the shop's UI colours are GEM Shell's skin colours (the Store group, <style skin> in
+  /* 4.0.0 (2026-12-04): the shop's UI colours are GEM Layer's skin colours (the Store group, <style skin> in
      LibraryFloor.vue: they follow the theme); the materials (the wall, the units, the shelves, the signs) are the
      skin's own (the Materials group). The old skin values (skins.ts) are gone. */
   --glu-bg: var(--gem-bg, #111820);
@@ -17,7 +17,7 @@
   font: 14px/1.4 var(--gem-font, "Segoe UI", system-ui, sans-serif);
 }
 /* The surface is the store's room (the class three times: over the widgets' own background rules): the wall is its own
-   layer under everything (the wall slot), so Widget backgrounds (GEM Shell's --gem-widget-bg-opacity) can fade it,
+   layer under everything (the wall slot), so Widget backgrounds (GEM Layer's --gem-widget-bg-opacity) can fade it,
    pattern and light included, down to the hub's wallpaper; the racks, boxes and bars stay solid. */
 .gem-library-surface.gem-library-surface.gem-library-surface { background:none; }
 .glu-wall { position:absolute; z-index:-1; inset:0; border-radius:inherit; opacity:var(--gem-widget-bg-opacity, 1); pointer-events:none; }
@@ -86,7 +86,7 @@
    (negative margins keep the racks where they were). */
 .glu-floor-rack-grid { display:flex; width:100%; height:calc(100% + 30px); min-height:0; gap:18px; align-items:stretch; margin:-14px 0 -16px; padding:26px 40px 31px; overflow-x:auto; overflow-y:hidden; perspective:1200px; scroll-padding-inline:40px; scroll-snap-type:x mandatory; scrollbar-width:none; }
 .glu-floor-rack-grid::-webkit-scrollbar { display:none; }
-.glu-floor-aisle-arrow { position:absolute; z-index:5; top:50%; display:grid; width:34px; height:68px; margin-top:-34px; cursor:pointer; font:300 29px/1 Georgia,serif; place-items:center; transition:opacity 150ms ease,transform 150ms ease; }   /* 4.0.0: GEM Shell's buttons */
+.glu-floor-aisle-arrow { position:absolute; z-index:5; top:50%; display:grid; width:34px; height:68px; margin-top:-34px; cursor:pointer; font:300 29px/1 Georgia,serif; place-items:center; transition:opacity 150ms ease,transform 150ms ease; }   /* 4.0.0: GEM Layer's buttons */
 .glu-floor-aisle-arrow.previous { left:3px; }
 .glu-floor-aisle-arrow.next { right:3px; }
 .glu-floor-aisle-arrow:hover:not(:disabled),.glu-floor-aisle-arrow:focus-visible { transform:scale(1.06); }
@@ -292,7 +292,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 .glu-menu[open]>summary { border-color:color-mix(in srgb,var(--glu-accent) 65%,var(--glu-border)); color:var(--glu-accent); background:color-mix(in srgb,var(--glu-panel-high) 84%,#000); }
 .glu-menu-panel { position:absolute; z-index:30; top:39px; right:0; display:flex; width:min(300px,calc(100cqw - 24px)); max-height:min(650px,calc(100cqh - 75px)); overflow:hidden; flex-direction:column; border:1px solid color-mix(in srgb,var(--glu-border) 85%,transparent); border-radius:9px; background:linear-gradient(145deg,#202b34,#121a21); box-shadow:0 18px 45px #000c,inset 0 1px #ffffff0d; }
 .glu-menu-tabs { display:grid; flex:0 0 auto; gap:4px; padding:7px; border-bottom:1px solid #ffffff10; background:#0b11178f; }
-.glu-menu-tabs button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:31px; cursor:pointer; font-size:9px; font-weight:700; letter-spacing:.04em; }   /* 4.0.0: GEM Shell's tabs */
+.glu-menu-tabs button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:31px; cursor:pointer; font-size:9px; font-weight:700; letter-spacing:.04em; }   /* 4.0.0: GEM Layer's tabs */
 .glu-menu-tabs button span { font-size:12px; }
 .glu-menu-tab-panel { min-height:0; padding:12px 13px 13px; overflow:auto; scrollbar-width:thin; }
 .glu-menu-label { margin:0 0 7px; color:var(--glu-muted); font-size:8px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
@@ -322,7 +322,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 .glu-menu-actions button:disabled { cursor:default; }
 .glu-menu-actions .wide { grid-column:1/-1; }
 .glu-choices { display:grid; gap:6px; }
-.glu-choices button { display:grid; grid-template-columns:22px 1fr; column-gap:8px; align-items:center; padding:9px 10px; cursor:pointer; text-align:left; }   /* 4.0.0: GEM Shell's buttons (aria-pressed: selected) */
+.glu-choices button { display:grid; grid-template-columns:22px 1fr; column-gap:8px; align-items:center; padding:9px 10px; cursor:pointer; text-align:left; }   /* 4.0.0: GEM Layer's buttons (aria-pressed: selected) */
 .glu-choices button span { grid-row:span 2; font-size:16px; text-align:center; }
 .glu-choices button b { font-size:11px; }
 .glu-choices button small { opacity:.75; font-size:9px; line-height:1.3; }
@@ -450,7 +450,7 @@ button.glu-sd-rating:hover,button.glu-sd-rating:focus-visible { border-color:var
 .glu-floor-focus-title { display:flex; align-items:center; gap:10px; min-width:0; }
 /* 3.9.1: a skinned video case's side: the skinned box side (sized for portrait boxes) cut to the landscape case */
 
-/* ── 4.2.0: a box is a box (GEM Shell's claude/libraries-conversion-design.md 2.A) ─────────────────────────────────────
+/* ── 4.2.0: a box is a box (GEM Layer's claude/libraries-conversion-design.md 2.A) ─────────────────────────────────────
    Its front (the shell), its spine on the left (the title printed down it) and its top edge, folded back in 3D; it
    stands turned on the shelf (--glu-case-turn: fly.ts starts from it) and slides out toward you, face-on, when it's
    pointed at, focused or selected. The spine's and the edge's look: the case-spine and case-edge slots. */

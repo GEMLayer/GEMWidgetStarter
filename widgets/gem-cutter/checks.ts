@@ -6,7 +6,7 @@
 // 0.2.12: Prettier (formatting: pretty.ts) is one of them; ESLint (the project's own, through Node) is next. A file
 // or a folder is checked from the Explorer's right-click (Check: its entries replace the list's), and can be left
 // out of Check all (Leave out of Check all: kept with the project).
-import type { DevProblem } from 'gexplorer/widgets'
+import type { DevProblem } from 'gem/widgets'
 import type { Project } from './project'
 import { languageFor, TS_FILE } from './lang'
 import { prettyFor, SUPPORTED } from './pretty'
@@ -33,23 +33,23 @@ export const CHECKS: Check[] = [
     {
         id: 'typescript',
         label: 'TypeScript (types, syntax)',
-        unavailable: p => (p.dev?.language ? null : 'This GEM Shell has no TypeScript.'),
+        unavailable: p => (p.dev?.language ? null : 'This GEM Layer has no TypeScript.'),
         handles: path => TS_FILE.test(path),
         run: (p, path) => languageFor(p).problemsOfFile(path),
     },
     {
         id: 'prettier',
         label: 'Prettier (formatting)',
-        unavailable: p => (prettyFor(p).available() ? null : 'This GEM Shell has no Prettier (GEM Shell 2026-11-08 or later).'),
+        unavailable: p => (prettyFor(p).available() ? null : 'This GEM Layer has no Prettier (GEM Layer 2026-11-08 or later).'),
         handles: path => SUPPORTED.test(path),
         run: (p, path) => prettyFor(p).problemsOfFile(path),
     },
     {
-        // 0.4.0: the project's own ESLint (its folder's, or its workspace's), run by GEM Shell's Node tools on the saved
+        // 0.4.0: the project's own ESLint (its folder's, or its workspace's), run by GEM Layer's Node tools on the saved
         // files (one run for the whole check)
         id: 'eslint',
         label: 'ESLint (the project\'s rules, saved files)',
-        unavailable: p => (p.dev?.lint ? (p.state.folder ? null : 'ESLint needs a project folder.') : 'This GEM Shell can\'t run ESLint (GEM Shell 2026-11-15 or later).'),
+        unavailable: p => (p.dev?.lint ? (p.state.folder ? null : 'ESLint needs a project folder.') : 'This GEM Layer can\'t run ESLint (GEM Layer 2026-11-15 or later).'),
         handles: path => TS_FILE.test(path),
         prepare: async (p, paths) => { eslintFound = await p.lint(paths, true) },
         run: async (_p, path) => eslintFound?.get(path) ?? [],

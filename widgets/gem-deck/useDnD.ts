@@ -1,6 +1,6 @@
 // useDnD.ts - Drag & drop for queue reordering
 import { computed, type Ref } from 'vue'
-import { useSortable } from 'gexplorer/widgets'
+import { useSortable } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 
 export function useDnD(

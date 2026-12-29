@@ -7,11 +7,11 @@
 // stream changes (a removed <video> otherwise decodes until garbage collection).
 // Reports where playback is (every 5 s, and on pause / end / close) for Resume and Continue
 // watching; starts at `startAt`; at the end of an episode, offers the next one.
-// With `videoHandle` (GEM Shell's video rack, useParkedPlayback.ts) the <video> is the shell's,
+// With `videoHandle` (GEM Layer's video rack, useParkedPlayback.ts) the <video> is the shell's,
 // shown through <gem-video-surface>: never released here (the widget closes it, or the shell
 // parks it while the widget is off screen), only its listeners come and go.
 import { inject, onBeforeUnmount, ref, watch } from 'vue'
-import type { MediaTracks, VideoHandle, WidgetSdk } from 'gexplorer/widgets'
+import type { MediaTracks, VideoHandle, WidgetSdk } from 'gem/widgets'
 import { audioTrackLabel, subtitleTrackLabel } from './track-labels'
 import type { MovieItem } from './movie-types'
 import { trace } from './context'
@@ -62,7 +62,7 @@ let startApplied = false
 const tracks = ref<MediaTracks | null>(null)
 const audioTrack = ref<number | null>(null)
 const subtitleTrack = ref<number | null>(null)
-/** GEM Shell converts it and the next seconds aren't ready yet (the start, a seek, a track switch). */
+/** GEM Layer converts it and the next seconds aren't ready yet (the start, a seek, a track switch). */
 const converting = ref(false)
 let offTracks: (() => void) | null = null
 /** The item the bound <video> plays (the props may already name the next one when it is released). */
@@ -159,7 +159,7 @@ function bindVideo(element: unknown, owned = true) {
   video = next
   ownsVideo = owned
   if (next) {
-    trace(owned ? 'player: video element created' : 'player: showing GEM Shell\'s video')
+    trace(owned ? 'player: video element created' : 'player: showing GEM Layer\'s video')
     unlisten = listen(next)
   }
   videoItem = next ? props.item : null
@@ -178,11 +178,11 @@ function bindHandle() {
   const el = handle.element
   el.controls = true
   el.setAttribute('controlslist', 'nodownload')
-  // Picture-in-picture: GEM Shell's video can follow the user off the Video Club (it outlives our DOM)
+  // Picture-in-picture: GEM Layer's video can follow the user off the Video Club (it outlives our DOM)
   if ('pictureInPicture' in handle) el.removeAttribute('disablepictureinpicture')
   else el.setAttribute('disablepictureinpicture', '')
   if (props.item?.title) el.setAttribute('aria-label', props.item.title)
-  const fresh = el.src !== props.url   // src: the URL set (GEM Shell may play it converted underneath)
+  const fresh = el.src !== props.url   // src: the URL set (GEM Layer may play it converted underneath)
   if (fresh && video === el) bindVideo(null, false)   // a new title on the same element: report the old one first
   bindVideo(el, false)
   if (fresh) startApplied = false
@@ -236,7 +236,7 @@ watch(() => props.focusImage, image => {
   coverMenu.value = null
 })
 
-/** The file in another app: GEM Shell's Open with list under the button (2026-10-26), else the default app. */
+/** The file in another app: GEM Layer's Open with list under the button (2026-10-26), else the default app. */
 function openElsewhere(event: MouseEvent) {
   const path = props.item?.path
   if (!path) return
@@ -386,7 +386,7 @@ onBeforeUnmount(() => {
       @contextmenu="openCoverMenu"
     ></video>
     <!-- After the loading / surface / video chain (v-if / v-else-if / v-else must stay adjacent) -->
-    <div v-if="converting && url && !loading" class="media-library-converting" role="status" aria-live="polite"><span aria-hidden="true">◌</span><strong>Converting…</strong><small>GEM Shell is preparing this part of the video.</small></div>
+    <div v-if="converting && url && !loading" class="media-library-converting" role="status" aria-live="polite"><span aria-hidden="true">◌</span><strong>Converting…</strong><small>GEM Layer is preparing this part of the video.</small></div>
     <div v-if="upNext !== null && nextTitle" class="media-library-up-next" role="status" aria-live="polite">
       <small>Up next</small>
       <strong>{{ nextTitle }}</strong>

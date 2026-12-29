@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { clockLayout, CLOCK_SIZES } from '../layout.ts'
 import { resolveCalendarSelection } from '../calendarSelection.ts'
 
-// 0.15.0: GEM Shell computes the size class from CLOCK_SIZES (its widgets/gemContext.ts sizeClassOf): the same rule here
+// 0.15.0: GEM Layer computes the size class from CLOCK_SIZES (its widgets/gemContext.ts sizeClassOf): the same rule here
 const sizeOf = (w: number, h: number) => (w < CLOCK_SIZES.s.below.width || h < CLOCK_SIZES.s.below.height ? 's'
   : w >= CLOCK_SIZES.l.from.width && h >= CLOCK_SIZES.l.from.height ? 'l' : 'm')
 const at = (w: number, h: number) => clockLayout(w, h, sizeOf(w, h))

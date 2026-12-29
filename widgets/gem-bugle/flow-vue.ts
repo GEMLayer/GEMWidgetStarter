@@ -1,10 +1,10 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch, type Ref, type WatchStopHandle } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import { boxGap, measureBlocks, packFlow, type FlowBlock } from './flow'
 
 // 0.14.0 (Guillaume, 2026-12-06): the page flow's Vue half: a hidden copy of a page draws every block in `area`; this
 // measures them and hands back the pages (columns). Shared by the scores, the section pages and the clippings. Like
-// flow.ts it knows nothing of the Bugle, so the two can move into GEM Shell's SDK together.
+// flow.ts it knows nothing of the Bugle, so the two can move into GEM Layer's SDK together.
 //
 // It never loops (0.13.1's lesson): the same blocks measured to the same pages aren't sent again, and more than 20
 // sheets in 2 seconds stops it until the blocks themselves change, with a console warning.

@@ -1,18 +1,18 @@
-// NEW (2026-12-06, GEM Shell's sdk.workers(); README "Work off the page: workers").
+// NEW (2026-12-06, GEM Layer's sdk.workers(); README "Work off the page: workers").
 
 /**
  * A worker module, bundled on its own by the build into a string the widget carries in its index.js:
  *   import engine from './chess-worker.ts?gem-worker'
  *   export default { ..., compute: { engine } }
- * GEM Shell runs it off its page: sdk.workers().open('engine').call('bestMove', fen, 3).
+ * GEM Layer runs it off its page: sdk.workers().open('engine').call('bestMove', fen, 3).
  */
 declare module '*?gem-worker' {
     const code: string
     export default code
 }
 
-/** What a worker module may import: its one way out, the network through GEM Shell. */
-declare module 'gexplorer/worker' {
+/** What a worker module may import: its one way out, the network through GEM Layer. */
+declare module 'gem/worker' {
     export type WorkerResponse = {
         ok: boolean
         status: number
@@ -31,7 +31,7 @@ declare module 'gexplorer/worker' {
     }
 
     /**
-     * NEW (GEM Shell 2026-12-06): your widget's own documents (sdk.configRead / configWrite), through GEM Shell. A job's
+     * NEW (GEM Layer 2026-12-06): your widget's own documents (sdk.configRead / configWrite), through GEM Layer. A job's
      * worker saves what it found with no copy of your widget on screen. Rejects with "E_STORE" (no documents here).
      */
     export const store: {
@@ -41,7 +41,7 @@ declare module 'gexplorer/worker' {
     }
 
     /**
-     * NEW (GEM Shell 2026-12-06): your widget's own reading of the user's files, through GEM Shell: exactly what your
+     * NEW (GEM Layer 2026-12-06): your widget's own reading of the user's files, through GEM Layer: exactly what your
      * widget may read (its Read capability: openListing, fsReadText, fsValidate, expandPath; Media: mediaInfo), its
      * consent and audit unchanged. Reading only (nothing written, moved or deleted; no picker: those want the user's
      * click, in your widget). Rejects with "E_FILES" when your widget lacks the capability, else as the call it relays.
@@ -51,7 +51,7 @@ declare module 'gexplorer/worker' {
          * A folder's entries, read whole (a listing opened, read by pages, closed: at most 100,000 rows), sorted by name,
          * folders first. exts: lowercase without the dot. consent: ask for access when it's denied (as openListing's).
          */
-        list(path: string, options?: { exts?: string[]; showHidden?: boolean; consent?: boolean }): Promise<import('gexplorer/widgets').ListingEntry[]>
+        list(path: string, options?: { exts?: string[]; showHidden?: boolean; consent?: boolean }): Promise<import('gem/widgets').ListingEntry[]>
         /** A text file (sdk.fsReadText): its text and encoding. */
         readText(path: string, options?: { maxBytes?: number }): Promise<{ text: string; encoding: string }>
         /** What's at a path (sdk.fsValidate): { ok, exists, isDir, … }. */
@@ -59,14 +59,14 @@ declare module 'gexplorer/worker' {
         /** "%PROGRAMDATA%\Epic" made a real path (sdk.expandPath). */
         expand(text: string): Promise<string>
         /** Media details of files (sdk.mediaInfo; the Media capability): 500 paths a call at most. */
-        mediaInfo(paths: string[]): Promise<import('gexplorer/widgets').MediaInfoItem[]>
-        /** NEW (GEM Shell 2026-12-23): folders' dates (sdk.fsDates; Read): 1,000 paths a call at most. */
-        dates(paths: string[]): Promise<import('gexplorer/widgets').FsDatesItem[]>
+        mediaInfo(paths: string[]): Promise<import('gem/widgets').MediaInfoItem[]>
+        /** NEW (GEM Layer 2026-12-23): folders' dates (sdk.fsDates; Read): 1,000 paths a call at most. */
+        dates(paths: string[]): Promise<import('gem/widgets').FsDatesItem[]>
     }
 
     /**
-     * NEW (GEM Shell 2026-12-06): what a job kind declaring `worker` hands its module's `export async function
-     * run(job: WorkerJob)`. The job stays GEM Shell's (its card, Stop, recovery); these forward to it. run returning
+     * NEW (GEM Layer 2026-12-06): what a job kind declaring `worker` hands its module's `export async function
+     * run(job: WorkerJob)`. The job stays GEM Layer's (its card, Stop, recovery); these forward to it. run returning
      * ends the job; a throw leaves its card asking for the user ("failed").
      */
     export interface WorkerJob<P = unknown, S = unknown> {

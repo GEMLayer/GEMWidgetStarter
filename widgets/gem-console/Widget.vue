@@ -1,13 +1,13 @@
 ﻿<!-- widgets/console/Widget.vue -->
 <!--
     GEM CONSOLE: where the consoles show depends on the place.
-      grid      the consoles (ConsoleView), as a PANE of the hub (role 'navigable'): GEM Shell's path bar, Back / Forward /
+      grid      the consoles (ConsoleView), as a PANE of the hub (role 'navigable'): GEM Layer's path bar, Back / Forward /
                 Up and Favorites move the active console (applyExternalCwd); its `cd`s move the pane (sdk.navigate).
       sidebar   the consoles with their own path field and favorites.
-      toolbar   a button; a click grows it into the consoles (a console popover: GEM Shell keeps its clicks and Escape
+      toolbar   a button; a click grows it into the consoles (a console popover: GEM Layer keeps its clicks and Escape
                 for it), with a path field. Folding it leaves them running.
     "Open console here" (entry.ts actions) moves the active console; with none open, the next one starts there.
-    0.3.0: the action is one row per shell on other widgets' menus ("GEM Console ▸ Open in Git Bash": GEM Shell's
+    0.3.0: the action is one row per shell on other widgets' menus ("GEM Console ▸ Open in Git Bash": GEM Layer's
     ui.setActionChoices); choosing one moves a console of that shell there, or starts one there (the menu click is the
     click a console needs to start).
 -->
@@ -31,7 +31,7 @@
 import '@xterm/xterm/css/xterm.css'
 import './console.css'
 import { ref, computed, inject, onMounted, onBeforeUnmount, markRaw, watch, nextTick } from 'vue'
-import { useGemContext, type WidgetSdk } from 'gexplorer/widgets'   // 0.4.0: GEM Shell's context (place, text scale, look)
+import { useGemContext, type WidgetSdk } from 'gem/widgets'   // 0.4.0: GEM Layer's context (place, text scale, look)
 import ConsoleView from './ConsoleView.vue'
 import ToolbarPanel from './ToolbarPanel.vue'
 import { createConsoles, isFolderPath, samePath } from './consoles'
@@ -54,7 +54,7 @@ const savedShell = computed<string | undefined>(() => {
 })
 
 // The terminal's look: its skin's colours and font, read on the probe in its box (termTheme.ts, shared with the
-// terminal part); 0.4.0: again whenever the look changes (GEM Shell's context: a skin worn or edited, the theme)
+// terminal part); 0.4.0: again whenever the look changes (GEM Layer's context: a skin worn or edited, the theme)
 const rootEl = ref<HTMLElement | null>(null)
 
 // In a hub's grid the console is a pane: its moves are the pane's (no click needed for its own pane, one folder).
@@ -69,17 +69,17 @@ const con = markRaw(createConsoles(sdk, {
     notify: text => { void ui.snack({ id: 'gem-console', text, dedupe: 'replace', timeoutMs: 5000 }) },
     look: () => termLook(rootEl.value),
     key: props.sourceId,
-    // 0.1.6: a link Ctrl+clicked in the output: GEM Shell asks before opening it (the click is the gesture)
+    // 0.1.6: a link Ctrl+clicked in the output: GEM Layer asks before opening it (the click is the gesture)
     openLink: url => { void sdk.openUrl?.(url) },
-    // 0.1.10: the terminal's text follows GEM Shell's Text size
-    textScale: () => ctx.textScale,   // 0.4.0: GEM Shell's context
+    // 0.1.10: the terminal's text follows GEM Layer's Text size
+    textScale: () => ctx.textScale,   // 0.4.0: GEM Layer's context
 }))
 watch(() => ctx.textScale, () => con.applyTextScale())
 watch(() => ctx.look, () => { void con.applyLook() })   // 0.4.0
 
-// The sidebar sizes its place from the content: the console takes the height GEM Shell measured for the place (the
+// The sidebar sizes its place from the content: the console takes the height GEM Layer measured for the place (the
 // user's choice, within entry.ts minHeight / maxHeight), never less than SIDEBAR_MIN (else only the path field showed).
-// 0.1.2: as min-height too: GEM Shell's host makes its child `flex: 1` in a column of no fixed height, where a flex
+// 0.1.2: as min-height too: GEM Layer's host makes its child `flex: 1` in a column of no fixed height, where a flex
 // item's `height` is ignored (its basis is its content: the terminal is absolutely placed, so none), but not its
 // min-height.
 const SIDEBAR_MIN = 220
@@ -104,7 +104,7 @@ function saveShell(id: string) {
     if (id && id !== savedShell.value) void sdk.setView?.({ shell: id })
 }
 
-// ── The pane (a hub's grid): GEM Shell moves it ─────────────────────────────
+// ── The pane (a hub's grid): GEM Layer moves it ─────────────────────────────
 // Where the pane was before the consoles were known (it says so as the widget mounts)
 let early: string | null = null
 let ready = false
@@ -127,7 +127,7 @@ function getNavState() {
 }
 
 // ── "Open console here" (other widgets' folder menus) ───────────────────────
-// 0.3.0: one row per shell (GEM Shell keeps them for the menus, also while GEM Console isn't on screen)
+// 0.3.0: one row per shell (GEM Layer keeps them for the menus, also while GEM Console isn't on screen)
 watch(() => con.st.shells, shells => {
     if (!shells.length) return
     ui.setActionChoices?.('open-here', shells.map(s => ({ id: s.id, label: `Open in ${s.label}`, icon: '>_' })))
@@ -137,13 +137,13 @@ const say = (text: string, ms = 5000) => void ui.snack({ id: 'gem-console', text
 /** 0.3.1 (Guillaume): in the toolbar, the console grows out of its button to show what was done (it said to click it). */
 async function showConsole() {
     if (context.value !== 'toolbar' || popOpen.value) return
-    await nextTick()   // a folded toolbar was unfolded for the action (GEM Shell): its button may be new
+    await nextTick()   // a folded toolbar was unfolded for the action (GEM Layer): its button may be new
     if (!popOpen.value) togglePopover()
 }
 
 /**
  * 0.3.0: a shell chosen (payload.choiceId) or not (an older menu): a console of that shell (the active one first)
- * moves there; none of that shell: one starts there, at once (the menu click lent by GEM Shell is the gesture it
+ * moves there; none of that shell: one starts there, at once (the menu click lent by GEM Layer is the gesture it
  * needs; a console that can't start yet leaves Start pointing there, as before).
  */
 async function onWidgetAction(msg: any) {
@@ -158,7 +158,7 @@ async function onWidgetAction(msg: any) {
     void showConsole()
     await initDone   // brought on screen for it: the shells and the live consoles first
     // FIX (0.3.3, Guillaume: the first time it was always PowerShell): with no shells listed yet (the permission not
-    // given: GEM Shell listed the rows itself), the shell chosen is taken as it is (terminal.open checks it)
+    // given: GEM Layer listed the rows itself), the shell chosen is taken as it is (terminal.open checks it)
     const choice = typeof msg.payload?.choiceId === 'string' ? msg.payload.choiceId as string : null
     const wanted = choice && (!con.st.shells.length || con.st.shells.some(s => s.id === choice)) ? choice : null
     const live = con.tabs.value.filter(t => t.kind === 'shell' && !t.ended)
@@ -171,7 +171,7 @@ async function onWidgetAction(msg: any) {
         await con.moveTo(folder)
         return
     }
-    // permission not given yet: no shells listed; the usual one (GEM Shell asks first, as Start does)
+    // permission not given yet: no shells listed; the usual one (GEM Layer asks first, as Start does)
     const shell = wanted ?? con.defaultShell(savedShell.value) ?? (con.st.state === 'declined' ? (savedShell.value || 'powershell') : null)
     const err = await con.open(shell, folder)
     if (err) {
@@ -197,7 +197,7 @@ function togglePopover() {
         placement: 'below',
         maxWidth: 640,
         maxHeight: 440,
-        // GEM Shell 2026-11-06: a console lives in it (its clicks count, Escape in it is the console's)
+        // GEM Layer 2026-11-06: a console lives in it (its clicks count, Escape in it is the console's)
         console: true,
         style: { padding: 0, radius: 8 },
         onClose: () => { pop = null; popOpen.value = false },
@@ -233,7 +233,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction })
 </script>
 
 <style skin>
-/* 0.4.0 (2026-12-04; GEM Shell's claude/console-conversion-design.md): GEM Console's look, its default skin: the frame
+/* 0.4.0 (2026-12-04; GEM Layer's claude/console-conversion-design.md): GEM Console's look, its default skin: the frame
    (the bars, their buttons, the "Moves to…" strip, Start), the toolbar's launcher, and the terminal: its box, the screen
    over it, its colours and its 16 ANSI colours (xterm.js's own: unchanged), its font (DejaVu Sans Mono, carried: the
    same on every computer). The terminal stays dark in every theme (its programs' colours assume it). xterm.js draws the

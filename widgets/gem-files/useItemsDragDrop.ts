@@ -17,7 +17,7 @@
 // reports copy: true / link: true.
 // Alt-drop (2026-10-17): the host reports link: true; shortcuts to the dropped items are made
 // in the folder dropped on (ui.createLinksFromDrop: the host uses its own copy of the drop).
-// NEW (0.18.0, GEM Shell 2026-12-12): a web link dropped here (from a page, GEM Web's address bar, a browser, a web
+// NEW (0.18.0, GEM Layer 2026-12-12): a web link dropped here (from a page, GEM Web's address bar, a browser, a web
 // favorite) makes a .url shortcut to it in the folder under the cursor (ui.createLinksFromDrop); a picture dragged
 // from a web page (its payload's data.file) is saved there as a file (ui.saveDroppedFile).
 //
@@ -31,8 +31,8 @@
 // ------------------------------------------------------------------
 
 import { ref, onUnmounted, type Ref, type ComputedRef, inject } from 'vue'
-import { WidgetSdk } from 'gexplorer/widgets'
-import type { GemDnDPayload, ScopedMessaging, ListingEntry, SelectionRef, FileSelectionData, FileRefData } from 'gexplorer/widgets'
+import { WidgetSdk } from 'gem/widgets'
+import type { GemDnDPayload, ScopedMessaging, ListingEntry, SelectionRef, FileSelectionData, FileRefData } from 'gem/widgets'
 
 /** What a drag carries: the entries themselves, or a large selection as a reference. */
 export type ItemsDragSource =
@@ -47,7 +47,7 @@ export interface UseItemsDragDropOptions {
     merged:         ComputedRef<any>
     marqueeActive:  ComputedRef<boolean>
     /**
-     * NEW (0.27.1): the pane's root element. GEM Shell can show a widget in another of its windows (one per screen):
+     * NEW (0.27.1): the pane's root element. GEM Layer can show a widget in another of its windows (one per screen):
      * its points and its press are read in the window the pane is in, never the main one (`document`).
      */
     rootEl?:        Ref<HTMLElement | null>
@@ -128,7 +128,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
     const ui = sdk?.ui?.()
     const { send, on } = messaging
 
-    /** NEW (0.27.1): the document the pane is shown in (GEM Shell's main window or another of its windows). */
+    /** NEW (0.27.1): the document the pane is shown in (GEM Layer's main window or another of its windows). */
     const paneDoc = (): Document => options.rootEl?.value?.ownerDocument ?? document
 
     const isDragging       = ref(false)
@@ -407,7 +407,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
                 moveEv.clientX,
                 moveEv.clientY,
                 // VFS drag hooks receive the dragged entries; payload: what a drop in
-                // GEM Shell receives (the host adds this widget as the source).
+                // GEM Layer receives (the host adds this widget as the source).
                 { cwd: cwd.value, entries: items, payload: { type: 'gex/file-refs', data: items.map(toFileRef) } },
             ).then(({ cleanup, started }) => {
                 extracting = false
@@ -434,7 +434,7 @@ export function useItemsDragDrop(options: UseItemsDragDropOptions): UseItemsDrag
             doc.removeEventListener('pointercancel', onUp)
         }
 
-        // CHANGED (0.27.1): the press's own document (the pane may be in another of GEM Shell's windows: `document` is
+        // CHANGED (0.27.1): the press's own document (the pane may be in another of GEM Layer's windows: `document` is
         // the main one's, which sees none of these moves)
         const doc = (ev.target as Node | null)?.ownerDocument ?? paneDoc()
         doc.addEventListener('pointermove', onMove)

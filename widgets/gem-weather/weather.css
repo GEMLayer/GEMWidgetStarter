@@ -1,7 +1,7 @@
 .weather {
-  /* 2.2.0 (2026-12-02): GEM Shell's conversion standard (claude/plan-2026-12-01-widget-conversion.md): the colours are
+  /* 2.2.0 (2026-12-02): GEM Layer's conversion standard (claude/plan-2026-12-01-widget-conversion.md): the colours are
      read as --my-* directly (the --weather-* aliases are gone); what a user sees as a box, and every hover, press,
-     selected and disabled look, is the skin's (Widget.vue's <style skin>); the layout reads GEM Shell's context (classes
+     selected and disabled look, is the skin's (Widget.vue's <style skin>); the layout reads GEM Layer's context (classes
      set in Widget.vue from ctx: no container queries). Here: structure, the glass-capable fill, the text colours. */
   position: relative;
   isolation: isolate;
@@ -91,7 +91,7 @@ button {
 button:disabled {
   cursor: default;
 }
-/* 2.2.1: the keyboard's focus ring is GEM Shell's (on whatever a user acts on; a skin's focus state changes it) */
+/* 2.2.1: the keyboard's focus ring is GEM Layer's (on whatever a user acts on; a skin's focus state changes it) */
 h2,
 p {
   margin: 0;

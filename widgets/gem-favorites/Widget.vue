@@ -1,28 +1,28 @@
 <script setup lang="ts">
 import { ref, computed, inject, onBeforeUnmount } from 'vue'
-import type { WidgetSdk, WidgetMenuItemMessage } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetMenuItemMessage } from 'gem/widgets'
 import {
   FavoritesConfig,
   startRename,
   useGemContext,
   type GemScrollAreaRef,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 
 import { useFavoritesData } from './useFavoritesData'
 import { useDragVisuals } from './useDragVisuals'
 import { useFolderMenus } from './useFolderMenus'
 import { useFavoritesDialog } from './useFavoritesDialog'
 import { useFavoritesSortable } from './useFavoritesSortable'
-// 0.4.0: the folder dropdowns are GEM Shell's menu (sdk.ui().openMenu: useFolderMenus.ts); FolderMenu.vue and
+// 0.4.0: the folder dropdowns are GEM Layer's menu (sdk.ui().openMenu: useFolderMenus.ts); FolderMenu.vue and
 // useFolderPopovers.ts are gone
 
 import { rowId, parseRootRowId, placeTooltip, guessLabelFromPath, placeKind, sideOfRow, type RootRow } from "./favorites.model"
 
 const sdk = inject<WidgetSdk>('widgetSdk')
-// 0.5.0 (2026-12-02): GEM Shell's context (the widget contract): where it is shown
+// 0.5.0 (2026-12-02): GEM Layer's context (the widget contract): where it is shown
 const gem = useGemContext()
-// 0.3.0: nothing is drawn in the host's overlay layer any more (the folder menus are GEM Shell's popovers, the drag
-// ghost GEM Shell's): this widget draws inside its own box only (README "Drawing outside your box").
+// 0.3.0: nothing is drawn in the host's overlay layer any more (the folder menus are GEM Layer's popovers, the drag
+// ghost GEM Layer's): this widget draws inside its own box only (README "Drawing outside your box").
 
 // Standard widget props shape (same pattern as Items)
 const props = defineProps<{
@@ -51,7 +51,7 @@ const cfg = computed(() => {
 
 const editMode = computed(() => !!props.editMode)
 const group = computed(() => String((cfg.value.view as any)?.group ?? (cfg.value.data as any)?.group ?? 'main'))
-// 0.3.7: GEM Shell's file dialog shows it as in the sidebar (the list). 0.5.0: from GEM Shell's context
+// 0.3.7: GEM Layer's file dialog shows it as in the sidebar (the list). 0.5.0: from GEM Layer's context
 const isSidebar = computed(() => gem.place === 'sidebar' || gem.place === 'dialog')
 // Each place has its own layouts (entry.ts); only the grid offers a choice
 const layout = computed(() => {
@@ -67,7 +67,7 @@ const showLabels = computed(() => cfg.value.data?.showLabels !== false)
 
 // --- DOM Refs ----------------------------------------------------------------
 const rootEl = ref<HTMLElement | null>(null)
-// 0.3.3: the list and the bar scroll in GEM Shell's <gem-scroll-area> (its ref's el is what scrolls)
+// 0.3.3: the list and the bar scroll in GEM Layer's <gem-scroll-area> (its ref's el is what scrolls)
 const listArea = ref<GemScrollAreaRef | null>(null)
 const toolbarArea = ref<GemScrollAreaRef | null>(null)
 const toolbarEl = ref<HTMLElement | null>(null)
@@ -94,17 +94,17 @@ function baseRootRows() {
   return rootRows.value.slice()
 }
 
-// CHANGED (0.6.0, web favorites): in GEM Shell's file dialog, favorites opening web pages only are left out (a file
+// CHANGED (0.6.0, web favorites): in GEM Layer's file dialog, favorites opening web pages only are left out (a file
 // dialog opens folders; a mixed one stays: its folders)
 const isDialog = computed(() => gem.place === 'dialog')
 /**
- * NEW (0.8.2, Guillaume: "the shell controls navs and the links, it controls the actual favorites too"): GEM Shell
+ * NEW (0.8.2, Guillaume: "the shell controls navs and the links, it controls the actual favorites too"): GEM Layer
  * judges each favorite for this view (the tree's available / why), dresses its pill (v-gem-place: greyed, a click
- * caught) and opens it (sdk.openFavorite); what this view may do is GEM Shell's too (useGemContext().allows.manage,
+ * caught) and opens it (sdk.openFavorite); what this view may do is GEM Layer's too (useGemContext().allows.manage,
  * v-gem-allow on the add buttons): in its file dialog, no add, edit, move or menu. Nothing here decides it.
  */
 const canManage = computed(() => gem.allows?.manage !== false)
-// CHANGED (0.8.2): no longer left out of the dialog: GEM Shell greys what it can't open there
+// CHANGED (0.8.2): no longer left out of the dialog: GEM Layer greys what it can't open there
 const displayRootRows = computed(() => baseRootRows())
 /** NEW (0.6.0): the right side's first row, when both sides have some: the separator goes before it. */
 const firstEndKey = computed(() => {
@@ -127,7 +127,7 @@ function openFavorite(fav: { id?: string; locations: string[]; label?: string },
   const locations = (fav.locations ?? []).map(l => l.trim()).filter(Boolean)
   if (!locations.length) return
 
-  // 0.8.2: opened by GEM Shell, as it keeps it (its rules: refused where this view can't go)
+  // 0.8.2: opened by GEM Layer, as it keeps it (its rules: refused where this view can't go)
   if (fav.id && sdk?.openFavorite) return sdk.openFavorite(fav.id)
   // Resolves once the shell opened it, or once the user answered its "where?" question (2026-10-28).
   if (sdk?.navigate) return sdk.navigate(locations.length === 1 ? locations[0] : locations)
@@ -135,7 +135,7 @@ function openFavorite(fav: { id?: string; locations: string[]; label?: string },
 }
 
 // --- Folder Menus (useFolderMenus) -------------------------------------------
-// 0.4.0: one GEM Shell menu per folder (its sub-folders as submenus), read live from the tree: a change shows at once
+// 0.4.0: one GEM Layer menu per folder (its sub-folders as submenus), read live from the tree: a change shows at once
 const {
   isFolderMenuOpen,
   openFolderDropdown,
@@ -184,7 +184,7 @@ const {
 })
 
 /**
- * 0.4.1: a bar row's drag marks, as GEM Shell's menus draw theirs: the dragged one faded, a line where a drop goes
+ * 0.4.1: a bar row's drag marks, as GEM Layer's menus draw theirs: the dragged one faded, a line where a drop goes
  * (before / after), a folder lit for inside, a refused spot.
  * 0.5.0: states the skin draws (row: dragged, drop-before, drop-after, drop-inside); a refused spot is the cursor's
  * (is-drop-refused, behaviour).
@@ -227,7 +227,7 @@ function paneCount(locations: string[] | undefined): number {
 function favTip(label: string | undefined, locations: string[] | undefined, why?: string): string {
   const n = paneCount(locations)
   const tip = placeTooltip(label, locations) + (n > 1 ? `\n(opens ${n} places side by side)` : '')
-  if (why) return `${tip}\n${why}`   // 0.8.2: GEM Shell's reason it can't open here
+  if (why) return `${tip}\n${why}`   // 0.8.2: GEM Layer's reason it can't open here
   // 0.6.0: in the file dialog, a mixed favorite opens its folders only
   return isDialog.value && placeKind(locations) === 'mixed' ? `${tip}\nIts web pages are left out here: a file dialog opens folders.` : tip
 }
@@ -239,7 +239,7 @@ const dragVisuals = useDragVisuals({
   rowEls,
   findFolderNodeById,
   openFolderDropdownFromDrag,
-  // 0.3.0: GEM Shell's ghost (ui.dragGhost), at the pointer anywhere in the window
+  // 0.3.0: GEM Layer's ghost (ui.dragGhost), at the pointer anywhere in the window
   dragGhost: (o) => sdk?.ui?.().dragGhost?.(o) ?? null,
 })
 
@@ -267,7 +267,7 @@ const sortable = useFavoritesSortable({
 
 
 // --- Scrolling ---------------------------------------------------------------
-// 0.3.3 (GEM Shell Session N): the list (sidebar) and the bar (toolbar, grid) scroll in GEM Shell's
+// 0.3.3 (GEM Layer Session N): the list (sidebar) and the bar (toolbar, grid) scroll in GEM Layer's
 // <gem-scroll-area>: its strips, the wheel turned sideways on the bar. The list's own scroller, its up strip and its
 // bottom handle (drag to resize, click to scroll) are gone: the sidebar row's min / max sizes it (Edit Layout).
 
@@ -421,7 +421,7 @@ async function renameFolderInPlace(id: string) {
   const ui = sdk?.ui?.()
   const current = findFolderNodeById(id)
   if (!ui || !current) return
-  // 0.4.0: a folder shown in the open menu: renamed there (GEM Shell's menu)
+  // 0.4.0: a folder shown in the open menu: renamed there (GEM Layer's menu)
   if (renameInMenu(`folder:${id}`)) return
   const save = (name: string) => saveFolderName(id, name)
   const validate = (v: string) => v.trim() ? null : 'A name is needed.'
@@ -448,7 +448,7 @@ async function renameItemInPlace(id: string) {
   const ui = sdk?.ui?.()
   const current = findItemById(id)
   if (!ui || !current) return
-  // 0.4.0: a favorite shown in the open menu: renamed there (GEM Shell's menu)
+  // 0.4.0: a favorite shown in the open menu: renamed there (GEM Layer's menu)
   if (renameInMenu(`item:${id}`)) return
   const save = (name: string) => saveFavoriteName(id, name)
   const validate = (v: string) => v.trim() ? null : 'A name is needed.'
@@ -464,7 +464,7 @@ async function renameItemInPlace(id: string) {
 }
 
 /**
- * NEW (0.7.0, site icons): the icon of a favorite's first web place, from GEM Shell (sdk.siteIcon: reactive, it comes
+ * NEW (0.7.0, site icons): the icon of a favorite's first web place, from GEM Layer (sdk.siteIcon: reactive, it comes
  * once known); null: the globe. A skin may tint it with the theme: mask-image: var(--site-icon) (iconVar).
  */
 function webIcon(locations: string[]): string | null {
@@ -476,7 +476,7 @@ function iconVar(locations: string[]): Record<string, string> | undefined {
   return icon ? { '--site-icon': `url(${icon})` } : undefined
 }
 
-// --- 0.8.0: a web link dropped on the favorites (GEM Shell 2026-12-12: drags from outside, claude/link-drop-design.md) ---
+// --- 0.8.0: a web link dropped on the favorites (GEM Layer 2026-12-12: drags from outside, claude/link-drop-design.md) ---
 // A link dragged out of a web page (GEM Web's or another browser's) and dropped here arrives as the drop message
 // 'gex/url' { url, title } (entry.ts drop). Asked first: Add / Edit link… / Cancel. Where it goes: dropped on a
 // favorite, right after it (on its side); on a folder of favorites, inside it; elsewhere, at the end of the right side
@@ -528,7 +528,7 @@ async function onLinkDropped(data: any, x: number, y: number) {
 
 /**
  * NEW (0.6.0, web favorites): a top-level favorite or folder to the other side of the bar, next to the separator
- * (GEM Shell keeps the side). Inside a folder there's no side: said.
+ * (GEM Layer keeps the side). Inside a folder there's no side: said.
  */
 async function moveToOtherSide(id: string) {
   const row = rootRows.value.find((r: RootRow) => (r.kind === 'folder' ? r.node.id : r.entry.id) === id)
@@ -566,7 +566,7 @@ async function onMenuItem(m: WidgetMenuItemMessage) {
  * one (0.2.1 folders, 0.2.2 favorites too).
  */
 function onCommand(id: string) {
-  if (id !== 'rename' || !canManage.value) return   // 0.8.2: not where GEM Shell doesn't let this view change them
+  if (id !== 'rename' || !canManage.value) return   // 0.8.2: not where GEM Layer doesn't let this view change them
   const sel = '[data-fav-folder]:hover, [data-fav-item]:hover'
   const hovered = rootEl.value?.querySelector<HTMLElement>(sel) ?? null
   const focused = (document.activeElement as HTMLElement | null)?.closest?.<HTMLElement>('[data-fav-folder], [data-fav-item]') ?? null
@@ -588,7 +588,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 
 <template>
   <!-- 0.5.0 (2026-12-02): the widget contract. Its look is the <style skin> block below (its default skin); each row
-       carries its identity (data-gem-key: GEM Shell plays a new one's arrival, a removed one's leaving, and slides the
+       carries its identity (data-gem-key: GEM Layer plays a new one's arrival, a removed one's leaving, and slides the
        others), its drag marks and a pill's open / pointed as states. -->
   <div
     class="favorites-root"
@@ -629,7 +629,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
         No favorites yet
       </div>
 
-      <!-- Vertical list (0.3.3: GEM Shell's scroll area: ▲ / ▼ strips, at least two rows shown) -->
+      <!-- Vertical list (0.3.3: GEM Layer's scroll area: ▲ / ▼ strips, at least two rows shown) -->
       <gem-scroll-area
         v-if="displayRootRows.length"
         ref="listArea"
@@ -684,7 +684,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                 @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
                 v-gem-tooltip="favTip(row.entry.label, row.entry.locations, row.entry.why)"
               >
-                <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
+                <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Layer has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                 <span v-if="showLabels" class="fav-label">
                   {{ row.entry.label || row.entry.locations.join(' + ') }}
                 </span>
@@ -740,7 +740,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
           </button>
         </div>
 
-        <!-- The bar (0.3.3: GEM Shell's sideways scroll area: its strips while the favorites don't fit, the wheel
+        <!-- The bar (0.3.3: GEM Layer's sideways scroll area: its strips while the favorites don't fit, the wheel
              scrolls it sideways) -->
         <gem-scroll-area ref="toolbarArea" axis="x" fill class="favorites-toolbar-area" :min-page-step="80">
           <div
@@ -819,7 +819,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   @contextmenu.prevent.stop="onFavoriteMenu(row.entry.id, $event)"
                   v-gem-tooltip="favTip(row.entry.label, row.entry.locations, row.entry.why)"
                 >
-                  <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Shell has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
+                  <span v-if="showIcons" class="fav-icon" :class="{ 'fav-icon--multi': paneCount(row.entry.locations) > 1 }"><!-- 0.6.0: a web favorite: a globe; one mixing folders and pages: a small globe on its star. 0.7.0: the site's own icon in place of the globe when GEM Layer has it --><template v-if="placeKind(row.entry.locations) === 'web'"><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></template><span v-else class="fav-star" data-gem-skin="star" data-gem-skin-decor>★</span><span v-if="placeKind(row.entry.locations) === 'mixed'" class="fav-web-mark" :class="{ 'fav-web-mark--out': isDialog }" data-gem-skin="web-mark" data-gem-skin-decor><img v-if="webIcon(row.entry.locations)" class="fav-site-icon" data-gem-skin="site-icon" :src="webIcon(row.entry.locations)!" :style="iconVar(row.entry.locations)" alt="" aria-hidden="true" draggable="false"><svg v-else class="fav-globe" data-gem-skin="globe" data-gem-skin-decor viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3.5 9h17M3.5 15h17M12 3c-3.2 3.4-3.2 14.6 0 18M12 3c3.2 3.4 3.2 14.6 0 18" /></svg></span><span v-if="paneCount(row.entry.locations) > 1" class="fav-pane-count" data-gem-skin="pane-count" data-gem-skin-decor>{{ paneCount(row.entry.locations) }}</span></span>
                   <span v-if="showLabels" class="fav-label">
                     {{ row.entry.label || row.entry.locations.join(' + ') }}
                   </span>
@@ -848,7 +848,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 
 <style scoped src="./Widget.css"></style>
 <style skin>
-/* Favorites' look, what a skin changes (0.5.0, 2026-12-02; GEM Shell's claude/favorites-motion-design.md): its
+/* Favorites' look, what a skin changes (0.5.0, 2026-12-02; GEM Layer's claude/favorites-motion-design.md): its
    colours (from the theme), the pills and rows, the stars and the drawn folders, the drag marks, and its quiet motion:
    a new favorite's star pops in, a removed one fades where it stood, the others slide to their place, a folder's lid
    opens with its menu and bumps when something goes in, "already a favorite" glows twice. Layout stays in Widget.css. */

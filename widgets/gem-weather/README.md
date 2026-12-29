@@ -4,7 +4,7 @@ Widget-only implementation. The shell, Items, local-player, and P2P are untouche
 
 ## Build
 
-From the starter folder: `npm run typecheck -- weather`, `npm run test -- weather`, and `npm run build -- weather`. Output: `dist/runtime-widgets/weather/index.js`, installed in GEM Shell's `UserInterface/public/runtime-widgets/weather/` (where GEM Shell is: the starter's README; `--no-install` builds only). The module uses the shell's `/runtime/vue.js` and injected `widgetSdk`; Vue is not bundled.
+From the starter folder: `npm run typecheck -- weather`, `npm run test -- weather`, and `npm run build -- weather`. Output: `dist/runtime-widgets/weather/index.js`, installed in GEM Layer's `UserInterface/public/runtime-widgets/weather/` (where GEM Layer is: the starter's README; `--no-install` builds only). The module uses the shell's `/runtime/vue.js` and injected `widgetSdk`; Vue is not bundled.
 
 For the isolated sample-data preview: `npm run preview -- weather`, then open the address it prints (`/widgets/weather/preview/`). Append `?setup` to exercise location selection. Preview code is not included in the production entry.
 
@@ -65,11 +65,11 @@ Sizes follow the strip's height (container queries): the icon and temperature gr
 ## The moon phase contribution (v1.6)
 
 Weather provides `gem.clock.contribution` with the id `moon` (entry.ts `provides`, `MoonPart.vue`): GEM Clock shows it
-beside its dial at size L. GEM Shell draws it over the clock's box from Weather's own code, running as Weather. It needs
+beside its dial at size L. GEM Layer draws it over the clock's box from Weather's own code, running as Weather. It needs
 nothing: no network, no location, no settings. `moon.ts` computes the phase from the date (the mean synodic month from
 the new moon of 2000-01-06 18:14 UTC: within about half a day of the real one), names it (eight phases) and draws the
 lit part as an SVG path, northern view; tests in `tests/moon.test.ts`. It redraws every hour. Its colours are the
-consumer's `--part-*` values once GEM Shell sets them (`--part-fg`, `--part-muted`), the page's text colour until then.
+consumer's `--part-*` values once GEM Layer sets them (`--part-fg`, `--part-muted`), the page's text colour until then.
 
 ## The temperature now contribution (v1.7)
 
@@ -86,7 +86,7 @@ Weather), "Detect my location" through its Geolocation, the units and how often 
 
 ## Skins and the living sky (v2.1)
 
-Since 2.0.0 (2026-12-01) GEM Shell skins dress Weather (the widget contract; the starter's README). Its `<style skin>` block (Widget.vue) declares its colours (`@colours weather`: background, text, secondary text, panels, edges and its three icon colours, its own `#hex`; weather.css reads them as `--my-*` with the old `--weather-*` names kept), its slots (`@slot`) and draws the backdrop.
+Since 2.0.0 (2026-12-01) GEM Layer skins dress Weather (the widget contract; the starter's README). Its `<style skin>` block (Widget.vue) declares its colours (`@colours weather`: background, text, secondary text, panels, edges and its three icon colours, its own `#hex`; weather.css reads them as `--my-*` with the old `--weather-*` names kept), its slots (`@slot`) and draws the backdrop.
 
 **The weather and the night are states of the widget's root** (2.1.0): `sun`, `partly`, `cloud`, `fog`, `rain`, `snow`, `storm`, and `night` beside one of them at night ("rain night"). Every slot inside follows them: the sky, and the text if a skin wants it.
 
@@ -105,4 +105,4 @@ Its pictures are in `skin-assets/`, made by `skin-assets/weather-scenes.py` (num
 - Lifecycle persistence retains the last report across suspension/remount, not application restarts. Refresh pauses with the lifecycle timer. Configuration persistence uses host events.
 - CSS/browser reduced-motion is honored and updates live. Windows-to-WebView preference propagation needs verification in the real shell.
 - English UI text remains for this first pass; location search language, forecast labels, and dates use the browser locale. Full translated UI remains future work.
-- Actual shell loading and consent behavior must be verified in GEM Shell. Build and isolated preview do not prove host integration.
+- Actual shell loading and consent behavior must be verified in GEM Layer. Build and isolated preview do not prove host integration.

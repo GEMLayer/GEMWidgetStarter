@@ -1,7 +1,7 @@
 // /src/widgets/favorites/useFolderMenus.ts
 //
-// CHANGED 0.4.0 (2026-11-21, GEM Shell's menu API: PhotinoVue1 claude/plan-2026-11-21-menu-api.md): a folder's
-// dropdown is ONE sdk.ui().openMenu, its sub-folders its submenus. GEM Shell draws every level, opens sub-folders on
+// CHANGED 0.4.0 (2026-11-21, GEM Layer's menu API: PhotinoVue1 claude/plan-2026-11-21-menu-api.md): a folder's
+// dropdown is ONE sdk.ui().openMenu, its sub-folders its submenus. GEM Layer draws every level, opens sub-folders on
 // hover / → / while a drag lingers, gives the keyboard, the ✕, inline rename (F2) and dragging rows within and between
 // levels. Here: the rows (read live from the tree), and what each gesture does to the favorites.
 //   - A drag inside the menus: applyFavoritesMove (into a menu's empty space: into that folder).
@@ -18,7 +18,7 @@ import type {
   WidgetMenuHandle,
   WidgetMenuRow,
   WidgetSdk,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 
 export type UseFolderMenusOptions = {
   isSidebar: () => boolean
@@ -26,7 +26,7 @@ export type UseFolderMenusOptions = {
   openFavorite: (fav: { id?: string; locations: string[]; label?: string }) => void | Promise<unknown>
   paneCount: (locations: string[] | undefined) => number
   favTip: (label: string | undefined, locations: string[] | undefined, why?: string) => string
-  /** NEW (0.8.2): this view may change the favorites (GEM Shell's useGemContext().allows.manage). */
+  /** NEW (0.8.2): this view may change the favorites (GEM Layer's useGemContext().allows.manage). */
   canManage: () => boolean
   removeFolder: (id: string) => void
   removeFavorite: (id: string) => void
@@ -42,7 +42,7 @@ export type UseFolderMenusOptions = {
   showBarIntent: (intent: DropIntent | null) => void
 }
 
-/** The menu's frame. 0.5.2 (2026-12-02, Guillaume): the theme's, as GEM Shell's small menus (the Clock's ⋯ menu:
+/** The menu's frame. 0.5.2 (2026-12-02, Guillaume): the theme's, as GEM Layer's small menus (the Clock's ⋯ menu:
  *  ui/showChoiceMenu.ts), was a near-black of its own. */
 const MENU_STYLE = { background: 'var(--bg)', borderColor: 'var(--border)', radius: 8, shadow: 'large' as const, padding: 4 }
 
@@ -62,7 +62,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
     return nodes.map(n => n.kind === 'folder'
       ? {
           id: `folder:${n.id}`, label: n.label || 'Folder', icon: '📁', children: rowsOf(n.children),
-          // 0.8.2: only where GEM Shell lets this view change the favorites
+          // 0.8.2: only where GEM Layer lets this view change the favorites
           ...(opts.canManage() ? { removable: 'Remove folder and its favorites', renamable: true, draggable: true } : {}),
         }
       : {
@@ -70,7 +70,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
           // A favorite of several folders (side by side): their count on its star
           icon: opts.paneCount(n.locations) > 1 ? `★${opts.paneCount(n.locations)}` : '★',
           tooltip: opts.favTip(n.label, n.locations, n.why).slice(0, 300),
-          // 0.8.2: GEM Shell's judgement for this view (its file dialog: a hub, a page, web pages only)
+          // 0.8.2: GEM Layer's judgement for this view (its file dialog: a hub, a page, web pages only)
           ...(n.available === false ? { disabled: true } : {}),
           ...(opts.canManage() ? { removable: 'Remove favorite', renamable: true, draggable: true } : {}),
           data: n.locations,
@@ -92,7 +92,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
     handle?.close()
     const ui = sdk?.ui?.()
     if (!ui?.openMenu) {
-      void ui?.snack({ text: 'Folder menus need a newer GEM Shell (the menu API).' })
+      void ui?.snack({ text: 'Folder menus need a newer GEM Layer (the menu API).' })
       return
     }
     const folderId = folder.id

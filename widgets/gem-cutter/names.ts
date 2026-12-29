@@ -1,9 +1,9 @@
 ﻿// widgets/gem-cutter/names.ts
 //
 // GEM CUTTER 0.1.9: a free name in a folder, by the user's own naming pattern (sdk.ui().namingPattern(): Settings ▸ New
-// items, "a (2).txt" by default), as GEM Shell names a copy. And the references to a renamed file in the project's
+// items, "a (2).txt" by default), as GEM Layer names a copy. And the references to a renamed file in the project's
 // other files (smart rename): the relative imports and URLs that point to it.
-import type { NamingToken } from 'gexplorer/widgets'
+import type { NamingToken } from 'gem/widgets'
 
 const DEFAULT: NamingToken[] = [{ type: 'basename' }, { type: 'literal', value: ' (' }, { type: 'increment', start: 2 }, { type: 'literal', value: ')' }]
 

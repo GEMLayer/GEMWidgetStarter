@@ -1,7 +1,7 @@
 /* Skin: Nixie laboratory
    Author: GEM
 
-   The Clock 0.11.5's nixie renderer, rebuilt as a plain GEM Shell skin (claude/plan-2026-12-01-proof-skins.md, P2; P3:
+   The Clock 0.11.5's nixie renderer, rebuilt as a plain GEM Layer skin (claude/plan-2026-12-01-proof-skins.md, P2; P3:
    tubes of one width, their tips, a small tube for a colon, a wooden base). The widget only gives a cell per digit
    (digit-cell, holding digit); everything here is the skin's: the tubes, their glass and tips, the ghost 8, the glow,
    the base and its plate. Lengths in em follow the digits' size. Font: Nixie One (Jovanny Lemonad, SIL OFL 1.1, carried). */

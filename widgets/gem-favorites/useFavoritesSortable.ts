@@ -1,7 +1,7 @@
 // /src/widgets/favorites/useFavoritesSortable.ts
 //
-// The bar's (and the list's) own drag: GEM Shell's sortable over the top-level rows.
-// CHANGED 0.4.0 (2026-11-21, GEM Shell's menu API): the folder menus are sdk.ui().openMenu (useFolderMenus.ts). Their
+// The bar's (and the list's) own drag: GEM Layer's sortable over the top-level rows.
+// CHANGED 0.4.0 (2026-11-21, GEM Layer's menu API): the folder menus are sdk.ui().openMenu (useFolderMenus.ts). Their
 // rows drag inside the menus by themselves (and out to the bar: barIntentAt here); a drag from the bar over an open
 // menu asks the menu where it goes (menuIntentAt: the menu draws its marks and opens sub-folders as the pointer
 // lingers). The raw pointer loop for menu rows and the hit tests of the menus' rows went with the old menus.
@@ -10,7 +10,7 @@ import {
   useSortable,
   DropIntent,
   type WidgetSdk
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 import {
     rowId,
     parseRootRowId,

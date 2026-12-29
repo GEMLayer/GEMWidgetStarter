@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { PartProvider, ScopedMessaging, WidgetSdk } from 'gexplorer/widgets'
+import type { PartProvider, ScopedMessaging, WidgetSdk } from 'gem/widgets'
 import { CALENDAR_CONTRACT, CALENDAR_CONTRACT_VERSION, CALENDAR_TOPICS, providerEventId, providerOriginalEventId,
   readCalendarProviderDeclaration, type CalendarProviderCapabilities, type CalendarProviderCommand, type CalendarProviderSnapshot } from './calendarProvider'
 import { normalizeClockEvents, type ClockEvent } from './useClockCalendar'

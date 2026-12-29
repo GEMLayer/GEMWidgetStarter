@@ -80,7 +80,7 @@ test('new ids and copy names never clash, and every key is in the editor once', 
 // 3.7.0: pictures in skins
 import { withPictures } from '../../../shared/library-ui/skins.ts'
 
-test("a skin's pictures: only by name, only GEM Shell's addresses, carried as data in files", () => {
+test("a skin's pictures: only by name, only GEM Layer's addresses, carried as data in files", () => {
   assert.equal(cleanSkinValue('picture(carpet) 0 0 / 128px 128px'), 'picture(carpet) 0 0 / 128px 128px')
   for (const bad of ['picture(../x)', 'picture(https://x.example/a.png)', 'picture()', 'picture(a b)'])
     assert.equal(cleanSkinValue(bad), undefined, bad)
@@ -89,7 +89,7 @@ test("a skin's pictures: only by name, only GEM Shell's addresses, carried as da
   assert.equal(withPictures('picture(carpet) 0 0 / 128px 128px, red', pics), `url("/wasset/${id}.png") 0 0 / 128px 128px, red`)
   assert.equal(withPictures('picture(gone), red', pics), 'none, red')
   assert.equal(withPictures('picture(carpet)', { carpet: { ...pics.carpet, url: 'https://x.example/a.png' } }), 'none')
-  // A kept skin drops pictures that aren't GEM Shell's, or whose id doesn't match
+  // A kept skin drops pictures that aren't GEM Layer's, or whose id doesn't match
   const kept = normalizeSkin({ format: 1, id: 'p', name: 'P', values: {}, pictures: { ok: pics.carpet, web: { ...pics.carpet, url: 'https://x/a.png' }, liar: { ...pics.carpet, assetId: 'c'.repeat(32) } } })
   assert.deepEqual(Object.keys(kept!.pictures!), ['ok'])
   // The example: its carpet travels as a PNG
@@ -97,7 +97,7 @@ test("a skin's pictures: only by name, only GEM Shell's addresses, carried as da
   assert.ok(!('error' in example))
   assert.equal(example.dropped, 0)
   assert.equal(example.pictures.carpet.type, 'png')
-  assert.equal(example.skin.pictures, undefined)   // made by GEM Shell when loaded, never taken from the file
+  assert.equal(example.skin.pictures, undefined)   // made by GEM Layer when loaded, never taken from the file
   // A picture that isn't a PNG or a JPEG is left out and counted
   const odd = parseSkinFile(JSON.stringify({ format: 1, id: 'o', name: 'O', values: {}, pictures: { svg: { data: 'data:image/svg+xml;base64,PHN2Zz4=' }, ok: { data: 'data:image/png;base64,iVBORw0KGgo=' } } }))
   assert.ok(!('error' in odd))

@@ -2,11 +2,11 @@
 <!--
     GEM CUTTER 0.2.0: NPM PACKAGES (＋ Part ▸ Packages). What package.json lists, with Remove; Add (a name, or
     name@version, several separated by spaces); Install all (what package.json lists, e.g. after a git clone). npm is
-    the one of Node.js on the computer (sdk.dev().packages: GEM Shell asks first; install scripts never run). Their code
+    the one of Node.js on the computer (sdk.dev().packages: GEM Layer asks first; install scripts never run). Their code
     is bundled into the widget when it builds (build's packagesFrom); their licences go into its notices.
     0.2.3: a moving bar and the seconds while npm works (it says nothing until it's done; its output follows).
     0.2.4: npm runs in the project (project.packagesOp), so Problems' "＋ Add date-fns" uses it too; this part shows it.
-    0.2.19: npm's output comes while it works (GEM Shell's Node tools' runner); Cancel stops it at once.
+    0.2.19: npm's output comes while it works (GEM Layer's Node tools' runner); Cancel stops it at once.
     0.3.0: in a workspace, npm works in its root (its package.json, its node_modules): the line under the versions says so.
 -->
 <template>
@@ -58,7 +58,7 @@ const nodeLine = computed(() => !node.value ? 'Looking for Node.js…'
 
 onMounted(async () => {
     const dev = props.project.dev
-    if (!dev?.packages) { node.value = { ok: false, error: 'This GEM Shell has no npm packages yet.' }; return }
+    if (!dev?.packages) { node.value = { ok: false, error: 'This GEM Layer has no npm packages yet.' }; return }
     const r = await dev.packages('version')
     node.value = r.ok ? { ok: true, node: r.node, npm: r.npm } : { ok: false, error: r.error }
 })

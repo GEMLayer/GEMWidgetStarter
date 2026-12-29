@@ -1,6 +1,6 @@
 ﻿// widgets/gem-cutter/lang.ts
 //
-// GEM CUTTER 0.2.1: TYPESCRIPT AS YOU TYPE. GEM Shell's TypeScript (sdk.dev().language(): in the page, loaded the
+// GEM CUTTER 0.2.1: TYPESCRIPT AS YOU TYPE. GEM Layer's TypeScript (sdk.dev().language(): in the page, loaded the
 // first time a .ts, .js or .vue file is shown) over the project's files as GEM Cutter has them (unsaved edits
 // included): completions (what TypeScript knows: the SDK's methods after `sdk.`, Vue's, the DOM's, your own), their
 // details beside the list, a hover's type and documentation, its problems underlined as you type (and listed in
@@ -8,12 +8,12 @@
 // document (Shift+Alt+F) and Format on save (TypeScript's formatter: indentation and spaces). 0.2.8: npm packages'
 // own types (pkgtypes.ts: read from node_modules in the background, then everything is checked again). In a .vue file: its <script> blocks (the
 // template keeps the Vue language's own suggestions). The SDK's types: the project's widgets-sdk.d.ts (as
-// 'gexplorer/widgets'), else GEM Cutter's own copy. npm packages: their imports are `any` (their types: later).
+// 'gem/widgets'), else GEM Cutter's own copy. npm packages: their imports are `any` (their types: later).
 import { completeFromList, type Completion, type CompletionContext, type CompletionResult, type CompletionSource } from '@codemirror/autocomplete'
 import { hoverTooltip, EditorView, ViewPlugin, showTooltip, type Tooltip, type ViewUpdate } from '@codemirror/view'
 import { StateEffect, StateField } from '@codemirror/state'
 import type { Diagnostic } from '@codemirror/lint'
-import type { DevCompletion, DevLanguageService, DevProblem, DevSignatureHelp } from 'gexplorer/widgets'
+import type { DevCompletion, DevLanguageService, DevProblem, DevSignatureHelp } from 'gem/widgets'
 import SDK_TYPINGS from '../../types/widgets-sdk.d.ts?raw'
 import { packageOf, SHARED, type Project } from './project'
 import { readPackageTypes, type PackageTypes } from './pkgtypes'
@@ -27,7 +27,7 @@ const SDK_COPY = '__cutter__/widgets-sdk.d.ts'
 // (a new project's env.d.ts; two declarations would clash)
 const RAW_COPY = '__cutter__/raw.d.ts'
 const RAW_DECLARED = /declare\s+module\s+['"]\*\?raw['"]/
-/** One empty list (GEM Shell keeps the packages' types while it gets the same array). */
+/** One empty list (GEM Layer keeps the packages' types while it gets the same array). */
 const NO_FILES: { path: string; text: string }[] = []
 
 /** The <script> blocks' contents of a .vue file: [from, to) ranges. */
@@ -141,7 +141,7 @@ function createLanguage(project: Project) {
     let loading: Promise<DevLanguageService | null> | null = null
     let failed = false
 
-    /** The service, loaded the first time (null: this GEM Shell has none, or it failed: said once in Output). */
+    /** The service, loaded the first time (null: this GEM Layer has none, or it failed: said once in Output). */
     function service(): Promise<DevLanguageService | null> {
         if (svc) return Promise.resolve(svc)
         if (failed || !project.dev?.language) return Promise.resolve(null)
@@ -211,11 +211,11 @@ function createLanguage(project: Project) {
             if (typesKey !== key) return
             typesOf = lastTypes = pt
             const typed = names.length - pt.untyped.length
-            // 0.2.9: handed to TypeScript now, which parses them a few at a time between frames (GEM Shell
+            // 0.2.9: handed to TypeScript now, which parses them a few at a time between frames (GEM Layer
             // 2026-11-08: preparing()); the file shown is checked once they're ready, the page drawn meanwhile
             const l = await service()
             if (l && await sync(l)) {
-                // 0.5.0: TypeScript works in GEM Shell's worker: asked how far it is (the page keeps drawing anyway)
+                // 0.5.0: TypeScript works in GEM Layer's worker: asked how far it is (the page keeps drawing anyway)
                 for (let left = await l.preparing(); typesKey === key && left > 0; left = await l.preparing()) {
                     s.typesNote = `Preparing the packages' types (${left} files left)…`
                     await new Promise(res => window.setTimeout(res, 120))
@@ -241,8 +241,8 @@ function createLanguage(project: Project) {
             files.push({ path: f.path, text })
         }
         const aliases: Record<string, string> = {}
-        if (project.file('widgets-sdk.d.ts')) aliases['gexplorer/widgets'] = 'widgets-sdk.d.ts'
-        else { files.push({ path: SDK_COPY, text: SDK_TYPINGS }); aliases['gexplorer/widgets'] = SDK_COPY }
+        if (project.file('widgets-sdk.d.ts')) aliases['gem/widgets'] = 'widgets-sdk.d.ts'
+        else { files.push({ path: SDK_COPY, text: SDK_TYPINGS }); aliases['gem/widgets'] = SDK_COPY }
         if (!files.some(f => /\.d\.ts$/i.test(f.path) && RAW_DECLARED.test(f.text))) files.push({ path: RAW_COPY, text: ENV_DTS })
         // 0.3.0: a workspace's shared libraries: '@shared/<name>' is the library's index
         for (const lib of s.libraries) {
@@ -269,7 +269,7 @@ function createLanguage(project: Project) {
         try { r = await l.sync(files, { aliases, untyped: types ? types.untyped : names, packages: types?.files ?? lastTypes?.files ?? NO_FILES }) }
         catch (err) {
             r = { ok: false, error: String((err as Error)?.message ?? err) }
-            // 0.5.0: GEM Shell's worker stopped (said in the console and here): a new service the next time
+            // 0.5.0: GEM Layer's worker stopped (said in the console and here): a new service the next time
             if (svc === l) { svc = null; loading = null }
         }
         if (!r.ok && r.error !== lastError) project.log('warn', `TypeScript: ${r.error}`)
@@ -319,7 +319,7 @@ function createLanguage(project: Project) {
             boost: boostOf(it.sort),
             ...(it.modifiers.includes('optional') ? { detail: '?' } : {}),
             // 0.2.6: another module's export: picked, its import is added too
-            // 0.5.0: the name goes in at once; its import follows when TypeScript (in GEM Shell's worker) gives it (the
+            // 0.5.0: the name goes in at once; its import follows when TypeScript (in GEM Layer's worker) gives it (the
             // import's place is before the name: unchanged by it)
             ...(it.module ? { detail: `from ${it.module}`, apply: (view: EditorView, _c: Completion, f: number, to: number) => {
                 view.dispatch({ changes: { from: f, to, insert: it.insert ?? it.name }, userEvent: 'input.complete' })
@@ -337,7 +337,7 @@ function createLanguage(project: Project) {
     }
 
     /** The editor's completion source for <path>: TypeScript in scripts, the language's own elsewhere (a template),
-     *  and everywhere when this GEM Shell has no TypeScript (or it failed). */
+     *  and everywhere when this GEM Layer has no TypeScript (or it failed). */
     function completionSource(path: string): CompletionSource {
         return async (ctx: CompletionContext) => {
             const script = !path.toLowerCase().endsWith('.vue') || inScript(ctx.state.doc.toString(), ctx.pos)
@@ -418,7 +418,7 @@ function createLanguage(project: Project) {
     // ── Go to definition ─────────────────────────────────────────────────────────────────────────────────────────
     async function goToDefinition(path: string, text: string, pos: number): Promise<boolean> {
         const l = await ready(path, text)
-        if (!l) { project.say('Go to definition needs TypeScript (GEM Shell 2026-11-07 or later).', false); return false }
+        if (!l) { project.say('Go to definition needs TypeScript (GEM Layer 2026-11-07 or later).', false); return false }
         const defs = await l.definition(path, pos).catch(() => [])
         const own = defs.find(d => d.path && d.path !== SDK_COPY)
         if (own?.path) {

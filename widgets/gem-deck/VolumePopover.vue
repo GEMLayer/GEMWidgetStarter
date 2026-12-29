@@ -13,7 +13,7 @@ const props = defineProps<{
 
 <template>
   <div class="vol-pop">
-    <!-- 1.5.0 (2026-12-02): GEM Shell's slider (its look: the skin's gem-slider-*; was a browser range input) -->
+    <!-- 1.5.0 (2026-12-02): GEM Layer's slider (its look: the skin's gem-slider-*; was a browser range input) -->
     <gem-slider
       class="vol-vertical"
       vertical
@@ -49,7 +49,7 @@ const props = defineProps<{
 }
 .vol-vertical { height: calc(var(--lp-px) * 120); }
 .vol-pct { font-size: 11px; font-variant-numeric: tabular-nums; opacity: 0.8; min-width: 3.5ch; text-align: center; }
-/* 1.4.1 (2026-12-02): GEM Shell's button (untagged: the popover wears GEM Deck's skin); here its size */
+/* 1.4.1 (2026-12-02): GEM Layer's button (untagged: the popover wears GEM Deck's skin); here its size */
 .vol-mute {
   width: calc(var(--lp-px) * 26); height: calc(var(--lp-px) * 22); padding: 0;
   font-family: inherit; font-size: inherit; cursor: pointer;

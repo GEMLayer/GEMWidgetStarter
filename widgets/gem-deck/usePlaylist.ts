@@ -11,7 +11,7 @@
 //
 // .gexm is gone (2026-10-09): it saved each track's stream URL, dead after the session.
 import { inject } from 'vue'
-import type { WidgetSdk, FileRefData } from 'gexplorer/widgets'
+import type { WidgetSdk, FileRefData } from 'gem/widgets'
 import type { Track, usePlayerState } from './usePlayerState'
 import { parseM3U, buildM3U, baseName, dirOf } from './m3u'
 
@@ -156,7 +156,7 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
           url: it.src,
           name: e.title || it.name || r.name,
           type: it.type,
-          // The stream URL expires (and dies with GEM Shell): the rack renews it from the file
+          // The stream URL expires (and dies with GEM Layer): the rack renews it from the file
           sourcePath: it.sourcePath,
           expiresAt: it.expiresAt ?? null,
           ...(e.duration ? { duration: e.duration } : {}),

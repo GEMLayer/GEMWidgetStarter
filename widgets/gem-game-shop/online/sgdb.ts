@@ -2,8 +2,8 @@
 //
 // SteamGridDB (0.4.0, Phase 3): boxes, banners (heroes) and logos made by its community, for the games without art
 // on this computer (Epic, GOG, yours; a Steam game Steam keeps no art for). The user's own free API key, saved by
-// GEM Shell as this widget's secret 'steamgriddb' for www.steamgriddb.com only: the widget never sees it.
-// Images come from SteamGridDB's CDN with no key. WebP is never asked for (GEM Shell's images take PNG and JPEG).
+// GEM Layer as this widget's secret 'steamgriddb' for www.steamgriddb.com only: the widget never sees it.
+// Images come from SteamGridDB's CDN with no key. WebP is never asked for (GEM Layer's images take PNG and JPEG).
 import { createPaced, type FetchPort, type PacedSession } from './paced.ts'
 import { titleKey } from '../games.ts'
 

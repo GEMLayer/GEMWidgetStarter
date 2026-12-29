@@ -1,12 +1,12 @@
 ﻿// widgets/console/consoles.ts
 //
 // THE CONSOLES OF ONE INSTANCE: the shells on this computer, the open sessions as tabs (each with its xterm.js
-// terminal), where each one is (OSC 9;9, genuine: GEM Shell drops a program's own), and the moves waiting for a prompt.
+// terminal), where each one is (OSC 9;9, genuine: GEM Layer drops a program's own), and the moves waiting for a prompt.
 // Widget.vue creates it once per mount; the toolbar's popover gets it as a prop, so its terminals outlive the popover.
 //
 //   init()               shells + this copy's live sessions (reattached: their last output drawn again)
-//   open(shell?, cwd?)   a new tab (a click: GEM Shell asks the first time). cwd '' : the user's home.
-//   moveTo(folder)       the active tab to a folder: session.cd (GEM Shell quotes it and types it at the prompt only);
+//   open(shell?, cwd?)   a new tab (a click: GEM Layer asks the first time). cwd '' : the user's home.
+//   moveTo(folder)       the active tab to a folder: session.cd (GEM Layer quotes it and types it at the prompt only);
 //                        a program running: kept, done at the next prompt (`pending`), or cancelled
 //   attach(el) / detach  the active terminal drawn in <el> (one element at a time)
 //
@@ -17,7 +17,7 @@
 import { reactive, markRaw, shallowRef, computed } from 'vue'
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
-import type { WidgetSdk, WidgetTerminal, TerminalSession, TerminalShellInfo, TerminalReason } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetTerminal, TerminalSession, TerminalShellInfo, TerminalReason } from 'gem/widgets'
 import type { TermLook } from './termTheme'
 
 export type Tab = {
@@ -46,8 +46,8 @@ export type Tab = {
 export type ConsoleState = 'loading' | 'ready' | 'unavailable' | 'declined' | 'no-api'
 
 /**
- * NEW (0.4.4, 2026-12-21; GEM Shell B13: previews are samples): what a preview shows (Add widget, Appearance, the
- * Skins page). A preview never runs a shell (GEM Shell refuses sdk.terminal() there): one tab, as a PowerShell console
+ * NEW (0.4.4, 2026-12-21; GEM Layer B13: previews are samples): what a preview shows (Add widget, Appearance, the
+ * Skins page). A preview never runs a shell (GEM Layer refuses sdk.terminal() there): one tab, as a PowerShell console
  * looks, printed and inert. Colours are the 16 ANSI ones, so a skin's terminal colours show on it.
  */
 const PREVIEW_SAMPLE = [
@@ -141,9 +141,9 @@ export type ConsolesOptions = {
     look?: () => TermLook
     /** This instance (its sourceId): which tab was active, across remounts. */
     key?: string
-    /** 0.1.6: a link the user Ctrl+clicked in the output (http / https only): GEM Shell's openUrl (it asks first). */
+    /** 0.1.6: a link the user Ctrl+clicked in the output (http / https only): GEM Layer's openUrl (it asks first). */
     openLink?: (url: string) => void
-    /** 0.1.10: GEM Shell's text scale (placement.size.textScale): the terminal's text is 13px at 100 %. */
+    /** 0.1.10: GEM Layer's text scale (placement.size.textScale): the terminal's text is 13px at 100 %. */
     textScale?: () => number
     /** 0.2.0: a console ended (its exit code). */
     onExit?: (code: number) => void
@@ -223,8 +223,8 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     }
 
     /**
-     * NEW (0.4.0, 2026-12-04; GEM Shell's claude/console-conversion-design.md): the look changed (a skin worn or edited,
-     * the theme: GEM Shell's context `look`): every terminal takes its colours and font again, once the font is loaded
+     * NEW (0.4.0, 2026-12-04; GEM Layer's claude/console-conversion-design.md): the look changed (a skin worn or edited,
+     * the theme: GEM Layer's context `look`): every terminal takes its colours and font again, once the font is loaded
      * (xterm.js measures its cells with it), and the active one is fitted again.
      */
     async function applyLook(): Promise<void> {
@@ -253,7 +253,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
             cursorBlink: true,
             scrollback: SCROLLBACK,
             allowProposedApi: false,
-            // ConPTY (GEM Shell's sessions on Windows): xterm.js's workarounds for it
+            // ConPTY (GEM Layer's sessions on Windows): xterm.js's workarounds for it
             // (0.1.4: only for a Windows session: a Linux one, later, is a real pty)
             ...(windows ? { windowsPty: { backend: 'conpty' as const } } : {}),
             theme: look?.theme ?? {},
@@ -299,7 +299,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
         const rt = tab.rt
         // Drawing the last output again (a remount) replays its folder marks: not new moves
         let quiet = !!replay
-        // Where it is: OSC 9;9 (genuine: GEM Shell drops the ones a program prints). The prompt: OSC 133;A.
+        // Where it is: OSC 9;9 (genuine: GEM Layer drops the ones a program prints). The prompt: OSC 133;A.
         const osc9 = term.parser.registerOscHandler(9, data => {
             const folder = oscFolder(data)
             if (folder && !samePath(folder, tab.cwd)) {
@@ -380,7 +380,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
             st.reason = res.reason || 'No shells were found on this computer.'
             return
         }
-        // This copy's live sessions (it was hidden, or GEM Shell's page reloaded): drawn again from their last output
+        // This copy's live sessions (it was hidden, or GEM Layer's page reloaded): drawn again from their last output
         const live = await api.sessions()
         const adopted: Tab[] = []
         for (const s of live) {
@@ -398,7 +398,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     /** A new tab (from a click). Resolves with the failure's text, or null. */
     async function open(shell: string | null, cwd?: string): Promise<string | null> {
         if (inPreview) return 'Not in the preview: consoles run where Console is placed.'   // 0.4.4
-        if (!api) return 'This GEM Shell has no consoles yet.'
+        if (!api) return 'This GEM Layer has no consoles yet.'
         const id = shell ?? defaultShell()
         if (!id) return 'No shells were found on this computer.'
         const size = proposed()
@@ -461,7 +461,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
         return err
     }
 
-    /** The active tab to <folder>, typed by GEM Shell at the prompt only; a program running: when it ends. */
+    /** The active tab to <folder>, typed by GEM Layer at the prompt only; a program running: when it ends. */
     /** 0.2.0: the console a move or a command goes to: the active one, else the last one still running. */
     function shellTarget(): Tab | null {
         const a = active.value
@@ -505,7 +505,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     }
 
     /**
-     * 0.2.0: <line> run in the console in use (shown), typed by GEM Shell at its prompt: refused while a command runs
+     * 0.2.0: <line> run in the console in use (shown), typed by GEM Layer at its prompt: refused while a command runs
      * or something is typed. None open: the usual shell starts (where the last move said) and runs it at its first
      * prompt. Resolves with the failure's text, or null.
      */
@@ -579,7 +579,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
         requestAnimationFrame(() => { fitNow(); term.refresh(0, term.rows - 1) })
     }
 
-    // 2026-12-03: the view fits the terminal when its size changes (ConsoleView: GEM Shell's observeSize, with the
+    // 2026-12-03: the view fits the terminal when its size changes (ConsoleView: GEM Layer's observeSize, with the
     // widget's box); was a ResizeObserver here, every frame of a drag
     function attach(el: HTMLElement) {
         host = el
@@ -595,7 +595,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     function focus() { active.value?.rt.term.focus() }
 
     function dispose() {
-        // The sessions keep running (GEM Shell ends them when the widget is removed); only the terminals go
+        // The sessions keep running (GEM Layer ends them when the widget is removed); only the terminals go
         for (const t of tabs.value) {
             for (const off of t.rt.offs) { try { off() } catch { /* gone */ } }
             t.rt.term.dispose()

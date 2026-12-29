@@ -4,9 +4,9 @@
     open file keeps its own EditorState (its undo history, its selection, its scroll), swapped in when its tab is
     chosen. TypeScript / JavaScript, Vue, CSS, JSON; the last build's problems drawn on the lines; a problem clicked
     elsewhere (project.state.reveal) brings its line into view.
-    Keys: GEM Shell hides shortcut combos from widget code, so undo, find, comment... come as commands (commands.ts)
+    Keys: GEM Layer hides shortcut combos from widget code, so undo, find, comment... come as commands (commands.ts)
     and run here (exec). Typing, arrows, Tab, Enter, copy and paste reach the editor as usual.
-    0.1.8, TABS: pinned ones first (📌, no ×); dragged to reorder (GEM Shell's sortable, as its own tabs); a right-click:
+    0.1.8, TABS: pinned ones first (📌, no ×); dragged to reorder (GEM Layer's sortable, as its own tabs); a right-click:
     Close, Close others, Close to the right, Close saved, Pin, Copy path, Copy relative path, Show in folder (GEM
     Shell's explorer), Show in the Explorer, Tab rows 1–3; a middle-click closes; the tabs that don't fit: ▾.
     The editor's right-click: Cut, Copy, Paste, Select all, Indent, Unindent, Toggle comment, Duplicate line, Move
@@ -14,7 +14,7 @@
 -->
 <template>
     <div class="gcut-code">
-        <!-- 0.6.4: GEM Shell's tab strip (<gem-tab-strip>): pinned first (📌, no ✕), dragged to reorder, a middle-click
+        <!-- 0.6.4: GEM Layer's tab strip (<gem-tab-strip>): pinned first (📌, no ✕), dragged to reorder, a middle-click
              closes (the others keep their widths while you close several), Tab rows 1–3, the rest under ▾ -->
         <div v-if="!single && s.openTabs.length" class="gcut-tabbar">
             <gem-tab-strip class="gcut-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
@@ -38,8 +38,8 @@
 
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { textPx, type TabItem } from 'gexplorer/widgets'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import { textPx, type TabItem } from 'gem/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection, tooltips } from '@codemirror/view'
 import { EditorState, Compartment, type Extension } from '@codemirror/state'
 import { history, defaultKeymap, historyKeymap, indentWithTab, undo, redo, selectAll, toggleComment, moveLineUp, moveLineDown, copyLineDown, indentMore, indentLess } from '@codemirror/commands'
@@ -193,7 +193,7 @@ async function formatFile(path: string, say: boolean) {
     const live = path === shown && view ? view : null
     const text = live ? live.state.doc.toString() : f.text
     if (s.formatter === 'prettier') {
-        if (!pretty.available()) { if (say) props.project.say('Prettier needs GEM Shell 2026-11-08 or later.', false); return }
+        if (!pretty.available()) { if (say) props.project.say('Prettier needs GEM Layer 2026-11-08 or later.', false); return }
         const r = await pretty.format(path, text)
         if (!r) { if (say) props.project.say(`Prettier doesn't format ${path}.`, false); return }
         if ('error' in r) {
@@ -214,7 +214,7 @@ async function formatFile(path: string, say: boolean) {
     }
     if (!TS_FILE.test(path)) return
     const edits = await lang.format(path, text)
-    if (!edits) { if (say) props.project.say('Formatting needs TypeScript (GEM Shell 2026-11-08 or later).', false); return }
+    if (!edits) { if (say) props.project.say('Formatting needs TypeScript (GEM Layer 2026-11-08 or later).', false); return }
     if (!edits.length) { if (say) props.project.say(`${path}: already formatted.`); return }
     if (live && view === live && live.state.doc.toString() === text) {
         live.dispatch({ changes: edits.map(e => ({ from: e.from, to: e.to, insert: e.text })), userEvent: 'input.format' })
@@ -278,9 +278,9 @@ function syncFromProject(path: string) {
     }
 }
 
-// CHANGED (0.6.6, 2026-11-18; GEM Shell G7a2): GEM Shell's code colours (--gem-code-*, Appearance ▸ Widgets ▸ Code):
+// CHANGED (0.6.6, 2026-11-18; GEM Layer G7a2): GEM Layer's code colours (--gem-code-*, Appearance ▸ Widgets ▸ Code):
 // every theme keeps every token readable (a light theme hid the names, they were always near-white). The fallbacks
-// are the old dark colours, for a GEM Shell before G7a2.
+// are the old dark colours, for a GEM Layer before G7a2.
 const darkHighlight = HighlightStyle.define([
     { tag: [t.keyword, t.operatorKeyword, t.modifier, t.controlKeyword], color: 'var(--gem-code-keyword, #c792ea)' },
     { tag: [t.string, t.special(t.string), t.regexp], color: 'var(--gem-code-string, #c3e88d)' },
@@ -298,7 +298,7 @@ const darkHighlight = HighlightStyle.define([
 
 const darkTheme = EditorView.theme({
     // fontSize: textPx (2026-11-14): 13px at 100 %, following Text size (a theme is set from code: the build doesn't see it)
-    // CHANGED (0.6.6): GEM Shell's code background and text (what its readability check measures the tokens on)
+    // CHANGED (0.6.6): GEM Layer's code background and text (what its readability check measures the tokens on)
     '&': { height: '100%', fontSize: textPx(13), backgroundColor: 'var(--gem-code-bg, transparent)', color: 'var(--gem-code-fg, var(--gem-fg, #e6e6e6))' },
     '.cm-scroller': { fontFamily: 'var(--gem-font-mono, "Cascadia Mono", Consolas, monospace)', lineHeight: '1.5' },
     '.cm-gutters': { backgroundColor: 'transparent', color: 'color-mix(in oklab, currentColor 40%, transparent)', border: 'none' },
@@ -350,7 +350,7 @@ defineExpose({ exec })
 
 // ── Tabs (0.1.8) ─────────────────────────────────────────────────────────────────────────────────────────────────
 const sdk = inject<WidgetSdk>('widgetSdk')!
-// 0.6.4: GEM Shell's tab strip draws them (drag, close, rows, ▾); the open files as its items
+// 0.6.4: GEM Layer's tab strip draws them (drag, close, rows, ▾); the open files as its items
 const ordered = computed(() => props.project.orderedTabs())
 const tabItems = computed<TabItem[]>(() => ordered.value.map((p: string) => {
     const pinned = s.pinned.includes(p)
@@ -394,7 +394,7 @@ async function tabMenu(e: MouseEvent, path: string) {
         { id: 'pin', label: pinned ? 'Unpin' : 'Pin' },
         { id: 'copy', label: 'Copy path', disabled: !full },
         { id: 'copy-rel', label: 'Copy relative path' },
-        { id: 'folder', label: 'Show in folder', disabled: !full, title: 'In GEM Shell\'s explorer' },
+        { id: 'folder', label: 'Show in folder', disabled: !full, title: 'In GEM Layer\'s explorer' },
         { id: 'explorer', label: 'Show in the Explorer' },
         ...[1, 2, 3].map(n => ({ id: `rows:${n}`, label: `${s.tabRows === n ? '✓ ' : ''}Tab rows: ${n}` })),
     ]

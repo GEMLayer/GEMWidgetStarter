@@ -2,18 +2,18 @@
 //
 // Requests to one web service, made gently (0.4.0, Phase 3; modelled on the Video Club's TMDB session): a least
 // time between two starts, a few in flight at once, "too many requests" waited out (2, 4, 8, 16, 30 s), a 5xx or a
-// dropped connection retried (1, 3, 9 s). GEM Shell refusing (the Network permission, a secret) and the service
+// dropped connection retried (1, 3, 9 s). GEM Layer refusing (the Network permission, a secret) and the service
 // refusing the key stop the run: OnlineFatalError. A 404 answers null (the service doesn't know that game).
-// GEM Shell's networkFetch rejects an answer that isn't 2xx ("HTTP 404: Not Found", 0.6.1): read as that status.
+// GEM Layer's networkFetch rejects an answer that isn't 2xx ("HTTP 404: Not Found", 0.6.1): read as that status.
 
 export type FetchResponse = { ok: boolean; status: number; statusText: string; json: () => Promise<any> }
-/** part (0.11.0, GEM Shell part C2): a client-credentials secret's client id or access token (IGDB's). */
+/** part (0.11.0, GEM Layer part C2): a client-credentials secret's client id or access token (IGDB's). */
 export type HeaderValue = string | { secret: string; format?: string; part?: 'clientId' | 'token' }
 export type FetchPort = {
   networkFetch?: (url: string, options?: { method?: string; headers?: Record<string, HeaderValue>; body?: string }) => Promise<FetchResponse>
 }
 
-/** "HTTP 404: Not Found" (GEM Shell's rejection of an answer that isn't 2xx): 404. */
+/** "HTTP 404: Not Found" (GEM Layer's rejection of an answer that isn't 2xx): 404. */
 export function httpStatusOf(message: string): number | undefined {
   const m = /^HTTP (\d{3})\b/.exec(message)
   return m ? Number(m[1]) : undefined
@@ -61,7 +61,7 @@ export function createPaced(port: FetchPort, options: PacedOptions) {
 
   /** One request (a GET, or init's POST with a body: IGDB's), paced and retried: its JSON, or null for a 404. */
   async function json<T>(url: string, init?: { method?: string; body?: string }): Promise<T | null> {
-    if (!port.networkFetch) throw new OnlineFatalError('GEM Shell gave this widget no network access.', options.service)
+    if (!port.networkFetch) throw new OnlineFatalError('GEM Layer gave this widget no network access.', options.service)
     const rateWaits = [2000, 4000, 8000, 16000, 30000]
     const errorWaits = [1000, 3000, 9000]
     let rateTries = 0
@@ -77,7 +77,7 @@ export function createPaced(port: FetchPort, options: PacedOptions) {
         release()
         const code = (error as { code?: string } | null)?.code ?? ''
         const message = error instanceof Error ? error.message : String(error)
-        // GEM Shell refused (the permission, the secret): no retry
+        // GEM Layer refused (the permission, the secret): no retry
         if (/^E_(?:SECRET|PERMISSION|DENIED|NEEDS)/.test(code) || /^E_(?:SECRET|PERMISSION|DENIED|NEEDS)/.test(message)
           || /permission (?:denied|not granted)/i.test(message)) {
           throw new OnlineFatalError(message, options.service)

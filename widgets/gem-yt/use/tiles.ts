@@ -7,7 +7,7 @@ import { useWatchJob } from '../use/watchJob'
 import { hubSteps } from '../parts/hubGrid'
 import type { WatchLayout, LayoutSize } from '../core/watchLayout'
 import { defaultLayoutFor, isWatchUrl } from '../core/watchLayout'
-import type { WidgetSdk, GemContext, WidgetSettings } from 'gexplorer/widgets'
+import type { WidgetSdk, GemContext, WidgetSettings } from 'gem/widgets'
 import type { Mode, Saved } from '../core/pages'
 import type { Ref } from 'vue'
 
@@ -25,8 +25,8 @@ export interface TilesDeps {
 
 export function useTiles(d: TilesDeps) {
   // On a /watch page (Standard mode's view), YouTube's page in tiles: the video, Up next, Comments | Description (tabs),
-  // and our Channel part, each tile where the copy's layout says (splitters, panels that fold: GEM Shell's gridPlace);
-  // YouTube's own parts placed there by GEM Shell (S2: sdk.web() surface.regions). Any other page (home, search, a
+  // and our Channel part, each tile where the copy's layout says (splitters, panels that fold: GEM Layer's gridPlace);
+  // YouTube's own parts placed there by GEM Layer (S2: sdk.web() surface.regions). Any other page (home, search, a
   // channel): the whole page, as before. ▤ Tiles turns them off (kept per copy).
   const tilesOn = ref(true)
   /** 0.19.0: the bar above the video folded away (the toggle next to ⧉; only while the tiles show: else it stays) */
@@ -53,7 +53,7 @@ export function useTiles(d: TilesDeps) {
   }
   const currentUrl = ref('')
   // 0.5.1: a watch page by its address, or by what the page itself says (its v= parameter, asked once a second): YouTube
-  // moves to a video without a new page, and older GEM Shells didn't tell the widget its address then
+  // moves to a video without a new page, and older GEM Layers didn't tell the widget its address then
   /** 0.16.0: GEM YT in the sidebar: the watch page as a compact player (plan-2026-11-25-gem-yt-compact.md) */
   const compactPlayer = computed(() => d.gemCtx.place === 'sidebar')
   /** 0.18.0: in the toolbar, a strip (the page plays out of view; ▣ / ☰ open a panel with the video or the list) */
@@ -62,7 +62,7 @@ export function useTiles(d: TilesDeps) {
   let regionsShown = false
   /**
    * 0.26.2: YouTube's link and button blues (light and dark): they become the theme's accent when its parts are
-   * recoloured to fit the theme (GEM Shell's page recolouring; the rest of its colours follow on their own)
+   * recoloured to fit the theme (GEM Layer's page recolouring; the rest of its colours follow on their own)
    */
   const YOUTUBE_ACCENTS = ['#065fd4', '#3ea6ff']
   /**
@@ -72,7 +72,7 @@ export function useTiles(d: TilesDeps) {
    */
   const pageLook = computed(() => { const v = d.gemCtx.variant.page; return v === 'dark' || v === 'light' ? v : 'themed' })
   const recolourTiles = () => void d.surface?.recolour?.(pageLook.value === 'themed', pageLook.value === 'themed' ? { accent: YOUTUBE_ACCENTS } : undefined)
-  // The page's scheme once it's open (its address known) and whenever the skin changes it (GEM Shell does nothing when
+  // The page's scheme once it's open (its address known) and whenever the skin changes it (GEM Layer does nothing when
   // the scheme is the same; a change loads the page again, a playing video going on where it was)
   watch(() => [pageLook.value, !!currentUrl.value] as const, ([look, open], before) => {
     if (!open || !d.surface) return
@@ -97,7 +97,7 @@ export function useTiles(d: TilesDeps) {
   const barHidden = computed(() => barFolded.value && d.mode.value === 'standard' && showTiles.value)
   function toggleBar() { barFolded.value = !barFolded.value; d.save({ barFolded: barFolded.value }) }
   function toggleTiles() {
-    if (!d.surface?.regions) { d.status.value = 'This GEM Shell can’t show YouTube in tiles yet (it needs page regions).'; return }
+    if (!d.surface?.regions) { d.status.value = 'This GEM Layer can’t show YouTube in tiles yet (it needs page regions).'; return }
     tilesOn.value = !tilesOn.value
     d.status.value = ''
     d.save({ tiles: tilesOn.value })

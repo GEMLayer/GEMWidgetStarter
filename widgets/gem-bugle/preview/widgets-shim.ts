@@ -12,7 +12,7 @@ export type WidgetSdk = {
   ui?: () => any
 }
 
-// 0.5.0: GEM Shell's context in the preview: the place and box from the address (?context=sidebar&width=…)
+// 0.5.0: GEM Layer's context in the preview: the place and box from the address (?context=sidebar&width=…)
 const params = new URLSearchParams(location.search)
 const place = params.get('context') === 'sidebar' || params.get('context') === 'toolbar' ? params.get('context')! : 'grid'
 const box = { width: Number(params.get('width')) || (place === 'toolbar' ? 430 : place === 'sidebar' ? 290 : 760), height: Number(params.get('height')) || (place === 'toolbar' ? 48 : place === 'sidebar' ? 330 : 560) }

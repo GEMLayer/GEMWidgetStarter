@@ -11,21 +11,21 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 - A scan still running when the Game Shop comes back is followed, not started over.
 - Stocking the shelves (the box art, made on the page: `useGameArt.ts`) is a job too (`jobs.stock`, `StockCard.vue`:
   37 of 210). Its Stop drops the pictures still to make; they're made when their boxes next show.
-- Where GEM Shell has no jobs in a worker, the scan runs on the page, the shelves filled the same way.
+- Where GEM Layer has no jobs in a worker, the scan runs on the page, the shelves filled the same way.
 
 ## What's new in 0.26.0 (2026-12-06)
 
-- The scan runs off GEM Shell's page, in a worker of its own (`scan-worker.ts`, entry.ts `compute.scan`): opened for a
-  scan and ended after. Its folders are read through GEM Shell's `files` (the Game Shop's own Read capability, its
+- The scan runs off GEM Layer's page, in a worker of its own (`scan-worker.ts`, entry.ts `compute.scan`): opened for a
+  scan and ended after. Its folders are read through GEM Layer's `files` (the Game Shop's own Read capability, its
   consent and audit unchanged); the manifests, Epic's catalog cache and CurseForge's instances are parsed there, the
-  page free meanwhile. Windows' installed programs are still asked on the page (GEM Shell's prompt) and handed over.
+  page free meanwhile. Windows' installed programs are still asked on the page (GEM Layer's prompt) and handed over.
   The Steam account (for the owned games) is found there too.
-- Where GEM Shell has no workers, or the worker can't answer (both busy, over GEM Shell's 60 s a call), the scan runs
+- Where GEM Layer has no workers, or the worker can't answer (both busy, over GEM Layer's 60 s a call), the scan runs
   on the page as before.
 
 ## What's new in 0.24.0 (2026-12-04)
 
-- The shop's look is a GEM Shell skin (library-ui 4.0.0): chosen on GEM Shell's Skins page and in Edit Layout, like
+- The shop's look is a GEM Layer skin (library-ui 4.0.0): chosen on GEM Layer's Skins page and in Edit Layout, like
   any widget's, and customized there (its Materials: the wall, the units, the shelves, the signs). Its default is
   Software aisle; `skins/` holds Software aisle, Arcade night (was `arcade-night.gemskin`) and In your theme (was
   Classic: the same shelving in the theme's colours). The Video Club's Late show is offered too, and the Video Club
@@ -38,7 +38,7 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 ## What's new in 0.23.0 (2026-11-02)
 
 - Minecraft's icon on the modpacks' boxes (a badge in the corner): taken from Minecraft's own program on this
-  computer: the Minecraft Launcher found among the games, else its Store app (`MINECRAFT_LAUNCHER_APP`; GEM Shell makes
+  computer: the Minecraft Launcher found among the games, else its Store app (`MINECRAFT_LAUNCHER_APP`; GEM Layer makes
   its icon only once the installed programs were allowed, so never a new question). Nothing of Minecraft's is shipped
   with the widget; without the Launcher, no badge.
 
@@ -55,7 +55,7 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 ## What's new in 0.21.1 (2026-11-02)
 
 - Fixed "GEM Game Shop: part of its state can't be kept, so it will start without it": the pictures' bookkeeping
-  (`game-library.art-state`: Maps, Sets, timers) is now a resource cell (`dispose`), which GEM Shell never copies when
+  (`game-library.art-state`: Maps, Sets, timers) is now a resource cell (`dispose`), which GEM Layer never copies when
   it puts the widget away. After that, the bookkeeping is rebuilt from the remembered pictures (`game-library-art`),
   icons' sizes included.
 
@@ -65,7 +65,7 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
   and yours. **Duplicate** any look and change it in the editor beside the shelves (the shop shows it as you go):
   the wall, the units, the shelves, the floor, the signs and the colours. **Export…** saves it as a `.gemskin` file to
   share; **Load a skin…** adds one (only colours, gradients and sizes are kept: a skin can't load anything). Kept in
-  `configWrite('game-library-skins')` with the look chosen, for every Game Shop (it was on GEM Shell's settings page:
+  `configWrite('game-library-skins')` with the look chosen, for every Game Shop (it was on GEM Layer's settings page:
   the one chosen there is kept until you pick another). New permission: **Write**, only for the file you pick in the
   save dialog.
 - An example to load: `skins/arcade-night.gemskin` (a midnight arcade: cosmic carpet, chrome shelves, magenta neon).
@@ -74,25 +74,25 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 ## What's new in 0.20.0 (2026-11-02)
 
 - The pictures show at once after a restart: which picture goes with which box is remembered in its own document
-  (`configWrite('game-library-art')`, `art-memory.ts`: each picture's GEM Shell address, its size and a short hash of
-  its source, never the source itself; at most 5000, the newest). GEM Shell already kept the pictures themselves; only
+  (`configWrite('game-library-art')`, `art-memory.ts`: each picture's GEM Layer address, its size and a short hash of
+  its source, never the source itself; at most 5000, the newest). GEM Layer already kept the pictures themselves; only
   this link was lost, so every box asked again. Each remembered picture is loaded quietly in the background once it's
-  asked for; one GEM Shell's cache let go (or that the user cleared) is made again. A picture whose source changed is
+  asked for; one GEM Layer's cache let go (or that the user cleared) is made again. A picture whose source changed is
   made again too. IGDB's search covers are not remembered.
 
 ## What's new in 0.19.0 (2026-11-02)
 
 - The arrow keys move along the shelves: the box (or, in the showroom, the rack) you're on is pulled out, Enter
-  opens it. Four commands of GEM Shell's key mapper ("Previous box", "Next box", "Box above", "Box below": Left,
+  opens it. Four commands of GEM Layer's key mapper ("Previous box", "Next box", "Box above", "Box below": Left,
   Right, Up, Down by default; Settings ▸ Keyboard shortcuts to change them), library-ui's `moveBoxFocus`.
 
 ## What's new in 0.18.1 (2026-11-02)
 
 - Fixed "its state could not be saved for the next start (… would pass 8,388,608 bytes)": the scan, the online
   details, the pictures' addresses and the look-up's progress are kept in memory only (`transient` lifecycle cells),
-  never in what GEM Shell saves when it puts the widget away. The details were on disk already (the widget's own
+  never in what GEM Layer saves when it puts the widget away. The details were on disk already (the widget's own
   document); after a restart the shop scans again (it sees what was installed meanwhile). Also fixed with it: a
-  look-up still running when GEM Shell closed was saved as running and kept any new one from starting.
+  look-up still running when GEM Layer closed was saved as running and kept any new one from starting.
 
 ## What's new in 0.18.0 (2026-11-02)
 
@@ -117,13 +117,13 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 
 - A new store look, "Software aisle" (library-ui 3.0.0 skins): a warm grey slatwall with light pooling from above,
   black metal racks with lit white signs, the racks standing on a checkered tile floor, teal and magenta on the signs
-  only. GEM Shell's settings ▸ Game Shop ▸ Look: Software aisle (the default), Late show (the Video Club's) or
+  only. GEM Layer's settings ▸ Game Shop ▸ Look: Software aisle (the default), Late show (the Video Club's) or
   Classic (as before). The racks themselves (uprights, thick shelves, label strips) come next.
 
 ## What's new in 0.16.0 (2026-11-02)
 
-- Battle.net games start in one click: GEM Shell starts Battle.net with the game's launch code
-  (`Battle.net.exe --exec="launch Fen"`, GEM Shell's launcher command, part G), as Battle.net's own Play button
+- Battle.net games start in one click: GEM Layer starts Battle.net with the game's launch code
+  (`Battle.net.exe --exec="launch Fen"`, GEM Layer's launcher command, part G), as Battle.net's own Play button
   does. The codes by the game's name are in `stores/battlenet.ts` (Overwatch, WoW, Diablo, StarCraft, Hearthstone,
   Call of Duty...). The game's program comes next, then Battle.net opened on the game's page. Asked once: "open
   Battle.net links".
@@ -133,19 +133,19 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 ## What's new in 0.15.0 (2026-11-02)
 
 - A game with no cover anywhere (a game you added, many EA, Ubisoft, Battle.net, Rockstar and Xbox games) shows its
-  own icon on its box: the program's (its .exe or shortcut) or the Store app's, made by GEM Shell with its
+  own icon on its box: the program's (its .exe or shortcut) or the Store app's, made by GEM Layer with its
   transparency (library-ui 2.9.0 draws it). An icon Windows only has small is drawn at most twice its size.
 
 ## What's new in 0.14.0 (2026-11-02)
 
 - Looking up covers and details goes on when you leave the Game Shop: it runs as a background job, with a card in
-  GEM Shell's operations tray ("Game details · 12 of 340", the time left). Stop there, or beside the count in the Game
+  GEM Layer's operations tray ("Game details · 12 of 340", the time left). Stop there, or beside the count in the Game
   Shop, ends it after the games it's on; the rest is looked up at the next start.
 - Back in the Game Shop, the run in progress shows where it is (no new run starts over it).
 
 ## What's new in 0.13.1 (2026-11-01)
 
-- The pictures stay between starts: GEM Shell now keeps the pictures it makes from Steam's own files instead of making
+- The pictures stay between starts: GEM Layer now keeps the pictures it makes from Steam's own files instead of making
   them again at each start (each start added a copy to the cache's index: 3,505 entries for 940 pictures). The cache
   itself is small: 81 MB for about 900 games (covers 40 to 100 KB, already JPEG at the size drawn), well within the
   usual 500 MB room, so the Game Shop asks for no more.
@@ -178,11 +178,11 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
   - **GOG:** `%PROGRAMFILES(X86)%\GOG Galaxy\Games` and `%SYSTEMDRIVE%\GOG Games`, plus every GOG game Windows lists, wherever it is.
   - **Xbox:** `%SYSTEMDRIVE%\XboxGames`, plus the Store apps' folders on every drive.
   - **CurseForge:** the modding folder CurseForge's own settings name (`%APPDATA%\CurseForge\storage.json`), else `%USERPROFILE%\curseforge\minecraft`.
-  - The folder fields in the settings are for whatever is still missed. This uses GEM Shell's new `sdk.expandPath`; older shells fall back to the usual C:\ places.
+  - The folder fields in the settings are for whatever is still missed. This uses GEM Layer's new `sdk.expandPath`; older shells fall back to the usual C:\ places.
 
 ## What's new in 0.11.2 (2026-11-01)
 
-- **Xbox games on every drive:** GEM Shell now lists the Store apps too (part B, the rest). An Xbox app game lives in `<folder>\<game>\Content`, so every such folder is scanned, whatever its drive or name; you no longer need to add them under "Xbox games folders".
+- **Xbox games on every drive:** GEM Layer now lists the Store apps too (part B, the rest). An Xbox app game lives in `<folder>\<game>\Content`, so every such folder is scanned, whatever its drive or name; you no longer need to add them under "Xbox games folders".
 - Their names come from Windows' list when the game's own file only names a resource it can't read.
 
 ## What's new in 0.11.1 (2026-11-01)
@@ -198,8 +198,8 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 
 ## What's new in 0.11.0 (2026-11-01)
 
-**IGDB** (Twitch's game database, `online/igdb.ts`), with your own free Twitch app (GEM Shell part C2):
-- **Set it up:** on the Game Shop's page in GEM Shell's settings, "Twitch app for IGDB": its Client ID and a Client secret (dev.twitch.tv/console ▸ Register Your Application). GEM Shell checks them with Twitch before saving, gets the tokens itself, and the Game Shop never sees either.
+**IGDB** (Twitch's game database, `online/igdb.ts`), with your own free Twitch app (GEM Layer part C2):
+- **Set it up:** on the Game Shop's page in GEM Layer's settings, "Twitch app for IGDB": its Client ID and a Client secret (dev.twitch.tv/console ▸ Register Your Application). GEM Layer checks them with Twitch before saving, gets the tokens itself, and the Game Shop never sees either.
 - **What it adds:**
   - a rating for every game IGDB knows (critics and players, out of 100), shown when there's no Metacritic score and no Steam reviews, and used by "best rated";
   - for the games Steam doesn't sell (Epic, GOG, Xbox, yours): the description, genres, year, screenshots and cover;
@@ -220,8 +220,8 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 ## What's new in 0.10.0 (2026-11-01)
 
 **The Steam games you own but haven't installed, and your play time** (Steam's Web API, `online/steam-owned.ts`):
-- **Your own Steam Web API key** goes in a new field on the Game Shop's page in GEM Shell's settings, "Steam Web API key". Get it at steamcommunity.com/dev/apikey (signed in; any domain name will do).
-  - GEM Shell sends it to api.steampowered.com only, as the `x-webapi-key` header (never in the address); the widget never sees it.
+- **Your own Steam Web API key** goes in a new field on the Game Shop's page in GEM Layer's settings, "Steam Web API key". Get it at steamcommunity.com/dev/apikey (signed in; any domain name will do).
+  - GEM Layer sends it to api.steampowered.com only, as the `x-webapi-key` header (never in the address); the widget never sees it.
   - The account is the one last signed in to Steam on this computer (`Steam\config\loginusers.vdf`; else the only `userdata` folder).
   - Your profile's game details must be public, or Steam lists nothing (⚙ says so).
 - **Not installed:** shrink-wrapped boxes (the plastic, a "Not installed" sticker), on their racks and on their own "Not installed" rack.
@@ -235,9 +235,9 @@ Every PC game on this computer in one shop: Steam, Epic, GOG and the games you a
 
 ## What's new in 0.9.0 (2026-11-01)
 
-The Game Shop's page in GEM Shell's settings works with no Game Shop open (GEM Shell part E: `GAME-LIBRARY-SHELL-ADDITIONS.md`, `docs/claude/shell-changes-2026-11-01-settings-closed.md`):
+The Game Shop's page in GEM Layer's settings works with no Game Shop open (GEM Layer part E: `GAME-LIBRARY-SHELL-ADDITIONS.md`, `docs/claude/shell-changes-2026-11-01-settings-closed.md`):
 - **"Look again" and "Look up"** are asked for when no Game Shop is open, and run when one opens. With one open, they run at once, as before. Either way, the page says what they did ("Found 12 games…", "Looking up 24 games again…").
-- **The SteamGridDB key** is one field, "SteamGridDB API key", with Enter it / Replace / Forget. The key box is GEM Shell's own, over the settings page.
+- **The SteamGridDB key** is one field, "SteamGridDB API key", with Enter it / Replace / Forget. The key box is GEM Layer's own, over the settings page.
 - **A Game Shop that opens later catches up:**
   - key forgotten: the covers, banners and logos SteamGridDB found go (Steam's stay);
   - key set: the games asked without a key are looked up again.
@@ -258,8 +258,8 @@ The Game Shop's page in GEM Shell's settings works with no Game Shop open (GEM S
 
 ## What's new in 0.8.0 (2026-11-01)
 
-Phase 2: the stores that only Windows knows about. GEM Shell now lists the installed programs and starts Store apps
-(`sdk.installedApps()`, part B of the shell additions). The Game Shop declares `Apps`, and GEM Shell asks once
+Phase 2: the stores that only Windows knows about. GEM Layer now lists the installed programs and starts Store apps
+(`sdk.installedApps()`, part B of the shell additions). The Game Shop declares `Apps`, and GEM Layer asks once
 before showing it the list.
 
 - **From Windows' installed programs** (`stores/launchers.ts`):
@@ -275,7 +275,7 @@ before showing it the list.
 - **Xbox** (`stores/xbox.ts`):
   - Every folder of `C:\XboxGames` (or the Xbox games folders in the settings) that has a `MicrosoftGame.config`.
   - The config gives the package and the game's program. The Game Shop works out the Store app id from them
-    (Windows' publisher hash, checked against Microsoft's `8wekyb3d8bbwe`), and GEM Shell starts it. GEM Shell asks
+    (Windows' publisher hash, checked against Microsoft's `8wekyb3d8bbwe`), and GEM Layer starts it. GEM Layer asks
     once per game, naming it as Windows does.
   - The package's logo is the box's logo when there's no other art.
 - **Stickers:** R★, EA, UBI, B.NET, XBOX.
@@ -285,7 +285,7 @@ before showing it the list.
 ## What's new in 0.7.1 (2026-11-01)
 
 - **The Game Shop is global again** (Guillaume: it scans mostly fixed places, unlike the Video Club). The game folders
-  are back on GEM Shell's settings page, one list for every Game Shop.
+  are back on GEM Layer's settings page, one list for every Game Shop.
   - ⚙ ▸ Library shows that list and says where to change it.
   - A folder added in one Game Shop with 0.7.0 is still searched and shows as "this Game Shop only", with × to drop
     it. Add it on the settings page to keep it for every Game Shop.
@@ -307,9 +307,9 @@ before showing it the list.
 - **Each Game Shop has its own game folders** (undone in 0.7.1), as each Video Club has its media folders. They're kept with the
   Game Shop (its config data), so a hub can have one Game Shop for your Steam games and another for a folder of
   old games.
-  - **Carried over once:** a Game Shop with no folders of its own starts with the list in GEM Shell's settings.
+  - **Carried over once:** a Game Shop with no folders of its own starts with the list in GEM Layer's settings.
     That field is now called "Game folders (before 0.7.0)" and can go in a later version.
-  - The stores' settings (Steam, Epic, GOG on or off, their folders) and the online toggle stay on GEM Shell's
+  - The stores' settings (Steam, Epic, GOG on or off, their folders) and the online toggle stay on GEM Layer's
     settings page, one set for every Game Shop.
 - **Shelves** shows Recently played, then a shelf per genre, then a shelf per store.
 - **Steam reviews show (0.6.2 fix).** Steam's `appreviews?json=1` now sends you to the store's home page, so every
@@ -320,7 +320,7 @@ before showing it the list.
 
 ## What's new in 0.6.1 (2026-11-01)
 
-- **Fix: GEM Shell's errors are read as their status.** `networkFetch` rejects any answer that isn't 2xx
+- **Fix: GEM Layer's errors are read as their status.** `networkFetch` rejects any answer that isn't 2xx
   ("HTTP 404: Not Found") instead of returning it. Until now:
   - a game SteamGridDB doesn't know (404) was retried for about 13 s, then given up;
   - a refused key (401) and "slow down" (429) weren't recognised either.
@@ -330,7 +330,7 @@ before showing it the list.
   - the rating box says "Reviews not looked up yet" or "No Steam reviews";
   - the console gets a `[game-library] Steam gave no review summary for app …` line with what Steam answered, or
     `… reviews of … were unavailable: <why>`.
-- **One Network question instead of five** comes from GEM Shell (`consent/service.ts`, part F of the shell
+- **One Network question instead of five** comes from GEM Layer (`consent/service.ts`, part F of the shell
   additions).
 
 ## What's new in 0.6.0 (2026-11-01)
@@ -355,7 +355,7 @@ before showing it the list.
   - **Screenshots:** click one to see it big. ← → go through them all; Esc or a click puts it back.
   - **Left column:** Play (with "Starts Steam" under it), Show folder, Steam page, and Remove for a game you added.
   - **Right column:** the rating box, the Video Club's, with Metacritic's score out of 100. A click opens the
-    game's Metacritic page so you can read the reviews; GEM Shell asks first, as for any web link. Without a
+    game's Metacritic page so you can read the reviews; GEM Layer asks first, as for any web link. Without a
     score, the box opens the game's reviews on Steam's store. Under it are the stores the game is in, each with its
     own ▶, and **Use for Play** when there are several.
 - **Edit the genres and the description:** turn the box over, then press **G** or **¶**. Your edits are kept in
@@ -365,12 +365,12 @@ before showing it the list.
     the top bar counts them ("3 of 24").
   - **Forget** removes the key and the pictures SteamGridDB found. Steam's own pictures stay, since they need no
     key.
-  - **Enter your key…** explains what to do when the Game Shop isn't on screen: GEM Shell's key box only opens over
+  - **Enter your key…** explains what to do when the Game Shop isn't on screen: GEM Layer's key box only opens over
     a widget you can see.
 
 ## What's new in 0.4.0 (2026-11-01)
 
-Online details (Phase 3). The Game Shop now asks for the **Network** permission; GEM Shell asks you once.
+Online details (Phase 3). The Game Shop now asks for the **Network** permission; GEM Layer asks you once.
 
 - **Steam's store** (no key needed): description, genres, release year, Metacritic score, developers, publishers and
   up to 8 screenshots. A game from another store is looked up by its title on Steam's store. Only the same title
@@ -378,8 +378,8 @@ Online details (Phase 3). The Game Shop now asks for the **Network** permission;
   allows about 200 in 5 minutes.
 - **SteamGridDB** (your free key): covers, banners and logos for games with no art on this computer (Epic, GOG and
   your own games). Connect it from Settings ▸ the Game Shop ▸ **Online details ▸ Enter your key…**, or right-click
-  the shop ▸ **Connect SteamGridDB…**. GEM Shell keeps the key as this widget's secret and only ever sends it to
-  `www.steamgriddb.com`; the widget never sees it. Only still PNG and JPEG images are requested, since GEM Shell's
+  the shop ▸ **Connect SteamGridDB…**. GEM Layer keeps the key as this widget's secret and only ever sends it to
+  `www.steamgriddb.com`; the widget never sees it. Only still PNG and JPEG images are requested, since GEM Layer's
   images don't take WebP.
 - **Which picture wins:** the file on this computer, then SteamGridDB, then Steam's servers (the store's library
   art). If one fails, the next is tried.
@@ -426,9 +426,9 @@ Online details (Phase 3). The Game Shop now asks for the **Network** permission;
 
 ## What's new in 0.2.1 (2026-11-01)
 
-- **Steam and Epic games start.** GEM Shell now opens an installed app's links for widgets (`AppLinks`). The Game Shop
+- **Steam and Epic games start.** GEM Layer now opens an installed app's links for widgets (`AppLinks`). The Game Shop
   declares Steam's (`steam://rungameid/`, `steam://store/`) and Epic's (`com.epicgames.launcher://apps/`). The first
-  time you play a Steam game, GEM Shell asks once whether the Game Shop may open Steam links; the same for Epic.
+  time you play a Steam game, GEM Layer asks once whether the Game Shop may open Steam links; the same for Epic.
   You can take it back in Settings ▸ Security ▸ Permissions.
 
 ## What's new in 0.2.0 (2026-10-31)
@@ -446,11 +446,11 @@ This replaces the 0.1.0 stub, which had mock data and the old messaging menus.
   - **Game shop** (▤): the shared store floor. "Recently played" and "All games" sit at the head of the aisle, then one rack per store.
   - **Shelves** (☰): the classic layout, one shelf per store.
 - **Playing** (`launch.ts`): ▶ on a box (on hover or keyboard focus), **Play** in an opened game, or Ctrl+Enter.
-  - **GOG games and your games** start from their own program. GEM Shell asks for the Exec permission once.
-  - **Steam and Epic games** start through GEM Shell's **app links** (`steam://`, `com.epicgames.launcher://`; 0.2.1).
+  - **GOG games and your games** start from their own program. GEM Layer asks for the Exec permission once.
+  - **Steam and Epic games** start through GEM Layer's **app links** (`steam://`, `com.epicgames.launcher://`; 0.2.1).
   - **Epic games that don't need a sign-in** fall back to their exe. None of Guillaume's do.
 - **Recently played:** Steam's own dates, plus the games you start from here (other stores don't record when you played).
-- **Settings** (GEM Shell's Settings, the Game Shop's page):
+- **Settings** (GEM Layer's Settings, the Game Shop's page):
   - the stores on or off;
   - Steam's folder and Epic's manifests folder, if they're not in the usual place;
   - your game folders;
@@ -465,14 +465,14 @@ This replaces the 0.1.0 stub, which had mock data and the old messaging menus.
 | `stores/vdf.ts`, `steam.ts`, `epic.ts`, `gog.ts` | Read each store's files (pure, tested on trimmed copies of real files in `tests/fixtures`). |
 | `games.ts` | The game model (`GameItem`: the library's item plus its releases), merging stores into one box per game, Recently played. |
 | `scan.ts` | Runs every store through a small file port (`filePortFor(sdk)` is the real one; the tests use an in-memory one). |
-| `scan-worker.ts` | The scan in a worker (0.26.0): `scan(settings, apps)` and `steamId(settings)` over GEM Shell's `files`. |
+| `scan-worker.ts` | The scan in a worker (0.26.0): `scan(settings, apps)` and `steamId(settings)` over GEM Layer's `files`. |
 | `scan-job.ts`, `ScanCard.vue`, `StockCard.vue` | The scan's and the stocking's jobs (0.27.0): their messages, cells and cards. |
 | `launch.ts` | Starts a release, trying its ways to start in order; errors in plain words. |
 | `art-memory.ts` | The pictures remembered between starts (`configWrite('game-library-art')`): checked, trimmed, pure. |
 | `library-store.ts` | What the user keeps: their games, last played, preferred store (`configWrite('game-library')`). |
 | `online/paced.ts` | Requests to one service, spaced out and retried; refusals that stop the run (`OnlineFatalError`). |
 | `online/steam-store.ts` | Steam's store: appdetails, storesearch, appreviews (no key). |
-| `online/sgdb.ts` | SteamGridDB: boxes, heroes and logos, and search by title (the user's key, as a GEM Shell secret). |
+| `online/sgdb.ts` | SteamGridDB: boxes, heroes and logos, and search by title (the user's key, as a GEM Layer secret). |
 | `online/details.ts` | What's due, the look-up run, the saved details (`configWrite('game-library-details')`). |
 | `sort.ts` | The ⇅ orders (tested). |
 | `useGameArt.ts` | Turns art files and https images into images (`mediaImageCreate`, cache room), with fallbacks. |
@@ -480,8 +480,8 @@ This replaces the 0.1.0 stub, which had mock data and the old messaging menus.
 
 ## Next
 
-- **Phase 2, still to do:** Store apps in GEM Shell's list (needs Windows' package API), app icons, Battle.net's own
+- **Phase 2, still to do:** Store apps in GEM Layer's list (needs Windows' package API), app icons, Battle.net's own
   links (`battlenet://<game>`), Xbox games folders found from each drive's `.GamingRoot`.
-- **Phase 3, still to do:** IGDB (games that aren't on Steam) once GEM Shell supports client-credentials secrets
+- **Phase 3, still to do:** IGDB (games that aren't on Steam) once GEM Layer supports client-credentials secrets
   (part C2 of the shell additions); details in your own language.
 - **Phase 4:** play time, and the launcher closing by itself when the game ends (on ice).

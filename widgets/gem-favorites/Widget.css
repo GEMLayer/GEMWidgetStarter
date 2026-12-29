@@ -22,7 +22,7 @@
   padding: 4px 6px;
 }
 
-/* 0.3.9 (2026-11-14): in the toolbar and the sidebar the bar sits on GEM Shell's own chrome: no background of its own */
+/* 0.3.9 (2026-11-14): in the toolbar and the sidebar the bar sits on GEM Layer's own chrome: no background of its own */
 .favorites-root.toolbar-mode,
 .favorites-root.sidebar-mode {
   background: transparent;
@@ -122,7 +122,7 @@
 .fav-btn {
   width: 100%;
   text-align: left;
-  cursor: var(--gem-cursor-link, pointer);   /* 0.3.5: one click opens it (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-link, pointer);   /* 0.3.5: one click opens it (GEM Layer's cursor handle) */
 }
 
 .folder-btn {
@@ -173,7 +173,7 @@
   cursor: default;
 }
 
-/* 0.3.3: the bar's row inside GEM Shell's sideways scroll area (which scrolls it): as wide as its pills, at least
+/* 0.3.3: the bar's row inside GEM Layer's sideways scroll area (which scrolls it): as wide as its pills, at least
    the area's width (a drop on its empty end lands after the last one) */
 .favorites-toolbar {
   flex: 0 0 auto;
@@ -188,7 +188,7 @@
   height: 100%;
   --gsa-align: stretch;
 }
-/* 0.3.3: the sidebar's list in GEM Shell's scroll area: as tall as its rows, shrinking when the row is short */
+/* 0.3.3: the sidebar's list in GEM Layer's scroll area: as tall as its rows, shrinking when the row is short */
 .favorites-list-area {
   flex: 0 1 auto;
 }
@@ -376,7 +376,7 @@
   stroke-linecap: round;
 }
 .fav-icon { position: relative; }
-/* 0.7.0: a site's own icon (GEM Shell's), in its own colours; a skin may tint it (mask-image: var(--site-icon)) */
+/* 0.7.0: a site's own icon (GEM Layer's), in its own colours; a skin may tint it (mask-image: var(--site-icon)) */
 .fav-site-icon {
   display: block;
   width: 1em;

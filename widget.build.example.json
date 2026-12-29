@@ -1,8 +1,8 @@
 {
   "installTo": [
-    "C:/path/to/PhotinoVue1/GExplorer/UserInterface/public/runtime-widgets",
-    "C:/path/to/PhotinoVue1/GExplorer/UserInterface/dist/runtime-widgets",
-    "C:/path/to/PhotinoVue1/GExplorer/wwwroot/runtime-widgets",
-    "C:/path/to/PhotinoVue1/GExplorer/bin/Debug/net8.0/win-x64/wwwroot/runtime-widgets"
+    "C:/path/to/PhotinoVue1/GemLayer/UserInterface/public/runtime-widgets",
+    "C:/path/to/PhotinoVue1/GemLayer/UserInterface/dist/runtime-widgets",
+    "C:/path/to/PhotinoVue1/GemLayer/wwwroot/runtime-widgets",
+    "C:/path/to/PhotinoVue1/GemLayer/bin/Debug/net8.0/win-x64/wwwroot/runtime-widgets"
   ]
 }

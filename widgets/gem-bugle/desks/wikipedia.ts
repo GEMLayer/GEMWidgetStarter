@@ -6,8 +6,8 @@ import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 // this day. Content CC BY-SA (credited in the colophon and in entry.ts).
 const ENDPOINT = 'https://en.wikipedia.org/api/rest_v1/feed/featured/'
 // Wikimedia asks every client to name itself.
-// 0.12.1: GEM Shell's contact address, as Wikimedia's User-Agent policy asks
-const HEADERS = { 'Api-User-Agent': 'GEM-Bugle/0.12 (GEM Shell news widget; gemshell.software@gmail.com)' }
+// 0.12.1: GEM Layer's contact address, as Wikimedia's User-Agent policy asks
+const HEADERS = { 'Api-User-Agent': 'GEM-Bugle/0.12 (GEM Layer news widget; dev@gemlayer.app)' }
 
 function article(value: unknown): WikiArticle | undefined {
   const page = record(value)

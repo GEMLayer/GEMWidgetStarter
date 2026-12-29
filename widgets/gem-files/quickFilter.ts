@@ -286,11 +286,11 @@ export function filterMenu(filter: QuickFilter, registry: TypeRegistry, focusedE
   ]
 }
 
-/** 0.9.0: a declared Filter entry's live state (GEM Shell's contextMenu opts.state). */
+/** 0.9.0: a declared Filter entry's live state (GEM Layer's contextMenu opts.state). */
 export type FilterEntryState = { checked?: boolean; disabled?: boolean; label?: string; title?: string }
 
 /**
- * 0.9.0 (GEM Shell 2026-10-29, declared submenus): the Filter submenu as entry.ts declares it (menus.items
+ * 0.9.0 (GEM Layer 2026-10-29, declared submenus): the Filter submenu as entry.ts declares it (menus.items
  * children): the live state of its declared entries, what fills its slots (sort.columns, type.list, type.focused),
  * and the menu situations ('unfiltered': Clear filter hides). Same entries and ids as filterMenu.
  */

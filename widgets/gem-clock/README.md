@@ -1,20 +1,20 @@
 # GEM Clock
 
-## 0.19.0 — reminders ring while GEM Shell is closed (2026-12-20)
+## 0.19.0 — reminders ring while GEM Layer is closed (2026-12-20)
 
-GEM Shell's notifications (`sdk.notify`, its A11) carry Clock's reminders and timers (`clockNotify.ts`).
+GEM Layer's notifications (`sdk.notify`, its A11) carry Clock's reminders and timers (`clockNotify.ts`).
 
-- **The computer's own notifications.** A calendar reminder or a running timer is handed to GEM Shell ahead of time
-  (the next 30 days). It shows at its time whether GEM Shell is open or closed. A computer that was off or asleep shows
-  it on return, marked "Missed at …". Clock no longer rings what GEM Shell holds: one path, open or closed.
+- **The computer's own notifications.** A calendar reminder or a running timer is handed to GEM Layer ahead of time
+  (the next 30 days). It shows at its time whether GEM Layer is open or closed. A computer that was off or asleep shows
+  it on return, marked "Missed at …". Clock no longer rings what GEM Layer holds: one path, open or closed.
 - **Alarm** (was Sound, and the timers' Audible alarm): ticked, it stays on screen and rings until answered (the system's
-  alarm sound); unticked, an ordinary notification with the usual sound. Snooze is GEM Shell's (5 minutes).
+  alarm sound); unticked, an ordinary notification with the usual sound. Snooze is GEM Layer's (5 minutes).
 - **Asked after a click** (saving a reminder, starting a timer), never at start. Until it's allowed, or once declined,
-  Clock rings itself as before (its tone, the close warning). After a decline, Clock's menu has "Ring while GEM Shell is
+  Clock rings itself as before (its tone, the close warning). After a decline, Clock's menu has "Ring while GEM Layer is
   closed…".
-- **The close warning** names only what GEM Shell doesn't hold. Clock's own alarm sound picker shows only while Clock
+- **The close warning** names only what GEM Layer doesn't hold. Clock's own alarm sound picker shows only while Clock
   rings itself.
-- **A click on a notification** opens GEM Shell on Clock's Calendar (a reminder) or Timers (a timer) page.
+- **A click on a notification** opens GEM Layer on Clock's Calendar (a reminder) or Timers (a timer) page.
 - A new title or Alarm applies to a reminder already counting. Removing an appointment takes its notification back
   (only a user's change does: a calendar still loading never does).
 - Fix: an answered reminder no longer rings again for the half hour it stays in the list.
@@ -25,23 +25,23 @@ GEM Shell's notifications (`sdk.notify`, its A11) carry Clock's reminders and ti
 - The small calendar's line under the day is short, "Thu · Dec" (the weekday and month asked together, without the
   day, read "Thu (month: December)" and was cut off).
 
-## 0.18.0 — GEM Shell's conversion standard (2026-12-02)
+## 0.18.0 — GEM Layer's conversion standard (2026-12-02)
 
-Its look is its default skin, box by box (GEM Shell's `claude/plan-2026-12-01-widget-conversion.md`); the same look.
+Its look is its default skin, box by box (GEM Layer's `claude/plan-2026-12-01-widget-conversion.md`); the same look.
 
 - **Every box a user sees is a slot**, its hover, pressed, chosen and disabled looks in the skin: the clock's frame
   (`clock`), the timer cards, the small pages' wash (`compact-page`) and stopwatch symbol, and the whole paper calendar.
 - **The paper calendar owns its controls** (`@slot calendar … controls(own)`): its untagged buttons, fields, lists and
-  checkboxes are `calendar-button`, `-field`, `-select`, `-check` (the paper's, not GEM Shell's). Its other boxes are
+  checkboxes are `calendar-button`, `-field`, `-select`, `-check` (the paper's, not GEM Layer's). Its other boxes are
   slots: `calendar-title`, `calendar-plain` (arrows, closes; `.mark`: remove, edit, skip), `calendar-dashed` (Today,
   Quick entry; `.add`), `calendar-primary`, `date-note`, `day` (states chosen, outside, today, drop: a day number's ink
   ring is `day-number:today::before`), `mark-remove`, `week-arrow`, `sheet` (the month picker, the agenda, the editor),
   `agenda-row`, `quick-result`, `binding-ring`.
-- **Buttons, fields and lists elsewhere are GEM Shell's, untagged**; the focus ring is GEM Shell's (the skin's own
-  outlines are gone); tips are GEM Shell's tooltips.
-- **Its layout reads GEM Shell's context** (`ctx.box`, at 100 % text): no container query, no size of its own read.
-- The small timer's minutes are a GEM Shell field with its unit beside it; its 🔔 is a toggle (`sound-toggle`, pressed:
-  its alarm sounds). The tray cards use GEM Shell's colours. A calendar provider's "Connected" is a colour of the skin's.
+- **Buttons, fields and lists elsewhere are GEM Layer's, untagged**; the focus ring is GEM Layer's (the skin's own
+  outlines are gone); tips are GEM Layer's tooltips.
+- **Its layout reads GEM Layer's context** (`ctx.box`, at 100 % text): no container query, no size of its own read.
+- The small timer's minutes are a GEM Layer field with its unit beside it; its 🔔 is a toggle (`sound-toggle`, pressed:
+  its alarm sounds). The tray cards use GEM Layer's colours. A calendar provider's "Connected" is a colour of the skin's.
 - Changed slightly: a day a mark is dragged over shows a solid edge (was dashed: a skin's outline is solid); the today
   ring is a little rounder (a skin's corner is 0-50 %).
 
@@ -51,17 +51,17 @@ Its look is its default skin, box by box (GEM Shell's `claude/plan-2026-12-01-wi
   as the row lets them; the menu button sits beside it, centred. A wide digital face used to get a column as wide as the
   page is tall (made for the round dial): 26 px in a toolbar row, so only the hour showed. Any wide digital face now
   gets most of the width.
-- **Sidebar:** the clock shows. GEM Shell makes a sidebar row as tall as what's in it, and the clock (a size container)
+- **Sidebar:** the clock shows. GEM Layer makes a sidebar row as tall as what's in it, and the clock (a size container)
   has nothing in it, so it was 0 px tall; it now takes its height from its width (5:4).
 
 ## 0.17.2 — Departure lounge (2026-12-01)
 
-GEM Shell's proof skins, P4: `digit` is an inline-block (it looks the same), so a skin's 3D turns reach its
+GEM Layer's proof skins, P4: `digit` is an inline-block (it looks the same), so a skin's 3D turns reach its
 decorations (an inline element takes no transform nor perspective). **Departure lounge** (`skins/departure-lounge.skin.css`)
 is back as a skin: split-flap cards on a black board, and on a change the old card's top half falls over the hinge.
 It carries DejaVu Sans Condensed (`skin-assets/DejaVuSansCondensed.ttf`, Bitstream Vera licence).
 
-**Simulation** (was Matrix wake; `theme-skins/simulation.skin.css`, P5) is the Simulation theme's clock: GEM Shell ships it
+**Simulation** (was Matrix wake; `theme-skins/simulation.skin.css`, P5) is the Simulation theme's clock: GEM Layer ships it
 with that theme (2026-12-13), so it is built into `dist/theme-skins/simulation.gemskin`, not beside the skins to import.
 Three layers of falling code behind a dark glass plate, each at its own speed, and a changing digit lights up white. Its
 pictures (`skin-assets/simulation-rain-*.png`) are made by `skin-assets/simulation-rain.py` (Pillow, Noto Sans CJK's
@@ -82,13 +82,13 @@ and a near-square one shows them too. Medium and small don't change. Every skin 
 
 ## 0.16.1 — a digit cell is a box (2026-12-01)
 
-GEM Shell's proof skins, P3: `digit-cell` is an inline-block (it looks as before), so a skin can give it a least width
+GEM Layer's proof skins, P3: `digit-cell` is an inline-block (it looks as before), so a skin can give it a least width
 (`min-width`, in em: it follows the digits' size) and centre its character (`text-align`): Nixie laboratory's tubes are
 all one width, a "1" in one as wide as a "0".
 
 ## 0.16.0 — a cell per digit (2026-12-01)
 
-GEM Shell's proof skins (`claude/plan-2026-12-01-proof-skins.md`): the digital face's digits are a cell per character,
+GEM Layer's proof skins (`claude/plan-2026-12-01-proof-skins.md`): the digital face's digits are a cell per character,
 for skins to draw each one (a nixie tube, a split-flap card) and animate a change.
 - **Slots:** `digit-cell` ("Digit cell", its states **Colon** and **Dot** on a separator) holding `digit` ("Digit").
   `digits` stays their row. `digit:changed` plays when that character changes.
@@ -98,21 +98,21 @@ for skins to draw each one (a nixie tube, a split-flap card) and animate a chang
 
 ## 0.15.1 — a ringing timer pulses (2026-11-30)
 
-GEM Shell's skin motion (group 4, F5; `claude/skin-abilities-motion-design.md`):
+GEM Layer's skin motion (group 4, F5; `claude/skin-abilities-motion-design.md`):
 - **A timer card is a skin slot** (`timer-card`, "Timer card"), with its state **Ringing** (`data-gem-skin-states`,
   `:data-gem-state` from the timer's status): skins can style a ringing timer.
 - **Its default skin pulses it:** the edge in the Ringing colour and a glow that breathes
   (`@keyframes ring-pulse`, 900 ms back and forth). Under Windows' reduced motion the glow stops; the edge stays.
   Its scoped CSS no longer draws the ringing look.
 
-## 0.15.0 — GEM Shell's widget contract (2026-11-30)
+## 0.15.0 — GEM Layer's widget contract (2026-11-30)
 
-GEM Shell's widget contract refactor, R3 (`claude/widget-contract-refactor-design.md`): the clock is written like a
-plain Vue component, and GEM Shell is the one source of truth for its size and variants.
-- **Size from GEM Shell:** entry.ts gives `sizes: CLOCK_SIZES` (layout.ts: S below 170 x 110, L from 420 x 270, px at
+GEM Layer's widget contract refactor, R3 (`claude/widget-contract-refactor-design.md`): the clock is written like a
+plain Vue component, and GEM Layer is the one source of truth for its size and variants.
+- **Size from GEM Layer:** entry.ts gives `sizes: CLOCK_SIZES` (layout.ts: S below 170 x 110, L from 420 x 270, px at
   100 % text, as before). The widget reads `useGemContext().size`; `clockLayout(width, height, size)` no longer computes
   it.
-- **Shape from GEM Shell:** the face-and-info layout follows `useGemContext().shape` (`shape-wide`, `shape-tall`,
+- **Shape from GEM Layer:** the face-and-info layout follows `useGemContext().shape` (`shape-wide`, `shape-tall`,
   `shape-square` classes) in place of container queries.
 - **Variants are `v-if`:** the analog and digital faces (`face`) and the calendar's binding rings (`rings`) are
   rendered only when chosen; the other isn't in the page. No more `data-gem-variant` tags.
@@ -125,11 +125,11 @@ plain Vue component, and GEM Shell is the one source of truth for its size and v
 
 ## 0.14.0 — its buttons, fields and text in its default skin (2026-11-29)
 
-GEM Shell's group 2 of skin abilities (Session O: text, decorations, controls; `claude/skin-abilities-text-design.md`).
+GEM Layer's group 2 of skin abilities (Session O: text, decorations, controls; `claude/skin-abilities-text-design.md`).
 
-- **Buttons and fields are GEM Shell's controls** (`data-gem-control`): `gem-button`, `gem-button-primary` (Start,
+- **Buttons and fields are GEM Layer's controls** (`data-gem-control`): `gem-button`, `gem-button-primary` (Start,
   Start timer), `gem-field` (timer names and minutes), `gem-select` (the alarm sound, a time zone), `gem-check` (the
-  audible alarm: the browser's checkbox, GEM Shell's focus ring). Their look, hovers, focus and disabled states are the
+  audible alarm: the browser's checkbox, GEM Layer's focus ring). Their look, hovers, focus and disabled states are the
   default skin's, in the clock's colours (Panels, Edges, Text, Highlight, On highlight).
 - **The clock's own control slots:** the timer page's **page tabs** (New timer / Running: `aria-current="page"` is
   their selected state, was the class `active`), the **quiet buttons** (Arrange, a timer's ×) and the **menu button**.
@@ -164,51 +164,51 @@ GEM Shell's group 2 of skin abilities (Session O: text, decorations, controls; `
   the dial's shadows. Kept in the clock's CSS for now: the face's and dial's fills (glass), the digital panel (it
   changes at size S), the dial's border, the hands' and pin's shapes.
 
-## 0.12.0 — dressed by GEM Shell's skins (2026-11-29)
+## 0.12.0 — dressed by GEM Layer's skins (2026-11-29)
 
-GEM Shell's `claude/clock-adaptation-design.md`. Clock no longer has a skin system of its own:
+GEM Layer's `claude/clock-adaptation-design.md`. Clock no longer has a skin system of its own:
 - **Two faces, digital and analog**, both drawn as one skin variant (`face`): the skin worn picks (digital when none
   does), so Clock's code never knows which shows (`ClockFace.vue`; the date is written for each face, the analog one
   hidden at size M).
 - **Its colours are `customize` values** (entry.ts: Clock, Digital face, Analog face, Calendar), designed on the theme's
   palette: with no skin it follows the theme. Appearance changes them, and a skin carries its own. `face-bg` and `dial`
-  may be gradients (`kind: 'fill'`); `corners` is a ratio of GEM Shell's radius.
+  may be gradients (`kind: 'fill'`); `corners` is a ratio of GEM Layer's radius.
 - **The calendar's binding rings** are a variant (`rings: shown | none`).
-- **Skins** for it are GEM Shell skins (`skins/`: Grand Central, Quiet system; import them from Appearance ▸ Skins).
+- **Skins** for it are GEM Layer skins (`skins/`: Grand Central, Quiet system; import them from Appearance ▸ Skins).
 - **Gone:** the timepiece skins (`skins.ts`, `useTimepieceSkins.ts`), Skin Studio, the skin menu, the nixie / matrix /
-  flap renderers (they come back as skins in GEM Shell's skins' second pass), and the Read / Write capabilities only
+  flap renderers (they come back as skins in GEM Layer's skins' second pass), and the Read / Write capabilities only
   those skin files used. The contributions have one arrangement (it was per skin).
 
 ## 0.11.5 — Arrange in a popover (2026-11-28)
 
-The contributions' Arrange opens in a GEM Shell popover below its button (`ContributionPicker.vue`,
+The contributions' Arrange opens in a GEM Layer popover below its button (`ContributionPicker.vue`,
 `sdk.ui().openPopover`): drawn above everything and kept on screen. It used to hang under the contributions inside
 Clock's own box, which cut it off in a short place (a stack's header taking room, a low row). Its lists follow each
 change; a click elsewhere, Esc or Arrange again closes it.
 
 ## 0.11.4 — contributions from other widgets (2026-11-28)
 
-At size L, contributions another widget provides (`gem.clock.contribution`) now draw beside the dial: GEM Shell draws
+At size L, contributions another widget provides (`gem.clock.contribution`) now draw beside the dial: GEM Layer draws
 each over its `PartSlot`, from the provider's own code, running as the provider (its own permissions and data). The
 first one is Weather's moon phase. A provider may give several for this point, one per `provides` entry `id`:
 `PartSlot` mounts with `sdk.parts().mount(el, point, type, id)`, and the arrangement is saved under
 `type::point::id` (`useClockParts.ts` `partKey`). Each slot is at least 3.2 em high (the part fills it).
 
-## 0.11.3 — GEM Shell's tab strip (2026-11-16)
+## 0.11.3 — GEM Layer's tab strip (2026-11-16)
 
-At size L the sections (Clock, Calendar, Timers, Stopwatch) are GEM Shell's tab strip, in the skin's colours: ← / →
+At size L the sections (Clock, Calendar, Timers, Stopwatch) are GEM Layer's tab strip, in the skin's colours: ← / →
 switch, and they scroll sideways when the clock is narrow. The skin's name stays after them.
 
-## 0.11.2 — other widgets' parts through GEM Shell (2026-11-15)
+## 0.11.2 — other widgets' parts through GEM Layer (2026-11-15)
 
 - Clock's three points (`gem.clock.calendar-provider`, `gem.clock.calendar-panel`, `gem.clock.contribution`, all
-  in `consumes`) are read with `sdk.parts().list(point)`: the providers and their static `props`. GEM Shell's older
+  in `consumes`) are read with `sdk.parts().list(point)`: the providers and their static `props`. GEM Layer's older
   `useSlotProviders` (the provider's component drawn inside Clock with Clock's own SDK) is gone.
 - Calendar providers work as before: their `props.calendarContract` comes from the list, and their data still comes
   over scoped messaging under the provider's own identity.
-- Contributions and calendar panels show in a `PartSlot` (`PartSlot.vue`): GEM Shell draws the provider's part over
+- Contributions and calendar panels show in a `PartSlot` (`PartSlot.vue`): GEM Layer draws the provider's part over
   that box from the provider's own code (`sdk.parts().mount`), never in Clock's tree. Widget points run as their
-  provider, which GEM Shell doesn't show yet: the slot says so (`E_LATER`) instead of drawing anything.
+  provider, which GEM Layer doesn't show yet: the slot says so (`E_LATER`) instead of drawing anything.
 - The list is read when Clock mounts: a provider installed later shows after Clock reloads.
 - Saved contribution layouts and the calendar choice keep their `type::point` keys.
 
@@ -230,7 +230,7 @@ Clock, Calendar, Timers and Stopwatch tabs without requiring another window.
 ## 0.9.3 alarm-aware quitting
 
 - A running or ringing countdown/reminder now registers a live Shell close warning. Quitting asks for confirmation
-  and explains that GEM Shell cannot play the alarm while closed; paused timers remain available without nagging.
+  and explains that GEM Layer cannot play the alarm while closed; paused timers remain available without nagging.
 - The scheduler card exposes its state as a polite live region and escalates a ringing alarm assertively for screen
   readers, taking a small accessibility step from the roadmap.
 
@@ -293,7 +293,7 @@ Clock, Calendar, Timers and Stopwatch tabs without requiring another window.
 
 - Calendar selection moved out of the calendar surface and into Clock's Control Panel settings. Automatic mode uses
   the most recently registered provider, while Clock calendar and each named provider remain explicit choices.
-- A reusable `provider` settings field lets GEM Shell populate a trusted setting from an extension point instead of
+- A reusable `provider` settings field lets GEM Layer populate a trusted setting from an extension point instead of
   making widgets duplicate a provider picker in their own content.
 - Calendar rescheduling now uses pointer capture and calendar-grid hit testing, so the shell's native drag boundary
   cannot swallow a drop after showing its preview.

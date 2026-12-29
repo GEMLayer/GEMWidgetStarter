@@ -1,4 +1,4 @@
-/* widgets/console/console.css: GEM Console's structure. 0.4.0 (2026-12-04; GEM Shell's claude/console-conversion-design.md):
+/* widgets/console/console.css: GEM Console's structure. 0.4.0 (2026-12-04; GEM Layer's claude/console-conversion-design.md):
    its look is its skin's (Widget.vue's <style skin>: the frame, its buttons, the launcher, the terminal and its screen);
    the colours here are the skin's (var(--my-…)). */
 .gc-widget, .gc-panel {
@@ -33,9 +33,9 @@
 /* ── a view ── */
 .gc-root { flex: 1; width: 100%; height: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--my-term-bg); }
 .gc-bar { display: flex; align-items: stretch; gap: 2px; height: calc(var(--gem-px, 1px) * 28); flex: none; padding: 0 4px; }
-/* 0.2.2: the first tab clears the pane's floating Back / Forward / Up (GEM Shell's --gem-pane-overlay-start) */
+/* 0.2.2: the first tab clears the pane's floating Back / Forward / Up (GEM Layer's --gem-pane-overlay-start) */
 .gc-bar { padding-left: max(4px, var(--gem-pane-overlay-start, 0px)); }
-/* 0.2.1: the tabs are GEM Shell's tab strip (header look), in the console's colours */
+/* 0.2.1: the tabs are GEM Layer's tab strip (header look), in the console's colours */
 .gc-tabs {
     flex: 1; min-width: 0; padding-top: 3px;
     --tab-header-fg: var(--my-muted); --tab-header-hover-fg: var(--my-text);
@@ -49,7 +49,7 @@
 @media (prefers-reduced-motion: reduce) { .gc-busy { animation: none; } }
 /* 0.2.0: the "Tool output" tab printed while hidden */
 .gc-unread { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--my-accent); }
-/* 0.2.0: the terminal part (TerminalPart.vue) fills the box GEM Shell draws it in */
+/* 0.2.0: the terminal part (TerminalPart.vue) fills the box GEM Layer draws it in */
 .gc-widget.p-part { flex-direction: column; }
 .gc-ib { flex: none; min-width: 24px; padding: 0 5px; cursor: pointer; font: inherit; font-size: 13px; align-self: center; height: calc(var(--gem-px, 1px) * 22); }
 .gc-ib:disabled { cursor: default; }

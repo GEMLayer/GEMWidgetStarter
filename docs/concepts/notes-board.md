@@ -67,7 +67,7 @@ Text edits should emit a debounced `update:config`; blur, suspension and unmount
 
 The Shell's two-dimensional grid driver is currently internal. The public SDK exports a one-axis sortable and a stepped vertical list resizer, neither of which models a freeform overlapping board. The complete board should wait for a reusable public utility instead of importing Shell internals or creating a second incompatible drag/resize system.
 
-The reusable surface should be an unprivileged export from `gexplorer/widgets`, conceptually similar to:
+The reusable surface should be an unprivileged export from `gem/widgets`, conceptually similar to:
 
 ```ts
 type SpatialItem = {

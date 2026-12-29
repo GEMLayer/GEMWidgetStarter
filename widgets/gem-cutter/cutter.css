@@ -1,7 +1,7 @@
 /* widgets/gem-cutter/cutter.css: GEM Cutter 0.1 (the prototype's look: tiles on the hub, a warm accent for Run).
    0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): its paint is its default skin (Widget.vue's
    <style skin>: Run, the page tabs, the tiles and their tabs, the rows, the counts, the notes, the toolbar's ⚒); its
-   buttons, fields and checkboxes are GEM Shell's controls. Here the layout, and what the skin can't say (the editor,
+   buttons, fields and checkboxes are GEM Layer's controls. Here the layout, and what the skin can't say (the editor,
    the preview's frame and grips, the console's colours). */
 .gf {
     /* 0.7.0: from the skin's colours (Widget.vue's <style skin>, @colours cutter): the theme's unless a skin says */
@@ -29,7 +29,7 @@
 .gcut-bar { display: flex; align-items: center; gap: 6px; flex: none; flex-wrap: wrap; }
 .gcut-logo { color: var(--gcut-run); font-size: 16px; }
 .gcut-grow { flex: 1; }
-.gcut-btn, .gcut-seg, .gcut-ib { padding: 4px 10px; cursor: pointer; }   /* 0.7.0: GEM Shell's buttons (pressed: aria-pressed) */
+.gcut-btn, .gcut-seg, .gcut-ib { padding: 4px 10px; cursor: pointer; }   /* 0.7.0: GEM Layer's buttons (pressed: aria-pressed) */
 .gcut-btn:disabled, .gcut-ib:disabled, .gcut-run:disabled { cursor: default; }
 .gcut-run { padding: 5px 14px; cursor: pointer; }   /* 0.7.0: the skin's run */
 .gcut-check { display: inline-flex; align-items: center; gap: 4px; color: var(--gcut-dim); margin-left: 4px; }
@@ -43,7 +43,7 @@
 .gcut-pages { display: flex; align-items: center; gap: 4px; flex: none; flex-wrap: wrap; }
 .gcut-page { background: none; padding: 3px 10px; cursor: pointer; }   /* 0.7.0: the skin's page-tab (the page shown: aria-current) */
 .gcut-page-add { padding: 3px 8px; }
-.gcut-page-name { width: calc(var(--gem-px, 1px) * 110); padding: 3px 8px; font: inherit; }   /* 0.7.0: GEM Shell's field */
+.gcut-page-name { width: calc(var(--gem-px, 1px) * 110); padding: 3px 8px; font: inherit; }   /* 0.7.0: GEM Layer's field */
 .gcut-main { flex: 1; min-height: 0; }
 .gcut-grid-host { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .gcut-grid { display: grid; position: relative; min-height: 100%; }
@@ -60,7 +60,7 @@
 .gcut-page-empty { position: absolute; inset: 0; display: grid; place-items: center; }
 
 /* Narrow: one part at a time, chosen above */
-.gcut-narrow-tabs {   /* 0.6.4: GEM Shell's tab strip (header look) */
+.gcut-narrow-tabs {   /* 0.6.4: GEM Layer's tab strip (header look) */
     flex: none; border-bottom: 1px solid var(--gcut-line); padding-top: 2px;
     --tab-header-h: calc(var(--gem-px, 1px) * 27);
     --tab-header-fg: var(--gcut-dim); --tab-header-hover-fg: var(--gcut-fg);
@@ -87,7 +87,7 @@
 /* Code */
 .gcut-code { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .gcut-tabbar { display: flex; flex: none; align-items: flex-start; border-bottom: 1px solid var(--gcut-line); }
-/* 0.6.4: the tabs are GEM Shell's tab strip (header look, rows: Tab rows 1–3, the rest under ▾), in GEM Cutter's colours */
+/* 0.6.4: the tabs are GEM Layer's tab strip (header look, rows: Tab rows 1–3, the rest under ▾), in GEM Cutter's colours */
 .gcut-tabs {
     flex: 1; min-width: 0; font-family: var(--gcut-mono); padding-top: 2px;
     --tab-header-h: calc(var(--gem-px, 1px) * 27);
@@ -98,7 +98,7 @@
 .gcut-row.flash { background: color-mix(in oklab, var(--gcut-accent) 28%, transparent); transition: background .3s; }
 .gcut-conflict { display: flex; align-items: center; gap: 8px; flex: none; padding: 5px 10px; font-size: 12px; }   /* 0.7.0: the skin's notice */
 .gcut-conflict span { flex: 1; }
-.gcut-conflict button { padding: 2px 8px; cursor: pointer; }   /* GEM Shell's buttons */
+.gcut-conflict button { padding: 2px 8px; cursor: pointer; }   /* GEM Layer's buttons */
 .gcut-cm { flex: 1; min-height: 0; overflow: hidden; }
 .gcut-cm .cm-editor { height: 100%; }
 .gcut-cm .cm-editor.cm-focused { outline: none; }
@@ -176,7 +176,7 @@
 .gcut-play-wrap { height: 100%; display: flex; flex-direction: column; padding: 4px; box-sizing: border-box; color: var(--gcut-fg); }
 .gcut-pop { width: 460px; max-width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; box-sizing: border-box; }
 .gcut-pop-in { width: 100%; box-sizing: border-box; resize: vertical; min-height: 44px; max-height: 240px; font: 12.5px/1.4 var(--gcut-mono);
-    padding: 6px 8px; }   /* 0.7.0: GEM Shell's field */
+    padding: 6px 8px; }   /* 0.7.0: GEM Layer's field */
 .gcut-pop-bar { display: flex; align-items: center; gap: 6px; }
 .gcut-pop-out { max-height: 220px; min-height: 48px; border: 1px solid var(--gcut-line); border-radius: 6px; }
 .gcut-tb { position: relative; height: 100%; display: flex; align-items: center; }
@@ -207,7 +207,7 @@
 /* 0.1.11: Find in files (SearchPart.vue) */
 .gcut-search { height: 100%; display: flex; flex-direction: column; gap: 4px; padding: 6px; box-sizing: border-box; min-height: 0; }
 .gcut-search-bar { display: flex; gap: 4px; align-items: center; flex: none; }
-.gcut-search-in { flex: 1; min-width: 0; font: 12.5px var(--gcut-mono); padding: 4px 6px; }   /* 0.7.0: GEM Shell's field */
+.gcut-search-in { flex: 1; min-width: 0; font: 12.5px var(--gcut-mono); padding: 4px 6px; }   /* 0.7.0: GEM Layer's field */
 .gcut-search-sum { flex: none; font-size: 12px; padding: 2px 2px 4px; }
 .gcut-search-list { flex: 1; min-height: 0; overflow: auto; }
 .gcut-search-file { display: flex; align-items: baseline; gap: 6px; width: 100%; border: 0; background: none; text-align: left; padding: 3px 4px; cursor: pointer; }
@@ -263,7 +263,7 @@
 .gcut-plint { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .gcut-pfile { padding: 6px 8px 1px; font: 12px var(--gcut-mono); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcut-pcount { font-family: inherit; font-weight: 400; color: var(--gcut-dim); margin-left: 4px; }
-/* 0.6.0: the Terminal part (TerminalTile.vue): GEM Shell draws the terminal over .gcut-term-box */
+/* 0.6.0: the Terminal part (TerminalTile.vue): GEM Layer draws the terminal over .gcut-term-box */
 .gcut-term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .gcut-term-bar { flex: none; display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-bottom: 1px solid var(--gcut-line); }
 .gcut-term-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

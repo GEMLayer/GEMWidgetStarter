@@ -3,7 +3,7 @@ import type { LayoutSize, WatchLayout } from './watchLayout'
 import type { CompactSaved } from '../parts/compactState'
 /** 0.7.0: the header ribbon's look (per copy) */
 export type RibbonLook = 'banner' | 'picture' | 'theme' | 'off'
-/** 0.7.0: your own picture for the header ribbon (a persistent picture GEM Shell made). 0.27.0: from Widget.vue */
+/** 0.7.0: your own picture for the header ribbon (a persistent picture GEM Layer made). 0.27.0: from Widget.vue */
 export type RibbonPicture = { assetId: string; url: string }
 /** 0.27.0: what a copy keeps (Widget.vue's save(), each part of it as it changes) */
 export type Saved = {

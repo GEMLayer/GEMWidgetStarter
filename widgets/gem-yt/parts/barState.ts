@@ -12,7 +12,7 @@ export interface GemYtBar extends Pick<Tags, 'tags' | 'tagId' | 'currentTag' | '
   PAGES: ReadonlyArray<{ value: Page; label: string; title: string }>
   SORTS: ReadonlyArray<{ value: SortBy; label: string }>
   FILTERS: ReadonlyArray<{ value: Filter; label: string }>
-  /** GEM Shell reads YouTube's pages (sdk.pageData): GEM YT mode is offered */
+  /** GEM Layer reads YouTube's pages (sdk.pageData): GEM YT mode is offered */
   hasPages: boolean
   /** The bar's groups fill their rows (a narrow widget) */
   narrow: ComputedRef<boolean>

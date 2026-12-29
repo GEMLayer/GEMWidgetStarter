@@ -3,7 +3,7 @@
 //
 // GEM WEB 0.1 (2026-12-08; claude/web-navigator-batch1-design.md section 10). GEM Navigator gives it a pane's web
 // addresses (applyExternalCwd, with how the pane got there: go / back / forward); it shows them in a BROWSING surface
-// (sdk.web().surface(el, { browse: true })) filling the pane, and tells GEM Shell where the page went:
+// (sdk.web().surface(el, { browse: true })) filling the pane, and tells GEM Layer where the page went:
 //   - the page's history (WebSurface.onHistory: Chromium's list) is compared with the last one seen:
 //       a new entry                         a new page: sdk.navigate(url)            (a step in the pane's history)
 //       the same entry, another address     a replace: { replace: true }             (a redirect, the site's own,
@@ -12,13 +12,13 @@
 //                                                                                     site's Back: the pane steps too)
 //   - a new page the page itself went to (a redirect by script: WebHistory.byPage): { leftByItself: true }, so GEM
 //     Shell's Back skips the page that sent us on (2026-12-10; as Chrome: Back gets out of a redirecting page)
-//   - GEM Shell's Back / Forward: the page's own Back / Forward when its neighbouring entry is that address (its scroll,
+//   - GEM Layer's Back / Forward: the page's own Back / Forward when its neighbouring entry is that address (its scroll,
 //     forms and state kept), else the address is loaded.
 // The page is a native window over the widget: nothing of the widget can cover it. "Couldn't open this page" hides the
-// page's frame (GEM Shell then suspends it) and shows the message in its place, with Retry.
-// Its title, icon and connection go to GEM Shell's path bar and tab by themselves (the surface knows its pane).
+// page's frame (GEM Layer then suspends it) and shows the message in its place, with Retry.
+// Its title, icon and connection go to GEM Layer's path bar and tab by themselves (the surface knows its pane).
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk, WebSurface, WebHistory, WebLoaded } from 'gexplorer/widgets'
+import type { WidgetSdk, WebSurface, WebHistory, WebLoaded } from 'gem/widgets'
 // 0.2.0 (2026-12-13): GEM Navigator's shared look (its skin family with GEM Files, colours, the message in a pane's middle)
 import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 
@@ -26,12 +26,12 @@ const sdk = inject<WidgetSdk>('widgetSdk')
 const frame = ref<HTMLElement | null>(null)
 
 // 0.2.1 (2026-12-13, Guillaume: the Skins page's stage showed no page): IN A PREVIEW (Appearance's, Add widget's, the
-// Skins page's stage), no page is loaded: previews never reach the network (GEM Shell's rule: looking costs nothing),
+// Skins page's stage), no page is loaded: previews never reach the network (GEM Layer's rule: looking costs nothing),
 // and a page is a native window that can't be scaled into a stage. GEM Web draws a sketch of a page instead, its
 // loading line breathing every few seconds, so its skin can be seen.
 const preview = !!sdk?.inPreview?.()
 const SAMPLE_RESULTS = [
-    { title: 'GEM Shell: widgets, hubs and skins', lines: [92, 70] },
+    { title: 'GEM Layer: widgets, hubs and skins', lines: [92, 70] },
     { title: 'Making a skin for GEM Navigator', lines: [86, 58] },
     { title: 'Themes from your wallpaper', lines: [90, 64] },
 ]
@@ -41,7 +41,7 @@ const failure = ref<{ url: string; message: string } | null>(null)
 
 let surface: WebSurface | null = null
 let creating: Promise<boolean> | null = null
-/** The address the page is at, as GEM Shell knows it (what we reported, or were given). */
+/** The address the page is at, as GEM Layer knows it (what we reported, or were given). */
 let current = ''
 /** The page's history list last seen (onHistory). */
 let last: WebHistory | null = null
@@ -70,7 +70,7 @@ function ensureSurface(url: string): Promise<boolean> {
     if (creating) return creating
     creating = (async () => {
         const web = sdk?.web?.()
-        if (!web || !frame.value) { showFailure(url, "GEM Shell didn't give GEM Web its web pages."); return false }
+        if (!web || !frame.value) { showFailure(url, "GEM Layer didn't give GEM Web its web pages."); return false }
         loading.value = true
         const s = await web.surface(frame.value, { url, browse: true, version: 'auto' })
         if (!s || (s as { ok?: boolean }).ok === false) {
@@ -144,14 +144,14 @@ function getNavState() {
 
 defineExpose({ applyExternalCwd, getNavState })
 
-// ── The page moves: tell GEM Shell ──
+// ── The page moves: tell GEM Layer ──
 
 function onHistory(h: WebHistory) {
     const prev = last
     last = h
     const now = h.entries[h.index]
     if (!now || !isWeb(now.url)) return
-    if (same(now.url, current)) return   // where GEM Shell already is (our load, our Back / Forward)
+    if (same(now.url, current)) return   // where GEM Layer already is (our load, our Back / Forward)
     let options: { replace?: boolean; step?: 'back' | 'forward'; leftByItself?: boolean } = { replace: true }
     if (prev) {
         const prevNow = prev.entries[prev.index]
@@ -160,7 +160,7 @@ function onHistory(h: WebHistory) {
             const was = prev.entries.findIndex(e => e.id === now.id)
             if (was >= 0) options = { step: was < prev.index ? 'back' : 'forward' }   // an entry seen: Back / Forward
             // a new entry: a new page. NEW (2026-12-10, Back past redirects): a new load the PAGE started (a script, a
-            // timed redirect: not a click) means the page before sent us on by itself: GEM Shell's Back skips it
+            // timed redirect: not a click) means the page before sent us on by itself: GEM Layer's Back skips it
             else options = h.byPage && h.navSeq !== prev.navSeq ? { leftByItself: true } : {}
         }
     }
@@ -245,7 +245,7 @@ async function retry() {
             <!-- 0.2.1: in a preview, a sketch of a page (a site's content: not GEM Web's skin) -->
             <div v-if="preview" class="sample" aria-label="An example page">
                 <div class="sample-bar"><i class="sample-logo"></i><i class="sample-line" style="width: 22%"></i><i class="sample-line sample-right" style="width: 12%"></i></div>
-                <div class="sample-search"><span>gem shell skins</span></div>
+                <div class="sample-search"><span>gem layer skins</span></div>
                 <div v-for="r in SAMPLE_RESULTS" :key="r.title" class="sample-result">
                     <span class="sample-title">{{ r.title }}</span>
                     <i v-for="(w, i) in r.lines" :key="i" class="sample-line" :style="{ width: w + '%' }"></i>
@@ -305,10 +305,10 @@ async function retry() {
 </style>
 
 <style skin>
-/* GEM Web 0.2.0 (2026-12-13; GEM Shell's claude/shell-changes-2026-12-13-navigator-ui.md): its look, its default skin.
+/* GEM Web 0.2.0 (2026-12-13; GEM Layer's claude/shell-changes-2026-12-13-navigator-ui.md): its look, its default skin.
    It wears GEM Navigator's (shared/navigator-ui: the family gem-navigator with GEM Files, the colours, the message);
    its own part is the loading line. The page itself is the site's, and the path bar, tabs and site button around it
-   are GEM Shell's. */
+   are GEM Layer's. */
 @look navigator-ui;
 
 @slot loading-line "Loading line" states(loading "Loading");

@@ -4,7 +4,7 @@
 // The library's settings panel (⚙): how the library and a focused title are shown, the media
 // folders and their scan, and the optional TMDB connection. It only reports choices: the widget
 // acts on them. The media folders are this Video Club's own (one hub's Video Club on movies, another on vacation
-// videos), so they stay here rather than on GEM Shell's settings page.
+// videos), so they stay here rather than on GEM Layer's settings page.
 import { ref } from 'vue'
 import { LibraryMenu } from '@shared/library-ui'
 import type { DisplayMode, Progress } from './context'
@@ -18,7 +18,7 @@ import tmdbLogo from './assets/tmdb-logo.png?inline'   // NEW (0.23.0): TMDB's a
 defineProps<{
   displayMode: DisplayMode
   backgroundMode: BackgroundMode
-  /** GEM Shell can show the movie in the tray card (sdk.video()). */
+  /** GEM Layer can show the movie in the tray card (sdk.video()). */
   canShowPicture: boolean
   sources: string[]
   canAddSource: boolean
@@ -97,7 +97,7 @@ defineExpose({ close, open:(tab?: string) => menu.value?.open(tab) })
         <div role="radiogroup" aria-label="When the Video Club is hidden">
           <label v-for="choice in BACKGROUND_CHOICES" :key="choice.id" class="glu-toggle" :class="{ disabled:choice.id === 'picture' && !canShowPicture }">
             <input type="radio" name="media-library-background" :value="choice.id" :checked="backgroundMode === choice.id" :disabled="choice.id === 'picture' && !canShowPicture" @change="emit('background-mode', choice.id)" />
-            <span><b>{{ choice.label }}</b><small>{{ choice.id === 'picture' && !canShowPicture ? 'Needs a newer GEM Shell.' : choice.hint }}</small></span>
+            <span><b>{{ choice.label }}</b><small>{{ choice.id === 'picture' && !canShowPicture ? 'Needs a newer GEM Layer.' : choice.hint }}</small></span>
           </label>
         </div>
       </template>
@@ -117,14 +117,14 @@ defineExpose({ close, open:(tab?: string) => menu.value?.open(tab) })
         <button v-if="sources.length && canScan" class="glu-menu-quiet" type="button" :disabled="scanState === 'scanning'" @click="emit('scan')"><span aria-hidden="true">↻</span>{{ scanState === 'scanning' ? 'Scanning the folders…' : 'Scan the folders' }}</button>
         <p v-if="sources.length && canScan && tmdb.secretSet" class="glu-menu-status">Finds new and removed videos; new titles are matched with TMDB.</p>
         <!-- NEW (0.25.1): without TMDB, what a scan does and doesn't, and the way to more -->
-        <p v-else-if="sources.length && canScan && tmdb.available" class="glu-menu-status">A scan adds new videos to the Video Club, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Shell guides you through the free setup. <button type="button" class="media-library-tmdb-nudge" :disabled="tmdb.busy" @click="emit('tmdb-connect')">Connect TMDB</button></p>
+        <p v-else-if="sources.length && canScan && tmdb.available" class="glu-menu-status">A scan adds new videos to the Video Club, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Layer guides you through the free setup. <button type="button" class="media-library-tmdb-nudge" :disabled="tmdb.busy" @click="emit('tmdb-connect')">Connect TMDB</button></p>
 
         <div class="glu-menu-heading ruled"><p class="glu-menu-label">TMDB metadata</p><small>{{ tmdb.state === 'ready' ? '✓' : tmdb.state === 'matching' ? '…' : 'β' }}</small></div>
         <div class="media-library-tmdb-secret" :class="{ connected:tmdb.secretSet }">
           <span>{{ tmdb.secretSet ? `Token saved ${tmdb.secretHint ?? ''}` : 'No API token saved' }}</span>
-          <small>{{ tmdb.secretSet ? `Sent only to ${tmdb.hosts.join(', ')}` : 'Enter it through GEM Shell’s protected field.' }}</small>
+          <small>{{ tmdb.secretSet ? `Sent only to ${tmdb.hosts.join(', ')}` : 'Enter it through GEM Layer’s protected field.' }}</small>
         </div>
-        <p class="media-library-tmdb-privacy">Stored OS-protected by GEM Shell. This widget never receives the token.</p>
+        <p class="media-library-tmdb-privacy">Stored OS-protected by GEM Layer. This widget never receives the token.</p>
         <div class="glu-menu-actions">
           <button type="button" :disabled="!tmdb.available || tmdb.busy || tmdb.state === 'matching'" @click="emit('tmdb-connect')">{{ tmdb.busy ? 'Please wait…' : tmdb.secretSet ? 'Replace token' : 'Connect TMDB' }}</button>
           <button v-if="tmdb.secretSet" type="button" :disabled="tmdb.busy || tmdb.state === 'matching'" @click="emit('tmdb-forget')">Forget token</button>
@@ -134,7 +134,7 @@ defineExpose({ close, open:(tab?: string) => menu.value?.open(tab) })
         </div>
         <p v-if="tmdb.message" class="media-library-tmdb-status" :class="{ error:tmdb.state === 'error' }">{{ tmdb.message }}</p>
         <!-- CHANGED (0.23.0): TMDB's required notice, word for word (API Terms of Use, 3), with its logo (smaller than ours) -->
-        <p class="media-library-tmdb-credit"><img :src="tmdbLogo" alt="TMDB" style="height:10px;width:auto;vertical-align:middle;margin-right:5px;"> This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Posters and episode stills are cached by GEM Shell.</p>
+        <p class="media-library-tmdb-credit"><img :src="tmdbLogo" alt="TMDB" style="height:10px;width:auto;vertical-align:middle;margin-right:5px;"> This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Posters and episode stills are cached by GEM Layer.</p>
       </template>
     </template>
   </LibraryMenu>

@@ -1,4 +1,4 @@
-// The hub grid as GEM Shell's Settings ▸ Layout says (sdk.ui().hubGrid()): its columns and rows (the watch tiles'
+// The hub grid as GEM Layer's Settings ▸ Layout says (sdk.ui().hubGrid()): its columns and rows (the watch tiles'
 // steps) and its gap (the space GEM YT's pages and tiles leave between things). Add widget's preview has an SDK that
 // may refuse the call: the defaults then.
 import { DEFAULT_GRID } from '../core/watchLayout'

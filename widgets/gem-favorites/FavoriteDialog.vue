@@ -9,7 +9,7 @@
 //   Keep both    added anyway (addFavorite / updateFavorite opts.allowDuplicate)
 //   Cancel
 import { computed, inject, nextTick, onMounted, ref } from 'vue'
-import type { FavoriteTreeNode, WidgetSdk } from 'gexplorer/widgets'
+import type { FavoriteTreeNode, WidgetSdk } from 'gem/widgets'
 import { guessLabelFromPath, type FavoriteDialogProps } from './favorites.model'
 
 
@@ -181,7 +181,7 @@ function cancel() { picking?.abort(); props.close?.() }
 
 <template>
   <form class="fd" @submit.prevent="save">
-    <!-- 0.5.3 (2026-12-02): GEM Shell's tabs (role="tab": untagged, its look and states are GEM Shell's control skin) -->
+    <!-- 0.5.3 (2026-12-02): GEM Layer's tabs (role="tab": untagged, its look and states are GEM Layer's control skin) -->
     <div v-if="canSwitch && !editingId" class="fd-mode" role="tablist" aria-label="What to add">
       <button type="button" role="tab" :aria-selected="mode === 'item'" @click="mode = 'item'">★ Favorite</button>
       <button type="button" role="tab" :aria-selected="mode === 'folder'" @click="mode = 'folder'">📁 Folder</button>
@@ -191,7 +191,7 @@ function cancel() { picking?.abort(); props.close?.() }
       <div v-if="mode === 'item'" class="fd-field">
         <span class="fd-label">{{ locations.length > 1 ? 'Opens side by side' : 'Opens' }}</span>
         <div v-for="(_, i) in locations" :key="i" class="fd-row">
-          <!-- 0.2.3 (GEM Shell 2026-10-29): the shell's path field: the path bar's predictions (Tab takes one), %APPDATA% and
+          <!-- 0.2.3 (GEM Layer 2026-10-29): the shell's path field: the path bar's predictions (Tab takes one), %APPDATA% and
                the like; it lists as this widget. No check line: hubs and sys: pages (home:, sys:settings) are valid here. -->
           <gem-path-input :ref="i === 0 ? ((el: any) => { firstInput = el as HTMLInputElement | null }) : undefined"
                           v-model="locations[i]"
@@ -255,8 +255,8 @@ function cancel() { picking?.abort(); props.close?.() }
 
 <style scoped>
 /* In line with the host's panels (message boxes, the menu editor's panels): the host draws the frame and title.
-   0.5.3 (2026-12-02, GEM Shell's conversion standard): its buttons, field, list, tabs and link are GEM Shell's controls
-   (their look, states and focus ring: GEM Shell's control skin), its messages the skin's note slots; here structure,
+   0.5.3 (2026-12-02, GEM Layer's conversion standard): its buttons, field, list, tabs and link are GEM Layer's controls
+   (their look, states and focus ring: GEM Layer's control skin), its messages the skin's note slots; here structure,
    and its text in Favorites' colours (the popover wears its skin) */
 .fd {
   --fd-muted: color-mix(in oklab, var(--my-text) 60%, transparent);
@@ -284,7 +284,7 @@ function cancel() { picking?.abort(); props.close?.() }
 .fd-label { font-size: 12px; color: var(--fd-muted); }
 .fd-row { display: flex; gap: 4px; }
 .fd-row input { flex: 1; width: auto; }
-/* 0.2.3: the shell's path field (0.5.3: in its own look, GEM Shell's) */
+/* 0.2.3: the shell's path field (0.5.3: in its own look, GEM Layer's) */
 .fd-path {
   flex: 1;
   --gpi-pad: 5px 8px;

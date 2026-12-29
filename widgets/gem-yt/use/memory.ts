@@ -6,7 +6,7 @@ import { DISCOVER_DOC, readDiscover, noteFeatured, featuredNext } from '../core/
 import type { Channel, Video } from '../core/items'
 import { channelParam } from '../core/items'
 import type { FeaturedChannel, Suggested, Discover } from '../core/discover'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { Mode } from '../core/pages'
 import type { Tag, Tags } from '../core/tags'
 import type { Ledger } from '../core/memory'
@@ -125,7 +125,7 @@ export function useMemory(d: MemoryDeps) {
     if (d.reading.has(key)) return
     d.reading.add(key)
     const r = await d.yt.read('channel-featured', { channel: param }, {}).finally(() => d.reading.delete(key))
-    // 0.13.2: most channels feature no channel: GEM Shell says "needs-update" (nothing the rules collect on the page).
+    // 0.13.2: most channels feature no channel: GEM Layer says "needs-update" (nothing the rules collect on the page).
     // That's an answer (it features none), not YouTube refusing: noted, so the next read is another channel's, and the
     // survey isn't paused. Many in a row (FEATURED_NONE_WARN) may mean YouTube moved its shelf: said once in the console.
     const none = !r.ok && r.reason === 'needs-update'
@@ -135,7 +135,7 @@ export function useMemory(d: MemoryDeps) {
       if (r.reason === 'declined' || r.reason === 'busy') d.problem.value = d.explain(r)
       return
     }
-    // (0.13.3: GEM Shell answers ok with nothing on this page now (the rules' mayBeEmpty): counted the same way)
+    // (0.13.3: GEM Layer answers ok with nothing on this page now (the rules' mayBeEmpty): counted the same way)
     if (none || !(r.ok && r.items.featuredChannel?.length)) {
       if (++featuredNone === FEATURED_NONE_WARN) console.warn(`[GEM YT] ${FEATURED_NONE_WARN} channels in a row feature no channel: if YouTube shows some, its featured shelf moved (run the page analysis tool on channel-home)`)
     } else featuredNone = 0
@@ -154,10 +154,10 @@ export function useMemory(d: MemoryDeps) {
   }
   async function surveyOne() {
     if (Date.now() < surveyPausedUntil) return
-    // while GEM Shell scans the channels, the survey waits (one reader at a time; the scan reads what it would)
+    // while GEM Layer scans the channels, the survey waits (one reader at a time; the scan reads what it would)
     if ((d.yt as any)?.scanState?.(d.SCAN_KIND)?.running) return
     // 0.4.0: on any of GEM YT's pages (not in Standard mode)
-    // not on a channel's page either: what you opened goes first (and GEM Shell reads one at a time)
+    // not on a channel's page either: what you opened goes first (and GEM Layer reads one at a time)
     if (d.mode.value === 'standard' || d.mode.value === 'channel' || d.problem.value || d.inViewLets.readsRunning || d.reading.size || d.loading.value || !d.yt) return
     if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
     const now = Date.now()

@@ -14,7 +14,7 @@
 // 4.4.0 (2026-12-04): the box has volume: its front and back stand apart by its thickness (depth: a share of its
 // width), its spine (the title down it) and opening edge between them, so turning it over turns a box.
 import { computed, ref, watch } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import ArtworkFrame from './ArtworkFrame.vue'
 import type { LibraryItem } from './types'
 

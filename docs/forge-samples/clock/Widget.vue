@@ -15,7 +15,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
-import type { WidgetPlacement } from 'gexplorer/widgets'
+import type { WidgetPlacement } from 'gem/widgets'
 import { CITIES, fmt } from './zones'
 
 const props = defineProps<{ sourceId: string; placement?: WidgetPlacement }>()

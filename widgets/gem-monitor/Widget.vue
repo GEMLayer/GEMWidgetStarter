@@ -5,7 +5,7 @@
                 a strip of one bar per core. A click opens the detail view under it; 📌 pins it as a window (it stays
                 while you work; the button then brings it back).
       grid      tiles (TilesView): gauges, graphs, the cores, the busiest programs; ✎ moves, resizes, adds and removes
-                them (GEM Shell's grid engine); ☰ opens the detail view over them.
+                them (GEM Layer's grid engine); ☰ opens the detail view over them.
       sidebar   the same panel, narrow.
     One watch per copy (store.ts): only what is on screen is read, and what a recording needs (live.ts keeps both
     while one runs with this view gone).
@@ -38,8 +38,8 @@
 <script setup lang="ts">
 import './monitor.css'
 import { ref, computed, inject, onMounted, onBeforeUnmount, watch } from 'vue'
-import type { WidgetSdk, MonitorSet, WidgetWindowHandle, WidgetPopoverHandle } from 'gexplorer/widgets'
-import { useGemContext } from 'gexplorer/widgets'   // 1.2.0: GEM Shell's context (the widget contract): where it is
+import type { WidgetSdk, MonitorSet, WidgetWindowHandle, WidgetPopoverHandle } from 'gem/widgets'
+import { useGemContext } from 'gem/widgets'   // 1.2.0: GEM Layer's context (the widget contract): where it is
 import Gauge from './Gauge.vue'
 import CoreStrip from './CoreStrip.vue'
 import DetailView from './DetailView.vue'
@@ -56,7 +56,7 @@ const props = defineProps<{
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
 const ui = sdk.ui!()
-// CHANGED (1.2.0): the place from GEM Shell's context (was placement.context)
+// CHANGED (1.2.0): the place from GEM Layer's context (was placement.context)
 const gem = useGemContext()
 const context = computed<'grid' | 'sidebar' | 'toolbar'>(() => {
     const c = gem.place
@@ -99,7 +99,7 @@ function saveTiles(layout: TileLayout) { saveView({ pages: layout.pages, page: l
 const showDetails = keep(sdk, 'details', false)
 function setRefresh(ms: number) {
     void settings?.set?.('intervalMs', ms)
-    // 1.1.2: GEM Shell reads the graphics card once a second at most (its counters are the costly ones)
+    // 1.1.2: GEM Layer reads the graphics card once a second at most (its counters are the costly ones)
     if (ms < 1000) void ui.snack({ id: 'gem-monitor-gpu', text: 'Every 0.5 s: the graphics card is still read once a second, the costliest reading. The rest follows the rate.', dedupe: 'replace', timeoutMs: 6000 })
 }
 
@@ -126,7 +126,7 @@ function valueOf(m: Metric): string {
         case 'self': return x?.self ? `${x.self.cpu.toFixed(1)}% · ${bytes(x.self.priv, 0)}` : '–'
     }
 }
-// CHANGED (1.3.1): GEM Shell's tooltip (v-gem-tooltip: its text changes in place each second; the browser's title
+// CHANGED (1.3.1): GEM Layer's tooltip (v-gem-tooltip: its text changes in place each second; the browser's title
 // flashed on each change), the figures as its detail
 const toolTip = computed(() => {
     const x = s.value
@@ -150,7 +150,7 @@ async function configure() {
     const anchor = toolBtn.value
     if (!anchor) return
     const items = [
-        ...METRICS.map(m => ({ id: m, label: `${shown.value.includes(m) ? '✓ ' : ' '}${({ cpu: 'Processor', ram: 'Memory', gpu: 'Graphics card', disk: 'Disks', net: 'Network', self: 'GEM Shell itself' } as Record<Metric, string>)[m]}` })),
+        ...METRICS.map(m => ({ id: m, label: `${shown.value.includes(m) ? '✓ ' : ' '}${({ cpu: 'Processor', ram: 'Memory', gpu: 'Graphics card', disk: 'Disks', net: 'Network', self: 'GEM Layer itself' } as Record<Metric, string>)[m]}` })),
         { id: 'cores', label: `${toolbar.value.cores ? '✓ ' : ' '}The cores, one bar each`, disabled: !shown.value.includes('cpu') },
     ]
     const id = await ui.menu(anchor, items, { label: 'Show in the toolbar' })
@@ -214,11 +214,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style skin>
-/* GEM Monitor's look, what a skin changes (1.2.0, 2026-12-01; 1.3.0: the skin API's new words, GEM Shell's
+/* GEM Monitor's look, what a skin changes (1.2.0, 2026-12-01; 1.3.0: the skin API's new words, GEM Layer's
    claude/skin-api-pain-points-design.md): its colours, the brass gauge's, and its surfaces (the details' panel and
    cards, the tiles, the bars, buttons, fields, menus, the cores, the recording bar). Its layout stays in monitor.css,
-   which reads these colours as --my-*. The details wear it in a popover or a window too. 1.4.0 (2026-12-02, GEM Shell's
-   conversion standard): its regular buttons and fields are GEM Shell's (untagged); every small button, the page dots,
+   which reads these colours as --my-*. The details wear it in a popover or a window too. 1.4.0 (2026-12-02, GEM Layer's
+   conversion standard): its regular buttons and fields are GEM Layer's (untagged); every small button, the page dots,
    the table's rows and sorted heading, the tiles while arranged are slots here (were painted by monitor.css). */
 @colours monitor "GEM Monitor" at(.gm-widget, .gm-detail) {
     base "Background (details)": fill theme(bg);

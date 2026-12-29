@@ -9,7 +9,7 @@ import { DESKS } from './desks/index.ts'
 
 /**
  * 0.5.4: defaults that changed. `moved`: a new address (a Bugle that still has the old one gets the new); `retired`: a
- * default that no longer works (refused GEM Shell, HTTP 403), removed from Bugles that still have it as we added it.
+ * default that no longer works (refused GEM Layer, HTTP 403), removed from Bugles that still have it as we added it.
  */
 const MOVED: Record<string, { from: string; to: string }> = {
   'cbc-top': { from: 'https://www.cbc.ca/webfeed/rss/rss-topstories', to: 'https://rss.cbc.ca/lineup/topstories.xml' },

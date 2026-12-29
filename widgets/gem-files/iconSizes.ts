@@ -6,7 +6,7 @@
 //
 // System icons are asked for at the size they show (times the screen's pixel ratio): the icon key
 // carries its size ('ext:.pdf/32' -> 'ext:.pdf/96'), so each size is fetched and cached on its own,
-// and GEM Shell draws icons above 32 px from Windows' large icon lists (2026-10-27).
+// and GEM Layer draws icons above 32 px from Windows' large icon lists (2026-10-27).
 
 export type IconSize = 'sm' | 'md' | 'lg' | 'xl'
 export const ICON_SIZE_IDS: IconSize[] = ['sm', 'md', 'lg', 'xl']

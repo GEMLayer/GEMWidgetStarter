@@ -4,7 +4,7 @@ import ToolbarPanel from '../parts/ToolbarPanel.vue'
 import { watch, computed } from 'vue'
 import { useVotes } from '../use/votes'
 import { useEncourage } from '../use/encourage'
-import type { WidgetSdk, WidgetSettings } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetSettings } from 'gem/widgets'
 import type { Channel, Video } from '../core/items'
 import type { CreatorCard } from '../parts/cards'
 import type { Ledger } from '../core/memory'
@@ -47,9 +47,9 @@ export function useStrip(d: StripDeps) {
     sdk: d.sdk, surface: () => d.surface, frame: d.frame, nowInfo: d.nowInfo, nowLine: d.nowLine, media: d.media, sound: d.sound, currentUrl: d.currentUrl, avatar: () => playingCard.value?.avatar,
     panelComponent: ToolbarPanel, snack: d.snack, status: d.status,
   })
-  // In the sidebar, what's playing also goes in the header GEM Shell gives the widget ("GEM YT · <title>", scrolling)
+  // In the sidebar, what's playing also goes in the header GEM Layer gives the widget ("GEM YT · <title>", scrolling)
   watch(() => (d.compactPlayer.value && d.showTiles.value ? d.nowWhat.value || null : null), t => {
-    try { (d.sdk as any)?.ui?.()?.setHeaderStatus?.(t) } catch { /* an older GEM Shell, or a preview */ }
+    try { (d.sdk as any)?.ui?.()?.setHeaderStatus?.(t) } catch { /* an older GEM Layer, or a preview */ }
   }, { immediate: true })
 
   /** The playing channel, if it's one of yours: its card (pictures asked once it's known). */

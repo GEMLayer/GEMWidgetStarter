@@ -4,7 +4,7 @@
 // lifecycle cache of the last completed scan, and the scan revision that lets async work started
 // for an older scan drop its result.
 import { ref, type Ref } from 'vue'
-import type { WidgetLifecycle, WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetLifecycle, WidgetSdk } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import type { ScannedVideo } from './scanner'
 

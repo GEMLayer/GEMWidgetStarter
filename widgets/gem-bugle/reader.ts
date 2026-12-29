@@ -10,8 +10,8 @@ export const WEB_DOMAINS = [
   'goodnewsnetwork.org', 'reasonstobecheerful.world', 'wikipedia.org', 'wikimedia.org', 'ycombinator.com', 'nasa.gov',
 ] as const
 
-// Public suffixes of two labels the Bugle's readers meet: only where GEM Shell's sdk.web().siteOf() is absent (older
-// shells; 0.19.0: GEM Shell carries the whole Public Suffix List and names the site as it asks about it)
+// Public suffixes of two labels the Bugle's readers meet: only where GEM Layer's sdk.web().siteOf() is absent (older
+// shells; 0.19.0: GEM Layer carries the whole Public Suffix List and names the site as it asks about it)
 const TWO_LABEL_SUFFIXES = new Set([
   'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk', 'com.au', 'net.au', 'org.au', 'co.nz', 'org.nz', 'co.jp', 'or.jp',
   'com.br', 'com.mx', 'com.ar', 'co.in', 'co.za', 'com.sg', 'com.hk', 'com.tr', 'co.kr', 'com.cn', 'qc.ca', 'on.ca',
@@ -19,7 +19,7 @@ const TWO_LABEL_SUFFIXES = new Set([
 
 /**
  * The site a page belongs to (its registrable domain: news.bbc.co.uk → bbc.co.uk), or undefined. CHANGED (0.19.0):
- * GEM Shell's `siteOf` when given (sdk.web().siteOf: the Public Suffix List, and the very site addDomain asks for).
+ * GEM Layer's `siteOf` when given (sdk.web().siteOf: the Public Suffix List, and the very site addDomain asks for).
  */
 export function siteDomain(url: string, siteOf?: (url: string) => string | null): string | undefined {
   if (siteOf) return siteOf(url) ?? undefined

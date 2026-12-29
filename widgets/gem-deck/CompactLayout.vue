@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useGemContext } from 'gexplorer/widgets'
-import type { TooltipOptions } from 'gexplorer/widgets'
+import { useGemContext } from 'gem/widgets'
+import type { TooltipOptions } from 'gem/widgets'
 import { useVolumePopover } from './useVolumePopover'
 import RadioDial from './RadioDial.vue'   // 1.6.1: the radio's dial (1.6.0: was the timeline)
 import { fmtTime } from './useSeek'
@@ -28,7 +28,7 @@ const emit = defineEmits<{
   (e: 'pop-out'): void   // NEW (1.9.0)
 }>()
 
-// NEW (1.6.0, 2026-12-03; GEM Shell's claude/cassette-deck-design.md 4): a small radio when the skin asks for one
+// NEW (1.6.0, 2026-12-03; GEM Layer's claude/cassette-deck-design.md 4): a small radio when the skin asks for one
 // (variant small "radio"): CHANGED (1.6.1) an old set's band dial under the title (RadioDial.vue), the same keys
 const ctx = useGemContext()
 const seekTip = computed(() => `${fmtTime(props.currentTime)} / ${fmtTime(props.duration || 0)}`)

@@ -50,7 +50,7 @@
 import { ref, computed, inject, onMounted, nextTick, watch } from 'vue'
 import { SHARED } from './shared'
 import { PHOTO_CAPTION_MAX, clamp, CB_LOOK, type Photo, type InkTool } from './model'
-import { beginInk, drawInk, observeSize, type InkGesture } from 'gexplorer/widgets'
+import { beginInk, drawInk, observeSize, type InkGesture } from 'gem/widgets'
 
 const sh = inject(SHARED)!
 const desk = sh.desk
@@ -174,7 +174,7 @@ onMounted(() => {
     measure(); redraw()
     rootEl.value?.focus({ preventScroll: true })
 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 2026-12-03: GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 observeSize(stageEl, () => measure())
 // Undo (Widget.vue) and the desk put back: the ink again
 watch(() => desk.tick.value, () => nextTick(redraw))

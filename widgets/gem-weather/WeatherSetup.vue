@@ -2,7 +2,7 @@
 // widgets/weather/WeatherSetup.vue (1.3.0, 2026-10-28): choosing the weather's location. Shown in the
 // widget when there is room, and in a popover from the compact strip (one grid row high, the toolbar),
 // which has none. It only searches (props.search) and reports the place chosen (props.onChoose).
-// 1.4.0 (2026-10-30): "Detect my location" (props.detect: GEM Shell's sdk.geolocate, the user's city).
+// 1.4.0 (2026-10-30): "Detect my location" (props.detect: GEM Layer's sdk.geolocate, the user's city).
 import { ref, watch } from "vue";
 import type { WeatherLocation } from "./weather";
 
@@ -28,7 +28,7 @@ let generation = 0;
 const detecting = ref(false);
 const detectError = ref("");
 
-/** What the user reads when detecting fails (codes: GEM Shell's sdk.geolocate). */
+/** What the user reads when detecting fails (codes: GEM Layer's sdk.geolocate). */
 function detectMessage(e: unknown): string {
   switch ((e as { code?: string })?.code) {
     case "declined": return "Location wasn't allowed. You can enter a city instead.";
@@ -128,7 +128,7 @@ function cancel() {
 <style scoped>
 /* Moved from weather.css (1.3.0). 2.2.0: Weather's own colours (--my-*), in the widget and in its popover alike (GEM
    Shell gives a widget's popovers its skin and colours); the --setup-* aliases are gone. 2.2.1: its buttons and field
-   are GEM Shell's controls (GEM Shell's claude/widget-boilerplate-design.md) */
+   are GEM Layer's controls (GEM Layer's claude/widget-boilerplate-design.md) */
 .setup {
   color: var(--my-text);
 }
@@ -144,8 +144,8 @@ function cancel() {
   font: inherit;
   color: inherit;
 }
-/* 2.2.1 (2026-12-02): its buttons and field are GEM Shell's controls (untagged: their look, their states and the focus
-   ring are GEM Shell's control skin); here only their structure */
+/* 2.2.1 (2026-12-02): its buttons and field are GEM Layer's controls (untagged: their look, their states and the focus
+   ring are GEM Layer's control skin); here only their structure */
 .setup button {
   cursor: pointer;
   padding: 5px 9px;

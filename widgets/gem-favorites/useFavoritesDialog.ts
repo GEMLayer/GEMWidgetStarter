@@ -4,7 +4,7 @@
 // of the window (ui.openPopover placement 'center': "Favorites — Add favorite"), no longer this widget's
 // own full-window backdrop. New folder asks for its name in the host's prompt.
 import { inject, type Ref } from 'vue'
-import type { FavoriteTreeNode, WidgetSdk } from 'gexplorer/widgets'
+import type { FavoriteTreeNode, WidgetSdk } from 'gem/widgets'
 import FavoriteDialog from './FavoriteDialog.vue'
 import type { FavoriteDialogProps } from './favorites.model'
 
@@ -113,7 +113,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
 
   /**
    * Remove a folder and all its nested contents. 0.3.11: asked first only when it holds something (an empty one goes
-   * at once); GEM Shell's snackbar then offers Undo (everything back where it was).
+   * at once); GEM Layer's snackbar then offers Undo (everything back where it was).
    */
   async function handleRemoveFolder(folderId: string) {
     const folder = findFolder(await need('getGlobalFavorites')(), folderId)
@@ -137,7 +137,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
     }
   }
 
-  /** Folder <id> in the tree (ids compared as GEM Shell does: case ignored). */
+  /** Folder <id> in the tree (ids compared as GEM Layer does: case ignored). */
   function findFolder(nodes: FavoriteTreeNode[], id: string): Extract<FavoriteTreeNode, { kind: 'folder' }> | null {
     for (const n of nodes) {
       if (n.kind !== 'folder') continue
@@ -158,7 +158,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
     return { items, folders }
   }
 
-  /** Remove a favorite (by its id). 0.3.11: no question; GEM Shell's snackbar offers Undo. */
+  /** Remove a favorite (by its id). 0.3.11: no question; GEM Layer's snackbar offers Undo. */
   async function handleRemoveFavorite(id: string) {
     try {
       await need('removeFavorite')(id)

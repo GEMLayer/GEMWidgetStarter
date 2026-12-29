@@ -1,4 +1,4 @@
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 
 type SearchResult = {
@@ -50,7 +50,7 @@ const API = 'https://api.themoviedb.org/3'
 const IMAGE_API = 'https://image.tmdb.org/t/p'
 export const TMDB_SECRET_NAME = 'tmdb'
 /**
- * CHANGED (0.19.0, 2026-12-06): all TMDB asks of GEM Shell (sdk.networkFetch, or the job's worker's net.fetch, relayed
+ * CHANGED (0.19.0, 2026-12-06): all TMDB asks of GEM Layer (sdk.networkFetch, or the job's worker's net.fetch, relayed
  * to it: tmdb-worker.ts). The matching runs the same on the page and off it.
  */
 export type TmdbPort = Pick<WidgetSdk, 'networkFetch'>

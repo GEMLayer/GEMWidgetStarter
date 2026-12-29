@@ -1,4 +1,4 @@
-// What the page shows now (GEM Shell's sdk.web() surface: its media, the rules' "now" fields, and whose video it is from
+// What the page shows now (GEM Layer's sdk.web() surface: its media, the rules' "now" fields, and whose video it is from
 // YouTube's own player data), picture in picture, and the next video. Watched while tiles are on in Standard mode.
 import { computed, ref, watch } from 'vue'
 
@@ -49,7 +49,7 @@ export function useNowPlaying(o: { surface: () => any; snack: (text: string) => 
     media.value = null
   }
 
-  // The title and channel apart from the clock: the title scrolls in GEM Shell's marquee, and the clock changes every
+  // The title and channel apart from the clock: the title scrolls in GEM Layer's marquee, and the clock changes every
   // second (it would restart the scroll)
   const nowWhat = computed(() => { const n = nowInfo.value; return [n.title, n.channelName ?? n.channelHandle].filter(Boolean).join(' — ') })
   const nowState = computed(() => {
@@ -59,7 +59,7 @@ export function useNowPlaying(o: { surface: () => any; snack: (text: string) => 
   const nowLine = computed(() => [nowWhat.value, nowState.value].filter(Boolean).join(' · '))
 
   // Picture in picture (the page's own video in the system's floating window). Its state from the last answer, then
-  // from the media watch (you may close its window). pipState null: this GEM Shell can't.
+  // from the media watch (you may close its window). pipState null: this GEM Layer can't.
   const pipOn = ref(false)
   const canPip = ref(false)
   watch(() => media.value?.pip, v => { if (typeof v === 'boolean') pipOn.value = v })
@@ -71,7 +71,7 @@ export function useNowPlaying(o: { surface: () => any; snack: (text: string) => 
     if (r.ok) { pipOn.value = r.on; return }
     const why = String(r.error ?? r.reason)
     o.snack(/^unsupported|NotSupportedError/.test(why)
-      ? 'This GEM Shell’s browser doesn’t allow picture in picture.'
+      ? 'This GEM Layer’s browser doesn’t allow picture in picture.'
       : /^no-video/.test(why) ? 'No video to float yet: play one first.' : `Picture in picture didn’t start (${why}).`)
   }
 

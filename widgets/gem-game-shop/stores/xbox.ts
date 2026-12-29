@@ -3,14 +3,14 @@
 // Xbox (PC Game Pass, the Microsoft Store) games (0.8.0, Phase 2). Each is installed in a folder of an Xbox games
 // folder (C:\XboxGames\<game>\Content), with a MicrosoftGame.config naming its package (Identity Name and Publisher),
 // its programs (Executable Id) and its name (ShellVisuals DefaultDisplayName). It starts as a Store app, by its app id
-// "<package family name>!<executable id>" (GEM Shell's sdk.installedApps().launch, part B). The family name is
+// "<package family name>!<executable id>" (GEM Layer's sdk.installedApps().launch, part B). The family name is
 // "<name>_<publisher id>": the publisher id is Windows' hash of the publisher (publisherId below, checked against
 // Microsoft's 8wekyb3d8bbwe).
 
 export const XBOX_DEFAULT_FOLDERS = ['C:\\XboxGames']
 
 export type XboxGame = {
-  /** The app id GEM Shell starts ("Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft"). */
+  /** The app id GEM Layer starts ("Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft"). */
   appId: string
   title: string
   installDir: string
@@ -64,7 +64,7 @@ const CROCKFORD = '0123456789abcdefghjkmnpqrstvwxyz'
 
 /**
  * Windows' publisher id: the SHA-256 of the publisher (UTF-16LE), its first 64 bits and a zero bit, in 13 base-32
- * characters. sha256: the digest function (crypto.subtle in GEM Shell and in Node).
+ * characters. sha256: the digest function (crypto.subtle in GEM Layer and in Node).
  */
 export async function publisherId(publisher: string, sha256: (data: Uint8Array) => Promise<ArrayBuffer> = defaultSha256): Promise<string> {
   const bytes = new Uint8Array(publisher.length * 2)

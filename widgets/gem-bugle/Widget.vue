@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { turnPageCurl, type Turning } from './page-curl'
-import { observeSize, useGemContext, type WidgetSdk, type WidgetWorker } from 'gexplorer/widgets'
+import { observeSize, useGemContext, type WidgetSdk, type WidgetWorker } from 'gem/widgets'
 import FrontPage from './components/FrontPage.vue'
 import InsidePage from './components/InsidePage.vue'
 import SectionPage from './components/SectionPage.vue'
@@ -57,7 +57,7 @@ import { LICHESS_DAILY, type LichessDailyPuzzle } from './features/providers/lic
 import { sectionLabel, type BugleItem, type BugleSource, type SourceCandidate, type SourceDisplay, type SourceSection, type WikiDay } from './model'
 import './bugle.css'
 
-// 0.5.0: GEM Shell's context for the layout (useGemContext); the placement and theme props are no longer read
+// 0.5.0: GEM Layer's context for the layout (useGemContext); the placement and theme props are no longer read
 const props = defineProps<{
   sourceId?: string
   config?: { data?: Record<string, unknown>; view?: { page?: number }; [key: string]: unknown }
@@ -78,7 +78,7 @@ const bright = shallowRef<BrightPick | undefined>()
 const printedAt = ref(0)
 // 0.6.0: reading in the Bugle (ArticleReader, a web surface), the stories read, the ones new since the last open
 const web = sdk?.web?.()
-/** 0.19.0: GEM Shell names a page's site (the Public Suffix List), the very site addDomain asks for; older shells: reader.ts's own */
+/** 0.19.0: GEM Layer names a page's site (the Public Suffix List), the very site addDomain asks for; older shells: reader.ts's own */
 const siteOf = web?.siteOf ? (url: string) => web.siteOf!(url) : undefined
 const reading = shallowRef<BugleItem | null>(null)
 const readKeys = ref<Set<string>>(new Set())
@@ -95,7 +95,7 @@ function inkNew(before: BugleItem[], after: BugleItem[]): void {
   const had = new Set(before.map(storyKey))
   const fresh = after.map(storyKey).filter(key => !had.has(key))
   if (!fresh.length) return
-  // 0.28.0: GEM Shell holds the moment on the stories drawn with those keys (sdk.ui().moment), once they're drawn
+  // 0.28.0: GEM Layer holds the moment on the stories drawn with those keys (sdk.ui().moment), once they're drawn
   void nextTick(() => ui?.moment?.('inked', { keys: fresh }))
 }
 provide<BugleMarks>('bugleMarks', { read: readKeys, fresh: freshKeys })
@@ -179,7 +179,7 @@ const sudokuProgress = computed({
 // 0.10.0: the cryptogram, the day's guesses and hints
 const cryptogramDay = lifecycle?.persistRef<CryptogramDay>('bugle.cryptogram.v1', { date: '', guesses: {}, hints: [] })
   ?? ref<CryptogramDay>({ date: '', guesses: {}, hints: [] })
-// 0.10.0: GEM Shell's settings page, opened on a field (settings().open, GEM Shell 2026-12-06; older shells: absent)
+// 0.10.0: GEM Layer's settings page, opened on a field (settings().open, GEM Layer 2026-12-06; older shells: absent)
 const canOpenSettings = computed(() => typeof settings?.open === 'function')
 async function enableChess(): Promise<void> {
   if (await settings?.set?.('dailyChess', true)) void loadChess()
@@ -196,8 +196,8 @@ const typesetDay = lifecycle?.persistRef<TypesetDay>('bugle.typeset.v1', { date:
 // 0.7.0: the game against the Bugle, kept between sessions (its moves from the start)
 const chessGame = lifecycle?.persistRef<ChessGame>('bugle.chess.game.v1', { player: 'w', level: 1, moves: [] })
   ?? ref<ChessGame>({ player: 'w', level: 1, moves: [] })
-// 0.15.0: the engine in a worker (GEM Shell's sdk.workers(); entry.ts compute: chess-worker.ts), opened on the first
-// move it's asked for and ended with the Bugle; on the page where GEM Shell has no workers (the preview, older shells)
+// 0.15.0: the engine in a worker (GEM Layer's sdk.workers(); entry.ts compute: chess-worker.ts), opened on the first
+// move it's asked for and ended with the Bugle; on the page where GEM Layer has no workers (the preview, older shells)
 const chessWorkers = sdk?.workers?.()
 let chessEngine: WidgetWorker | null = null
 async function thinkChess(fen: string, level: ChessGame['level']): Promise<string | null> {
@@ -206,7 +206,7 @@ async function thinkChess(fen: string, level: ChessGame['level']): Promise<strin
   try {
     return await chessEngine.call<string | null>('bestMove', fen, level)
   } catch (cause: any) {
-    // Over GEM Shell's minute (the worker was ended): a quicker reply rather than none
+    // Over GEM Layer's minute (the worker was ended): a quicker reply rather than none
     if (cause?.code !== 'E_TIMEOUT') throw cause
     chessEngine = chessWorkers.open('engine')
     return await chessEngine.call<string | null>('bestMove', fen, 2)
@@ -226,9 +226,9 @@ const chessProgress = computed({
   set: (index: number) => { savedChessProgress.value = { id: chessPuzzle.value?.id ?? '', index } },
 })
 
-// 0.5.0 (Guillaume, 2026-12-06): three layouts, from GEM Shell's settled box (at 100 % text: they switch once, when
+// 0.5.0 (Guillaume, 2026-12-06): three layouts, from GEM Layer's settled box (at 100 % text: they switch once, when
 // a resize ends). Wide: two pages spread open, closed on the front page with the desk beside it. Narrower: one page
-// at a time. Small, or in a sidebar or the toolbar: the compact edition. Outside GEM Shell: our own width.
+// at a time. Small, or in a sidebar or the toolbar: the compact edition. Outside GEM Layer: our own width.
 const rootEl = ref<HTMLElement | null>(null)
 const own = ref({ width: 0, height: 0 })
 observeSize(rootEl, size => { own.value = { width: Math.round(size.border.width), height: Math.round(size.border.height) } })
@@ -261,7 +261,7 @@ const sportsStories = computed(() => stories.value.filter(story => story.section
 const leagues = computed<LeagueId[]>(() => LEAGUES.filter(league => settings?.values[league.setting] !== false).map(league => league.id))
 // ── 0.20.0 (2026-12-07): the front page's ears (ears.ts) ──────────────────────────────────────────────────────────
 const showEars = computed(() => settings?.values.ears !== false)
-/** The setting's place ("Montréal", "Portland, Maine"); empty: the city GEM Shell gave, after a click on the ear */
+/** The setting's place ("Montréal", "Portland, Maine"); empty: the city GEM Layer gave, after a click on the ear */
 const placeSetting = computed(() => typeof settings?.values.weatherPlace === 'string' ? settings.values.weatherPlace.trim() : '')
 const temperatureUnit = computed<TemperatureUnit>(() => {
   const chosen = settings?.values.weatherUnit
@@ -277,7 +277,7 @@ const leftEar = computed<Ear | null>(() => {
   if (weatherError.value) return { kicker: 'The weather', line: 'Not available', detail: 'Click to try again', title: weatherError.value }
   if (placeSetting.value) return { kicker: 'The weather', line: placeSetting.value, detail: 'Not found: change it', title: 'Open-Meteo found no place by that name.' }
   return sdk?.geolocate
-    ? { kicker: 'Your weather', line: 'Find my city', detail: 'Asks GEM Shell, once', title: 'GEM Shell gives the Bugle your city (never this computer’s position), with your consent.' }
+    ? { kicker: 'Your weather', line: 'Find my city', detail: 'Asks GEM Layer, once', title: 'GEM Layer gives the Bugle your city (never this computer’s position), with your consent.' }
     : { kicker: 'Your weather', line: 'Choose a city', detail: 'In the Bugle’s settings' }
 })
 const rightEar = computed<Ear | null>(() => {
@@ -406,7 +406,7 @@ const enabledSources = computed(() => sources.value.filter(source => source.enab
 const dateLabel = computed(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now.value))
 
 function needNetwork(): NonNullable<WidgetSdk['networkFetch']> {
-  if (!sdk?.networkFetch) throw new Error('Network access is unavailable. Enable the Bugle’s Network capability in GEM Shell.')
+  if (!sdk?.networkFetch) throw new Error('Network access is unavailable. Enable the Bugle’s Network capability in GEM Layer.')
   return sdk.networkFetch
 }
 
@@ -591,7 +591,7 @@ async function refreshWeather(force = false): Promise<void> {
   }
 }
 
-/** 0.20.0: GEM Shell's answer to "your city" (sdk.geolocate: after this click, with the reader's consent) */
+/** 0.20.0: GEM Layer's answer to "your city" (sdk.geolocate: after this click, with the reader's consent) */
 async function findMyCity(): Promise<void> {
   if (!sdk?.geolocate) { void settings?.open?.('weatherPlace'); return }
   weatherBusy.value = true
@@ -599,14 +599,14 @@ async function findMyCity(): Promise<void> {
   try {
     const city = await sdk.geolocate()
     const located = { name: city.name, region: city.region, country: city.country, latitude: city.latitude, longitude: city.longitude }
-    if (!validPlace(located)) throw new Error('GEM Shell gave no city.')
+    if (!validPlace(located)) throw new Error('GEM Layer gave no city.')
     weather.value = { ...(weather.value ?? { version: 1 }), located }
     try { await sdk.configWrite?.(WEATHER_DOCUMENT, weather.value) } catch (cause) { console.warn('[gem-bugle] the city was not kept', cause) }
     weatherBusy.value = false
     await refreshWeather(true)
   } catch (cause: any) {
     weatherBusy.value = false
-    // Turned down, or the system's location off (GEM Shell offers its settings itself): the setting instead
+    // Turned down, or the system's location off (GEM Layer offers its settings itself): the setting instead
     weatherError.value = cause?.code === 'declined' ? 'Not allowed: choose a city in the Bugle’s settings.'
       : cause?.code === 'os-off' ? 'The system’s location is off: choose a city in the Bugle’s settings.'
       : cause instanceof Error ? cause.message : String(cause)
@@ -763,7 +763,7 @@ const serialShown = computed(() => leaves.value.some(leaf => leaf?.kind === 'ser
 watch([serialShown, dateKey, showSerial], () => void refreshSerial())
 watch(dateKey, () => { serialBack.value = 0 })
 
-/** 0.18.0 (Guillaume): a picture clicked opens large, in GEM Shell's centred popover over a dimmed page */
+/** 0.18.0 (Guillaume): a picture clicked opens large, in GEM Layer's centred popover over a dimmed page */
 const viewPicture: ViewPicture = (anchor, shown, alt, caption) => {
   if (!shown.url || !ui?.openPopover) return
   ui.openPopover({
@@ -772,7 +772,7 @@ const viewPicture: ViewPicture = (anchor, shown, alt, caption) => {
     props: { url: shown.url, src: shown.src, alt, caption, picture },
     placement: 'center',
     title: (alt || 'Picture').slice(0, 80),
-    skin: { frame: 'viewer', title: 'viewer-title' },   // 0.25.5: the paper's look, not the theme's (GEM Shell 2026-12-07)
+    skin: { frame: 'viewer', title: 'viewer-title' },   // 0.25.5: the paper's look, not the theme's (GEM Layer 2026-12-07)
     maxWidth: Math.round(window.innerWidth * 0.94),
     maxHeight: Math.round(window.innerHeight * 0.94),
   })
@@ -869,7 +869,7 @@ const sportsShown = computed(() => leaves.value.some(leaf => leaf?.kind === 'sco
 const chessShown = computed(() => leaves.value.some(leaf => leaf?.kind === 'chess'))
 /** 0.23.1: which board the chess page shows (the reader's last choice, kept) */
 const chessBoard = lifecycle?.persistRef<'bugle' | 'lichess'>('bugle.chess.board.v1', 'bugle') ?? ref<'bugle' | 'lichess'>('bugle')
-/** 0.23.1: Lichess only where GEM Shell can sign in */
+/** 0.23.1: Lichess only where GEM Layer can sign in */
 const lichessOffered = computed(() => !!sdk?.signIn)
 /** 0.23.1: the Lichess games waiting on the reader's move (on the switch) */
 const lichessWaiting = computed(() => lichess.value?.games.filter(g => g.myTurn).length ?? 0)
@@ -881,7 +881,7 @@ const lichessFetch = (url: string, options?: { method?: string; headers?: Record
 
 /**
  * 0.23.0 (2026-12-07; the features design's E2): the reader's correspondence games on Lichess, when signed in
- * (GEM Shell's sign-in: entry.ts signIns.lichess). Asked with the edition (30 minutes), every 3 minutes while the chess
+ * (GEM Layer's sign-in: entry.ts signIns.lichess). Asked with the edition (30 minutes), every 3 minutes while the chess
  * page is open, after a move, and at once (<force>). Kept in config lichess-v1 for the front page's line.
  */
 async function refreshLichess(force = false): Promise<void> {
@@ -932,7 +932,7 @@ function uniqueSourceId(url: string, occupied: Set<string>): string {
 }
 
 async function importOpml(): Promise<{ sources: BugleSource[]; added: number; skipped: number } | null> {
-  if (!ui?.openFiles || !sdk?.fsReadText) throw new Error('OPML import needs the Bugle’s Read capability in GEM Shell.')
+  if (!ui?.openFiles || !sdk?.fsReadText) throw new Error('OPML import needs the Bugle’s Read capability in GEM Layer.')
   const [path] = await ui.openFiles({
     title: 'Import Bugle subscriptions',
     acceptLabel: 'Import',
@@ -970,7 +970,7 @@ async function importOpml(): Promise<{ sources: BugleSource[]; added: number; sk
 }
 
 async function exportOpml(): Promise<boolean> {
-  if (!ui?.saveFile || !sdk?.fsWriteText) throw new Error('OPML export needs the Bugle’s Write capability in GEM Shell.')
+  if (!ui?.saveFile || !sdk?.fsWriteText) throw new Error('OPML export needs the Bugle’s Write capability in GEM Layer.')
   const path = await ui.saveFile({
     title: 'Export Bugle subscriptions',
     suggestedName: 'gem-bugle-subscriptions.opml',
@@ -1020,8 +1020,8 @@ function markRead(item: BugleItem): void {
 }
 
 /**
- * 0.6.0: a story opens in the Bugle (over the paper) where it can: not in the compact edition, nor without GEM Shell's
- * web surfaces. A site the Bugle doesn't declare is asked for now, right after the click (GEM Shell's question); refused,
+ * 0.6.0: a story opens in the Bugle (over the paper) where it can: not in the compact edition, nor without GEM Layer's
+ * web surfaces. A site the Bugle doesn't declare is asked for now, right after the click (GEM Layer's question); refused,
  * the story opens in the browser.
  */
 function openItem(item: BugleItem): void {
@@ -1379,7 +1379,7 @@ onBeforeUnmount(() => {
                 </button>
               </div>
               <ChessGameCard v-show="!lichessOffered || chessBoard === 'bugle'" :game="chessGame" :think="thinkChess" :strong="!!chessWorkers" @update:game="chessGame = $event" />
-              <!-- 0.22.0: the reader's Lichess account (GEM Shell's sign-in API); 0.23.0: their correspondence games -->
+              <!-- 0.22.0: the reader's Lichess account (GEM Layer's sign-in API); 0.23.0: their correspondence games -->
               <section v-if="lichessOffered" v-show="chessBoard === 'lichess'" class="chess-card chess-game lichess-card" aria-labelledby="bugle-lichess-title">
                 <header>
                   <div>
@@ -1498,7 +1498,7 @@ onBeforeUnmount(() => {
     -gem-license-url: "https://openfontlicense.org";
     -gem-copyright: "Copyright 2020 The Newsreader Project Authors";
 }
-/* 0.25.3: Newsreader's italic, a face of the same family (GEM Shell 2026-12-07): captions and bylines in real italics */
+/* 0.25.3: Newsreader's italic, a face of the same family (GEM Layer 2026-12-07): captions and bylines in real italics */
 @font-face {
     font-family: "Newsreader";
     src: url(skin-assets/Newsreader-Italic.ttf) format("truetype");
@@ -1656,7 +1656,7 @@ story:read { color: mix(var(--my-ink) 68%, var(--my-paper)); }
 headline { border-bottom: 1px solid mix(var(--my-rule) 45%, transparent); }
 headline:hover { -gem-tint: mix(var(--my-ink) 6%, transparent); }
 headline:read { color: mix(var(--my-ink) 68%, var(--my-paper)); }
-/* the photos printed: a touch of sepia, a little flat (0.25.3: the skin's, GEM Shell's paper filters) */
+/* the photos printed: a touch of sepia, a little flat (0.25.3: the skin's, GEM Layer's paper filters) */
 story-photo { filter: sepia(12%) contrast(96%); }
 story-picture:loading, story-picture:failed {
     background-color: mix(var(--my-ink) 5%, transparent);
@@ -1733,7 +1733,7 @@ score-day {
 score-day:hover { color: var(--my-ink); }
 score-day:checked { border-bottom: 2px solid var(--my-accent); color: var(--my-ink); font-weight: 650; }
 
-/* 0.25.5 (Guillaume): a picture opened large, on a sheet of the paper (GEM Shell's dialog wearing the skin: its frame,
+/* 0.25.5 (Guillaume): a picture opened large, on a sheet of the paper (GEM Layer's dialog wearing the skin: its frame,
    its title bar), its caption in the paper's type */
 viewer {
     background-color: var(--my-paper);

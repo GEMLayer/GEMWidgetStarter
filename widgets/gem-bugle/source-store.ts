@@ -55,7 +55,7 @@ export async function loadSources(read?: <T = any>(name: string) => Promise<T | 
 }
 
 export async function saveSources(sources: BugleSource[], write?: (name: string, data: any) => Promise<void>, defaults?: string[]): Promise<void> {
-  if (!write) throw new Error('GEM Shell did not provide configuration storage.')
+  if (!write) throw new Error('GEM Layer did not provide configuration storage.')
   const document: SourceDocument = { version: 1, sources, ...(defaults ? { defaults } : {}) }
   await write(DOCUMENT, document)
 }

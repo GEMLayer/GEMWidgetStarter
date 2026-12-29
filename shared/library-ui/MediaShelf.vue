@@ -4,7 +4,7 @@
 // box, see LibraryCase). The items are shown as given: a widget filtering them (a season) passes the filtered list
 // and calls resetPosition() after the change.
 import { computed, nextTick, ref } from 'vue'
-import { useScrollHints } from 'gexplorer/widgets'
+import { useScrollHints } from 'gem/widgets'
 import LibraryCase from './LibraryCase.vue'
 import type { LibraryCaseVariant, LibraryItem } from './types'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
-import type { PartProvider, WidgetPlacement, WidgetSdk, TabItem } from 'gexplorer/widgets'
+import type { PartProvider, WidgetPlacement, WidgetSdk, TabItem } from 'gem/widgets'
 import CalendarSurface from './CalendarSurface.vue'
 import PartSlot from './PartSlot.vue'
 import { partKey, useClockParts } from './useClockParts'
@@ -13,11 +13,11 @@ import ContributionPicker from './ContributionPicker.vue'
 import { clockEventReminders, useClockCalendar, type ClockEvent } from './useClockCalendar'
 import { calendarOccurrences, type CalendarOccurrence } from './calendar'
 import { clockLayout, type ClockTab } from './layout'
-import { useGemContext } from 'gexplorer/widgets'   // 0.15.0: GEM Shell's context (size, shape, the skin's face)
+import { useGemContext } from 'gem/widgets'   // 0.15.0: GEM Layer's context (size, shape, the skin's face)
 import { useCalendarSource } from './useCalendarSource'
 import { ALARM_SOUNDS, type AlarmSoundId } from './alarmTone'
 
-// CHANGED (0.12.0): no skin of Clock's own (GEM Shell's skins dress it); one arrangement of the contributions
+// CHANGED (0.12.0): no skin of Clock's own (GEM Layer's skins dress it); one arrangement of the contributions
 type ClockConfig = { view?: { tab?: ClockTab; showSeconds?: boolean; calendarProvider?: string; timeZones?: string[]; contributions?: string[] } }
 const props = defineProps<{ sourceId: string; placement?: WidgetPlacement; config?: ClockConfig }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -44,13 +44,13 @@ const stopNotifyActions = sdk?.notify?.()?.onAction(a => {
 })
 onBeforeUnmount(() => stopNotifyActions?.())
 
-// 0.15.0: the size class is GEM Shell's (entry.ts sizes, the context: the clock's CSS and its skins read the same)
+// 0.15.0: the size class is GEM Layer's (entry.ts sizes, the context: the clock's CSS and its skins read the same)
 const ctx = useGemContext()
 // 0.10.2 (2026-11-14): the box "as at 100 %" text: layout.ts's sizes are at 100 %, so at large text the clock picks the
-// layout of a smaller box (fewer pages, the compact calendar...). CHANGED (0.18.0): GEM Shell's context's (ctx.box)
+// layout of a smaller box (fewer pages, the compact calendar...). CHANGED (0.18.0): GEM Layer's context's (ctx.box)
 const width = computed(() => ctx.box.width)
 const height = computed(() => ctx.box.height)
-// NEW (0.18.0, 2026-12-02; GEM Shell's conversion standard): what the box has room for, from the context (were container
+// NEW (0.18.0, 2026-12-02; GEM Layer's conversion standard): what the box has room for, from the context (were container
 // queries: they measured the box at the text's size, the context is at 100 %)
 const room = computed(() => ({
   'tools-narrow': ctx.box.width <= 560, 'tools-short': ctx.box.height <= 390,      // the timer and stopwatch pages
@@ -88,7 +88,7 @@ const shownContributions = computed(() => selectedContributionIds.value
   .map(id => contributionProviders.value.find(provider => contributionId(provider) === id))
   .filter((provider): provider is PartProvider => Boolean(provider)).slice(0, 3))
 const hiddenContributions = computed(() => contributionProviders.value.filter(p => !selectedContributionIds.value.includes(contributionId(p))))
-// 0.11.5: arranging in a GEM Shell popover below "Arrange" (never cut off by a short place, as the box hanging under the
+// 0.11.5: arranging in a GEM Layer popover below "Arrange" (never cut off by a short place, as the box hanging under the
 // contributions was); its lists follow each change (update)
 type ClockPopover = ReturnType<ReturnType<NonNullable<WidgetSdk['ui']>>['openPopover']>
 let contributionPopover: ClockPopover = null
@@ -100,7 +100,7 @@ const pickerProps = () => ({
 })
 function toggleContributionPicker(ev: MouseEvent) {
   if (contributionPopover) { contributionPopover.close(); return }
-  // GEM Shell closes it on a press on its anchor: that same click mustn't open it again
+  // GEM Layer closes it on a press on its anchor: that same click mustn't open it again
   if (Date.now() - contributionPopoverClosedAt < 400) return
   contributionPopover = sdk?.ui?.().openPopover({
     anchor: ev.currentTarget as HTMLElement, component: ContributionPicker, placement: 'below', props: pickerProps(),
@@ -178,7 +178,7 @@ async function openViewMenu(event: MouseEvent) {
     { id: 'stopwatch', label: runtime?.stopwatch.status === 'running' ? 'Stopwatch · running' : 'Stopwatch', disabled: !pageAvailable.value.stopwatch, title: pageAvailable.value.stopwatch ? undefined : 'Make the widget larger to use Stopwatch' },
     // NEW (0.19.0): after notifications were declined, asked again from here
     ...(runtime?.notificationsAvailable && runtime.notifications.value === 'off'
-      ? [{ id: 'notifications', label: 'Ring while GEM Shell is closed…', title: 'Reminders and timers as the computer\'s notifications' }] : []),
+      ? [{ id: 'notifications', label: 'Ring while GEM Layer is closed…', title: 'Reminders and timers as the computer\'s notifications' }] : []),
   ], { preferred: selectedTab.value, label: 'Clock view' })
   if (choice === 'clock' || choice === 'calendar' || choice === 'timers' || choice === 'stopwatch') setTab(choice)
   else if (choice === 'notifications') {
@@ -330,10 +330,10 @@ function moveContribution(id: string, delta: number) {
   <!-- 0.13.0: the face can be glass (0.15.0: @colours clock ... glass, below) -->
   <main class="clock-widget" :class="[`size-${size}`, `place-${ctx.place}`, room]" data-gem-skin="clock" @contextmenu="openContextMenu">   <!-- 0.17.3: and its place; 0.18.0: its room, its frame a slot -->
     <button type="button" class="widget-menu" data-gem-skin="menu-button" v-gem-tooltip="'Clock menu'" aria-label="Clock menu" @click="openViewMenu">…</button>
-    <!-- 0.11.3: GEM Shell's tab strip -->
+    <!-- 0.11.3: GEM Layer's tab strip -->
     <gem-tab-strip v-if="size === 'l'" class="tabs" :items="CLOCK_TABS" :active-id="selectedTab" variant="header"
                    overflow="scroll" activation="auto" label="Clock sections" @activate="(id: string) => setTab(id as ClockTab)" />
-    <!-- 0.15.0: laid out by the context's shape and the skin's face (GEM Shell's: no container query, no second truth) -->
+    <!-- 0.15.0: laid out by the context's shape and the skin's face (GEM Layer's: no container query, no second truth) -->
     <section v-if="selectedTab === 'clock'" class="clock-page" :class="[`shape-${ctx.shape}`, `face-${ctx.variant.face ?? 'digital'}`]">
       <div class="clock-layout">
       <ClockFace class="clock-face" :now="now" :show-seconds="size === 's' ? false : showSeconds" />
@@ -455,15 +455,15 @@ function moveContribution(id: string, delta: number) {
 
 <style scoped>
 .clock-widget { container-type:size; position:relative; display:flex; width:100%; height:100%; min-width:0; min-height:0; flex-direction:column; box-sizing:border-box; overflow:hidden; color:var(--my-text); border-radius:var(--my-corners); background:var(--my-face-bg); font-family:var(--gem-font,Inter,"Segoe UI",sans-serif); }   /* 0.18.0: its fill stays here (glass-capable), its edge is the skin's (clock) */
-/* 0.14.0 (GEM Shell Session O): what's painted (colours, borders, corners, shadows, fonts, hovers) is the default skin's.
-   CHANGED (0.18.0, 2026-12-02; GEM Shell's conversion standard, claude/plan-2026-12-01-widget-conversion.md): every box
+/* 0.14.0 (GEM Layer Session O): what's painted (colours, borders, corners, shadows, fonts, hovers) is the default skin's.
+   CHANGED (0.18.0, 2026-12-02; GEM Layer's conversion standard, claude/plan-2026-12-01-widget-conversion.md): every box
    a user sees (the frame, the cards, the small pages' wash and symbol, the sound toggle) too; its buttons, fields and
-   lists are GEM Shell's untagged; the room for a layout comes from GEM Shell's context (classes from `room`: no
+   lists are GEM Layer's untagged; the room for a layout comes from GEM Layer's context (classes from `room`: no
    container query; the containers stay for their units). Here: structure (sizes, padding, text sizes, layout), the
    lines and the text, coloured by the skin's values (--my-*). */
 .widget-menu { position:absolute; z-index:30; top:5px; right:6px; display:grid; width:calc(var(--gem-px, 1px) * 25); height:calc(var(--gem-px, 1px) * 24); padding:0 0 6px; place-items:center; font-size:17px; line-height:1; cursor:pointer; }
 .tabs { min-height:34px; flex:none; padding:5px 8px 0; box-sizing:border-box; border-bottom:1px solid var(--my-edge); background:var(--my-panel);
-  /* 0.11.3: GEM Shell's tab strip (header look), in the skin's colours */
+  /* 0.11.3: GEM Layer's tab strip (header look), in the skin's colours */
   --tab-header-fg:var(--my-secondary); --tab-header-hover-fg:var(--my-text); --tab-header-hover-bg:transparent;
   --tab-header-active-fg:var(--my-text); --tab-header-active-bg:transparent; --tab-header-active-border:var(--my-edge); }
 /* 0.14.1 (Guillaume): THE FACE FIRST. The analog dial is a circle as large as the page allows (the shorter side); what
@@ -491,7 +491,7 @@ function moveContribution(id: string, delta: number) {
    its face alone, across the whole page; its digits as tall as the row lets them (cqh: the page's height). */
 .face-digital.shape-wide .clock-layout { grid-template:"face info" minmax(0,1fr) / minmax(0,3fr) minmax(0,2fr); }
 .size-s .clock-page .clock-layout { grid-template:"face" minmax(0,1fr) / minmax(0,1fr); }
-/* In the sidebar GEM Shell makes a row as tall as what's in it, and a size container has nothing in it (it was 0 px
+/* In the sidebar GEM Layer makes a row as tall as what's in it, and a size container has nothing in it (it was 0 px
    tall): the clock takes its height from its width */
 .clock-widget.place-sidebar { height:auto; aspect-ratio:5 / 4; }
 .date { min-width:0; font-size:clamp(12px,3cqw,18px); line-height:1.2; overflow-wrap:anywhere; text-align:center; }
@@ -500,7 +500,7 @@ function moveContribution(id: string, delta: number) {
 .zones select { width:100%; min-width:0; padding:2px 4px; font-size:10px; line-height:1.2; }
 .zones b { color:var(--my-text); font-weight:600; }
 .contributions { position:relative; display:grid; gap:5px; }   /* 0.14.1: in .clock-info */
-/* 0.11.4: a contribution is drawn by GEM Shell over its slot: the slot gives it its height */
+/* 0.11.4: a contribution is drawn by GEM Layer over its slot: the slot gives it its height */
 .contributions > .part-slot { min-height:3.2em; }
 .arrange-button { justify-self:end; padding:2px 6px; font-size:8px; line-height:1; cursor:pointer; }
 .compact-page { position:relative; display:grid; flex:1; min-width:0; min-height:0; grid-template-columns:auto minmax(0,1fr); gap:clamp(6px,4cqw,16px); align-items:center; padding:clamp(5px,5cqw,16px); overflow:hidden; }   /* 0.18.0: its wash, the skin's (compact-page) */
@@ -525,7 +525,7 @@ function moveContribution(id: string, delta: number) {
 .compact-timer-create { display:grid; min-width:0; grid-template-columns:minmax(calc(var(--gem-px, 1px) * 72),1fr) calc(var(--gem-px, 1px) * 62) calc(var(--gem-px, 1px) * 27) auto; gap:4px; }   /* 0.11.0: columns grow with the text (the 🔔 overflowed 27px) */
 .compact-timer-create input,.compact-timer-create button,.compact-presets button,.compact-timer-tool article button { min-width:0; padding:4px 6px; font-size:9px; line-height:1; }
 .compact-timer-create>label { display:flex; min-width:0; align-items:center; }
-/* CHANGED (0.18.0): the minutes are a GEM Shell field, its unit beside it (was a box of the clock's own around both) */
+/* CHANGED (0.18.0): the minutes are a GEM Layer field, its unit beside it (was a box of the clock's own around both) */
 .compact-minutes { gap:3px; }
 .compact-minutes input { width:100%; font-weight:600; }
 .compact-minutes span { color:var(--my-secondary); font-size:8px; }
@@ -734,7 +734,7 @@ stopwatch-digits {
     text-shadow: 0 0 15px var(--my-glow);
 }
 
-/* ── Buttons and fields (GEM Shell's controls, in the clock's colours; their focus ring, GEM Shell's) ── */
+/* ── Buttons and fields (GEM Layer's controls, in the clock's colours; their focus ring, GEM Layer's) ── */
 gem-button {
     background-color: var(--my-panel);
     border: 1px solid var(--my-edge);
@@ -760,7 +760,7 @@ timer-card {
     border: 1px solid var(--my-edge);
     border-radius: 6px;
 }
-/* 0.15.1 (GEM Shell's motion, F5): a ringing timer: its edge in the Ringing colour, a glow that breathes (the glow
+/* 0.15.1 (GEM Layer's motion, F5): a ringing timer: its edge in the Ringing colour, a glow that breathes (the glow
    stops when Windows asks for less motion; the edge stays) */
 @keyframes ring-pulse {
     from { box-shadow: 0 0 4px var(--my-alert); }

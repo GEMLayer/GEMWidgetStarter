@@ -1,11 +1,11 @@
 <!--
-  NEW (0.21.0, 2026-12-07): the media folders' scan's card in GEM Shell's operations tray (entry.ts `jobs.scan`), shown
+  NEW (0.21.0, 2026-12-07): the media folders' scan's card in GEM Layer's operations tray (entry.ts `jobs.scan`), shown
   while the Video Club is off screen and still scanning. The host frames it (title, Open, Stop: Stop ends the scan; what
   was found stays on the shelves until the next scan). It follows the worker's messages, from the cell first.
 -->
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { ScanProgress } from './scanner'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, scanLine, type ScanMessage } from './scan-job'
 

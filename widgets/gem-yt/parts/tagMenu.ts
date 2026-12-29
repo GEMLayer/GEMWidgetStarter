@@ -1,4 +1,4 @@
-// GEM YT 1.0 (2026-11-24): the ＋ tag picker, shared by the Creators tiles and the Channel part. GEM Shell's menu: a
+// GEM YT 1.0 (2026-11-24): the ＋ tag picker, shared by the Creators tiles and the Channel part. GEM Layer's menu: a
 // check per tag (click: on / off), New tag… (the bar's name box). Live: the rows are read again as the tags change.
 import type { Tag } from '../core/tags'
 

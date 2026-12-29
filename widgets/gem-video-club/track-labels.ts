@@ -3,7 +3,7 @@
 // Names for a movie's audio and subtitle tracks in the player's menus (the shell's VideoHandle.tracks):
 // the track's own title first ("Commentary with Eli Craig, Tyler Labine & Alan Tudyk", "SDH"), its
 // language, then channels and codec for audio. No runtime imports (its tests run in plain Node).
-import type { MediaTracks } from 'gexplorer/widgets'
+import type { MediaTracks } from 'gem/widgets'
 
 type AudioTrack = MediaTracks['audio'][number]
 type SubtitleTrack = MediaTracks['subtitles'][number]

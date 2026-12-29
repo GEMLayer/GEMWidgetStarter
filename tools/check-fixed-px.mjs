@@ -1,6 +1,6 @@
 // check-fixed-px.mjs — lists text sizes and corners written in fixed px (2026-11-14, Appearance A3).
 //
-// GEM Shell's rule (claude/appearance-scale-design.md): text follows the Appearance text size and the OS text
+// GEM Layer's rule (claude/appearance-scale-design.md): text follows the Appearance text size and the OS text
 // scale, corners follow Roundness. So:
 //   text      var(--font-xs|sm|md|lg|xl), em, or a ratio of the base: calc(var(--base-font-size) * 11 / 12)
 //             (the base is 12px at 100 %: "11 / 12" reads "11px at 100 %")
@@ -10,7 +10,7 @@
 //   named for a font size or a radius (var(--x-font-size, 13px): that px IS the size wherever it isn't set).
 //   A custom property holding a text size or a corner (--x-font-size: 12px, --x-radius: 6px) counts too.
 // A line that really means px says so: put px-ok in a comment on that line. A block of them (CSS for a page opened
-// outside GEM Shell, as a saved report): px-ok:begin ... px-ok:end, each in a comment.
+// outside GEM Layer, as a saved report): px-ok:begin ... px-ok:end, each in a comment.
 //
 //   node check-fixed-px.mjs [folder or file ...]      default: src (the shell) / widgets shared (the starter)
 //   --warn                                           list them, but exit 0
@@ -21,10 +21,10 @@
 //                                                    .css files and .vue <style> blocks are skipped, except
 //                                                    for one rule: NEW (2026-11-14) a widget's CSS never sets
 //                                                    :root, html or body (the build doesn't scope them: they
-//                                                    change the whole of GEM Shell). Listed as 'page-wide'
+//                                                    change the whole of GEM Layer). Listed as 'page-wide'
 //                                                    (a preview/ folder, a page of its own, excepted).
 //   NEW (2026-12-01): a skin is left out (a .vue file's <style skin> blocks, *.skin.css files): it is the skin language,
-//                    not CSS: GEM Shell scopes it to the widget (its :root is the widget's own colours) and draws its
+//                    not CSS: GEM Layer scopes it to the widget (its :root is the widget's own colours) and draws its
 //                    lengths and corners at the Appearance sizes and Roundness itself.
 //   widgets.skip.json (in the folder it runs from, if there): the widgets it lists are skipped (widgets/<name>).
 //

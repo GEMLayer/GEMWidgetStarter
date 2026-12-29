@@ -1,5 +1,5 @@
 <!--
-  TMDB matching's card in GEM Shell's operations tray (entry.ts `jobs.tmdb`, 0.12.0), shown while the Video Club is off
+  TMDB matching's card in GEM Layer's operations tray (entry.ts `jobs.tmdb`, 0.12.0), shown while the Video Club is off
   screen and still matching its titles. The host frames it (title, Open, Stop: Stop ends the job, and the matching
   stops after the titles it's on; what was matched is kept).
   CHANGED (0.19.0): the matching runs in its job's worker, one for the whole Video Club: the card follows its progress
@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { TmdbProgress } from './tmdb'
 import { TMDB_JOB, TMDB_PROGRESS_CELL, type TmdbMessage } from './tmdb-job'
 

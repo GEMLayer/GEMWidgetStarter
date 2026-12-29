@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root {
-  /* A dark shell (GEM Shell's world) with GEM Forge's ember accent; one visual world, single theme by choice.
-     Layout: a prototype bar on top, a mock GEM Shell window filling the rest. */
+  /* A dark shell (GEM Layer's world) with GEM Forge's ember accent; one visual world, single theme by choice.
+     Layout: a prototype bar on top, a mock GEM Layer window filling the rest. */
   color-scheme: dark;
   --backdrop: #0f1014;
   --shell: #1a1c22;
@@ -51,7 +51,7 @@ svg { width: 15px; height: 15px; flex: none; }
 .note { flex-basis: 100%; color: var(--muted); max-width: 110ch; }
 .note b { color: var(--text); font-weight: 500; }
 
-/* ── The mock GEM Shell window ───────────────────────────────────────── */
+/* ── The mock GEM Layer window ───────────────────────────────────────── */
 .stage { flex: 1; min-height: 0; padding: 14px; overflow: auto; }
 .win { position: relative; height: 100%; min-height: 560px; min-width: 980px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--shell);
   display: grid; grid-template-rows: 42px 1fr; grid-template-columns: var(--sidew, 196px) 1fr; transition: grid-template-columns .25s, grid-template-rows .25s; }
@@ -308,7 +308,7 @@ const now = ref(new Date())
 const timer = setInterval(() => { now.value = new Date() }, 1000)
 onUnmounted(() => clearInterval(timer))
 
-// what the clock shows depends on its own size: GEM Shell gives it many
+// what the clock shows depends on its own size: GEM Layer gives it many
 const size = computed(() => {
     const w = props.placement?.size?.w ?? 300
     return w < 160 ? 's' : w < 320 ? 'm' : 'l'
@@ -328,7 +328,7 @@ export const fmt = (d: Date, timeZone?: string) =>
     d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone })`,
   'AGENTS.md': `# Working on this widget (for AIs)
 
-This folder is a GEM Shell widget. GEM Forge rebuilds it when you save a file.
+This folder is a GEM Layer widget. GEM Forge rebuilds it when you save a file.
 
 - The API is in types/widgets-sdk.d.ts (read-only copy). Use only what it declares.
 - Every capability is asked of the user; declare it in entry.ts with a reason.
@@ -337,8 +337,8 @@ This folder is a GEM Shell widget. GEM Forge rebuilds it when you save a file.
   'README.md': `# Clock
 
 A clock that shows more as it grows: the time, then the date, then world clocks.`,
-  'types/widgets-sdk.d.ts': `// GEM Shell widget SDK (read-only copy for this project)
-declare module 'gexplorer/widgets' {
+  'types/widgets-sdk.d.ts': `// GEM Layer widget SDK (read-only copy for this project)
+declare module 'gem/widgets' {
     export interface WidgetSdk {
         fsList?(path: string): Promise<Array<{ name: string; path: string }>>
         lifecycle?(): WidgetLifecycle
@@ -403,7 +403,7 @@ const SCEN = {
   sidebar: { label: 'Sidebar', note: '<b>The sidebar playground:</b> the same, with room for history, templates, the SDK and what this scratch pad may do.' },
   narrow: { label: 'Hub, narrow', note: '<b>The Code page, folded.</b> The page\'s tiles become tabs at the top, and the preview opens in a window. Try ▶ Run, then <b>Simulate: your AI adds zones.ts</b>.' },
   wide: { label: 'Hub, wide', note: '<b>Pages of tiles.</b> Each tab has a ⋯ button (or right-click): Detach, Attach to…, Move to page…, Close. ＋ adds a part: ✓ on this page, a fainter ✓ on another. Click the problem to jump to its line; then simulate the AI\'s fix.' },
-  focus: { label: 'Focus mode', note: '<b>Focus mode.</b> GEM Shell folded its bars after your click; its strip on top always offers the way out (Esc). GEM Forge\'s own bars are warm-toned and inside the widget, so they can\'t pass for the shell\'s.' },
+  focus: { label: 'Focus mode', note: '<b>Focus mode.</b> GEM Layer folded its bars after your click; its strip on top always offers the way out (Esc). GEM Forge\'s own bars are warm-toned and inside the widget, so they can\'t pass for the shell\'s.' },
   lab: { label: 'Layout lab', note: '<b>The Layout lab:</b> the project in real placements. Drag the corner to try grid sizes; switch to Sidebar (with the smallest and largest height it may get) or Toolbar to see it there, without placing it for real. The clock shows more as it grows (world clocks once your AI has added them).' },
 };
 function setScen(s, push = true) {
@@ -511,7 +511,7 @@ function labHTML() {
     stage = `<div class="lab-tb"><div class="bar"><span class="s-tw">12°</span><span class="s-tw chip" data-live="">${fmtT(new Date())}</span><span class="s-tw">CPU 7%</span></div><div class="pop"><div class="clock-host" data-clock></div></div></div>`;
   }
   return `<div class="lab"><div class="lab-top"><div class="seg" role="group" aria-label="Placement">${[['grid', 'Grid'], ['sidebar', 'Sidebar'], ['toolbar', 'Toolbar']].map(([k, l]) => `<button type="button" data-act="labctx" data-v="${k}" aria-pressed="${L.ctx === k}">${l}</button>`).join('')}</div>
-    <span class="hint">GEM Shell mounts the project here as it would in a real ${L.ctx === 'grid' ? 'hub' : L.ctx === 'sidebar' ? 'sidebar' : 'toolbar'}.</span></div><div class="lab-stage">${stage}</div></div>`;
+    <span class="hint">GEM Layer mounts the project here as it would in a real ${L.ctx === 'grid' ? 'hub' : L.ctx === 'sidebar' ? 'sidebar' : 'toolbar'}.</span></div><div class="lab-stage">${stage}</div></div>`;
 }
 function tabLabel(p) {
   const n = p === 'problems' ? problems().length : 0;
@@ -577,7 +577,7 @@ function render() {
   win.className = 'win' + (focus ? ' focus' : '');
   win.style.setProperty('--sidew', sc === 'sidebar' ? '320px' : '196px');
   const top = focus
-    ? `<div class="host-strip">${ic('shield')}<span>GEM Shell · <b style="color:var(--text);font-weight:500">GEM Forge</b> is in focus mode</span><button class="exit" data-act="unfocus">Exit focus mode <kbd>Esc</kbd></button></div>`
+    ? `<div class="host-strip">${ic('shield')}<span>GEM Layer · <b style="color:var(--text);font-weight:500">GEM Forge</b> is in focus mode</span><button class="exit" data-act="unfocus">Exit focus mode <kbd>Esc</kbd></button></div>`
     : `<div class="s-top"><span class="s-logo" aria-hidden="true"></span><div class="s-tabs"><span class="s-tab">Home</span><span class="s-tab on">Projects</span><span class="s-tab">Media</span></div><span class="s-sp"></span>
         <span class="s-tw">12° Montréal</span><span class="s-tw">CPU 7%</span><button class="s-tw" data-act="pop" aria-expanded="${S.pop}" aria-label="GEM Forge playground">${ic('gem')} Forge</button></div>`;
   const side = `<aside class="s-side">${sc === 'sidebar' ? pgHTML(true) : `<h3>Favorites</h3><div class="s-item">Documents</div><div class="s-item">Widgets</div><div class="s-item">Pictures</div><h3>Drives</h3><div class="s-item">C: System</div><div class="s-item">D: Data</div>`}</aside>`;
@@ -590,10 +590,10 @@ function render() {
   const pw = S.pwin ? `<div class="pwin" role="dialog" aria-label="Window"><div class="wt">${ic('win')} ${S.pwin === 'preview' ? 'Clock · preview' : 'Scratch pad · its UI'} <button class="ib x" data-act="closepwin" aria-label="Close the window">${ic('close')}</button></div>
       <div class="wb">${S.pwin === 'preview' ? '<div class="clock-host" data-clock></div>' : `<div class="demo"><button data-act="count">Clicked <span id="cnt">${S.count || 0}</span> times</button><span style="color:var(--faint);font-size:12px">One Vue file, run as a widget</span></div>`}</div></div>` : '';
   let dlg = '';
-  if (S.dialog === 'perm') dlg = `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="who">${ic('shield')} GEM Shell asks</div><h2 id="dlgt">The scratch pad wants to read your Pictures folder</h2>
+  if (S.dialog === 'perm') dlg = `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="who">${ic('shield')} GEM Layer asks</div><h2 id="dlgt">The scratch pad wants to read your Pictures folder</h2>
       <p>A snippet you're running in GEM Forge (a scratch pad, being edited). It's allowed for this session only, unless you keep it. GEM Forge itself gets nothing.</p>
       <div class="acts"><button data-act="deny">Don't allow</button><button class="pri" data-act="allow">Allow for this session</button></div></div></div>`;
-  if (S.dialog === 'install') dlg = `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="who">${ic('shield')} GEM Shell asks</div><h2 id="dlgt">Install “Clock”?</h2>
+  if (S.dialog === 'install') dlg = `<div class="scrim"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="who">${ic('shield')} GEM Layer asks</div><h2 id="dlgt">Install “Clock”?</h2>
       <p>Your own widget, built in GEM Forge from D:\\Widgets\\clock. Code you wrote or pasted can use what you allow it.</p>
       <ul><li>Declares: no capabilities</li><li>While editing it was allowed: nothing</li></ul>
       <label class="toggle"><input type="checkbox" id="carry" checked> Keep its permissions when I rebuild it</label>

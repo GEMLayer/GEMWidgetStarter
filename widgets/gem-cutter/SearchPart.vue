@@ -123,7 +123,7 @@ function replaceAll() {
         const next = f.text.replace(re, (m: string) => { n++; return o.regex ? m.replace(new RegExp(re.source, re.flags.replace('g', '')), rep.value) : rep.value })
         if (next !== f.text) texts[r.path] = next
     }
-    // 0.1.12: with an Undo (GEM Shell's snackbar)
+    // 0.1.12: with an Undo (GEM Layer's snackbar)
     props.project.replaceTexts(texts, n)
     run(true)
 }

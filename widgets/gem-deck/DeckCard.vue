@@ -1,13 +1,13 @@
 <!--
     NEW (1.9.0, 2026-12-24; Guillaume: "the job card show visualisations whenever minimized"): GEM Deck's part of its
-    window's card in the operations tray while the window is folded (entry.ts contexts.window.card; GEM Shell draws the
+    window's card in the operations tray while the window is folded (entry.ts contexts.window.card; GEM Layer draws the
     title, Show and Close above it, 72 px high at most). The music live (Visualizer.vue, its look as chosen), and
     previous / play-pause / next with the track's title. The same deck: its SDK is the copy's (its queue's cells, its
     music element: as PlayerCard.vue).
 -->
 <script setup lang="ts">
 import { ref, computed, inject, onMounted, onBeforeUnmount } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 import Visualizer from './Visualizer.vue'
 

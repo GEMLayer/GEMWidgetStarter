@@ -1,7 +1,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 // Isolated-preview stand-in for the host's public composable. Production keeps
-// gexplorer/widgets external and receives the real implementation from GEM Shell.
+// gem/widgets external and receives the real implementation from GEM Layer.
 export async function startRename(_target: string | HTMLElement, options: {
   value: string
   validate?: (value: string) => string | null

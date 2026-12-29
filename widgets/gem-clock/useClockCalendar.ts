@@ -1,5 +1,5 @@
 import { ref, type Ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { calendarOccurrences, validTimeZone, type CalendarException, type CalendarMark, type CalendarRecurrence } from './calendar.ts'
 
 export type ClockEvent = CalendarMark & {

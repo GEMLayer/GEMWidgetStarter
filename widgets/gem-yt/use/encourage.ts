@@ -1,6 +1,6 @@
-// GEM Shell's Encourage this creator: GEM Shell keeps the list and decides; GEM YT knows how many you encourage (the
+// GEM Layer's Encourage this creator: GEM Layer keeps the list and decides; GEM YT knows how many you encourage (the
 // plaque), whether the playing video's creator is one (the Channel part's 💛), and which of your channels are (the
-// 💛 Encouraged filter: GEM Shell answers for the ones GEM YT names, under its PageData permission).
+// 💛 Encouraged filter: GEM Layer answers for the ones GEM YT names, under its PageData permission).
 import { ref, type Ref } from 'vue'
 
 export function useEncourage(o: { web: any; surface: () => any; channelIds: () => string[]; status: Ref<string> }) {
@@ -25,8 +25,8 @@ export function useEncourage(o: { web: any; surface: () => any; channelIds: () =
     if (r?.ok && Array.isArray(r.ids)) encouragedIds.value = new Set(r.ids as string[])
     else asked = ''
   }
-  /** The Channel part's 💛: at once (GEM Shell's encourage, after this click; its snackbar says so, with Undo); an
-   *  older GEM Shell: its blocking menu beside the chip */
+  /** The Channel part's 💛: at once (GEM Layer's encourage, after this click; its snackbar says so, with Undo); an
+   *  older GEM Layer: its blocking menu beside the chip */
   async function encourageMenu(at: HTMLElement) {
     const s = o.surface()
     if (typeof s?.encourage === 'function') {

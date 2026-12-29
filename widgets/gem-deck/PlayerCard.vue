@@ -9,7 +9,7 @@
 -->
 <script setup lang="ts">
 import { ref, computed, inject, onMounted, onBeforeUnmount } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 1.4.1 (2026-12-02): the card is drawn in the operations tray, outside GEM Deck's skin: GEM Shell's palette, no
+/* 1.4.1 (2026-12-02): the card is drawn in the operations tray, outside GEM Deck's skin: GEM Layer's palette, no
    fallbacks (always set) */
 .pc { --lp-px: var(--gem-px, 1px); display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .pc-track { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .9; }

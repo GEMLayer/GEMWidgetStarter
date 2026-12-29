@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { calendarCells, calendarOccurrences, datePartsInZone, marksForDay, timeInZone, validTimeZone, type CalendarMark, type CalendarOccurrence, type CalendarRecurrence } from './calendar'
 import { parseNaturalAppointment, type NaturalAppointment } from './naturalLanguage'
-import { useGemContext } from 'gexplorer/widgets'   // 0.15.0: the binding rings, the skin's choice
+import { useGemContext } from 'gem/widgets'   // 0.15.0: the binding rings, the skin's choice
 
 type EditableMark = CalendarMark & { reminderMinutes?: number; audible?: boolean; notes?: string }
 type EventInput = Omit<EditableMark, 'id'>
@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{ now: Date; marks?: EditableMark[]; week
   { marks: () => [], weekStartsMonday: false, editable: true, canCreate: true, canUpdate: true, canRemove: true, compact: false })
 const emit = defineEmits<{ add: [event: EventInput]; update: [id: string, event: EventInput]; updateOccurrence: [id: string, originalStartsAt: number, event: EventInput]; remove: [id: string]; removeOccurrence: [id: string, originalStartsAt: number]; requestRemove: [mark: EditableOccurrence]; context: [event: MouseEvent, date: Date, marks: EditableOccurrence[]] }>()
 const ctx = useGemContext()
-// 0.18.0 (2026-12-02; GEM Shell's conversion standard): its layout from GEM Shell's context (the Clock's box at 100 %
+// 0.18.0 (2026-12-02; GEM Layer's conversion standard): its layout from GEM Layer's context (the Clock's box at 100 %
 // text; were container queries, which measured the calendar at the text's size): a short month keeps one appointment
 // beside each number; a narrow sheet puts its fields two by two
 const short = computed(() => !props.compact && ctx.box.height <= 360)
@@ -249,8 +249,8 @@ const recurrenceOf = (mark: CalendarMark) => {
 </script>
 
 <template>
-  <!-- 0.18.0 (2026-12-02; GEM Shell's conversion standard): the paper calendar is an area owning its controls (the skin's
-       calendar-button, -field, -select, -check: its untagged ones); its other boxes, slots of their own; GEM Shell's
+  <!-- 0.18.0 (2026-12-02; GEM Layer's conversion standard): the paper calendar is an area owning its controls (the skin's
+       calendar-button, -field, -select, -check: its untagged ones); its other boxes, slots of their own; GEM Layer's
        tooltips -->
   <section class="paper-calendar" :class="{ compact, short, narrow }" data-gem-skin="calendar" aria-label="Calendar">
     <!-- 0.15.0: the rings the skin chose (shown, the first, when none does) -->
@@ -318,7 +318,7 @@ const recurrenceOf = (mark: CalendarMark) => {
 </template>
 
 <style scoped>
-/* 0.18.0 (2026-12-02; GEM Shell's conversion standard): structure only: sizes, places, text sizes, the handwriting (a
+/* 0.18.0 (2026-12-02; GEM Layer's conversion standard): structure only: sizes, places, text sizes, the handwriting (a
    skin can't name an installed font yet) and the paper's tilt. Its paint (the paper, its boxes, buttons and fields,
    their hover, pressed, chosen and disabled looks) is the skin's (<style skin>, below); the lines and the ink, here,
    coloured by the skin's values (--my-*). */
@@ -453,7 +453,7 @@ header { display:grid; grid-template-columns:32px 1fr 32px; align-items:center; 
 </style>
 
 <style skin>
-/* 0.15.0 (2026-11-30): the paper calendar's colours and its binding rings. 0.18.0 (2026-12-02; GEM Shell's conversion
+/* 0.15.0 (2026-11-30): the paper calendar's colours and its binding rings. 0.18.0 (2026-12-02; GEM Layer's conversion
    standard): and its look: the paper, the boxes and buttons on it with their hover, pressed, chosen and disabled looks
    (were its scoped CSS), the same look. Its buttons and fields are its own (controls(own)): the paper's, not GEM
    Shell's. */

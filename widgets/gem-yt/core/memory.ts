@@ -1,8 +1,8 @@
 // What GEM YT remembers between starts: two documents of the widget type (sdk.configRead / configWrite: shared by its
-// copies, kept by GEM Shell on this computer only).
+// copies, kept by GEM Layer on this computer only).
 //
 //   gem-yt-memory   your channels as last seen: each channel's latest videos, the two feeds, the channels' order, and
-//                   which GEM Shell picture went with which address (banners included). Shown at once at the next
+//                   which GEM Layer picture went with which address (banners included). Shown at once at the next
 //                   start, then read again behind them.
 //   gem-yt-ledger   what GEM YT learns about each channel over time: when it was last read, its uploads (video id and
 //                   date, the newest MAX_UPLOADS: a date first seen as "2 days ago" stays more precise than a later
@@ -25,13 +25,13 @@ export const DEEP_CHANNELS = 15
 export const FEED_KEEP = 30
 export const MAX_UPLOADS = 60
 export const MAX_SUBS = 180
-/** The background survey: channels read a day at most (GEM Shell allows 300 reads a day for the widget). */
+/** The background survey: channels read a day at most (GEM Layer allows 300 reads a day for the widget). */
 export const SURVEY_PER_DAY = 60
 /** A channel read longer ago than this is surveyed again. */
 export const SURVEY_AGAIN_MS = 7 * 24 * 3600_000
 
 const DAY_MS = 24 * 3600_000
-/** GEM Shell's image addresses only (anything else in the document is left out). */
+/** GEM Layer's image addresses only (anything else in the document is left out). */
 const ASSET_URL = /^\/wasset\/[0-9a-f]{32}\.(?:jpg|png)$/
 const ID = /^[\w-]{1,64}$/
 
@@ -42,7 +42,7 @@ export type Memory = {
   videos: Record<string, Video[]>
   feeds: Record<string, Video[]>
   order: string[]
-  /** page address -> GEM Shell's local one */
+  /** page address -> GEM Layer's local one */
   pictures: Record<string, string>
   /** 0.3.3: when this visit began (the next one's "Since you were here" starts there) */
   visitAt?: number

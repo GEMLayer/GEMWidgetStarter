@@ -113,16 +113,16 @@ export function useSince(d: SinceDeps) {
   const byName = computed(() => [...d.channels.value].sort((a, b) => a.name.localeCompare(b.name)))
   function explain(r: { reason: string; error?: string }): { text: string; action?: 'standard' | 'retry' } {
     switch (r.reason) {
-      case 'declined': return { text: 'GEM YT needs your permission to read your YouTube pages (GEM Shell asks: Try again).', action: 'retry' }
+      case 'declined': return { text: 'GEM YT needs your permission to read your YouTube pages (GEM Layer asks: Try again).', action: 'retry' }
       case 'no-data': return { text: 'YouTube gave no data: you may be signed out. Sign in in Standard mode, then come back.', action: 'standard' }
       case 'needs-update': return { text: 'YouTube changed its pages: GEM YT’s rules need an update. Standard mode still works.', action: 'standard' }
-      case 'busy': return { text: 'GEM Shell read YouTube many times today: try again tomorrow, or use Standard mode.', action: 'standard' }
-      case 'not-declared': return { text: 'This GEM Shell can’t use GEM YT’s rules (the console says why).', action: 'standard' }
+      case 'busy': return { text: 'GEM Layer read YouTube many times today: try again tomorrow, or use Standard mode.', action: 'standard' }
+      case 'not-declared': return { text: 'This GEM Layer can’t use GEM YT’s rules (the console says why).', action: 'standard' }
       default: return { text: `YouTube couldn’t be read (${r.error ?? r.reason}).`, action: 'retry' }
     }
   }
 
-  // Pictures: 4 at a time (GEM Shell's image workers), the most wanted first. CHANGED (0.2.3): a FIFO had every
+  // Pictures: 4 at a time (GEM Layer's image workers), the most wanted first. CHANGED (0.2.3): a FIFO had every
   // channel's avatar (all of them, asked when the subscriptions came) ahead of the first rack's covers, so the covers
   // waited for the whole list and came in all at once at the end. Now: OPEN (the department open) before RACK (a rack
   // in view: its covers and its avatar) before LATER (anything else); in the order asked within each.
@@ -147,7 +147,7 @@ export function useSince(d: SinceDeps) {
       running++
       d.yt.image(url, size).then((r: any) => {
         if (r?.ok) { d.verified.add(url); if (d.pictures.get(url) !== r.url) { d.pictures.set(url, r.url); d.saveSoon() } }
-        // A remembered picture of a rack not read yet this session: GEM Shell hands out only what it read; asked again later
+        // A remembered picture of a rack not read yet this session: GEM Layer hands out only what it read; asked again later
         else if (r?.reason === 'not-from-page') return
         else {
           d.noPicture.add(url)
@@ -161,7 +161,7 @@ export function useSince(d: SinceDeps) {
   }
 
   async function loadChannels(fresh: boolean) {
-    if (!d.yt) { d.problem.value = { text: 'This GEM Shell has no page data yet: update GEM Shell, or use Standard mode.', action: 'standard' }; return }
+    if (!d.yt) { d.problem.value = { text: 'This GEM Layer has no page data yet: update GEM Layer, or use Standard mode.', action: 'standard' }; return }
     d.loading.value = true
     d.problem.value = null
     const r = await d.yt.read('subscriptions', {}, { fresh })
@@ -174,7 +174,7 @@ export function useSince(d: SinceDeps) {
     // 0.3.0: ⟳ keeps what's shown (remembered) and reads every channel again as it's seen (Creators' tiles in view)
     if (fresh) { d.readNow.clear(); d.noPicture.clear(); d.inViewLets.refreshing = true; d.refreshed.clear() }
     d.readNow.add('subscriptions')
-    // the channels not read yet (all of them, the first time; then the new subscriptions): GEM Shell's scan
+    // the channels not read yet (all of them, the first time; then the new subscriptions): GEM Layer's scan
     void d.scanChannels()
   }
 
@@ -190,7 +190,7 @@ export function useSince(d: SinceDeps) {
       d.memoryLets.lastMiss = r.ok ? null : r.reason
       if (!r.ok) {
         if (r.reason === 'declined' || r.reason === 'busy') { d.problem.value = explain(r); return }
-        // the site asked whether a person is there: GEM Shell shows it (its window); not an empty channel
+        // the site asked whether a person is there: GEM Layer shows it (its window); not an empty channel
         if ((r.reason as string) === 'challenge') return
         d.readNow.add(c.id)
         if (!d.videos.has(c.id)) d.videos.set(c.id, [])
@@ -203,7 +203,7 @@ export function useSince(d: SinceDeps) {
     for (const v of pictureCount < 0 ? list : list.slice(0, pictureCount)) picture(v.thumbnail, d.THUMB, prio)
   }
 
-  /** A channel's page as read (by GEM YT, or by GEM Shell's scan): its videos, what it says of itself, its banner. */
+  /** A channel's page as read (by GEM YT, or by GEM Layer's scan): its videos, what it says of itself, its banner. */
   function takeChannelRead(c: Channel, items: Record<string, Array<Record<string, unknown>>>, at: number, prio: number) {
     const list = (items.video ?? []).map(videoOf).filter(Boolean) as Video[]
     d.readNow.add(c.id)

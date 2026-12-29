@@ -54,7 +54,7 @@ export type DetailsDoc = {
   games: Record<string, GameDetails>
   /**
    * 0.9.0: whether SteamGridDB had a key the last time this Game Shop looked (the key can now be set or forgotten on
-   * GEM Shell's settings page with no Game Shop open: on opening, a change since is caught up with, sgdbKeyChange).
+   * GEM Layer's settings page with no Game Shop open: on opening, a change since is caught up with, sgdbKeyChange).
    */
   sgdbKey?: boolean
 }
@@ -347,7 +347,7 @@ export async function lookUpDetails(port: FetchPort, games: GameItem[], doc: Det
       try {
         await one(game)
       } catch (error) {
-        // Only Steam's fatal errors reach here: GEM Shell refused the network
+        // Only Steam's fatal errors reach here: GEM Layer refused the network
         result.error = error instanceof Error ? error.message : String(error)
       }
       options.onProgress?.(++done, order.length)

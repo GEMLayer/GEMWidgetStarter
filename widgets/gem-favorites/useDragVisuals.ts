@@ -4,7 +4,7 @@ import type { RootRowId } from './favorites.model'
 import type { 
   DropIntent,
   FavoriteTreeFolder
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 
 export type UseDragVisualsOptions = {
   /** Unused since 0.4.1 (the bar's drop is drawn by Widget.vue's classes); kept for its callers. */
@@ -14,9 +14,9 @@ export type UseDragVisualsOptions = {
   findFolderNodeById: (id: string | null) => FavoriteTreeFolder | null
   openFolderDropdownFromDrag: (folder: FavoriteTreeFolder, anchor: HTMLElement | null) => void
   /**
-   * 0.3.0 (GEM Shell E5c-1): the drag ghost is GEM Shell's (sdk.ui().dragGhost): drawn at the pointer anywhere in the
+   * 0.3.0 (GEM Layer E5c-1): the drag ghost is GEM Layer's (sdk.ui().dragGhost): drawn at the pointer anywhere in the
    * window while the user holds the button (a favorite dragged to a pane), which a widget's own element can't be any
-   * more (its overlay layer is clipped to its box from E5c-3). null: no ghost (an older GEM Shell; the insert bar shows).
+   * more (its overlay layer is clipped to its box from E5c-3). null: no ghost (an older GEM Layer; the insert bar shows).
    */
   dragGhost: (opts: { label: string; icon?: string; offset?: { x?: number; y?: number } }) => { close(): void } | null
 }
@@ -58,7 +58,7 @@ export function useDragVisuals(opts: UseDragVisualsOptions) {
   }
 
   /**
-   * The dragged row's ghost (0.3.0: GEM Shell's, ui.dragGhost): its label and icon, read from the row on screen.
+   * The dragged row's ghost (0.3.0: GEM Layer's, ui.dragGhost): its label and icon, read from the row on screen.
    */
   function setupGhostForRow(id: RootRowId, _ev: { clientX: number; clientY: number }) {
     teardownDragVisuals()

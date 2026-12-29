@@ -1,7 +1,7 @@
 // widgets/gem-weather/sample.ts
 //
-// NEW (2.3.3, 2026-12-21; GEM Shell B13: previews are samples): A SAMPLE FORECAST for a preview (Add widget,
-// Appearance, the Skins page). A preview never reaches the network (GEM Shell refuses networkFetch there), so Weather
+// NEW (2.3.3, 2026-12-21; GEM Layer B13: previews are samples): A SAMPLE FORECAST for a preview (Add widget,
+// Appearance, the Skins page). A preview never reaches the network (GEM Layer refuses networkFetch there), so Weather
 // answers its own requests from here: Montréal (entry.ts `preview.config` gives the preview copy that place), partly
 // cloudy and 14°, a week ahead. The starter's dev page (preview/main.ts) uses the same answers.
 import type { NetworkFetch, WeatherLocation } from './weather'

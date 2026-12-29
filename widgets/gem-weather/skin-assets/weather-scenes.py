@@ -122,7 +122,7 @@ def rays(size, count, seed, out):
     img[..., 3] = (a * 120).astype(np.uint8)
     Image.fromarray(img, 'RGBA').save(out, optimize=True)
 
-# Clouds and fog repeat every 512 px sideways (a decoration moves by one period: GEM Shell's limit is 512 px), four
+# Clouds and fog repeat every 512 px sideways (a decoration moves by one period: GEM Layer's limit is 512 px), four
 # periods wide (2048 px: covers a panel up to 1536 px wide)
 clouds(512, 260, 11, 0.52, 0.20, 0.55, 'weather-clouds-far.png')
 clouds(512, 320, 23, 0.56, 0.16, 0.6, 'weather-clouds-near.png')

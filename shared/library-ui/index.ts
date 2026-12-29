@@ -14,5 +14,5 @@ export * from './fly'
 export { useBoxFlight } from './useBoxFlight'
 export * from './boxNav'
 export * from './shelfLabels'
-// 4.0.0 (2026-12-04): the store's skins are GEM Shell's (<style skin> in LibraryFloor.vue, the shops' own blocks and
+// 4.0.0 (2026-12-04): the store's skins are GEM Layer's (<style skin> in LibraryFloor.vue, the shops' own blocks and
 // skins/*.skin.css): skins.ts, useSkins.ts, SkinPicker.vue and SkinEditor.vue are gone

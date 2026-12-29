@@ -155,7 +155,7 @@ test('scan: a Rockstar entry in a Steam game\'s folder is the Steam game; no ins
   assert.equal(refused.found.steam, 3)
 })
 
-test('scan: the Xbox games folders of every drive, from the Store apps GEM Shell lists (0.11.2)', async () => {
+test('scan: the Xbox games folders of every drive, from the Store apps GEM Layer lists (0.11.2)', async () => {
   const { xboxRootsOf } = await import('../scan.ts')
   const apps = [
     { id: 'store:a', kind: 'store' as const, name: 'Forza Horizon 5', installLocation: 'D:\\XboxGames\\Forza Horizon 5\\Content', uninstallKey: '', appId: 'Microsoft.624F8B84B80_8wekyb3d8bbwe!Game' },

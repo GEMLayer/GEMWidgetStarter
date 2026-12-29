@@ -11,7 +11,7 @@
 //   follow(pid, name)  follows a program and the ones it started (sample.follow, hist.follow*): null stops
 //   onSample(fn)       every sample, as it comes (the recorder)
 import { reactive, shallowRef, markRaw } from 'vue'
-import type { WidgetSdk, WidgetMonitor, MonitorWatch, MonitorSet, MonitorSample, MonitorInfo, MonitorTree } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetMonitor, MonitorWatch, MonitorSet, MonitorSample, MonitorInfo, MonitorTree } from 'gem/widgets'
 import { sampleMonitor } from './sample'   // 1.7.1
 
 export const HISTORY = 120

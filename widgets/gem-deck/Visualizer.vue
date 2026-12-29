@@ -1,19 +1,19 @@
 <script setup lang="ts">
 // widgets/gem-deck/Visualizer.vue
 //
-// NEW (1.7.0, 2026-12-24; GEM Shell's docs/design/design-2026-12-24-visualizations.md): BARS, the music as GEM Shell
+// NEW (1.7.0, 2026-12-24; GEM Layer's docs/design/design-2026-12-24-visualizations.md): BARS, the music as GEM Layer
 // reads it (sdk.mediaVisual: 64 bands, only this widget's own music). 32 bars with falling caps, in the theme's
 // colours (a skin restyles them: data-gem-skin="visualizer", its --deck-viz-bar / --deck-viz-cap / --deck-viz-bg).
 // Drawn only while the music plays (and a moment after, as the bars settle); the reading is closed when it goes.
 // NEW (1.8.0): a click changes the look: these bars ('classic'), or one of GEM Layer's visualizations drawn by GEM
 // Shell's renderer (sdk.mediaVisualization: bars, scope, rings, tunnel, cover-glow), kept per copy (instanceData).
 // NEW (1.10.0, Guillaume): right-click ▸ On the wallpaper: the look shown here as GEM's temporary wallpaper while the
-// music plays (GEM Shell's sdk.mediaWallpaper; its Dim and Stop are GEM's tray card); its own bars become GEM's Bars
+// music plays (GEM Layer's sdk.mediaWallpaper; its Dim and Stop are GEM's tray card); its own bars become GEM's Bars
 // there. The handle is kept in a lifecycle cell (the copy's, across leaving and coming back).
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 'gexplorer/widgets'
+import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 'gem/widgets'
 
-// NEW (1.13.0, Guillaume): the looks are GEM Shell's list (sdk.visualizations()): GEM Layer's, then the user's own
+// NEW (1.13.0, Guillaume): the looks are GEM Layer's list (sdk.visualizations()): GEM Layer's, then the user's own
 // (the .gemviz files they added: Appearance ▸ Visualizations), read again at each click and menu; right-click lists
 // them all. A saved look that's gone (removed) falls back to the classic bars.
 // NEW (1.9.0): grow: it fills the room it is given (GEM Deck's window: the bigger the window, the bigger the picture)
@@ -21,7 +21,7 @@ const props = defineProps<{ playing: boolean; title?: string; pos?: number; len?
 
 type Look = { id: string; name: string }
 const CLASSIC: Look = { id: 'classic', name: 'Bars (GEM Deck)' }
-// Before GEM Shell's list (older shells: GEM Layer's five)
+// Before GEM Layer's list (older shells: GEM Layer's five)
 const FIRST_LOOKS: Look[] = [
     CLASSIC, { id: 'bars', name: 'Bars' }, { id: 'scope', name: 'Scope' }, { id: 'rings', name: 'Rings' },
     { id: 'tunnel', name: 'Tunnel' }, { id: 'cover-glow', name: 'Cover glow' },
@@ -135,7 +135,7 @@ function start() {
     if (!raf) nextFrame()
 }
 
-/** One of GEM Layer's: GEM Shell draws it on our canvas (its own loop, its own pause when nothing plays). */
+/** One of GEM Layer's: GEM Layer draws it on our canvas (its own loop, its own pause when nothing plays). */
 function startGem() {
     if (drawing || !sdk?.mediaVisualization || !canvas.value) return
     const v = sdk.mediaVisualization(canvas.value, look.value)
@@ -163,7 +163,7 @@ function stopAll() {
 }
 
 const data = sdk?.instanceData?.()
-/** 1.13.0: GEM Shell's list, read again (the user adds and removes theirs). */
+/** 1.13.0: GEM Layer's list, read again (the user adds and removes theirs). */
 async function readLooks(): Promise<Look[]> {
     if (!sdk?.visualizations) return looks.value
     try {

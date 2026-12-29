@@ -1,4 +1,4 @@
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 
 export type MediaMetadataOverride = {

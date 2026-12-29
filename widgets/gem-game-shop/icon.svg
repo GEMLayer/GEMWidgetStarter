@@ -1,6 +1,6 @@
 <svg data-gem-tile="#3ddc6a #239a43" data-gem-main="#ffffff" data-gem-accent="#ffd60a" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" xmlns:c2pa="http://c2pa.org/manifest">
-  <!-- game-library: GEM Shell's two-tone icon (claude/widget-icons-design.md). Drawn in currentColor; the group
-       data-gem-tone="accent" is the second tone. GEM Shell shows the main tone in the theme's text colour,
+  <!-- game-library: GEM Layer's two-tone icon (claude/widget-icons-design.md). Drawn in currentColor; the group
+       data-gem-tone="accent" is the second tone. GEM Layer shows the main tone in the theme's text colour,
        the accent in its accent colour. -->
   <g data-gem-tone="accent">
     <circle cx="15.6" cy="11.4" r="1.2" fill="currentColor"/><circle cx="17.9" cy="13.6" r="1.2" fill="currentColor"/>

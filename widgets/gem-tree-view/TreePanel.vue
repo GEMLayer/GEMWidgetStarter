@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useScrollHints, observeSize } from 'gexplorer/widgets'
+import { useScrollHints, observeSize } from 'gem/widgets'
 import { TreeController, key, label, newState, within, type Node, type Root, type RootSource, type TreeMemory, type TreeRow } from './tree'
 import TreeColumn from './TreeColumn.vue'
 import './tree.css'
 
 const props = defineProps<{ roots: Root[]; source: RootSource; memory: TreeMemory; icon?: (path: string) => string; initialPath?: string | null; context?: string; widgetId?: string; cut?: (path: string) => boolean; textScale?: number }>()
-// 0.6.4 (2026-11-14): GEM Shell's text scale (placement.size.textScale): rows 30px at 100 % text, and the widths that
+// 0.6.4 (2026-11-14): GEM Layer's text scale (placement.size.textScale): rows 30px at 100 % text, and the widths that
 // choose a layout (narrow, columns) compared "as at 100 %"
 const scale = computed(() => props.textScale && props.textScale > 0 ? props.textScale : 1)
 const rowH = computed(() => Math.round(30 * scale.value))
@@ -37,7 +37,7 @@ const root = computed(() => props.roots.find(r => r.id === props.memory.active))
 const state = computed(() => props.memory.roots[props.memory.active])
 const narrow = computed(() => panelWidth.value / scale.value < 242)
 /**
- * 0.7.0 (2026-12-04; GEM Shell's claude/treeview-conversion-design.md): the folders just opened: their rows are
+ * 0.7.0 (2026-12-04; GEM Layer's claude/treeview-conversion-design.md): the folders just opened: their rows are
  * `opening` a moment (the skin's slide-in), not the rows the list adds while you scroll.
  */
 const openingPaths = ref<string[]>([])
@@ -415,7 +415,7 @@ function keydown(event: KeyboardEvent) {
   const index = nodes.findIndex(r => key(r.node.path) === key(focused.value))
   const row = nodes[index]
   let target: TreeRow | undefined
-  // Ctrl+C / X / V are commands now (entry.ts, 0.5.2: GEM Shell hides shortcut keys from widgets).
+  // Ctrl+C / X / V are commands now (entry.ts, 0.5.2: GEM Layer hides shortcut keys from widgets).
   if (event.key === 'ArrowDown') target = nodes[Math.min(nodes.length - 1, index + 1)]
   else if (event.key === 'ArrowUp') target = nodes[Math.max(0, index - 1)]
   else if (event.key === 'Home') target = nodes[0]
@@ -483,7 +483,7 @@ const { hasOverflow: selectorHasOverflow, atStart: selectorAtStart, atEnd: selec
   deps: () => `${selector.value}:${query.value}:${groups.value.map(group => group.roots.length).join(':')}`,
   minPageStep: 60,
 })
-// 0.6.5 (2026-12-03): GEM Shell's observeSize (with the widget's box, at the pace the page can take while it resizes)
+// 0.6.5 (2026-12-03): GEM Layer's observeSize (with the widget's box, at the pace the page can take while it resizes)
 observeSize(scroll, (_s, el) => { viewport.value = (el as HTMLElement).clientHeight })
 observeSize(panel, (_s, el) => { panelWidth.value = (el as HTMLElement).clientWidth })
 onBeforeUnmount(() => { saveScroll(); closeCountProbes(); controller.close() })

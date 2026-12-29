@@ -2,7 +2,7 @@
 import { addTag, toggleTag as toggleChannel } from '../core/tags'
 import { agoShort } from '../core/items'
 import { computed } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { Filter, Mode, Saved } from '../core/pages'
 import type { Channel, Video } from '../core/items'
 import type { ChannelSort, OtherSort } from '../use/channelPage'

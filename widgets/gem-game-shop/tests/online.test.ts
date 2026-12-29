@@ -175,7 +175,7 @@ test('details: a refused SteamGridDB key stops SteamGridDB, not Steam', async ()
   assert.equal(doc.games['game:a'].steamFound, false)
 })
 
-test('details: GEM Shell refusing the network stops the run, and says why', async () => {
+test('details: GEM Layer refusing the network stops the run, and says why', async () => {
   const refused = Object.assign(new Error('E_NEEDS_NETWORK: the user refused'), { code: 'E_NEEDS_NETWORK' })
   const { port, calls } = web([[/./, refused]])
   const doc: DetailsDoc = { version: 1, games: {} }
@@ -316,7 +316,7 @@ test('details: a Steam game gets its players\' reviews with its details, then we
   assert.match(calls[2].url, /appreviewhistogram/)
 })
 
-test('paced: GEM Shell rejecting an answer that isn\'t 2xx is read as its status', async () => {
+test('paced: GEM Layer rejecting an answer that isn\'t 2xx is read as its status', async () => {
   assert.equal(httpStatusOf('HTTP 404: Not Found'), 404)
   assert.equal(httpStatusOf('Network error: reset'), undefined)
   const fail = (m: string) => async (): Promise<FetchResponse> => { throw new Error(m) }

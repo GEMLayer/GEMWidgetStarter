@@ -45,7 +45,7 @@ export function useToolbar(o: {
     const ui = (o.sdk as any)?.ui?.()
     const s = o.surface()
     if (!s || !ui?.openPopover) return
-    if (typeof s.moveTo !== 'function') { o.snack('This GEM Shell can’t show the video in a panel yet.'); return }
+    if (typeof s.moveTo !== 'function') { o.snack('This GEM Layer can’t show the video in a panel yet.'); return }
     const old = panel.value
     if (old) old.handle.close()
     if (old && old.view === view) return
@@ -53,7 +53,7 @@ export function useToolbar(o: {
     let mine: Panel | null = null
     const h = ui.openPopover({
       anchor, component: o.panelComponent, props: panelProps(view, tab), placement: 'below', maxWidth: 640, maxHeight: 640,
-      // 0.30.0: its frame wears GEM YT's skin (GEM Shell 2026-12-07: popover skin slots), as the panel inside it does
+      // 0.30.0: its frame wears GEM YT's skin (GEM Layer 2026-12-07: popover skin slots), as the panel inside it does
       skin: { frame: 'panel-frame' },
       onClose: () => { if (panel.value === mine) { panel.value = null; tick.value++; sent = ''; pageHome() } },
     })

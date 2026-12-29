@@ -1,8 +1,8 @@
 // widgets/media-library/tmdb-worker.ts
 //
-// TMDB matching, off GEM Shell's page (0.19.0, 2026-12-06; GEM Shell's jobs in a worker). entry.ts declares it
+// TMDB matching, off GEM Layer's page (0.19.0, 2026-12-06; GEM Layer's jobs in a worker). entry.ts declares it
 // (`compute.tmdb`, the job kind `tmdb` with `worker: 'tmdb'` and `scope: 'widget'`): one run for the whole Video Club,
-// wherever it's placed, owned by its job. The job's card, its Stop and its end are GEM Shell's; nothing else ends it
+// wherever it's placed, owned by its job. The job's card, its Stop and its end are GEM Layer's; nothing else ends it
 // under a run (it used to: a newer run's job ended by the older one on its way out).
 //
 //   run(job)    matches job.params.items in batches (one paced TMDB session for the whole run); then, if asked meanwhile
@@ -11,9 +11,9 @@
 //   patch(p)    the Video Club's own changes to 'tmdb-metadata' while this runs (a scan's file notes, one title matched
 //               by hand): saved with ours (one writer at a time)
 //
-// Each batch is saved (a patch of 'tmdb-metadata', through GEM Shell: store) and posted to the copies on screen, which
-// show it and import its artwork (GEM Shell's image cache isn't reachable from here). TmdbMessage.
-import { net, store, type WorkerJob } from 'gexplorer/worker'
+// Each batch is saved (a patch of 'tmdb-metadata', through GEM Layer: store) and posted to the copies on screen, which
+// show it and import its artwork (GEM Layer's image cache isn't reachable from here). TmdbMessage.
+import { net, store, type WorkerJob } from 'gem/worker'
 import { createTmdbSession, enrichWithTmdb, persistedTmdbMetadata, TmdbFatalError, type TmdbPort } from './tmdb.ts'
 import {
   mergeTmdbPatches, patchOfResults, queueTmdbParams, saveTmdbPatch, tmdbJobTitle, tmdbPatchSize,
@@ -92,7 +92,7 @@ export async function run(job: WorkerJob<TmdbParams>): Promise<void> {
           post({ t:'batch', items:result.items.filter(item => item.tmdbMatchAttempted) })
         }
       } catch (failure) {
-        // The token rejected, or GEM Shell refused (TmdbFatalError): nothing more to ask; anything else: this pass ends
+        // The token rejected, or GEM Layer refused (TmdbFatalError): nothing more to ask; anything else: this pass ends
         error = failure instanceof Error ? failure.message : String(failure)
         if (!(failure instanceof TmdbFatalError)) console.warn('[Media Library] TMDB matching stopped:', failure)
       }

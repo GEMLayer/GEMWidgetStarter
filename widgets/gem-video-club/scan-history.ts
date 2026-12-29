@@ -1,4 +1,4 @@
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 
 export const SCAN_HISTORY_STORE = 'scan-history'
 

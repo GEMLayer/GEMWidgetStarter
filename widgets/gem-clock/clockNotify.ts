@@ -1,19 +1,19 @@
 // widgets/gem-clock/clockNotify.ts
 //
-// NEW (0.19.0, 2026-12-20; GEM Shell's A11 batch 3, claude/reminders-design.md): CLOCK'S REMINDERS AND TIMERS AS THE
-// COMPUTER'S OWN NOTIFICATIONS (sdk.notify), set ahead with `at`: GEM Shell shows them at their time, running or closed
+// NEW (0.19.0, 2026-12-20; GEM Layer's A11 batch 3, claude/reminders-design.md): CLOCK'S REMINDERS AND TIMERS AS THE
+// COMPUTER'S OWN NOTIFICATIONS (sdk.notify), set ahead with `at`: GEM Layer shows them at their time, running or closed
 // (Guillaume: notification only, one path). A ticked Alarm rings until answered (sound 'alarm'), else the usual sound.
 //
 // Asked once, after a click (saving a reminder, starting a timer: never out of nowhere at start). Until it's allowed,
-// or once it was declined, Clock rings itself as before (in-app, while GEM Shell is open; the close warning stays).
-// Declined: Clock's menu offers it again ("Ring while GEM Shell is closed…").
+// or once it was declined, Clock rings itself as before (in-app, while GEM Layer is open; the close warning stays).
+// Declined: Clock's menu offers it again ("Ring while GEM Layer is closed…").
 //
-// What was handed to GEM Shell is kept (the document "clock-notify": the mode and each notification's signature), so a
+// What was handed to GEM Layer is kept (the document "clock-notify": the mode and each notification's signature), so a
 // start of Clock sends only what changed. A notification is cancelled only after a user's change (prune): a calendar
 // not loaded yet, or a provider offline, never takes reminders away. One whose time passed is left alone (shown, or
 // about to be: its answer still reaches Clock).
 import { ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { ClockTimer } from './runtime'
 
 const DOC = 'clock-notify'
@@ -70,13 +70,13 @@ export function createClockNotify(sdk: WidgetSdk) {
   })()
   function save() { void Promise.resolve(sdk.configWrite?.(DOC, { version: 1, mode: mode.value, sent } satisfies NotifyDoc)).catch(() => { }) }
 
-  /** Whether GEM Shell has this one, as it is now (then GEM Shell rings it, not Clock). */
+  /** Whether GEM Layer has this one, as it is now (then GEM Layer rings it, not Clock). */
   function covers(t: ClockTimer) { return mode.value === 'on' && sent[clockNotifyId(t)] === signature(t) }
 
   let pending: { list: ClockTimer[]; ask: boolean; prune: boolean } | null = null
   let busy = false
 
-  /** Hands GEM Shell the running ones of the next 30 days (the list as it is now; only what changed is sent). */
+  /** Hands GEM Layer the running ones of the next 30 days (the list as it is now; only what changed is sent). */
   function sync(list: ClockTimer[], opts: SyncOpts = {}) {
     if (!api) return
     pending = { list: [...list], ask: !!pending?.ask || !!opts.ask, prune: !!pending?.prune || !!opts.prune }

@@ -1,6 +1,6 @@
 ﻿<!-- widgets/gem-cutter/PreviewPart.vue -->
 <!--
-    GEM CUTTER 0.1: the project running, shown by GEM Shell over this part's box (sdk.dev().preview: a real placement,
+    GEM CUTTER 0.1: the project running, shown by GEM Layer over this part's box (sdk.dev().preview: a real placement,
     its own copy; GEM Cutter never touches it). The placement: grid (this box's size), sidebar, toolbar; or a window.
     A build with problems leaves the last good one running: the banner says so.
     0.1.7: there may be several (a small one on Code, a big one on its own page: layout v2, part ids preview:n); each
@@ -11,8 +11,8 @@
     0.1.10: in grid, this box is a whole hub (its columns, the user's rows): the widget takes whole cells, its corner
     grip snaps to them (⤢: the whole hub). The size says cells and the px they make here.
     0.1.12: ✥ (its bottom-left grip) moves it to another place in the hub, by whole cells.
-    0.5.3 (2026-11-15): only the placements its entry.ts declares (GEM Shell's rules: an explorer in grid only); a
-    window-only widget: none (⧉). An explorer or navigable project in grid is a pane (GEM Shell F5): linked to the tab
+    0.5.3 (2026-11-15): only the placements its entry.ts declares (GEM Layer's rules: an explorer in grid only); a
+    window-only widget: none (⧉). An explorer or navigable project in grid is a pane (GEM Layer F5): linked to the tab
     when GEM Cutter is in that hub (click it: the path bar follows), else with its own path bar.
 -->
 <template>
@@ -20,7 +20,7 @@
         <div class="gcut-pv-bar">
             <!-- 0.2.18 (2026-11-14, Guillaume): the label is the group's tooltip: the buttons fit a narrow part -->
             <span class="gcut-pv-places" role="group" aria-label="Real placement"
-                  v-gem-tooltip="{ content: 'Real placement', detail: 'Where GEM Shell runs the preview: as it would be placed by a user.' }">
+                  v-gem-tooltip="{ content: 'Real placement', detail: 'Where GEM Layer runs the preview: as it would be placed by a user.' }">
                 <!-- 0.5.3 (2026-11-15, Guillaume): the placements its entry.ts doesn't declare are greyed -->
                 <button v-for="c in CONTEXTS" :key="c" type="button" class="gcut-seg" :class="{ off: !!allowed && !allowed.includes(c) }" :aria-pressed="o.context === c"
                         :aria-disabled="!!allowed && !allowed.includes(c)"
@@ -69,8 +69,8 @@
 
 <script setup lang="ts">
 import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
-import type { DevPreviewContext, DevPreviewHandle, WidgetSdk } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
+import type { DevPreviewContext, DevPreviewHandle, WidgetSdk } from 'gem/widgets'
 import type { Project } from './project'
 import { previewOptsInit, type PreviewOpts } from './layout'
 
@@ -139,7 +139,7 @@ const frameSize = ref({ w: 0, h: 0 })
 const origin = computed(() => ({ x: cell.value.gap + pos.value.col * (cell.value.w + cell.value.gap), y: cell.value.gap + pos.value.row * (cell.value.h + cell.value.gap) }))
 const gripStyle = computed(() => ({ left: `${origin.value.x + frameSize.value.w - 7}px`, top: `${origin.value.y + frameSize.value.h - 7}px` }))
 const moveStyle = computed(() => ({ left: `${origin.value.x - 7}px`, top: `${origin.value.y + frameSize.value.h - 7}px` }))
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(frame, (size) => { frameSize.value = { w: size.border.width, h: size.border.height } })
 observeSize(area, (_s, a) => { areaSize.value = { w: (a as HTMLElement).clientWidth, h: (a as HTMLElement).clientHeight } })
 function startGrip(e: PointerEvent) {
@@ -174,7 +174,7 @@ function startMove(e: PointerEvent) {
 let handle: DevPreviewHandle | null = null
 let shownFor = ''
 
-// ── 0.5.3: the placements the build declares (GEM Shell's rules: sdk.dev().previewContexts) ──────────────────────
+// ── 0.5.3: the placements the build declares (GEM Layer's rules: sdk.dev().previewContexts) ──────────────────────
 const allowed = ref<DevPreviewContext[] | null>(null)
 function notDeclaredTip(c: DevPreviewContext): string {
     if (c !== 'grid' && allowed.value?.includes('grid') && !allowed.value.some(x => x !== 'grid'))
@@ -201,7 +201,7 @@ function sizes(): { width: number | null; height: number | null } {
 }
 
 // 0.5.4 (2026-11-15): one show() at a time. Two at once (the build's watch and onMounted, or set() refused) each
-// waited, then each opened a preview: the first one stayed open under the other, and GEM Shell's preview pane was
+// waited, then each opened a preview: the first one stayed open under the other, and GEM Layer's preview pane was
 // a new one (its folder lost). The debug lines say when and why a preview opens or closes.
 // FIXED (0.5.5, Guillaume: "sometimes it doesn't appear"): a call arriving while one runs was DROPPED (it got the
 // running one's promise). The build's watch runs during setup, before this part's box exists: that call returned

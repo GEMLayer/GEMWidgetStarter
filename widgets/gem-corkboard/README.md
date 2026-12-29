@@ -1,9 +1,9 @@
 # GEM Corkboard
 
-Sticky notes on a cork board, for the GEM Shell grid (a quarter of the screen or less) and the sidebar.
+Sticky notes on a cork board, for the GEM Layer grid (a quarter of the screen or less) and the sidebar.
 
-**0.6.0 (2026-12-04): its look as a skin, more motion** (GEM Shell's `claude/corkboard-conversion-design.md`)
-- **The board's look is GEM Shell's skin** (`BoardApp.vue`'s `<style skin>`, the default skin): the surface (a layer,
+**0.6.0 (2026-12-04): its look as a skin, more motion** (GEM Layer's `claude/corkboard-conversion-design.md`)
+- **The board's look is GEM Layer's skin** (`BoardApp.vue`'s `<style skin>`, the default skin): the surface (a layer,
   `.cb-surface`, fading with Widget backgrounds), the bar, the stacks (their paper and tape), the pictures (the
   prints), the groups, the pins. Each is on the Skins page; Customize has the frame's colours (the theme's). The board's
   surface, a paper's and a pin's colours stay your choices (data colours the skin paints with); paper stays
@@ -26,15 +26,15 @@ Sticky notes on a cork board, for the GEM Shell grid (a quarter of the screen or
   - **Send to…** lists the Corkboards (each by its place and its boards: "Home hub: General, Ideas"), then a board, then its stacks, and **New stack…**. The page goes in as a new note at the end of that stack, the stack's open note. The pad then shows a fresh page, and its button says **Send to <stack>**: one click (or **Alt+Enter**, *Pad: send the page*) sends the next page there; ▸ chooses another. With one Corkboard, its boards are listed straight away.
   - **Open…** (▤): any note of any board, kept in the pad. It is the same note as on the board, live both ways: what you write in one shows in the other (never under your caret: once you leave the line). ← goes back to your own page; a note deleted on its board closes there.
   - The page not sent yet, the last stack and the note kept open are the copy's own, kept after a restart. Pictures go on the board itself (the pad says so).
-- **The desk is GEM Shell's copy data** (`sdk.instanceData()`, its live document `desk`): one object for everything showing it in the page (the board and a pad holding one of its notes: an edit on one is on the other at once), saved by GEM Shell shortly after a change and when the page hides, caught up when the window comes back if another window saved a newer one. **A removed Corkboard keeps its notes:** Add widget ▸ Removed shows it (its board, read-only, and "3 boards, 42 notes": entry.ts `preview.summary`), places it again with them, or deletes it when you say so.
-- **The pad's lists are GEM Shell's** (`instanceData().copies()`: the Corkboards placed now, by their place's name: "Home hub", "Sidebar"), the ones with boards. A removed one isn't offered.
+- **The desk is GEM Layer's copy data** (`sdk.instanceData()`, its live document `desk`): one object for everything showing it in the page (the board and a pad holding one of its notes: an edit on one is on the other at once), saved by GEM Layer shortly after a change and when the page hides, caught up when the window comes back if another window saved a newer one. **A removed Corkboard keeps its notes:** Add widget ▸ Removed shows it (its board, read-only, and "3 boards, 42 notes": entry.ts `preview.summary`), places it again with them, or deletes it when you say so.
+- **The pad's lists are GEM Layer's** (`instanceData().copies()`: the Corkboards placed now, by their place's name: "Home hub", "Sidebar"), the ones with boards. A removed one isn't offered.
 - **Your 0.4 boards** (`desk-<sourceId>` documents) are brought in once, the first time each Corkboard opens (TEMPORARY, `store.ts` load `legacy`). The old documents stay in `config/corkboard/`: delete `desk-*.config.json` and `corkboard-directory.config.json` there once your boards show.
-- **Delete by hand:** `deskHub.ts`, `hubCore.ts`, `directory.ts`, `tests/deskHub.test.ts` (GEM Shell does their work now).
+- **Delete by hand:** `deskHub.ts`, `hubCore.ts`, `directory.ts`, `tests/deskHub.test.ts` (GEM Layer does their work now).
 - `Widget.vue` only chooses the face now; the board is `BoardApp.vue` (the old `Widget.vue`).
 
 **0.4.0 (2026-11-21): board and stack files are archives**
 - A `.gembrd` / `.gemstk` file is now a zip archive: `corkboard.json` (the board or the stack, `corkboard: 2`) and its pictures as files (`pictures/1.webp`…, WebP when that's smaller; a picture used twice is stored once). The JSON names each picture (`pic`) instead of holding it as base64 text.
-- **Why:** the "Blocked: something in GEM Shell tried to load a connection from app/data" of the security log was a `data:` address being fetched (the log showed it as `app/data`: see GEM Shell's `shell-changes-2026-11-21-csp-scheme-names.md`). No picture travels as a `data:` address in a file any more, and the files are about a quarter smaller.
+- **Why:** the "Blocked: something in GEM Layer tried to load a connection from app/data" of the security log was a `data:` address being fetched (the log showed it as `app/data`: see GEM Layer's `shell-changes-2026-11-21-csp-scheme-names.md`). No picture travels as a `data:` address in a file any more, and the files are about a quarter smaller.
 - **Larger boards:** a file opens up to **256 MB** (it was 8 MB, the text reader's limit); the archive is read with limits (entries, sizes, checks), and a damaged or foreign one is refused with a message.
 - **Older files are no longer read** (JSON text with the pictures inlined), nor a Corkboard copy pasted as text (nothing has made one since 0.2.3): there were no users yet. Such a file is refused with a message; pasted text becomes a note, like any text. A file is still added as a **separate copy**.
 - New `zip.ts` (no imports; `tests/zip.test.ts`: `node --experimental-strip-types --test widgets/corkboard/tests/zip.test.ts`). Windows' own "Extract all" opens a `.gembrd` renamed `.zip`.
@@ -50,10 +50,10 @@ Sticky notes on a cork board, for the GEM Shell grid (a quarter of the screen or
   - Enter on an empty item, as before;
   - *End the list, keep writing* is still a command (and in a table, it leaves the table), with **no key by default**: give it one in Keyboard shortcuts.
   - Markdown keeps an item's lines: the next ones are continuation lines.
-- **The ink is GEM Shell's ink kit** (`beginInk`, `drawInk`, `undoInk` from `gexplorer/widgets`), the same drawing as the picture editor. Nothing in your ink changes. **Delete by hand:** `widgets/corkboard/ink.ts` and `widgets/corkboard/dialogs/CopyDialog.vue` (no longer used).
+- **The ink is GEM Layer's ink kit** (`beginInk`, `drawInk`, `undoInk` from `gem/widgets`), the same drawing as the picture editor. Nothing in your ink changes. **Delete by hand:** `widgets/corkboard/ink.ts` and `widgets/corkboard/dialogs/CopyDialog.vue` (no longer used).
 
 **0.2.4 (2026-11-03):**
-- **Pictures in a board file opened on another computer arrive.** A copy's pictures were read with `fetch(data:…)`, a connection GEM Shell's page policy blocks ("Blocked: … a connection from data"); the data is decoded in the widget now. Notes' pictures in a copy had the same fault.
+- **Pictures in a board file opened on another computer arrive.** A copy's pictures were read with `fetch(data:…)`, a connection GEM Layer's page policy blocks ("Blocked: … a connection from data"); the data is decoded in the widget now. Notes' pictures in a copy had the same fault.
 - **Dragging doesn't send things to another page.** The hub engine pushes what's under a dragged item down its column, and at a page's bottom that is the next page (a picture under a note went to page 2). Anything the drag would push off its page now goes to a free spot of the same page: the dragged item's old place first, so two 1 × 1 trade places either way. Only when the page has no room does it go on.
 - **Turning the page while dragging is harder:** a third of the card pushed past the edge (or the pointer right at it), held for 1.1 s (was 0.65 s, near the edge); the edge fills as it counts. The drop then lands on the new page even if the pointer didn't move.
 
@@ -62,11 +62,11 @@ Sticky notes on a cork board, for the GEM Shell grid (a quarter of the screen or
 - **Move to page minds what is placed freely.** A picture or a stack placed off the grid (Alt, or snapping off) covers the cells under it, so a stack moved there no longer lands on it.
 
 **0.2.2 (2026-11-02):**
-- **A board as a file.** Boards ▾ ▸ *Save this board as a file…* (or the *Save as a file…* button in Export) writes a `.gembrd` file where you choose, with GEM Shell's save dialog; a stack exported the same way is a `.gemstk`, and Markdown a `.md`. *Open a board file…* (Boards ▾, the board's right-click, or *Open a file…* in Import) opens GEM Shell's file dialog filtered to `.gembrd` / `.gemstk` and adds it as a separate copy, as a pasted copy does. The file is the same JSON as a Corkboard copy; its pictures go in as WebP when that's smaller, since a Corkboard opens files up to 8 MB (a larger one is saved only after a warning). New capabilities: **Read** and **Write** (GEM Shell asks once).
+- **A board as a file.** Boards ▾ ▸ *Save this board as a file…* (or the *Save as a file…* button in Export) writes a `.gembrd` file where you choose, with GEM Layer's save dialog; a stack exported the same way is a `.gemstk`, and Markdown a `.md`. *Open a board file…* (Boards ▾, the board's right-click, or *Open a file…* in Import) opens GEM Layer's file dialog filtered to `.gembrd` / `.gemstk` and adds it as a separate copy, as a pasted copy does. The file is the same JSON as a Corkboard copy; its pictures go in as WebP when that's smaller, since a Corkboard opens files up to 8 MB (a larger one is saved only after a warning). New capabilities: **Read** and **Write** (GEM Layer asks once).
 - **Move to page** (right-click a stack, a group or a pinned picture): any page of the view, or a new one. It keeps its size when there's room, shrinks to fit when there isn't (2 × 2 → 2 × 1 → 1 × 2 → 1 × 1). When it can't fit even 1 × 1: if making some of the larger items there 1 × 1 would make room (the largest first, as few as needed), it asks before doing it; otherwise it says the page is full and moves nothing. Undo in the snackbar.
 
 **0.2.1 (2026-11-02), after Guillaume's test of 0.2.0:**
-- **Choosing a picture uses GEM Shell's own file dialog** (`ui.openFiles`, pictures only): *Pin a picture here…* (several at once, each on the next free cell) and *Insert a picture…* in a note. The asset is made from the path chosen (`mediaImageCreate({ type: 'file' })`). The widget has no browser file input left; any other file choice later goes through the same API.
+- **Choosing a picture uses GEM Layer's own file dialog** (`ui.openFiles`, pictures only): *Pin a picture here…* (several at once, each on the next free cell) and *Insert a picture…* in a note. The asset is made from the path chosen (`mediaImageCreate({ type: 'file' })`). The widget has no browser file input left; any other file choice later goes through the same API.
 - **A very small view** (under 460 px wide or 360 px high): the open note fills it, the dock of the other stacks is gone. ✕ goes back to the board to pick another stack.
 - **A picture opened large is in front of everything.** The board's cards kept their stacking order (`z`) against the view, so the notes raised often showed above it; the board is its own layer now.
 
@@ -92,11 +92,11 @@ Sticky notes on a cork board, for the GEM Shell grid (a quarter of the screen or
   - a line emptied (Enter made it, its text deleted) goes when the caret moves to another line;
   - empty lines left when you switch notes or close the stack go then;
   - kept: the note's only line, and the line under a picture or a sketch at the end.
-- **Rebinding the list keys to plain keys works.** End the list on ↓, for example: the editor now leaves any key bound to one of its commands to the key mapper. Plain keys reach GEM Shell's dispatcher after the widget's own listener, and the editor's ↓ (next line) used to take it first. The commands and gestures moved to `commands.ts` so the editor can read them.
+- **Rebinding the list keys to plain keys works.** End the list on ↓, for example: the editor now leaves any key bound to one of its commands to the key mapper. Plain keys reach GEM Layer's dispatcher after the widget's own listener, and the editor's ↓ (next line) used to take it first. The commands and gestures moved to `commands.ts` so the editor can read them.
 
 **0.1.0 (2026-11-02):** the first version, ported from the prototype agreed with Guillaume (artifact "Corkboard Prototype").
 It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
-- **A:** the grid engine as `gridSnapshot` / `gridDrag` / `gridResize` / `gridFirstFree` from `gexplorer/widgets`;
+- **A:** the grid engine as `gridSnapshot` / `gridDrag` / `gridResize` / `gridFirstFree` from `gem/widgets`;
 - **B:** `gestures` in entry.ts, listed in Keyboard shortcuts and the cheat sheet.
 
 ## What it does
@@ -137,15 +137,15 @@ It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
 - **Hints:** the footer and the board show the 1–2 keys or gestures that matter where you are, with your own keys (`sdk.keys()`). Each goes once used three times. ⋯ ▸ Key hints turns them off.
 
 ## Keys, gestures, menus
-- **Commands** (entry.ts) appear in GEM Shell's Keyboard shortcuts, where the user rebinds them and stars them for the cheat sheet (F1).
+- **Commands** (entry.ts) appear in GEM Layer's Keyboard shortcuts, where the user rebinds them and stars them for the cheat sheet (F1).
   - The list keys (Shift+Enter: a new line in the item, Tab, Shift+Tab, Ctrl+Enter, Ctrl+Shift+7 / 8 / 9 / 1 / 0, Alt+↑ / ↓) are `whileTyping` and act on the note's line only.
   - Enter, Backspace, Delete and the arrows are the editor's own keys.
 - **Gestures:** double-click, Alt-drag, right-drag, pile, place freely, swap. They're listed the same way and can be starred, but they can't be rebound.
 - **Menus:**
-  - GEM Shell's (`ui.contextMenu`), for the board, a stack, a group, a note's text, a drawing, a tab, a table, a pinned picture (0.2.0: eight contexts);
+  - GEM Layer's (`ui.contextMenu`), for the board, a stack, a group, a note's text, a drawing, a tab, a table, a pinned picture (0.2.0: eight contexts);
   - live lists (flags, due dates, colours, groups, boards, stacks, pens) are declared submenus;
   - `menuStates` grey or hide what doesn't apply.
-- **Dialogs:** board, group and due date are GEM Shell popovers; files use GEM Shell's file dialogs (0.2.3); deletions use `ui.confirm`; Undo is in the snackbar.
+- **Dialogs:** board, group and due date are GEM Layer popovers; files use GEM Layer's file dialogs (0.2.3); deletions use `ui.confirm`; Undo is in the snackbar.
 
 ## Data
 - **Where:** `configRead` / `configWrite('desk-<sourceId>')`, a `DeskData` with `schema: 1` (model.ts).
@@ -185,10 +185,10 @@ It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
   - piling, pushing, a 2 × 2 resize;
   - the menus' contexts and submenus, a new group with a due date, a new board, a board export.
 - 0.2.0, the same checks, plus a run that loads a desk saved by 0.1.1 (a stack, a group): it shows as it was; then a table typed with Tab / Enter, left with Enter on an empty row, re-entered with ↑, a column deleted and a row inserted from the menu, cells pasted from a spreadsheet, a column dragged wider, Shift+Enter out; a picture pasted on the board (a wide one: 2 cells), opened, drawn on, zoomed with the wheel, captioned, the stroke undone, closed with Esc, dropped on a pin, and a board export carrying it. The 0.1.1 runs pass again.
-- 0.2.5: the type check again (with `ink.ts` gone, against the SDK's ink kit), and a run in Chromium with GEM Shell's own grid engine and ink kit: a 0.2.4 desk (stacks 1 × 1 and 2 × 2, a wide picture 2 × 1 with a caption, a group) shows at the same places and sizes after the conversion and is saved with `grid: 2`; the picture's corner makes it larger with its shape kept, up to the board's right edge; two stacks made 1 × 1 and 1 × 2 show their names with the tooltip; in a checklist, Shift+Enter then ↓ gives a two-line item and a plain line under the list, and Shift+Enter in a table cell a two-line cell; a stroke drawn on an opened picture is saved and shown on its print. Markdown of a two-line item checked.
-- **Not run:** `npm run build` / `typecheck` on the real starter, and GEM Shell itself. Those are the gate.
+- 0.2.5: the type check again (with `ink.ts` gone, against the SDK's ink kit), and a run in Chromium with GEM Layer's own grid engine and ink kit: a 0.2.4 desk (stacks 1 × 1 and 2 × 2, a wide picture 2 × 1 with a caption, a group) shows at the same places and sizes after the conversion and is saved with `grid: 2`; the picture's corner makes it larger with its shape kept, up to the board's right edge; two stacks made 1 × 1 and 1 × 2 show their names with the tooltip; in a checklist, Shift+Enter then ↓ gives a two-line item and a plain line under the list, and Shift+Enter in a table cell a two-line cell; a stroke drawn on an opened picture is saved and shown on its print. Markdown of a two-line item checked.
+- **Not run:** `npm run build` / `typecheck` on the real starter, and GEM Layer itself. Those are the gate.
 
-## To check (in GEM Shell)
+## To check (in GEM Layer)
 - [ ] `npm run typecheck -- corkboard` and `npm run build -- corkboard` pass.
 - [ ] The first open shows the Start here stack. A second copy of the widget has its own desk.
 - [ ] Drag a stack across others: they move aside live and settle on drop. On the middle of a stack: piled (Undo in the snackbar).
@@ -198,15 +198,15 @@ It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
 - [ ] Keyboard shortcuts ▸ GEM Corkboard lists the gestures with the 🖱 chip; star one, F1 shows it.
 - [ ] Gestures (part B): Keyboard shortcuts ▸ GEM Corkboard lists the six with the 🖱 chip, and starring one shows it on F1's sheet. (A bad input, e.g. `'Win+Drag'` in commands.ts, is refused with a `[keys]` line; not worth testing on its own, Guillaume.)
 - [ ] Right-click everywhere (board, stack, group, text, drawing, tab): the items and submenus, and Settings › Context Menu lists the six contexts.
-- [ ] Paste a screenshot into a note, draw on it, right-drag to erase. Close GEM Shell, reopen: still there.
+- [ ] Paste a screenshot into a note, draw on it, right-drag to erase. Close GEM Layer, reopen: still there.
 - [ ] Save a stack as a file, open it in another Corkboard copy: a separate duplicate, pictures included.
 - [ ] Sidebar: the dock goes along the top, the tabs show numbers.
 - [ ] 0.2.0: your migrated notes are all there after the update (nothing to do; saving the board as a file first doesn't hurt).
 - [ ] Alt+T (or *Table*): type, Tab across, Enter down; Enter on an empty last row leaves; right-click a cell for rows / columns. Keyboard shortcuts lists *Insert a table*.
 - [ ] Copy a few cells in Excel / Google Sheets, paste on an empty line: a table.
-- [ ] Paste a photo on the board, or drop a file from Explorer: a print. Click it, draw, zoom, caption; Esc. Close GEM Shell, reopen: still there with its ink.
+- [ ] Paste a photo on the board, or drop a file from Explorer: a print. Click it, draw, zoom, caption; Esc. Close GEM Layer, reopen: still there with its ink.
 - [ ] Settings › Context Menu lists eight Corkboard contexts (the table and the picture are new).
-- [ ] 0.2.2: GEM Shell asks for Read and Write once. Save a board as a `.gembrd`, open it from another Corkboard copy (Boards ▾ ▸ Open a board file…): a separate copy, pictures included.
+- [ ] 0.2.2: GEM Layer asks for Read and Write once. Save a board as a `.gembrd`, open it from another Corkboard copy (Boards ▾ ▸ Open a board file…): a separate copy, pictures included.
 - [ ] Right-click a stack ▸ Move to page ▸ a full page of big stacks: it asks to make room; a page of 1 × 1 stacks: it says it's full.
 
 ## To check (0.2.5)
@@ -219,7 +219,7 @@ It needs two shell parts, both in `PhotinoVue1/CORKBOARD-SHELL-ADDITIONS.md`:
 
 ## 0.8.0 (2026-12-16): arranging as on a hub
 
-- Dragging and resizing are GEM Shell's `useGridArrange` (`Board.vue`; `dragPreview`, `resizePreview` and the page
+- Dragging and resizing are GEM Layer's `useGridArrange` (`Board.vue`; `dragPreview`, `resizePreview` and the page
   fixing left `layout.ts`). The others wait until the dragged stack rests, lean, then slide to the closest place along
   the drag; a dashed outline shows where it lands. Esc puts everything back.
 - **Pages**: what is pushed stays on its page while there's any room. With none, a bar fills on it (1.1 s, as at the

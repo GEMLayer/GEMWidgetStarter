@@ -50,7 +50,7 @@ export const STARTER_SOURCES: readonly StarterSource[] = [
     title: 'CBC News',
     publisher: 'CBC',
     description: 'Top stories from Canada’s public broadcaster.',
-    // 0.5.4: CBC's lineup address (the webfeed one timed out after 30 s from GEM Shell)
+    // 0.5.4: CBC's lineup address (the webfeed one timed out after 30 s from GEM Layer)
     feedUrl: 'https://rss.cbc.ca/lineup/topstories.xml',
     siteUrl: 'https://www.cbc.ca/news',
     section: 'auto',

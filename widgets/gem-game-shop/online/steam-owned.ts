@@ -1,7 +1,7 @@
 // widgets/game-library/online/steam-owned.ts
 //
 // The Steam games the user owns, installed or not, with their play time (0.10.0): Steam's Web API,
-// IPlayerService/GetOwnedGames, with the user's own Web API key (steamcommunity.com/dev/apikey). GEM Shell keeps the
+// IPlayerService/GetOwnedGames, with the user's own Web API key (steamcommunity.com/dev/apikey). GEM Layer keeps the
 // key as this widget's secret 'steamwebapi' for api.steampowered.com only, and sends it as the x-webapi-key header
 // (Valve's documented alternative to ?key=, partner.steamgames.com/doc/webapi_overview/auth): the widget never sees it.
 // The account is the one last signed in to Steam on this computer (config\loginusers.vdf), or the only one with a
@@ -97,7 +97,7 @@ export function ownedDue(doc: OwnedDoc, steamId: string, now = Date.now()): bool
   return doc.steamId !== steamId || !doc.at || now - doc.at > OWNED_FOR_MS
 }
 
-/** Reads the owned games of <steamId>. Throws OnlineFatalError when GEM Shell or Steam refuses (the key). */
+/** Reads the owned games of <steamId>. Throws OnlineFatalError when GEM Layer or Steam refuses (the key). */
 export async function fetchOwned(session: PacedSession, steamId: string, now = Date.now()): Promise<OwnedDoc> {
   const json = await session.json<any>(ownedGamesUrl(steamId))
   const games = parseOwnedGames(json)

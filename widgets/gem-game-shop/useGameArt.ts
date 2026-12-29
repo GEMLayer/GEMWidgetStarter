@@ -1,6 +1,6 @@
 // widgets/game-library/useGameArt.ts
 //
-// The games' pictures made into images by GEM Shell (sdk.mediaImageCreate, kept in this widget's cache room: it can
+// The games' pictures made into images by GEM Layer (sdk.mediaImageCreate, kept in this widget's cache room: it can
 // make them again), a few at a time. Each picture has a key ("box:game:portal 2") and its sources, best first: a
 // file on this computer (Steam's cached art) or an https url (SteamGridDB, Steam's servers; 0.4.0). A source that
 // fails gives way to the next. want(jobs) asks (from a watch, never while rendering); urlFor(key) only reads.
@@ -8,12 +8,12 @@
 // 0.17.1: what was made is kept by the lifecycle (Guillaume: leaving the hub and coming back made every picture again,
 // slowly): a remounted Game Shop finds its pictures at once, and a run still going goes on into the same place. New
 // pictures reach the boxes in batches (every 60 ms), not one re-render per picture.
-// 0.15.0: a source may be a program's icon: games.ts iconSource({ path }) or iconSource({ appId }) (GEM Shell's 'icon' images).
+// 0.15.0: a source may be a program's icon: games.ts iconSource({ path }) or iconSource({ appId }) (GEM Layer's 'icon' images).
 // 0.20.0: remembered between starts (art-memory.ts): at a start, the pictures made before are shown at once and each
 // checked in the background (loaded once, quietly); one the cache let go is made again. Until the memory is read
 // (a moment), what's asked waits.
 import { markRaw, ref } from 'vue'
-import type { WidgetJob, WidgetLifecycle, WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetJob, WidgetLifecycle, WidgetSdk } from 'gem/widgets'
 import { ICON_APP, ICON_FILE } from './games'
 import { ART_DOC, normalizeArt, sourceHash, withChanges, type ArtMemory, type SavedPicture } from './art-memory'
 
@@ -43,7 +43,7 @@ const SIZES: Record<ArtSize, { width?: number; height?: number; fit?: 'cover' | 
   'shot-full': { width: 1920 },
   // 0.11.1: a cover in the list of IGDB's games to link a box to
   pick: { width: 132, height: 176, fit: 'cover' },
-  // 0.15.0: a program's icon on a plain box (GEM Shell trims its margin: smaller when it's only drawn small)
+  // 0.15.0: a program's icon on a plain box (GEM Layer trims its margin: smaller when it's only drawn small)
   icon: { width: 256, height: 256, fit: 'contain', format: 'png' },
   // 0.23.0: a small badge on a box (Minecraft's icon on the modpacks)
   badge: { width: 96, height: 96, fit: 'contain', format: 'png' },
@@ -105,7 +105,7 @@ export function useGameArt(sdk: WidgetSdk | undefined, life?: WidgetLifecycle) {
   /** 0.27.0: made in this stocking (since the shelves were last fully stocked) */
   const made = life?.persistRef<number>(STOCK_MADE_CELL, 0, { transient: true }) ?? ref(0)
   // Plain (not reactive) state, kept by the lifecycle across remounts. 0.21.1: a resource cell (dispose), never copied
-  // when GEM Shell puts the widget away: its Maps, Sets and timers aren't plain data ("part of its state can't be
+  // when GEM Layer puts the widget away: its Maps, Sets and timers aren't plain data ("part of its state can't be
   // kept", Guillaume 2026-11-02). After that, it starts again from the remembered pictures (readMemory).
   const holder = life?.persistRef<{ state: ArtState }>('game-library.art-state', () => markRaw({ state: freshState() }), {
     dispose: h => {
@@ -188,7 +188,7 @@ export function useGameArt(sdk: WidgetSdk | undefined, life?: WidgetLifecycle) {
       loads(url).then(ok => {
         st.checking -= 1
         if (!ok && urls.value[asked] === url) {
-          // Gone from GEM Shell's cache (cleared, or let go): made again from its sources
+          // Gone from GEM Layer's cache (cleared, or let go): made again from its sources
           madeFrom.delete(asked)
           sizes.delete(asked)
           const { [asked]: _gone, ...rest } = urls.value
@@ -235,7 +235,7 @@ export function useGameArt(sdk: WidgetSdk | undefined, life?: WidgetLifecycle) {
   }
 
   // ── 0.27.0 (2026-12-07, Guillaume: every ongoing operation one click away): stocking the shelves is a job ────────
-  // The pictures are made on the page (GEM Shell's mediaImageCreate: a worker can't), by this state that outlives the
+  // The pictures are made on the page (GEM Layer's mediaImageCreate: a worker can't), by this state that outlives the
   // Game Shop's mounts; the job is what shows it in the operations tray while the Game Shop is off screen (its card,
   // StockCard.vue), and its Stop drops the pictures still to make (asked again when their boxes next show).
   function stockSoon() {

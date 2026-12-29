@@ -1,11 +1,11 @@
 <!--
-  NEW (0.27.0, 2026-12-07): stocking the shelves' card in GEM Shell's operations tray (entry.ts `jobs.stock`), shown
+  NEW (0.27.0, 2026-12-07): stocking the shelves' card in GEM Layer's operations tray (entry.ts `jobs.stock`), shown
   while the Game Shop is off screen and still making its box art (useGameArt.ts). The host frames it (title, Open,
   Stop: Stop drops the pictures still to make; they're made when their boxes next show). It reads the art's cells.
 -->
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { STOCK_MADE_CELL, STOCK_REMAINING_CELL } from './useGameArt'
 
 const sdk = inject<WidgetSdk>('widgetSdk')

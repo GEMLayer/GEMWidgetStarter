@@ -11,33 +11,33 @@ GEM Video Club establishes the shared GEM Library UI and video-store shelf exper
   rescan keeps the shelves it has until it's done, as before.
 - Back on screen, a scan still running is followed (its finds shown at once), and one that ended meanwhile is taken from
   its cell: never scanned again for that.
-- Where GEM Shell has no jobs in a worker, the scan runs on the page as before.
+- Where GEM Layer has no jobs in a worker, the scan runs on the page as before.
 
 ## What's new in 0.20.0 (2026-12-06)
 
-- The media folders' scan runs off GEM Shell's page, in a worker of its own (`scan-worker.ts`, entry.ts
-  `compute.scan`). The folders are listed through GEM Shell's `files` (the Video Club's own Read capability; a denied
+- The media folders' scan runs off GEM Layer's page, in a worker of its own (`scan-worker.ts`, entry.ts
+  `compute.scan`). The folders are listed through GEM Layer's `files` (the Video Club's own Read capability; a denied
   folder asks, as before) and the media details are asked there (Media).
 - A step a call: the worker reads for about a second, reports, and the page asks for the next step. A big library never
-  meets GEM Shell's 60 s a call, and the progress moves as before. A newer scan ends the worker.
+  meets GEM Layer's 60 s a call, and the progress moves as before. A newer scan ends the worker.
 - `scanner.ts` is one scan, a step at a time (`createVideoScan` over a `FolderPort`), for the worker and the page alike:
-  where GEM Shell has no workers, or the worker stops, the page scans as before (`scanVideoSources`, unchanged).
+  where GEM Layer has no workers, or the worker stops, the page scans as before (`scanVideoSources`, unchanged).
 
 ## What's new in 0.19.0 (2026-12-06)
 
-- TMDB matching runs off GEM Shell's page, in its job's worker (`tmdb-worker.ts`; GEM Shell's jobs in a worker). One
+- TMDB matching runs off GEM Layer's page, in its job's worker (`tmdb-worker.ts`; GEM Layer's jobs in a worker). One
   run for the whole Video Club, wherever it's placed (`scope: 'widget'`): two Video Clubs no longer start two runs, and
   a newer run no longer ends the job under an older one (the job sometimes went missing off screen).
 - The worker saves what it matches itself ('tmdb-metadata', as a patch: what the Video Club writes meanwhile, a scan's
   file notes or a title matched by hand, goes to it and is saved with its own). A scan while it runs asks for one more
   pass after it.
 - Every Video Club on screen follows the run: its progress, each batch of matches, and their artwork (imported by the
-  copies on screen: GEM Shell's image cache isn't reachable from a worker). Back on screen, the matches made meanwhile
+  copies on screen: GEM Layer's image cache isn't reachable from a worker). Back on screen, the matches made meanwhile
   show, and their artwork is imported then.
 
 ## What's new in 0.18.0 (2026-12-04)
 
-- The store's look is a GEM Shell skin (library-ui 4.0.0): chosen on GEM Shell's Skins page and in Edit Layout, like
+- The store's look is a GEM Layer skin (library-ui 4.0.0): chosen on GEM Layer's Skins page and in Edit Layout, like
   any widget's, and customized there (its Materials: the wall, the units, the shelves, the signs). Its default is
   Late show (`skins/late-show.skin.css` too); the Game Shop's Software aisle, Arcade night and In your theme are
   offered, and the Game Shop can wear Late show (the `gem-store` skin family).
@@ -70,7 +70,7 @@ GEM Video Club establishes the shared GEM Library UI and video-store shelf exper
 
 - The neon sign's tube lettering is Tilt Neon (OFL; its license with the credits). The flicker when it appears is on
   purpose: a tube coming on.
-- TMDB matching's state and progress are kept in memory only (`transient` cells): a run still going when GEM Shell
+- TMDB matching's state and progress are kept in memory only (`transient` cells): a run still going when GEM Layer
   closed no longer stays "matching" after the restart (it kept any new run from starting).
 
 ## What's new in 0.14.0 (2026-11-02)
@@ -92,7 +92,7 @@ GEM Video Club establishes the shared GEM Library UI and video-store shelf exper
 
 ## What's new in 0.12.0 (2026-11-02)
 
-- TMDB matching goes on when you leave the Video Club: it runs as a background job, with a card in GEM Shell's
+- TMDB matching goes on when you leave the Video Club: it runs as a background job, with a card in GEM Layer's
   operations tray (the title it's on, "120 of 1,400"). Stop there keeps what was matched; the rest is matched at the
   next scan or with "Refresh matches". Back in the Video Club, the run in progress shows where it is and its matches
   come in as each batch ends (no second run starts over it).
@@ -139,8 +139,8 @@ Nothing to see: the Video Club looks and behaves as in 0.10.1. Under the hood it
 
 ## What's new in 0.9.2 (2026-10-26)
 
-- **"Opening <title>…"** over the library while GEM Shell checks a file before playing it (the first look at a file can take a few seconds): for Play in the Video Club and for *Play in GEM Video Club* from another widget. The player's own *Preparing playback…* takes over once the stream is asked for.
-- Settings (look, sort, *when hidden*) now survive a restart: that needed GEM Shell to save `sdk.setView` changes for widgets in a hub, the sidebar or the toolbar (shell change, same day).
+- **"Opening <title>…"** over the library while GEM Layer checks a file before playing it (the first look at a file can take a few seconds): for Play in the Video Club and for *Play in GEM Video Club* from another widget. The player's own *Preparing playback…* takes over once the stream is asked for.
+- Settings (look, sort, *when hidden*) now survive a restart: that needed GEM Layer to save `sdk.setView` changes for widgets in a hub, the sidebar or the toolbar (shell change, same day).
 
 ## What's new in 0.9.1 (2026-10-26)
 
@@ -148,12 +148,12 @@ Nothing to see: the Video Club looks and behaves as in 0.10.1. Under the hood it
 
 ## What's new in 0.9.0 (2026-10-26)
 
-- **Play in GEM Video Club** on a video file in the GExplorer's right-click menu (and any widget showing files): `entry.ts` `actions`. It shows even while the Video Club is off screen, as long as it is placed somewhere (a hub, the sidebar, the toolbar): GEM Shell brings it back (its hub in a tab, the sidebar opened), then the Video Club plays the file: its own title when the library holds it (artwork, resume point), else a bare title from the file name.
+- **Play in GEM Video Club** on a video file in the GemLayer's right-click menu (and any widget showing files): `entry.ts` `actions`. It shows even while the Video Club is off screen, as long as it is placed somewhere (a hub, the sidebar, the toolbar): GEM Layer brings it back (its hub in a tab, the sidebar opened), then the Video Club plays the file: its own title when the library holds it (artwork, resume point), else a bare title from the file name.
 
 ## What's new in 0.8.0 (2026-10-26)
 
-- **Open with** (GEM Shell's `sdk.ui().openWith`): the details page's *Default app* button and the player's *Open externally* become **Open with…**, a list of the programs that open the movie (the default one first), then *Other program…* (the shell's picker). Older shells keep the default-app button.
-- **The shell's file items on a movie's right-click menu:** `media.title` is a `files` context, so GEM Shell adds Open, Open with ▸, Show in folder, Copy path and Copy folder path after the Video Club's own items. The Video Club's *Show media file* item is gone (the shell's *Show in folder* does it).
+- **Open with** (GEM Layer's `sdk.ui().openWith`): the details page's *Default app* button and the player's *Open externally* become **Open with…**, a list of the programs that open the movie (the default one first), then *Other program…* (the shell's picker). Older shells keep the default-app button.
+- **The shell's file items on a movie's right-click menu:** `media.title` is a `files` context, so GEM Layer adds Open, Open with ▸, Show in folder, Copy path and Copy folder path after the Video Club's own items. The Video Club's *Show media file* item is gone (the shell's *Show in folder* does it).
 
 ## What's new in 0.7.0 (2026-10-25)
 
@@ -162,14 +162,14 @@ Nothing to see: the Video Club looks and behaves as in 0.10.1. Under the hood it
   - *Keep playing when hidden*: the movie goes on in its card in the operations tray, picture and all. The card shows the shell's same `<video>` through a `<gem-video-surface>`, so the picture decodes only while the card is on screen (fold the tray and it's sound only again). Needs `sdk.video()`; greyed out on older shells.
   - *Pause when hidden*: the movie stops and reopens paused where it was.
   - Saved as `view.background` (`'sound' | 'picture' | 'off'`); `view.backgroundSound` is still written for older versions and read when `background` is missing.
-- **Picture-in-picture** (GEM Shell's rack videos allow it from 2026-10-25, `VideoHandle.pictureInPicture`): the player's own button (native controls) and a ⧉ button on the tray card. The window survives switching tabs, and while it is open the video is held whatever the setting. On older shells picture-in-picture stays disabled.
+- **Picture-in-picture** (GEM Layer's rack videos allow it from 2026-10-25, `VideoHandle.pictureInPicture`): the player's own button (native controls) and a ⧉ button on the tray card. The window survives switching tabs, and while it is open the video is held whatever the setting. On older shells picture-in-picture stays disabled.
 
 ## What's new in 0.6.0 (2026-10-25)
 
-- **Playback through GEM Shell's video rack** (`sdk.video()`, new in the shell the same day): the movie plays in a `<video>` the shell owns, shown in the player with `<gem-video-surface>`. With *Keep playing when hidden* on, the background job holds it: leaving the screen, the shell parks the very same element and it plays on (sound only: the shell stops decoding its picture while parked, when the WebView allows it); back on screen, the same element is shown again. No muted twin, no hand-over, no drift, and one decoder instead of two. The tray card controls the parked video. With the setting off, the shell releases the video with the widget and the player reopens paused where it was. `useParkedPlayback.ts`; on shells without `sdk.video()`, the 0.5.0 muted twin (`useBackgroundPlayback.ts`) still does the job.
-- **Checks a video before playing it** (`sdk.mediaProbe`, GEM Shell phase 2): when GEM Shell says the picture or the sound can't be decoded on this computer (10-bit HEVC without a hardware decoder for it, a format that crashed GEM Shell here before, AC-3 / DTS sound, an AVI...), a box says why and offers the default video player (the default button) or *Play here anyway* (not asked again for that file this session). Without `mediaProbe` (older shells) it just plays.
-- **Converted playback** (GEM Shell phases 3-4): when the shell can convert the file while it plays (`probe.conversion`: an AVI or TS repackaged, AC-3 / DTS sound converted to AAC, a picture this computer can't decode re-encoded to H.264 by ffmpeg), the box is skipped. The player sets its stream URL as usual, and the shell's video plays it converted; the shell shows its own notice. The player and the background playback compare URLs through `element.src` (it keeps answering the URL set, whatever plays underneath).
-- **Audio and subtitle tracks** (GEM Shell's `VideoHandle.tracks`): two menus above the movie, each disabled when there is nothing to choose. Track names come from the file ("Commentary with Eli Craig… · English · Stereo AAC", "SDH · English"; `track-labels.ts`). The shell does the switching: another audio track natively when the WebView can, else by converting with that track; text subtitles as a WebVTT track; picture subtitles (PGS, VobSub) drawn into the picture by a conversion. The place and play / pause are kept. A **Converting…** note shows while GEM Shell prepares the next seconds (the start, a seek, a track switch). The resume position applies once per title (a track switch reloads the stream).
+- **Playback through GEM Layer's video rack** (`sdk.video()`, new in the shell the same day): the movie plays in a `<video>` the shell owns, shown in the player with `<gem-video-surface>`. With *Keep playing when hidden* on, the background job holds it: leaving the screen, the shell parks the very same element and it plays on (sound only: the shell stops decoding its picture while parked, when the WebView allows it); back on screen, the same element is shown again. No muted twin, no hand-over, no drift, and one decoder instead of two. The tray card controls the parked video. With the setting off, the shell releases the video with the widget and the player reopens paused where it was. `useParkedPlayback.ts`; on shells without `sdk.video()`, the 0.5.0 muted twin (`useBackgroundPlayback.ts`) still does the job.
+- **Checks a video before playing it** (`sdk.mediaProbe`, GEM Layer phase 2): when GEM Layer says the picture or the sound can't be decoded on this computer (10-bit HEVC without a hardware decoder for it, a format that crashed GEM Layer here before, AC-3 / DTS sound, an AVI...), a box says why and offers the default video player (the default button) or *Play here anyway* (not asked again for that file this session). Without `mediaProbe` (older shells) it just plays.
+- **Converted playback** (GEM Layer phases 3-4): when the shell can convert the file while it plays (`probe.conversion`: an AVI or TS repackaged, AC-3 / DTS sound converted to AAC, a picture this computer can't decode re-encoded to H.264 by ffmpeg), the box is skipped. The player sets its stream URL as usual, and the shell's video plays it converted; the shell shows its own notice. The player and the background playback compare URLs through `element.src` (it keeps answering the URL set, whatever plays underneath).
+- **Audio and subtitle tracks** (GEM Layer's `VideoHandle.tracks`): two menus above the movie, each disabled when there is nothing to choose. Track names come from the file ("Commentary with Eli Craig… · English · Stereo AAC", "SDH · English"; `track-labels.ts`). The shell does the switching: another audio track natively when the WebView can, else by converting with that track; text subtitles as a WebVTT track; picture subtitles (PGS, VobSub) drawn into the picture by a conversion. The place and play / pause are kept. A **Converting…** note shows while GEM Layer prepares the next seconds (the start, a seek, a track switch). The resume position applies once per title (a track switch reloads the stream).
 
 ## What's new in 0.5.0 (2026-10-25)
 
@@ -180,9 +180,9 @@ Nothing to see: the Video Club looks and behaves as in 0.10.1. Under the hood it
 - **Extras:** videos in an extras folder (`Extras`, `Featurettes`, `Behind The Scenes`, `Deleted Scenes`, `Interviews`, `Trailers`, ...), videos named `<movie>-trailer`, `- featurette` ..., and unrecognized videos shorter than 60 minutes beside a TMDB-identified movie go under that movie. A second full-length movie stays a movie. Without TMDB, a folder's only video not named as an extra owns its extras folder. TMDB misses are remembered, so a rescan does not query them again or lose their grouping.
 - **Scan again** also matches the new titles with TMDB when it is connected.
 - **Right-click menus** on cases (Play, Play from the start, Open the case, watched / unwatched, Show media file, Change artwork, Match with TMDB) and on the library (Scan again, Refresh TMDB matches, Add media folder). **Keyboard commands:** Ctrl+F find, Ctrl+Enter play, F turn the case over, W watched, F5 scan again.
-- **Extras beside the case** (Video Club): under the rating, each extra has its name above (the file name without the movie's title and year at its start or end; `-trailer`-style suffixes become words), then a chip whose face is a frame of the video (decoded by GEM Shell, a fifth of the way in). Square while there is room, then name and chip shrink to fit the column. Two see-through buttons cover the chip: play (top three quarters) and Find in GExplorer (bottom quarter). Picture-in-picture is turned off in the player and the previews: the `<video>` goes away with the widget on a tab switch, and the shell has no way back to a tab from it yet.
-- **Default app** next to Play opens the file in the system's default player. GEM Shell's own *Open with* (the ranked app list) isn't available to widgets yet: an SDK item for the shell.
-- **Playback survives leaving the screen, without a seam:** while a movie plays, a GEM Shell audio element (it outlives the widget) plays the same stream muted, following the video (play, pause, seeks, speed; drift corrected by nudging its speed). Leaving the screen (another tab, the sidebar folded) just unmutes it, and the operations tray shows its card (play/pause, −10 s / +30 s, Stop). Back on screen, the video starts muted where the sound is, catches up, and takes the sound back. *Keep playing when hidden* (on by default) turns this off: then the player reopens paused where it was. Sound the WebView can't decode (AC3 / DTS) can't play in either place.
+- **Extras beside the case** (Video Club): under the rating, each extra has its name above (the file name without the movie's title and year at its start or end; `-trailer`-style suffixes become words), then a chip whose face is a frame of the video (decoded by GEM Layer, a fifth of the way in). Square while there is room, then name and chip shrink to fit the column. Two see-through buttons cover the chip: play (top three quarters) and Find in GemLayer (bottom quarter). Picture-in-picture is turned off in the player and the previews: the `<video>` goes away with the widget on a tab switch, and the shell has no way back to a tab from it yet.
+- **Default app** next to Play opens the file in the system's default player. GEM Layer's own *Open with* (the ranked app list) isn't available to widgets yet: an SDK item for the shell.
+- **Playback survives leaving the screen, without a seam:** while a movie plays, a GEM Layer audio element (it outlives the widget) plays the same stream muted, following the video (play, pause, seeks, speed; drift corrected by nudging its speed). Leaving the screen (another tab, the sidebar folded) just unmutes it, and the operations tray shows its card (play/pause, −10 s / +30 s, Stop). Back on screen, the video starts muted where the sound is, catches up, and takes the sound back. *Keep playing when hidden* (on by default) turns this off: then the player reopens paused where it was. Sound the WebView can't decode (AC3 / DTS) can't play in either place.
 - **No more illustrated sample collection:** a new library shows an empty shelf of DVD cases with *Add a media folder* on the middle one. The bundle no longer carries the two poster atlases (about 900 KB). `fixtures.ts` and `assets/poster-atlas-*.jpg` are no longer used and can be deleted.
 - **Back is an arrow everywhere** (top bar, a title's details, the player).
 - **Steadier on modest hardware:** one scene-preview decoder at a time, released explicitly; a preview that is not playing within 6 s stops for that title; no blur effects inside the 3D case; the player's Back works while playback is still being prepared (abandoned after 15 s).
@@ -199,7 +199,7 @@ npm run build -- media-library
 npm run preview -- media-library
 ```
 
-`build` writes `dist/runtime-widgets/media-library/index.js` and installs it in GEM Shell's `UserInterface/public/runtime-widgets/media-library/` (where GEM Shell is: the starter's README). Build GEM Shell in Release, start it, then add **GEM Video Club** from the grid or sidebar widget picker. `--no-install` builds without installing.
+`build` writes `dist/runtime-widgets/media-library/index.js` and installs it in GEM Layer's `UserInterface/public/runtime-widgets/media-library/` (where GEM Layer is: the starter's README). Build GEM Layer in Release, start it, then add **GEM Video Club** from the grid or sidebar widget picker. `--no-install` builds without installing.
 
 `preview` starts the isolated preview: open the address it prints (`/widgets/media-library/preview/`). Without the Shell's listing API it shows the empty shelf (the starting point of a new library). Use the width control to exercise the grid and narrow/sidebar presentations.
 
@@ -231,7 +231,7 @@ npm run preview -- media-library
 - A case front/back turn with synopsis and metadata. Back-cover scene placement is deterministically derived from the media identity, so its analog collage stays the same for that title without another metadata store.
 - Four scene cues are extracted at their exact timestamps by the Shell's bounded ffmpeg service and cached as ordinary image assets. Hover or keyboard focus plays an eight-second loop through one short-lived video decoder; its progress bar follows playback, and leaving restores the extracted still. The same playback behavior is available on the scattered Movie Store back-cover frames. Sample media uses artwork motion.
 - A pencil beside the enlarged case opens artwork choices: use/query TMDB, choose an image file, or open playback to capture an exact movie frame. Captured frames open a focal-point editor so the user chooses the portion kept visible on portrait cases.
-- Optional, manually triggered TMDB matching for movie and episode titles, synopsis, release dates, genres, runtime, rating, cached poster artwork, movie backdrops, and episode stills. Matched metadata is persisted by local media path and restored on later scans; cached artwork is rehydrated without repeating the metadata search. GEM Shell stores the API Read Access Token as an OS-protected secret and the widget refers to it only by name.
+- Optional, manually triggered TMDB matching for movie and episode titles, synopsis, release dates, genres, runtime, rating, cached poster artwork, movie backdrops, and episode stills. Matched metadata is persisted by local media path and restored on later scans; cached artwork is rehydrated without repeating the metadata search. GEM Layer stores the API Read Access Token as an OS-protected secret and the widget refers to it only by name.
 - Titles without artwork look like empty DVD cases (the outline of the missing insert, the disc hub, "No cover").
 - Responsive narrow presentation and reduced-motion support.
 - One shared implementation under `shared/library-ui`, imported and bundled at build time.
@@ -240,9 +240,9 @@ Real local movies seek and play inside the cue on hover.
 
 ## TMDB metadata beta
 
-Add real media folders, open the library menu, choose **Connect TMDB**, enter an API Read Access Token in GEM Shell's protected dialog, and choose **Match with TMDB**. Matching is opt-in and makes no requests while the widget is merely scanning or browsing. Movie filenames are searched as movies (then by their folder's name); detected series are searched as TV shows (by the names the file and its folders give) and then matched to their season and episode records. Requests are paced and retried, and saved every 500 titles (see 0.10.0).
+Add real media folders, open the library menu, choose **Connect TMDB**, enter an API Read Access Token in GEM Layer's protected dialog, and choose **Match with TMDB**. Matching is opt-in and makes no requests while the widget is merely scanning or browsing. Movie filenames are searched as movies (then by their folder's name); detected series are searched as TV shows (by the names the file and its folders give) and then matched to their season and episode records. Requests are paced and retried, and saved every 500 titles (see 0.10.0).
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB requires one of its approved logos and this notice in an About or Credits area: both are in the widget's `credits` (`entry.ts`, logo `assets/tmdb-logo.png`, converted from TMDB's SVG), shown on GEM Shell's About page (Widgets tab). The widget uses each user's own TMDB API Read Access Token until GEM Shell's official widget repo can hand widgets their own secrets.
+This product uses the TMDB API but is not endorsed or certified by TMDB. TMDB requires one of its approved logos and this notice in an About or Credits area: both are in the widget's `credits` (`entry.ts`, logo `assets/tmdb-logo.png`, converted from TMDB's SVG), shown on GEM Layer's About page (Widgets tab). The widget uses each user's own TMDB API Read Access Token until GEM Layer's official widget repo can hand widgets their own secrets.
 
 ## Shell integration status
 

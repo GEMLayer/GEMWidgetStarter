@@ -1,15 +1,15 @@
 // tools/skin-css.mjs
 //
-// NEW (2026-11-29, GEM Shell Session N, DS3; claude/default-skin-design.md 6): A SKIN WRITTEN AS CSS. A widget's look is
+// NEW (2026-11-29, GEM Layer Session N, DS3; claude/default-skin-design.md 6): A SKIN WRITTEN AS CSS. A widget's look is
 // one more stylesheet, skin.css, beside its component; its selectors are the widget's SLOT NAMES (data-gem-skin /
-// data-gem-skin-frame). compileSkinCss() parses it with PostCSS and builds the skin GEM Shell stores (skin.json's body:
+// data-gem-skin-frame). compileSkinCss() parses it with PostCSS and builds the skin GEM Layer stores (skin.json's body:
 // slots, variants, colours, opaque): nothing of the text is kept, only what was understood. Real CSS wherever CSS has the
 // property, -gem- properties where it doesn't. Anything a skin can't do stops the build with its line.
 //
 // CHANGED (2026-11-29, Session N, B3; claude/skin-abilities-box-design.md): A SLOT AND ITS STATES. A slot's rule in a
 // state is that state's whole look (states.base, .hover, .active, .disabled), each drawn over the normal one's, as CSS
 // does; what isn't per state (fit, tile, position, a frame's slice and edge, -gem-fill-opacity, -gem-bare, transition) is
-// the slot's own, set in its normal state. Every range is GEM Shell's (Defaults/skin-limits.json: the caller passes it).
+// the slot's own, set in its normal state. Every range is GEM Layer's (Defaults/skin-limits.json: the caller passes it).
 //
 //   :root { --my-<name>: <value>; }     the widget's own colours (entry.ts customize values), as this skin designs them:
 //                                       a colour, a gradient for a value of kind 'fill', a number 0-4 for a value of kind
@@ -37,16 +37,16 @@
 // values, in a slot's rule; not in :root, a loop), none / transparent (a fill only), mix(<a> <n>%, <b>)
 // or color-mix(in srgb, <a> <n>%, <b>) (a, b: a colour, not a mix). Gradients: (repeating-)linear-gradient(<angle>deg |
 // to <side>, <stops>), (repeating-)radial-gradient([circle | ellipse] [at <x>% <y>%], <stops>); a stop's place in % or
-// px (one unit per gradient). CHANGED (2026-12-03, GEM Shell's libraries batch 1): (repeating-)radial-gradient([circle
+// px (one unit per gradient). CHANGED (2026-12-03, GEM Layer's libraries batch 1): (repeating-)radial-gradient([circle
 // [<r>px] | ellipse [<a> <b>]] [at <x> <y>], ...) (a size; a centre in % or px), (repeating-)conic-gradient([from
 // <angle>deg] [at <x> <y>], <stops in %>); a stop may have two places (#e8475a 0 2px: a hard edge) and one decimal;
 // transparent in a stop. A layer in background-image may carry its own tile: <gradient> [<x> <y>] [/ <w> <h>]
 // [repeat | no-repeat | repeat-x | repeat-y | space | round] (px or %; size also auto): radial-gradient(...) 0 0 / 46px 30px.
-// Lengths are px at 100 % (GEM Shell scales them with Appearance). Pictures: png or jpg,
+// Lengths are px at 100 % (GEM Layer scales them with Appearance). Pictures: png or jpg,
 // read by the caller (picture()). Palette keys: bg surface1 surface2 surface3 sunken fg muted border accent onAccent
 // danger success warning info cat1-cat6.
 //
-// NEW (2026-11-29, GEM Shell Session O, T3; claude/skin-abilities-text-design.md): TEXT, DECORATIONS, MORE STATES, FONTS.
+// NEW (2026-11-29, GEM Layer Session O, T3; claude/skin-abilities-text-design.md): TEXT, DECORATIONS, MORE STATES, FONTS.
 //   <slot>:focus-visible | :checked | :selected     focus (keyboard), checked (:checked, aria-checked), selected
 //                                       (aria-selected, aria-pressed, aria-current); [aria-selected="true"],
 //                                       [aria-pressed="true"], [aria-current], [aria-checked="true"] read too
@@ -73,9 +73,9 @@
 //                [-gem-license: "<name>"; -gem-license-url: "<https://…>"; -gem-copyright: "<text>";] }
 //       a font the skin carries (4 at most): the caller reads the file (font()) and says what the font declares of
 //       itself; -gem-license... over that. A font with no licence name stops the build.
-//   gem-<kind> { ... }   GEM Shell's controls (data-gem-control="<kind>"), as any slot
+//   gem-<kind> { ... }   GEM Layer's controls (data-gem-control="<kind>"), as any slot
 //
-// NEW (2026-11-30, GEM Shell Session O, G3; claude/skin-abilities-states-design.md): THE WIDGET'S OWN STATES, HIDDEN,
+// NEW (2026-11-30, GEM Layer Session O, G3; claude/skin-abilities-states-design.md): THE WIDGET'S OWN STATES, HIDDEN,
 // SIZES AND PLACES.
 //   <slot>:<state>       one of the widget's own states (data-gem-skin-states on the slot or on an element around it:
 //                        :ringing, :today, :compact), as any state; drawn after :checked, before :hover
@@ -87,9 +87,9 @@
 //                        field), :root colours and @variant; nothing else nests (no @font-face, @opaque, other @size).
 //                        NEW (2026-12-01): `x::after { content: none }` there takes the skin's decoration away
 //
-// NEW (2026-12-24; GEM Shell's docs/design/design-2026-12-24-window-headers.md): ITS WINDOWS' TITLE BAR.
-//   @window { ... }   the title bar GEM Shell draws on every window the widget opens (sdk.ui().openWindow, and its
-//                     window context): values only, GEM Shell draws it (the name, the stripe and Close always stay).
+// NEW (2026-12-24; GEM Layer's docs/design/design-2026-12-24-window-headers.md): ITS WINDOWS' TITLE BAR.
+//   @window { ... }   the title bar GEM Layer draws on every window the widget opens (sdk.ui().openWindow, and its
+//                     window context): values only, GEM Layer draws it (the name, the stripe and Close always stay).
 //       -gem-shape: standard | slim | tucked       -gem-buttons: plain | round | square | minimal
 //       -gem-shadow: none | soft | strong          border-radius: 0-16px      border-width: 0-3px
 //       background, color (the title), -gem-name-color (the name and the stripe), border-color:
@@ -98,10 +98,10 @@
 //       font-family: theme(font) | theme(font-mono) | a family this skin's @font-face names
 //   A title or name colour that doesn't read on the bar (4.5:1) is left out where it's drawn (the theme's shows).
 //
-// NEW (2026-11-30, GEM Shell Session O, F3; claude/skin-abilities-motion-design.md): MOTION.
+// NEW (2026-11-30, GEM Layer Session O, F3; claude/skin-abilities-motion-design.md): MOTION.
 //   @keyframes <name> { from | to | <n>% [, ...] { ... } }   up to 8 frames, 16 keyframes a skin; a frame holds what
 //                        animates: opacity, filter, translate, rotate, scale, background-color, background-position,
-//                        border-color, box-shadow, color, text-shadow, letter-spacing (ranges: a free slot's, GEM Shell
+//                        border-color, box-shadow, color, text-shadow, letter-spacing (ranges: a free slot's, GEM Layer
 //                        holds a slot a user acts on to its states' ranges)
 //   animation: <name> <duration> [<easing>] [<delay>] [<count> | infinite] [normal | reverse | alternate |
 //              alternate-reverse] [none | forwards | backwards | both], ...    (2 a rule; a slot's or a decoration's,
@@ -116,12 +116,12 @@
 //   <slot>:changed::before { content: was; -gem-clip: top | bottom | left | right; ... }   the value before, and the
 //                        half of the decoration kept (a flap's halves)
 //   translate / scale on a decoration, a layer or a decor slot: motion's wider ranges
-//   NEW (2026-12-02; GEM Shell's claude/favorites-motion-design.md): two more moments, as :changed (animation only on
-//   the slot, decorations in full, never infinite), seen by GEM Shell through the element's identity (the nearest
+//   NEW (2026-12-02; GEM Layer's claude/favorites-motion-design.md): two more moments, as :changed (animation only on
+//   the slot, decorations in full, never infinite), seen by GEM Layer through the element's identity (the nearest
 //   data-gem-key at or above it):
 //   <slot>:arrived { animation }   an element with a key this copy hasn't shown before appeared (never on the first draw)
 //   <slot>:leaving { animation }   its key went: a copy of it, where it stood, plays this, then goes (1 s at most)
-//   NEW (2026-12-02; GEM Shell's claude/widget-values-design.md): VALUES THE WIDGET EXPOSES (@values in a <style skin>
+//   NEW (2026-12-02; GEM Layer's claude/widget-values-design.md): VALUES THE WIDGET EXPOSES (@values in a <style skin>
 //   block: yes / no values, which are states too, and numbers in a range): a slot's opacity, scale, rotate (in the
 //   plane), translate (each of x and y) and an animation's duration and delay may be from(<value>, <a>, <b>): <a>
 //   at the value's low end, <b> at its high end, both within the property's range (not in a keyframe; CHANGED
@@ -137,7 +137,7 @@
 //                        block, an inline-block, a flex or grid item: the widget's CSS says which)
 //   text-align: left | center | right    a slot's or a decoration's text
 //
-// GEM Shell reuses this file (the Skins page's export, the power users' CSS): it imports postcss only. KEEP IT PURE.
+// GEM Layer reuses this file (the Skins page's export, the power users' CSS): it imports postcss only. KEEP IT PURE.
 import postcss from 'postcss'
 
 export class SkinCssError extends Error {
@@ -146,7 +146,7 @@ export class SkinCssError extends Error {
 
 export const PALETTE = ['bg', 'surface1', 'surface2', 'surface3', 'sunken', 'fg', 'muted', 'border', 'accent', 'onAccent',
     'danger', 'success', 'warning', 'info', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'cat6']
-/** The public names widgets already know (GEM Shell's theme/global.css), and the palette's own variables. */
+/** The public names widgets already know (GEM Layer's theme/global.css), and the palette's own variables. */
 const GEX = {
     '--gem-bg': 'bg', '--gem-surface': 'surface2', '--gem-surface-2': 'surface3', '--gem-fg': 'fg', '--gem-fg-muted': 'muted',
     '--gem-border': 'border', '--gem-accent': 'accent', '--gem-accent-fg': 'onAccent', '--gem-danger': 'danger',
@@ -181,12 +181,12 @@ const TEXT_PROPS = new Set(['color', 'caret-color', 'font-family', 'font-weight'
     '-gem-text-size', '-gem-condense', 'text-align'])   // CHANGED (P3): text-align
 const DECO_PROPS = new Set(['top', 'right', 'bottom', 'left', 'inset', 'width', 'height', '-gem-anchor', '-gem-offset', 'rotate',
     'z-index', 'position', 'content', '-gem-clip'])   // CHANGED (F3): -gem-clip
-/** NEW (F3): what a keyframe may set; the properties a transition may name (GEM Shell's TransitionProps). */
+/** NEW (F3): what a keyframe may set; the properties a transition may name (GEM Layer's TransitionProps). */
 const FRAME_PROPS = new Set(['opacity', 'filter', 'translate', 'rotate', 'scale', 'background-color', 'background-position', 'border-color',
     'box-shadow', 'color', 'text-shadow', 'letter-spacing'])
 const TRANSITION_PROPS = ['all', 'background-color', 'background-position', 'border-color', 'border-width', 'border-radius', 'box-shadow', 'filter',
     'opacity', 'scale', 'translate', 'rotate', 'outline-color', 'color', 'text-shadow', 'letter-spacing']
-/** NEW (F3): an easing as GEM Shell keeps them; null otherwise. */
+/** NEW (F3): an easing as GEM Layer keeps them; null otherwise. */
 function easingOf(w) {
     if (['ease', 'ease-in', 'ease-out', 'ease-in-out', 'linear'].includes(w)) return w
     const st = /^steps\(\s*(\d{1,2})\s*(?:,\s*(start|end|jump-none|jump-both)\s*)?\)$/.exec(w)
@@ -221,14 +221,14 @@ export function compileSkinCss(css, options) {
     const { file = 'skin.css', limits } = options
     if (!limits?.look || !limits?.slot || !limits?.state || !limits?.text || !limits?.deco || !limits?.fonts || limits?.state?.custom === undefined || !limits?.motion
         || !limits?.deco?.insetEm || !limits?.slot?.minWidthEm)   // CHANGED (F3): motion; (P3) em
-        throw new SkinCssError([`${file}: the skin limits weren't given, or are older than this compiler (tools/skin-limits.json: copy GEM Shell's).`])
+        throw new SkinCssError([`${file}: the skin limits weren't given, or are older than this compiler (tools/skin-limits.json: this repo ships it; update the repo).`])
     let root
     try { root = postcss.parse(css, { from: file }) }
     catch (e) { throw new SkinCssError([`${file}:${e.line !== undefined ? e.line + (options.lineOffset ?? 0) : '?'}: ${e.reason ?? e.message}`]) }
     return compileParsed(root, options, null)
 }
 
-/** NEW (G3): the overlays' keys (@size s -> "size:s"), as GEM Shell's (Backend SkinLibrary WhenKeys). */
+/** NEW (G3): the overlays' keys (@size s -> "size:s"), as GEM Layer's (Backend SkinLibrary WhenKeys). */
 const WHEN = { size: ['s', 'm', 'l'], context: ['sidebar', 'toolbar', 'window'] }
 /** NEW (G3): the built-in states' names (a widget's own never takes one). */
 const BUILT_IN_STATES = ['base', 'hover', 'active', 'disabled', 'focus', 'selected', 'checked', 'changed', 'arrived', 'leaving']   // CHANGED (F3): changed; (2026-12-02) arrived, leaving
@@ -316,7 +316,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
             if (sel === ':root') { targets.push(null); continue }
             // CHANGED (T3): a state (a pseudo-class or an ARIA attribute), and a decoration or a field's placeholder
             // CHANGED (G3): a widget's own state (:ringing)
-            // CHANGED (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 1): a sub-slot, <slot>.<name>
+            // CHANGED (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md 1): a sub-slot, <slot>.<name>
             // CHANGED (2026-12-01; design 4b): two states together, <slot>:<a>:<b> (an authored overlap: one is the widget's own)
             const m = /^([a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)?)(:[a-z][a-z0-9-]*|\[[a-z-]+(?:="[a-z]+")?\])?(:[a-z][a-z0-9-]*)?(?:::(before|after|placeholder))?$/.exec(sel)
             if (!m) { problems.push(`${at(node)}: "${sel}": a selector is a slot's name, with a state (:hover, :active, :disabled, :focus-visible, :checked, :selected, or one of the widget's own) and ::before, ::after or ::placeholder, or :root.`); continue }
@@ -392,7 +392,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
         const m = FROM.exec(value)
         if (!m) { problems.push(`${where}: from(<value>, <a>, <b>): a value's name, then what it gives at its low end and at its high end.`); return null }
         if (name.startsWith('@kf/')) { problems.push(`${where}: a keyframe's values are fixed (from() goes in a state's rule).`); return null }
-        // CHANGED (2026-12-03; GEM Shell's claude/cassette-deck-design.md 3): a decoration's too (its turn, opacity, scale, move)
+        // CHANGED (2026-12-03; GEM Layer's claude/cassette-deck-design.md 3): a decoration's too (its turn, opacity, scale, move)
         const v = manifest?.values?.[m[1]]
         if (!v) { problems.push(`${where}: the widget exposes no value "${m[1]}"${known(manifest?.values)} (@values in a <style skin> block).`); return null }
         const a = parse(m[2]), b = parse(m[3])
@@ -881,7 +881,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
                 else problems.push(`${where}: a decoration's z-index is -1 (behind the slot's content), 0, 1 or auto.`)
                 return
             case 'position':
-                if (value !== 'absolute') problems.push(`${where}: a decoration is position: absolute (GEM Shell sets it).`)
+                if (value !== 'absolute') problems.push(`${where}: a decoration is position: absolute (GEM Layer sets it).`)
                 return
             case 'content': {
                 // NEW (F3): was, the value the slot showed before (in :changed)
@@ -902,7 +902,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
     }
 
     // ── NEW (T3): @font-face, a font the skin carries ──
-    // ── NEW (2026-12-24): @window, its windows' title bar (GEM Shell's ui/windowKnobs.ts: the same names and ranges) ──
+    // ── NEW (2026-12-24): @window, its windows' title bar (GEM Layer's ui/windowKnobs.ts: the same names and ranges) ──
     let windowKnobs = null
     const WINDOW_COLOURS = { surface2: 'surface', bg: 'bg', accent: 'accent', fg: 'fg', muted: 'muted' }
     function windowRule(node) {
@@ -979,7 +979,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
                 case 'font-style':
                     if (v !== 'italic' && v !== 'normal') { problems.push(`${dw}: font-style is italic or normal.`); break }
                     f.italic = v === 'italic'; break
-                case 'font-display': break   // GEM Shell's: block
+                case 'font-display': break   // GEM Layer's: block
                 case '-gem-license': f.licenseName = str() ?? v; break
                 case '-gem-license-url': f.licenseUrl = str() ?? v; break
                 case '-gem-copyright': f.copyright = str() ?? v; break
@@ -1001,7 +1001,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
         const lic = got.license ?? {}
         const name = (f.licenseName ?? lic.name ?? '').trim()
         if (!name) {
-            problems.push(`${f.srcAt}: the font "${f.family}" says no licence GEM Shell can name: add -gem-license: "<its licence>"; (and -gem-license-url), or put its licence text beside it (<file>.LICENSE.txt). A skin passes its fonts' licences on.`)
+            problems.push(`${f.srcAt}: the font "${f.family}" says no licence GEM Layer can name: add -gem-license: "<its licence>"; (and -gem-license-url), or put its licence text beside it (<file>.LICENSE.txt). A skin passes its fonts' licences on.`)
             return
         }
         const license = { name: name.slice(0, 120) }
@@ -1434,7 +1434,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
     }
 
     /**
-     * A gradient in GEM Shell's written form (Backend/Core/LookValue.cs), or null. CHANGED (2026-12-03): a radial
+     * A gradient in GEM Layer's written form (Backend/Core/LookValue.cs), or null. CHANGED (2026-12-03): a radial
      * gradient's size and a centre in px; conic gradients; a stop's two places, one decimal, transparent.
      */
     function gradient(v, where) {
@@ -1649,7 +1649,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
                 if (s.offset) place.offset = s.offset
                 if (Object.keys(place).length) s.look.place = place
             }
-            // What a state clears: what the normal state has, written as GEM Shell reads it as cleared
+            // What a state clears: what the normal state has, written as GEM Layer reads it as cleared
             // FIX (2026-12-02): a sub-slot's state clears what its parent has there too (its look is drawn over the parent's)
             const parentW = !deco && name.includes('.') ? work[name.slice(0, name.indexOf('.'))] : undefined
             const parentHas = (key) => parentW?.states?.[state]?.look?.[key] !== undefined || parentW?.states?.base?.look?.[key] !== undefined
@@ -1671,7 +1671,7 @@ function compileParsed(root, { file = 'skin.css', manifest, customize, picture, 
         // NEW (T3): a decoration goes into its slot's states
         if (deco) {
             const [, slotName, side] = deco
-            // CHANGED (2026-11-30, F3): a decoration may live in a state only (GEM Shell draws it whole there since T4c:
+            // CHANGED (2026-11-30, F3): a decoration may live in a state only (GEM Layer draws it whole there since T4c:
             // a :changed decoration showing `was`); none in any state is nothing
             if (!Object.keys(states).length) continue
             if (states.base === 'none' && !overlay) { problems.push(`${file}: "${name}": content: none in the normal state is no decoration: leave the rule out.`); continue }   // CHANGED (2026-12-01): an overlay's takes the skin's away

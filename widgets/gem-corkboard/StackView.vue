@@ -21,7 +21,7 @@
             </button>
             <button class="cb-dk-add" type="button" v-gem-tooltip="'New stack. Drop a tab here to move a note into a new stack.'" aria-label="New stack" @click="newStack">＋</button>
         </nav>
-        <!-- 0.7.1: GEM Shell's scroll handle over the dock's edge: down its side, or along its foot when the view is
+        <!-- 0.7.1: GEM Layer's scroll handle over the dock's edge: down its side, or along its foot when the view is
              narrow and the dock a row (axis auto: the way it overflows) -->
         <gem-scroll-handle v-if="!compact" :view="dockEl" axis="auto" />
 
@@ -42,7 +42,7 @@
                         <button class="cb-ib" type="button" v-gem-tooltip="'Back (Esc)'" aria-label="Back" @click="desk.closeStack()">✕</button>
                     </header>
                     <div ref="bodyEl" class="cb-sh-body"><div ref="pageEl" class="cb-page" @focusout="onPageFocusOut"></div></div>
-                    <!-- 0.7.0: GEM Shell's scroll handle over the page's right edge (its scrollbar gone) -->
+                    <!-- 0.7.0: GEM Layer's scroll handle over the page's right edge (its scrollbar gone) -->
                     <gem-scroll-handle :view="bodyEl" />
                     <footer class="cb-sh-foot">
                         <button class="cb-fb" type="button" v-gem-command="'sketch'" aria-label="Insert a drawing">✎<span class="cb-lbl">Sketch</span></button>
@@ -78,7 +78,7 @@
 
 <script setup lang="ts">
 import { ref, computed, inject, watch, onMounted, onBeforeUnmount, nextTick, markRaw } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import { SHARED } from './shared'
 import { NoteEditor } from './editor'
 import StackPanel from './dialogs/StackPanel.vue'
@@ -111,7 +111,7 @@ const doneOf = (id: string) => { const n = notes.value[id]; const p = n && progr
 // ── The editor ──────────────────────────────────────────────────────────────
 let editor: NoteEditor | null = null
 const caretTick = ref(0)
-/** 0.5.0: this editor's own edits, told apart from a pad's (GEM Shell's live document: the pad edits the same desk). */
+/** 0.5.0: this editor's own edits, told apart from a pad's (GEM Layer's live document: the pad edits the same desk). */
 const EDITOR_TAG = Symbol('stack-view')
 /** 0.5.0: the note changed elsewhere while the caret was in it: drawn again when the caret leaves. */
 let stale = false
@@ -156,7 +156,7 @@ function editorCommand(id: string, blockId?: string) {
     if (id === 'picture') { void pickPicture(blockId ?? editor.currentBlock); return }
     editor.command(id, blockId)
 }
-/** 0.2.1: a picture chosen in GEM Shell's own file dialog, into the note after the line. */
+/** 0.2.1: a picture chosen in GEM Layer's own file dialog, into the note after the line. */
 async function pickPicture(after: string | null) {
     const [path] = await sh.pickPictures({ title: 'Insert a picture', acceptLabel: 'Insert' })
     if (path) await sh.addPicture({ path }, after)
@@ -232,7 +232,7 @@ function onSheetCtx(e: MouseEvent) {
 }
 function dockCtx(e: Event, x: Stack) { desk.used('menu'); sh.menus.openStack(e as MouseEvent, x) }
 function tabCtx(e: Event, id: string) { desk.used('menu'); sh.menus.openTab(e as MouseEvent, id) }
-/** A note's own title (on its tab): asked in GEM Shell's box; empty clears it. */
+/** A note's own title (on its tab): asked in GEM Layer's box; empty clears it. */
 async function titleNote(id: string) {
     const n = desk.d.value.notes[id]; if (!n) return
     const v = await sh.ui.prompt('Title of the note', {
@@ -367,7 +367,7 @@ onMounted(() => {
     offKeys = sh.sdk.keys?.().onChange(() => { keyTick.value++ }) ?? null
     measureRoom()
 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 2026-12-03: GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 observeSize(rootEl, () => measureRoom())
 onBeforeUnmount(() => { editor?.destroy(); editor = null; offKeys?.() })
 

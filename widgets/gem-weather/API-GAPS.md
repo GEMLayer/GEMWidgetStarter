@@ -1,6 +1,6 @@
 # Shell API follow-ups
 
-These are observations and requests for a future GEM Shell sprint. The weather widget does not bypass them or modify the host API.
+These are observations and requests for a future GEM Layer sprint. The weather widget does not bypass them or modify the host API.
 
 ## Device location — blocks automatic setup
 

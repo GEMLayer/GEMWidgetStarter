@@ -3,15 +3,15 @@
 // RECORDING A RUN (a benchmark, a game session, a build): every sample for a while, then a report saved where you
 // choose: a self-contained HTML page (report.ts: graphs, the figures, the markers) and the raw figures as CSV.
 //   - Time-limited: 5 min to 4 h (MAX_MS), stopped at the limit, and at RECORD_ROWS samples at most.
-//   - While it records, the store reads CPU, memory, GPU, disks, network and GEM Shell (need()), and the followed
+//   - While it records, the store reads CPU, memory, GPU, disks, network and GEM Layer (need()), and the followed
 //     program if there is one, whatever is on screen; it gives them back when it stops.
 //   - A background job (entry.ts jobs.recording, RecordingCard.vue): it keeps recording when this copy leaves the
 //     screen (a hub's tab changed): the store and the recorder stay alive with the instance (live.ts), and the
 //     operations tray shows the card (the clock, ⚑ Mark; the frame's Stop stops it). Done while away: the card asks
-//     for attention until it's saved. It ends with the instance's removal, GEM Shell closing, Discard or a save.
+//     for attention until it's saved. It ends with the instance's removal, GEM Layer closing, Discard or a save.
 //   - Saving: sdk.ui().saveFile() then fsWriteText (the Write permission, for that file only).
 import { reactive, markRaw } from 'vue'
-import type { WidgetSdk, MonitorSample, MonitorSet, WidgetJob } from 'gexplorer/widgets'
+import type { WidgetSdk, MonitorSample, MonitorSet, WidgetJob } from 'gem/widgets'
 import { followTree, clock, type Store } from './store'
 import { buildReport, buildCsv } from './report'
 
@@ -160,7 +160,7 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
     async function save(kind: 'html' | 'csv'): Promise<boolean> {
         if (!rec || st.state !== 'done' || st.saving) return false
         if (typeof sdk.fsWriteText !== 'function') {
-            void ui.snack({ id: 'gem-monitor-rec', text: 'Saving needs a newer GEM Shell.', dedupe: 'replace' })
+            void ui.snack({ id: 'gem-monitor-rec', text: 'Saving needs a newer GEM Layer.', dedupe: 'replace' })
             return false
         }
         st.saving = true

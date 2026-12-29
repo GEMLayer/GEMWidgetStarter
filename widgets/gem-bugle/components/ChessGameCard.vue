@@ -5,9 +5,9 @@ import { inCheck, outcome, play, replay, START, type ChessGame, type Side } from
 
 // 0.7.0 (design batch B): a game against the Bugle (js-chess-engine, MIT), kept between sessions (the moves, in the
 // parent's lifecycle cell). The Bugle thinks after the page has drawn "Thinking…". Two strengths: the engine runs on
-// GEM Shell's page, and its level 3 holds it for 1 to 3.5 s in a middlegame (measured), level 2 for at most ~0.3 s.
-// 0.15.0: the engine thinks in a worker (GEM Shell's sdk.workers(): the parent's think()), so the board stays
-// responsive and the stronger opponents come back; where GEM Shell has no workers, it thinks on the page (1 and 2 only).
+// GEM Layer's page, and its level 3 holds it for 1 to 3.5 s in a middlegame (measured), level 2 for at most ~0.3 s.
+// 0.15.0: the engine thinks in a worker (GEM Layer's sdk.workers(): the parent's think()), so the board stays
+// responsive and the stronger opponents come back; where GEM Layer has no workers, it thinks on the page (1 and 2 only).
 const props = defineProps<{
   game: ChessGame
   /** The Bugle's reply at a level (UCI), or null when the game is over. */
@@ -19,7 +19,7 @@ const emit = defineEmits<{ (event: 'update:game', value: ChessGame): void }>()
 
 const ALL_LEVELS = [{ value: 1, label: 'Casual' }, { value: 2, label: 'Club player' }, { value: 3, label: 'Strong' }, { value: 4, label: 'Expert' }] as const
 const LEVELS = computed(() => ALL_LEVELS.filter(l => props.strong || l.value <= 2))
-/** A saved game at a level this GEM Shell can't offer plays at Club player */
+/** A saved game at a level this GEM Layer can't offer plays at Club player */
 const level = computed<ChessGame['level']>(() => props.strong ? props.game.level : (Math.min(props.game.level, 2) as 1 | 2))
 const thinkingFailed = ref('')
 const thinking = ref(false)

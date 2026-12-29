@@ -3,7 +3,7 @@
     GEM CUTTER 0.1.11: GO TO FILE (Ctrl+P, a popover in the middle: sdk.ui().openPopover placement 'center'). Type a
     few letters of a file's name or path (in order, not necessarily together: "wvue" finds Widget.vue); ↑ ↓ choose,
     Enter opens, Escape closes. With nothing typed: the open tabs, the last used first. Everything comes as props: a
-    popover is drawn by GEM Shell.
+    popover is drawn by GEM Layer.
 -->
 <template>
     <div class="gcut-pop gcut-quick">

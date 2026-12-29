@@ -2,7 +2,7 @@
   The movie's card in the operations tray (entry.ts `jobs.background`), shown while the sound
   goes on and no Video Club is on screen. The host frames it (title, Open, Stop) and gives it
   this widget's SDK, bound to the same instance: the same lifecycle cells (what plays) and the
-  same media element: GEM Shell's parked video (sdk.video().find, useParkedPlayback.ts) or, on
+  same media element: GEM Layer's parked video (sdk.video().find, useParkedPlayback.ts) or, on
   older shells, the audio element the job holds (acquireElement with the same key).
   With "Keep playing when hidden" (session.picture) the card shows the movie itself: a
   <gem-video-surface> takes the same element, so its picture decodes while the card is on screen
@@ -10,7 +10,7 @@
 -->
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { BACKGROUND_AUDIO_KEY, SESSION_CELL, type PlaybackSession } from './useBackgroundPlayback'
 import { MOVIE_VIDEO_KEY, PARKED_CELL, type ParkedSession } from './useParkedPlayback'
 
@@ -28,7 +28,7 @@ const sound: { paused:boolean; currentTime:number; duration:number; play():Promi
 /** The card shows the picture ("Keep playing when hidden"), unless it is in its picture-in-picture window. */
 const pip = ref(!!parkedVideo?.pictureInPicture)
 const showPicture = computed(() => !!parkedVideo && !!(session.value as ParkedSession | null)?.picture && !pip.value)
-/** GEM Shell lets its videos go picture-in-picture (2026-10-25 and later) and the WebView can. */
+/** GEM Layer lets its videos go picture-in-picture (2026-10-25 and later) and the WebView can. */
 const canPip = !!parkedVideo && 'pictureInPicture' in parkedVideo && typeof document !== 'undefined' && !!document.pictureInPictureEnabled
 
 const playing = ref(!sound.paused)

@@ -1,6 +1,6 @@
 ﻿<!-- widgets/console/ToolbarPanel.vue -->
 <!--
-    The toolbar's console: GEM Shell's console popover under the button (ui.openPopover { console: true }), growing
+    The toolbar's console: GEM Layer's console popover under the button (ui.openPopover { console: true }), growing
     out of it. The instance's consoles (consoles.ts) live in Widget.vue: folding this leaves them running.
 -->
 <template>

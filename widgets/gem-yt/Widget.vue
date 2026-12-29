@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// GEM YT: YouTube in GEM Shell. History: CHANGELOG.md. Two modes, per copy (its state):
+// GEM YT: YouTube in GEM Layer. History: CHANGELOG.md. Two modes, per copy (its state):
 //   - Standard: the real youtube.com in a web surface (sdk.web()): back, forward, reload, home, sound, the ad blocking
 //     shield. On a video's page, its parts in tiles (WatchTiles: page regions), or, in the sidebar, the compact player
 //     (CompactTiles); in the toolbar, a strip whose panel shows the video or the list (ToolbarStrip, ToolbarPanel).
 //     A job holds the page while GEM YT is hidden (its sound, the video in the tray's card, or paused).
-//   - GEM YT: its own pages, from YouTube's pages read by GEM Shell with rules/youtube.json (sdk.pageData('youtube'):
-//     GEM Shell asks once, paces the reads, caches pictures): Feed, Creators (your channels as tiles, filtered by tag
+//   - GEM YT: its own pages, from YouTube's pages read by GEM Layer with rules/youtube.json (sdk.pageData('youtube'):
+//     GEM Layer asks once, paces the reads, caches pictures): Feed, Creators (your channels as tiles, filtered by tag
 //     and Show), Discover (channels YouTube suggests or your channels feature), a channel's page.
 // What it learns is kept between starts (core/memory.ts: the memory and the ledger); a slow background survey reads the
 // channels not read yet. core/ is pure (no SDK, no Vue); parts/ are the pages and tiles; use/ the composables.
@@ -15,12 +15,12 @@
 // from the others (its Deps interface); this file wires them in order (each reads the others when it uses them),
 // keeps the copy's state, its life, and what the template and the bar show.
 import { computed, inject, onBeforeUnmount, onMounted, provide, ref } from 'vue'
-// 0.16.0: the placement (sidebar: the compact player). 0.25.0: where it is comes from GEM Shell's context (ctx.place);
-// the prop stays declared so GEM Shell's placement isn't put on the root element.
+// 0.16.0: the placement (sidebar: the compact player). 0.25.0: where it is comes from GEM Layer's context (ctx.place);
+// the prop stays declared so GEM Layer's placement isn't put on the root element.
 defineProps<{ placement?: { context?: string } }>()
-import type { WidgetSdk } from 'gexplorer/widgets'
-import { useGemContext } from 'gexplorer/widgets'
-// 0.25.0: library-ui is gone (its stylesheet gave the bar's pickers their look: they're GEM Shell's lists now)
+import type { WidgetSdk } from 'gem/widgets'
+import { useGemContext } from 'gem/widgets'
+// 0.25.0: library-ui is gone (its stylesheet gave the bar's pickers their look: they're GEM Layer's lists now)
 import type { Filter, Mode, Page, RibbonLook, RibbonPicture, SortBy } from './core/pages'
 import Bar from './parts/Bar.vue'
 import { GEM_YT_BAR, type GemYtBar } from './parts/barState'
@@ -63,9 +63,9 @@ const AVATAR = { width: 96, height: 96 }
 const BANNER = { width: 640, height: 104 }
 
 const sdk = inject<WidgetSdk>('widgetSdk')
-// 2026-12-03: GEM Shell's context (its box, the settled size); 0.25.0: also where GEM YT is (ctx.place)
+// 2026-12-03: GEM Layer's context (its box, the settled size); 0.25.0: also where GEM YT is (ctx.place)
 const gemCtx = useGemContext()
-// 0.27.0: GEM Shell's snackbar (was the ribbon's section's; every section uses it)
+// 0.27.0: GEM Layer's snackbar (was the ribbon's section's; every section uses it)
 function snack(text: string) { void (sdk as any)?.ui?.()?.snack?.({ text }) }
 const web = (sdk as any)?.web?.()
 const yt = (sdk as any)?.pageData?.('youtube')
@@ -175,7 +175,7 @@ const { visitAt, prevVisit, sinceVideos, settleOrder, scopeIds, shownChannels, f
   get verified() { return verified }, get videos() { return videos }, get yt() { return yt },
 })
 
-// ── Scanning your channels (GEM Shell's scans: sdk.pageData('youtube').scan) ───────────────────────────────────────
+// ── Scanning your channels (GEM Layer's scans: sdk.pageData('youtube').scan) ───────────────────────────────────────
 const scanLets = useScan({
   get LATER() { return LATER }, get alive() { return memoryLets.alive }, get channels() { return channels },
   get ledger() { return ledger }, get snack() { return snack }, get takeChannelRead() { return takeChannelRead },
@@ -206,7 +206,7 @@ const inViewLets = useInView({
 /** Its variables other parts change or read as they change (refreshing, wanted, readsRunning) */
 const { refreshed, runReads, jump } = inViewLets
 
-// ── 0.3.4 / 0.3.6: the channel list (GEM Shell's menu: typing jumps, long lists paged, avatars) ──────────────────
+// ── 0.3.4 / 0.3.6: the channel list (GEM Layer's menu: typing jumps, long lists paged, avatars) ──────────────────
 const channelListLets = useChannelList({
   get addMembers() { return addMembers }, get byName() { return byName }, get channelSort() { return channelSort },
   get channels() { return channels }, get currentTag() { return currentTag }, get filter() { return filter },
@@ -309,7 +309,7 @@ const { ribbonLook, ribbonPicture, ribbonChannel, rootEl, rootW, ribbonShown, ri
 
 // ── Life ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 onMounted(async () => {
-  if (!web) { status.value = 'GEM Shell can’t show web pages here.' }
+  if (!web) { status.value = 'GEM Layer can’t show web pages here.' }
   await state?.ready.catch(() => { })
   await settings?.ready.catch(() => { })
   const savedPage = state?.value.value?.page ?? state?.value.value?.mode
@@ -355,7 +355,7 @@ onMounted(async () => {
 })
 
 // ── 0.25.0: the bar (parts/Bar.vue) shows what's here (parts/barState.ts) ─────────────────────────────────────────────────
-/** The bar's groups fill their rows in a narrow widget (its settled width; outside GEM Shell, as measured) */
+/** The bar's groups fill their rows in a narrow widget (its settled width; outside GEM Layer, as measured) */
 const narrow = computed(() => { const w = gemCtx.settled.width || rootW.value; return w > 0 && w <= 760 })
 /** The page's moves (the surface is made later and isn't reactive: asked when clicked) */
 const page = {
@@ -460,15 +460,15 @@ onBeforeUnmount(() => {
 </style>
 
 <style skin>
-/* 0.25.0 / 0.26.0 (2026-12-04; GEM Shell's claude/gem-yt-conversion-design.md): GEM YT's look, its default skin. Its
+/* 0.25.0 / 0.26.0 (2026-12-04; GEM Layer's claude/gem-yt-conversion-design.md): GEM YT's look, its default skin. Its
    colours are the theme's, accent included (they were written for a dark page with YouTube's red); the "YouTube" skin
-   (skins/youtube.skin.css) has YouTube's own. Its text buttons, lists and fields are GEM Shell's controls.
+   (skins/youtube.skin.css) has YouTube's own. Its text buttons, lists and fields are GEM Layer's controls.
    0.25.0, the bar: Standard mode's page moves and chips, GEM YT mode's groups and page tabs, the small buttons, the
    scan chip. 0.26.0, the pages: Creators' tiles (quiet: dusty; inactive: a ghost; a banner loading: a shimmer), the
    Feed's and a channel's videos, Discover's cards, a channel's head, the ribbon and its plaque (its frame, glass and
    plate; its tiers' metals are the plaque's own drawing), the plaque's word in DejaVu Sans Bold. 0.28.0, the player:
    the watch page's tiles (their tabs, buttons, fold tabs, folded strips, bodies), the Channel part, the compact player,
-   the toolbar's strip and panel. The strip's text is the theme's (it sits on GEM Shell's toolbar); the splitters' line,
+   the toolbar's strip and panel. The strip's text is the theme's (it sits on GEM Layer's toolbar); the splitters' line,
    the video's handle and the likes' share are drawn by the parts on these colours. */
 @font-face {
     font-family: "DejaVu Sans";
@@ -560,7 +560,7 @@ onBeforeUnmount(() => {
 @variant page "YouTube's page": themed "Fit the theme", dark "YouTube dark", light "YouTube light";
 
 @keyframes yt-shimmer { from { background-position: 100% 0%; } to { background-position: 0% 0%; } }
-/* 0.30.0: quiet motion: cards and tiles come in (GEM Shell's :arrived, by their keys: a video, a channel shown for the
+/* 0.30.0: quiet motion: cards and tiles come in (GEM Layer's :arrived, by their keys: a video, a channel shown for the
    first time); a picture fades in when it comes (:changed on its address) */
 @keyframes yt-arrive { from { opacity: 0%; translate: 0 4px; } to { opacity: 100%; translate: 0 0; } }
 @keyframes yt-picture { from { opacity: 35%; } to { opacity: 100%; } }

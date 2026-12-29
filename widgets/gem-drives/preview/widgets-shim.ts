@@ -46,13 +46,13 @@ export function getDrives(): DriveSnapshot[] {
   return previewDrives.map(drive => ({ ...drive }))
 }
 
-// NEW (2026-11-14): the widget imports GEM Shell's rename box (Rename a drive's label). A missing export made the
+// NEW (2026-11-14): the widget imports GEM Layer's rename box (Rename a drive's label). A missing export made the
 // whole preview fail to load (only the page's header showed). Here it only says what it would do.
 export async function startRename(target: string | HTMLElement, _options?: unknown): Promise<void> {
   console.info('[preview] startRename:', typeof target === 'string' ? target : target.textContent?.trim())
 }
 
-// NEW (0.10.0, 2026-11-30): GEM Shell's context (useGemContext): main.ts provides it, as WidgetHost does
+// NEW (0.10.0, 2026-11-30): GEM Layer's context (useGemContext): main.ts provides it, as WidgetHost does
 export type GemContext = {
   readonly size: 's' | 'm' | 'l'
   readonly shape: 'wide' | 'tall' | 'square'

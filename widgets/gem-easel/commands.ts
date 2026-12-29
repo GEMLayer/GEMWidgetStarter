@@ -2,7 +2,7 @@
 //
 // THE PICTURE EDITOR'S KEYS AND GESTURES (0.1.0): what entry.ts declares to the key mapper (commands, run while the
 // editor has your focus: Widget.vue onCommand) and to the key pages (gestures). The user changes the keys in
-// Keyboard shortcuts. Ctrl+S is GEM Shell's own (it saves the window that has the focus): not declared here.
+// Keyboard shortcuts. Ctrl+S is GEM Layer's own (it saves the window that has the focus): not declared here.
 
 export const COMMANDS = [
     { id: 'undo', name: 'Undo', keys: ['Ctrl+Z'], description: 'Takes back the last stroke, erase or crop.' },

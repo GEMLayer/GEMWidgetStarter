@@ -2,8 +2,8 @@
 //
 // THE LICENCES OF WHAT A WIDGET BUNDLES (2026-10-16). Used by widget.mjs: the build makes the
 // widget's definition carry `notices`, one per npm package whose code ended up in its index.js,
-// with the package's licence and the text of its LICENSE / NOTICE files. GEM Shell shows them on
-// its About page (Widgets tab). vue and gexplorer/widgets are not bundled (the shell provides
+// with the package's licence and the text of its LICENSE / NOTICE files. GEM Layer shows them on
+// its About page (Widgets tab). vue and gem/widgets are not bundled (the shell provides
 // them, and lists them in its own licences), so they never appear here.
 //
 // How: the build's entry is a small wrapper,

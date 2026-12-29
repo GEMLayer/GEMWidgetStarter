@@ -5,9 +5,9 @@
 // custom > TMDB poster > sidecar image beside the video > the OS's video thumbnail.
 // CHANGED (0.25.0, 2026-12-23): the pictures made this session are remembered (a lifecycle cell): a return to the
 // Video Club puts them back at once, with no request and no strip; only new titles get a picture made. (Every return
-// asked GEM Shell again for every poster, still and thumbnail: ~450 requests, "Importing TMDB artwork".)
+// asked GEM Layer again for every poster, still and thumbnail: ~450 requests, "Importing TMDB artwork".)
 import { ref, type Ref } from 'vue'
-import type { MediaImage, MediaImageOptions } from 'gexplorer/widgets'
+import type { MediaImage, MediaImageOptions } from 'gem/widgets'
 import type { LibraryArtwork } from '@shared/library-ui'
 import type { MovieItem } from './movie-types'
 import { errorText, type LibraryContext, type Progress } from './context'

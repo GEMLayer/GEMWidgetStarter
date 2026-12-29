@@ -1,19 +1,19 @@
 # GEM Monitor
 
 Your computer's resources, live: the processor (each core), memory, disks, network and graphics card, the programs
-that use them, and what GEM Shell itself uses. Brass valve gauges, graphs of the last two minutes.
+that use them, and what GEM Layer itself uses. Brass valve gauges, graphs of the last two minutes.
 
 ## Places
 
 - **Toolbar:** a small gauge and the numbers you choose. **Right-click** it to pick them (this copy only): Processor,
-  Memory, Graphics card, Disks, Network, GEM Shell itself, and "The cores, one bar each" (a strip that shows at a
+  Memory, Graphics card, Disks, Network, GEM Layer itself, and "The cores, one bar each" (a strip that shows at a
   glance whether the work is spread out or one core is pegged). **Click** it for the details; **📌** pins them as a
   window that stays while you work (the button then brings it back; its place and size are kept).
-- **Hub grid:** tiles: gauges (CPU, memory, GPU, GEM Shell), graphs (CPU, memory, GPU, disks, network, GEM Shell's
+- **Hub grid:** tiles: gauges (CPU, memory, GPU, GEM Layer), graphs (CPU, memory, GPU, disks, network, GEM Layer's
   CPU and memory; what each one is about is written faintly along its top: the processor's name, the memory in use…),
-  the cores, the busiest programs and GEM Shell's processes.
+  the cores, the busiest programs and GEM Layer's processes.
   - **Pages:** several layouts, switched with the pills in the bar on top (← → too). The usual two: *Overview* and
-    *GEM Shell*. Only the page shown is read.
+    *GEM Layer*. Only the page shown is read.
   - **✎** arranges: drag a tile to move it (the others make room, as in a hub), its corner to resize it (a graph can
     be as narrow as a gauge), **×** removes it. **＋** lists the tiles, **✓** those on the page (pick one to remove
     it; a fainter ✓ and the page's colour: placed on another page). The bar then names, recolours (●), removes (🗑)
@@ -44,16 +44,16 @@ that use them, and what GEM Shell itself uses. Brass valve gauges, graphs of the
 - **Processes:** the busiest 200 of them, sorted by any column, filtered by name: CPU, memory, disk, GPU, API (1.7.0:
   the most telling graphics / compute API it loaded, all of them in the GPU %'s tooltip; loaded doesn't mean used),
   threads.
-- **GEM Shell:** its own use, with each of its processes (its web view runs in processes of its own).
+- **GEM Layer:** its own use, with each of its processes (its web view runs in processes of its own).
 - **⏱** the refresh rate: every 0.5, 1, 2 or 5 seconds.
   - **Keep the graphs running in the background** (1.1.0, off by default): while a copy isn't on screen
-    (its hub not shown), it goes on reading what the graphs draw (CPU, memory, GPU, disks, network, GEM Shell; not the
+    (its hub not shown), it goes on reading what the graphs draw (CPU, memory, GPU, disks, network, GEM Layer; not the
     process list), so the last two minutes are there when you come back. Off: the graphs start again from empty, as
     before. A recording always goes on regardless (its job's card).
   - 1.1.1: both are GEM Monitor's settings, for every copy: **Settings ▸ GEM Monitor ▸ Readings** shows them too, and
     either place changes them.
 
-The details' tabs (1.0.3) are GEM Shell's tab strip: ← / → switch, and they scroll sideways when the details are
+The details' tabs (1.0.3) are GEM Layer's tab strip: ← / → switch, and they scroll sideways when the details are
 narrow.
 
 ## For gamers and developers
@@ -73,7 +73,7 @@ narrow.
 
 ## Its look (skins, v1.3)
 
-GEM Shell skins dress GEM Monitor (the widget contract; the starter's README, "Writing a widget's look"). Its `<style skin>`
+GEM Layer skins dress GEM Monitor (the widget contract; the starter's README, "Writing a widget's look"). Its `<style skin>`
 block (Widget.vue) is its default skin, and it looks as it always did:
 
 - **Colours** (Customize): `@colours monitor` (background, cards and tiles, text, lines, highlight, the frozen list),
@@ -86,7 +86,7 @@ block (Widget.vue) is its default skin, and it looks as it always did:
   `.clock` (`done`), `button`, `field`, `menu`, `menu-item` (`pointed`), `page` (`current`) and `page-dot` (`filled`):
   the tile pages' buttons, each in its page's colour (`page "A page's colour": data;`, a colour from data: the button
   sets `--my-page`, skin rules use it).
-- **Tooltips** are GEM Shell's (`v-gem-tooltip`), never the browser's `title`: a figure that changes each second
+- **Tooltips** are GEM Layer's (`v-gem-tooltip`), never the browser's `title`: a figure that changes each second
   changes in the open tooltip, it doesn't flash.
 - **Hover is a tint** (`-gem-tint`): it blends with every other state (an open toolbar button stays open under the
   pointer).
@@ -100,23 +100,23 @@ colours as designed.
 - **Performance:** the computer's numbers. **Processes:** the programs' names and use. Asked together, the first time.
 - It never sees a file, a window or a command line, and can't change or stop anything.
 - **Write:** only to save a recording, in the file you pick in the save dialog.
-- **No waste:** GEM Shell reads only what is on screen (the toolbar's numbers; the tiles in a hub; a tab while it's open), once for every
+- **No waste:** GEM Layer reads only what is on screen (the toolbar's numbers; the tiles in a hub; a tab while it's open), once for every
   monitor.
 
 ## Arranging (1.5.0, 2026-12-16)
 
-✎ is GEM Shell's `useGridArrange`, as in Edit Layout: the tile follows the pointer, a dashed outline shows where it
+✎ is GEM Layer's `useGridArrange`, as in Edit Layout: the tile follows the pointer, a dashed outline shows where it
 lands, the others wait until it rests, lean, then slide to the closest place. Resizing waits the same way; Esc cancels.
 
 **Wide and tall places (1.8.0, 2026-12-22):** a page arranged on fewer columns than the place has is stretched across
 all of them (each tile's edges mapped, so neighbours still touch), and rows grow up to 360 px, so a page fills a big
 hub. Narrower than arranged, tiles shrink or move down as before (1.2.1). What's saved is the page as arranged.
 
-**A layout per size (1.9.0, 2026-12-22):** each page keeps its tiles per size band (GEM Shell's `gridBandLayout`:
+**A layout per size (1.9.0, 2026-12-22):** each page keeps its tiles per size band (GEM Layer's `gridBandLayout`:
 narrow up to 4 columns, medium to 8, wide), arranged on their own: ✎ saves to the size on screen; a size never arranged
 shows the nearest one's, fitted. The usual pages add graphs as there's room: medium the memory graph; wide the GPU and
-its graph, the CPU temperature, temperatures and the busiest programs (and, on the GEM Shell page, the busiest programs
-beside GEM Shell's). A page from before keeps its tiles as the size they were arranged for; an unchanged usual page gets
+its graph, the CPU temperature, temperatures and the busiest programs (and, on the GEM Layer page, the busiest programs
+beside GEM Layer's). A page from before keeps its tiles as the size they were arranged for; an unchanged usual page gets
 the new ones; "Put the usual ones back" puts back all three.
 
 **The details' Overview, wide (1.10.0, 2026-12-22):** CPU, memory and every GPU share one row that fills the width
@@ -126,4 +126,4 @@ height up to 400 px, so their figures show more rows.
 ## Not yet
 
 - Temperatures and frame rates (Windows needs administrator rights or the hardware's drivers for them).
-- Linux (GEM Shell's side: `MONITOR-SHELL-ADDITIONS.md`, "Later").
+- Linux (GEM Layer's side: `MONITOR-SHELL-ADDITIONS.md`, "Later").

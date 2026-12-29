@@ -14,7 +14,7 @@ import {
     observeSize,
     type WidgetSdk,
     type WidgetMenuItemMessage,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 import type { Track } from './usePlayerState'
 
 const isDropActive = ref(false)
@@ -137,7 +137,7 @@ function checkpointPlayback() {
 // replace the queue and continue, keep it for later (its card asks again), or forget it. A job saved without its
 // playlist (older) continues only on its own track: by its id, or by its place in its own copy (not an adopted one).
 // 1.12.3 (Guillaume's rule): with several decks, the one playing takes an adopted job, else one with songs, else
-// the one used last (GEM Shell's tie-break)
+// the one used last (GEM Layer's tie-break)
 const stopWhenPending = jobs.whenPending('playback', p => { void takePending(p) },
     { rank: () => (!state.music.paused ? 2 : state.queue.value.length ? 1 : 0) })
 /** 1.12.2: where this deck is, in words (the question says which deck it means). */
@@ -247,7 +247,7 @@ function commonDir(paths: string[]) {
     return shared.endsWith(':') ? shared + '/' : shared || '/'
 }
 
-// 1.3.0 (2026-12-02): GEM Shell's context (the widget contract); the old hostContext was unused
+// 1.3.0 (2026-12-02): GEM Layer's context (the widget contract); the old hostContext was unused
 const gem = useGemContext()
 
 const hostLayout = computed<string>(() =>
@@ -255,7 +255,7 @@ const hostLayout = computed<string>(() =>
     // 1. config.view.layout (set by WidgetHost via context menu or cycle button)
     // 2. variant (Sidebar prop)
     // 3. Default to 'expanded'
-    // 1.6.6: placement.layout dropped (GEM Shell set it from config.view.layout: the same choice)
+    // 1.6.6: placement.layout dropped (GEM Layer set it from config.view.layout: the same choice)
     // 1.9.0: its window shows the full player (the place's layout copied in may be another)
     (gem.place === 'window' ? 'expanded' : undefined) ??
     props.config?.view?.layout ??
@@ -263,7 +263,7 @@ const hostLayout = computed<string>(() =>
     'expanded'
 )
 
-// 1.6.6: the box in px from GEM Shell's context (ctx.box is at 100 % text; was placement.size.width)
+// 1.6.6: the box in px from GEM Layer's context (ctx.box is at 100 % text; was placement.size.width)
 const hostWidth = computed(() =>
     gem.box.width > 0
         ? gem.box.width * gem.textScale
@@ -271,24 +271,24 @@ const hostWidth = computed(() =>
             ? props.width
             : 0
 )
-// 1.6.4 (2026-12-03): the layout follows GEM Shell's settled box (ctx.settled: at 100 % text, changes when a resize
+// 1.6.4 (2026-12-03): the layout follows GEM Layer's settled box (ctx.settled: at 100 % text, changes when a resize
 // ends): it switches once, on release. Was its own ResizeObserver and width pipeline (every frame of a drag, held
-// only where the place said it resized). Outside GEM Shell (a preview): its own width, through observeSize.
+// only where the place said it resized). Outside GEM Layer (a preview): its own width, through observeSize.
 const ownWidth = ref(0)
 observeSize(widgetRootEl, (size) => { ownWidth.value = Math.round(size.width) })
 
-// NEW (1.9.0, Guillaume): ⧉, this GEM Deck into a window of its own (GEM Shell's sdk.ui().popOut: the same deck moves,
+// NEW (1.9.0, Guillaume): ⧉, this GEM Deck into a window of its own (GEM Layer's sdk.ui().popOut: the same deck moves,
 // its place says it's there; closing the window brings it back). Not offered in the window itself.
 const canPopOut = computed(() => typeof ui.popOut === 'function' && gem.place !== 'window')
 // 1.9.1 (Guillaume: "a default window size akin to Winamp"): a tall, narrow player (Winamp's main window over its
-// playlist), at the current text size; GEM Shell keeps the size the user gives it after that
+// playlist), at the current text size; GEM Layer keeps the size the user gives it after that
 function popOut() {
     const s = gem.textScale || 1
     void ui.popOut?.({ width: Math.round(340 * s), height: Math.round(660 * s) })
 }
 
 const layoutClass = computed(() => {
-    // 1.0.6 (2026-11-14): "as at 100 %" text (the thresholds below are at 100 %; 1.6.6: GEM Shell's ctx.textScale)
+    // 1.0.6 (2026-11-14): "as at 100 %" text (the thresholds below are at 100 %; 1.6.6: GEM Layer's ctx.textScale)
     const scale = gem.textScale || 1
     const w = gem.settled.width || (ownWidth.value || hostWidth.value || 0) / scale
     if (w <= 160) return 'micro'
@@ -656,7 +656,7 @@ function hydrateFromHandle() {
 
 // ===== LIFECYCLE =====
 
-// 1.12.0 (Guillaume): the sidebar header's menu ▸ Play in a window (GEM Shell's ui.onOpenInWindow): a new GEM Deck in a
+// 1.12.0 (Guillaume): the sidebar header's menu ▸ Play in a window (GEM Layer's ui.onOpenInWindow): a new GEM Deck in a
 // window takes over the queue and the song where it is; this one empties and stops (it stays in the sidebar).
 const offOpenInWindow = gem.place !== 'window' && ui.onOpenInWindow
     ? ui.onOpenInWindow(() => {
@@ -910,8 +910,8 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
     accent "Highlight": control theme(accent) on(base);
 }
 
-/* NEW (1.9.0, Guillaume: "reminiscent of Winamp"): its window's title bar, GEM Shell's slim one in the deck's colours
-   (GEM Shell draws it: its name, the stripe and Close always stay) */
+/* NEW (1.9.0, Guillaume: "reminiscent of Winamp"): its window's title bar, GEM Layer's slim one in the deck's colours
+   (GEM Layer draws it: its name, the stripe and Close always stay) */
 @window {
     -gem-shape: slim;
     -gem-buttons: minimal;
@@ -921,7 +921,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
 }
 
 /* 1.4.0: the values it exposes (set on its root: v-gem-values); a skin uses them as states (:playing) or with from() */
-/* 1.6.0 (2026-12-03; GEM Shell's claude/cassette-deck-design.md): what a skin may ask for (each its first option here: today's
+/* 1.6.0 (2026-12-03; GEM Layer's claude/cassette-deck-design.md): what a skin may ask for (each its first option here: today's
    look): a cassette between the controls and the queue, the timeline's minute numbers, the small layout as a radio */
 @variant cassette "Cassette": none "None", shown "Shown";
 @variant scale "Timeline's scale": none "None", minutes "Minutes";

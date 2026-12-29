@@ -1,5 +1,5 @@
-// The video outlives GEM YT (GEM Shell's jobs): while a video is open in Standard mode, a job "watching" holds the
-// page. Leaving GEM YT (another tab) then only lets go of it, and GEM Shell keeps it as the setting says (its sound,
+// The video outlives GEM YT (GEM Layer's jobs): while a video is open in Standard mode, a job "watching" holds the
+// page. Leaving GEM YT (another tab) then only lets go of it, and GEM Layer keeps it as the setting says (its sound,
 // the video in the job's card, or paused); coming back takes the same page back (no reload). Picture in picture keeps
 // playing whatever the setting.
 import { watch, type Ref } from 'vue'
@@ -37,7 +37,7 @@ export function useWatchJob(o: {
       job.update({ title })
       job.hold(s, { whenHidden: o.pipOn.value ? 'audio' : hiddenSetting(), show: 'player' })
     } catch (err) {
-      refused = true   // an older GEM Shell (no web pages in jobs): as before, the page closes with GEM YT
+      refused = true   // an older GEM Layer (no web pages in jobs): as before, the page closes with GEM YT
       console.warn('[GEM YT] the video can’t outlive GEM YT here', err)
     }
   }

@@ -11,7 +11,7 @@ const props = defineProps<{
 const emit = defineEmits<{ (event: 'update:modelValue', value: number[]): void }>()
 const complete = computed(() => props.modelValue.every(Boolean))
 const correct = computed(() => complete.value && props.modelValue.every((value, index) => value === props.sudoku.solution[index]))
-// 0.27.0: the grid glows a moment when it's just solved (the skin's sudoku:solved). 0.28.0: a moment GEM Shell holds
+// 0.27.0: the grid glows a moment when it's just solved (the skin's sudoku:solved). 0.28.0: a moment GEM Layer holds
 const gridEl = ref<HTMLElement | null>(null)
 useMomentWhen(() => correct.value, 'solved', gridEl)
 

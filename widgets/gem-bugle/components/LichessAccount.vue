@@ -1,12 +1,12 @@
 <!--
-  NEW (0.22.0, 2026-12-07; claude/sign-in-api-design.md): the reader's Lichess account, on the chess page. GEM Shell's
+  NEW (0.22.0, 2026-12-07; claude/sign-in-api-design.md): the reader's Lichess account, on the chess page. GEM Layer's
   "Sign in with…" (entry.ts signIns.lichess, sdk.signIn): the reader signs in on lichess.org in their own browser, GEM
   Shell keeps the token, the Bugle never sees it (its requests name it: { secret: 'lichess' }). Signed in, the account's
   name shows, with Sign out (revoked at Lichess). The Lichess games themselves come next (the design's E2).
 -->
 <script setup lang="ts">
 import { inject, onMounted, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
 /** 0.23.0: signed in or out (the games are asked again, or forgotten) */

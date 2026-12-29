@@ -18,10 +18,10 @@ export interface ScanDeps {
 }
 
 export function useScan(d: ScanDeps) {
-  // The channels never read are read once by GEM Shell, as a job ("Scanning your channels": its card in the operations
+  // The channels never read are read once by GEM Layer, as a job ("Scanning your channels": its card in the operations
   // tray while GEM YT isn't on screen, Pause and Stop there), 6 to 30 s apart, whether GEM YT is open or not. Then only
   // new subscriptions are added (the subscriptions list read again shows them), and the slow survey keeps things fresh.
-  // While GEM YT is open, each read is taken as it ends; coming back, what was read meanwhile is taken from GEM Shell's
+  // While GEM YT is open, each read is taken as it ends; coming back, what was read meanwhile is taken from GEM Layer's
   // cache (cachedOnly: never a read of YouTube).
   const SCAN_KIND = 'scan'
   const scanInfo = ref<{ done: number; total: number; running: boolean; paused: boolean } | null>(null)
@@ -45,7 +45,7 @@ export function useScan(d: ScanDeps) {
   async function scanChannels() {
     if (!d.yt || typeof (d.yt as any).scan !== 'function' || !d.alive) return
     const was = (d.yt as any).scanState?.(SCAN_KIND) as { running: boolean; done: number; handle: any } | null
-    // what GEM Shell read while GEM YT wasn't on screen: from its cache
+    // what GEM Layer read while GEM YT wasn't on screen: from its cache
     if (was && was.done > 0) {
       for (const c of neverRead()) {
         const r = await d.yt.read('channel-videos', { channel: channelParam(c)! }, { cachedOnly: true } as any)

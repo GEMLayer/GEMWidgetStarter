@@ -1,6 +1,6 @@
 // widgets/media-library/usePreviewMedia.ts
 //
-// What the opened title's "look inside" needs: four scene stills decoded by GEM Shell's ffmpeg
+// What the opened title's "look inside" needs: four scene stills decoded by GEM Layer's ffmpeg
 // service (cached image assets) and one stream URL the hover previews play from.
 import { ref } from 'vue'
 import type { MovieItem } from './movie-types'
@@ -75,7 +75,7 @@ export function usePreviewMedia(ctx: LibraryContext) {
   }
 
   /**
-   * A sharp picture of each extra, once per path: a frame decoded by GEM Shell's ffmpeg a fifth of
+   * A sharp picture of each extra, once per path: a frame decoded by GEM Layer's ffmpeg a fifth of
    * the way in (square, cached), else the OS thumbnail (often small: blurry on a chip).
    */
   function ensureExtraThumbs(item: MovieItem) {

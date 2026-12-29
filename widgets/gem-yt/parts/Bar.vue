@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 0.25.0: GEM YT's bar, out of Widget.vue: Standard mode's (the page's moves, then chips: sound, ad blocking, Tiles,
 // GEM YT) and GEM YT mode's (Page, Tag, Order, Show, the search, Channels). Widget.vue keeps the state (parts/barState.ts).
-// Its look is the widget's skin (the bar's slots); its text buttons, lists and fields are GEM Shell's controls.
+// Its look is the widget's skin (the bar's slots); its text buttons, lists and fields are GEM Layer's controls.
 import { inject } from 'vue'
 import { GEM_YT_BAR } from './barState'
 
@@ -44,9 +44,9 @@ const {
         <button v-for="p in PAGES" :key="p.value" class="page-btn" data-gem-skin="page-tab" role="tab"
                 :aria-selected="mode === p.value" v-gem-tooltip="p.title" @click="mode === p.value ? undefined : showPage(p.value)">{{ p.label }}</button>
       </div>
-      <!-- GEM Shell reading your channels once (a job: its card, with Pause and Stop, is in the operations tray while GEM YT isn't on screen) -->
+      <!-- GEM Layer reading your channels once (a job: its card, with Pause and Stop, is in the operations tray while GEM YT isn't on screen) -->
       <span v-if="scanInfo?.running" class="scan-chip" data-gem-skin="scan" role="status"
-            v-gem-tooltip="{ content: 'Scanning your channels', detail: 'GEM Shell reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.' }">
+            v-gem-tooltip="{ content: 'Scanning your channels', detail: 'GEM Layer reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.' }">
         <span class="scan-dot" aria-hidden="true"></span>{{ scanInfo.done }} / {{ scanInfo.total }}
       </span>
       <!-- 0.3.6: the bar in labelled groups: Tag (which channels; 0.4.0: the aisles are tags), Show (which of them), the search, Channels (the list) -->

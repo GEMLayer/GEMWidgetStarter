@@ -5,7 +5,7 @@
    DATA       sdk.openListing(cwd) -> ListingSource (backend-sorted pages).
               useListing adapts it to Vue and keeps the view in place across
               re-sorts / refreshes. The listing watches the folder itself.
-   ROWS       useVirtualFlow (0.10.0, GEM Shell 2026-10-30) renders only the
+   ROWS       useVirtualFlow (0.10.0, GEM Layer 2026-10-30) renders only the
               visible lines (+ overscan), counted in items through one
               ListFlow (order + lanes) that the selection and the marquee
               geometry share; layouts get item indices and look rows up with
@@ -56,7 +56,7 @@ import {
   type FocusAction,
   type ViewPaging,
   type WidgetMenuItem,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 
 import ItemsListLayout from './ItemsListLayout.vue'
 import ItemsGridLayout from './ItemsGridLayout.vue'
@@ -67,7 +67,7 @@ import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 import { useItemsDragDrop } from './useItemsDragDrop'
 import { claimSelection, onSelectionClaimed } from './globalSelection'
 import ItemsTypesPanel from './ItemsTypesPanel.vue'
-// 0.12.0 (GEM Shell 2026-11-05, H4b): the Properties window
+// 0.12.0 (GEM Layer 2026-11-05, H4b): the Properties window
 import PropertiesWindow from './PropertiesWindow.vue'
 import {
   applyFilterChoice, applySortChoice, clearPart, effectiveFilter, EMPTY_REGISTRY, GROUP_IDS, filterChips, filterMenu, filterMenuParts, isFiltering,
@@ -172,14 +172,14 @@ const activeFilter = computed<ItemsFilter | null>(() => {
  * like the layout); another folder's saved filter replaces it. Chosen in the right-click menu's
  * Filter submenu, the chip, or the Filter command. Not in the file dialog: it has its own filter
  * (data.filters). The types (built-in ones hidden, the user's own) are the whole widget's
- * ('file-types' document). Hidden files (0.11.0): GEM Shell's own setting (Settings ▸ Files & drives),
+ * ('file-types' document). Hidden files (0.11.0): GEM Layer's own setting (Settings ▸ Files & drives),
  * read through sdk.prefs() (showHidden, showProtected), for every widget alike; the view's showHidden only
  * on an older shell, and in the file dialog when its caller asks for hidden files.
  */
 const quickFilter = ref<QuickFilter>(quickFilterOf(props.config?.view?.quickFilter))
-// CHANGED (0.27.0, 2026-12-22): the types are GEM Shell's (sdk.fileTypes(): the same list as the menus' "Applies to"
+// CHANGED (0.27.0, 2026-12-22): the types are GEM Layer's (sdk.fileTypes(): the same list as the menus' "Applies to"
 // and every widget); the ones made here before move there once (importOwn), the 'file-types' document then marked
-// movedToShell. An older GEM Shell (no fileTypes): this widget's own list, as before.
+// movedToShell. An older GEM Layer (no fileTypes): this widget's own list, as before.
 const shellTypes = sdk?.fileTypes?.() ?? null
 const ownTypes = ref<TypeRegistry>(EMPTY_REGISTRY)
 const typeRegistry = computed<TypeRegistry>(() => {
@@ -196,7 +196,7 @@ void sdk?.configRead?.(TYPES_DOCUMENT).then(async (saved: unknown) => {
   if (!shellTypes || (saved as { movedToShell?: boolean } | null)?.movedToShell) return
   if (!own.custom.length && !own.hidden.length) return
   const { added } = await shellTypes.importOwn(own.custom.map(c => ({ label: c.label, exts: c.exts })), { hidden: own.hidden })
-  console.info('[items] file types moved to GEM Shell:', added)
+  console.info('[items] file types moved to GEM Layer:', added)
   await sdk?.configWrite?.(TYPES_DOCUMENT, { ...own, movedToShell: true })
 }).catch((err: unknown) => console.warn('[items] could not read (or move) the file types:', err))
 const shellPrefs = sdk.prefs?.() ?? null
@@ -240,7 +240,7 @@ const cwd = ref<string>('')
 const folderDefault = computed(() => !!props.config?.view?.folderDefault)
 const autoLayout = ref<string | null>(null)
 /**
- * 0.11.0: the layout of a folder with no view of its own, the user's choice (its page in GEM Shell's Settings:
+ * 0.11.0: the layout of a folder with no view of its own, the user's choice (its page in GEM Layer's Settings:
  * entry.ts settings `newFolderLayout`): 'auto' (as before: Media for a folder of pictures, videos or music,
  * else the host's folderView, Details), or always 'list' / 'details' / 'grid' (Icons) / 'media'.
  */
@@ -300,7 +300,7 @@ const paneHeight = ref(0)
 const cellHeight = ref(0)
 const iconSize = computed<IconSize>(() => iconSizeOf(merged.value.itemSize))
 const iconMetrics = computed(() => (isMedia.value ? MEDIA_SIZES : ICON_SIZES)[iconSize.value])
-/** 0.16.7 (2026-11-14): GEM Shell's text scale (2 at 200 % Text size). */
+/** 0.16.7 (2026-11-14): GEM Layer's text scale (2 at 200 % Text size). */
 const textScale = computed(() => Number(props.placement?.size?.textScale) || 1)
 /** A cell's width: the size's width at 100 % text, wider at large text (its two lines of name grow; the icon doesn't). */
 const cellWidth = computed(() => Math.round(iconMetrics.value.cell * textScale.value))
@@ -529,7 +529,7 @@ async function leaveGoneFolder(gone: string) {
    Virtual rows
 ------------------------------------------------ */
 const rootEl = ref<HTMLElement | null>(null)
-/** NEW (0.27.1): the window the pane is shown in (GEM Shell's main window or another of its windows, one per screen). */
+/** NEW (0.27.1): the window the pane is shown in (GEM Layer's main window or another of its windows, one per screen). */
 const paneWin = (): Window => rootEl.value?.ownerDocument?.defaultView ?? window
 const scrollEl = ref<HTMLElement | null>(null)          // List / Grid scroller
 const detailsLayoutRef = ref<any>(null)
@@ -548,7 +548,7 @@ const bindSizer = (el: any) => { sizerEl.value = (el as HTMLElement) ?? null }
 const bindRows = (el: any) => { rowsEl.value = (el as HTMLElement) ?? null }
 
 // The pane's inner width, for the Icons layout's columns.
-// 0.17.1 (2026-12-03): GEM Shell's observeSize (with the widget's box, at the pace the page can take while it
+// 0.17.1 (2026-12-03): GEM Layer's observeSize (with the widget's box, at the pace the page can take while it
 // resizes); was its own ResizeObserver, every frame of a drag.
 observeSize(scrollEl, (_size, el) => {
   const e = el as HTMLElement
@@ -798,7 +798,7 @@ function showSelectionTip(pending: boolean) {
     if (selectionTip?.visible) selectionTip.update({ content: 'Nothing selected', durationMs: SELECTION_TIP_MS })
     return
   }
-  // 0.15.1: anchored on this pane: behind a shell question (the file dialog) GEM Shell hides it, in one it shows
+  // 0.15.1: anchored on this pane: behind a shell question (the file dialog) GEM Layer hides it, in one it shows
   const options = { content: pending ? 'Selecting…' : `${count.toLocaleString()} selected`, anchorEl: rootEl.value ?? undefined }
   if (selectionTip?.visible) selectionTip.update(options)
   else selectionTip = showZoneTip(options)
@@ -859,7 +859,7 @@ function emitSelectionChanged() {
 }
 
 /* -----------------------------------------------
-   0.20.0 (2026-12-13): MOMENTS (GEM Shell's ui.moment): what just happened, on the rows it happened to; the skin
+   0.20.0 (2026-12-13): MOMENTS (GEM Layer's ui.moment): what just happened, on the rows it happened to; the skin
    decides what shows (Widget.vue's <style skin>: picked, fresh, renamed). The rows are virtual, so nothing here is
    tied to a row appearing (scrolling would replay it): each moment is raised when the thing happened, on the rows
    on screen then, keyed by name (the rows' data-gem-key).
@@ -868,15 +868,15 @@ function emitSelectionChanged() {
      folder grew, the names now on screen that weren't before, as many as it grew by at most (a deletion or the
      first read never glows);
    - renamed: the row a rename just landed on.
-   0.22.0: GEM Shell's listing says what a refresh changed (snapshot.changes, for its version): arrivals and renames
+   0.22.0: GEM Layer's listing says what a refresh changed (snapshot.changes, for its version): arrivals and renames
    are exact, also another app's, and those off screen glow when scrolled to within 4 s (once each). Without it (an
-   older GEM Shell), the 0.20.0 guess below.
+   older GEM Layer), the 0.20.0 guess below.
 ------------------------------------------------ */
 const MOMENT_MAX = 24
 const canMoment = typeof (ui as any).moment === 'function'
 function raiseMoment(name: 'picked' | 'fresh' | 'renamed', keys: string[]) {
   if (!canMoment || !keys.length || keys.length > MOMENT_MAX) return
-  void nextTick(() => { try { (ui as any).moment(name, { keys }) } catch { /* an older GEM Shell: no moment */ } })
+  void nextTick(() => { try { (ui as any).moment(name, { keys }) } catch { /* an older GEM Layer: no moment */ } })
 }
 function namesOnScreen(selectedOnly = false): Set<string> {
   const out = new Set<string>()
@@ -902,7 +902,7 @@ let shownFolder = ''
 let shownTotal = -1
 let shownNames = new Set<string>()
 let pendingFresh: { budget: number; before: Set<string>; until: number } | null = null
-// 0.22.0: what the refresh changed, from GEM Shell (exact), raised as the rows come on screen
+// 0.22.0: what the refresh changed, from GEM Layer (exact), raised as the rows come on screen
 const EXACT_MS = 4000
 let exact: { fresh: Set<string>; renamed: Set<string>; until: number } | null = null
 const ownRenames = new Map<string, number>()   // names our own rename just glowed (raised once only)
@@ -1023,10 +1023,10 @@ const iconsTick = ref(0)
 const requestedIconKeys = new Set<string>()
 const lnkIconKeys = new Map<string, string>()   // FullPath -> resolved shortcut icon key
 const lnkProbed = new Set<string>()
-// Folder shortcuts that open in the system's file manager, not GEM Shell (shortcuts:probe opensElsewhere): badged.
+// Folder shortcuts that open in the system's file manager, not GEM Layer (shortcuts:probe opensElsewhere): badged.
 const lnkElsewhere = new Set<string>()
 function opensElsewhere(e: ListingEntry): boolean { return lnkElsewhere.has(e.FullPath) }
-// 0.8.9: GEM Shell shortcuts opening 2-4 folders side by side (shortcuts:probe panes): their count on the icon, as
+// 0.8.9: GEM Layer shortcuts opening 2-4 folders side by side (shortcuts:probe panes): their count on the icon, as
 // Favorites shows on a multi-folder favorite.
 const lnkPanes = new Map<string, number>()
 function paneCountOf(e: ListingEntry): number { return lnkPanes.get(e.FullPath) ?? 0 }
@@ -1135,7 +1135,7 @@ watch([itemIndices, () => listing.snapshot.value.rowsTick, isMedia, thumbBoxPx],
     thumbs.want(jobs)
   })
 })
-// Another folder: what was queued for the last one is dropped (its thumbnails stay in GEM Shell's cache).
+// Another folder: what was queued for the last one is dropped (its thumbnails stay in GEM Layer's cache).
 watch(cwd, () => thumbs.clear())
 
 // Smart default (see folderDefault): decided once per folder, from its first rows.
@@ -1318,7 +1318,7 @@ function onSurfacePointerDown(ev: PointerEvent) {
   geo.consumeScrollDelta()
   driver.pointerDown(ev, modsFromEvent(ev))
 
-  // CHANGED (0.27.1): the pane's own window (GEM Shell may show it in another of its windows)
+  // CHANGED (0.27.1): the pane's own window (GEM Layer may show it in another of its windows)
   paneWin().addEventListener('pointerup', onSurfacePointerUp, { once: true })
   ev.preventDefault()
 }
@@ -1567,7 +1567,7 @@ function runItemsAction(action: ItemsAction): void {
 /* -----------------------------------------------
    Type to select (0.25.0, as Windows): letters typed quickly jump to the first name starting with them; the same
    letter again goes to the next name starting with it. What was typed is forgotten after a second's pause. The
-   search is GEM Shell's (ListingSource.findPrefix: the whole folder, not only the rows loaded).
+   search is GEM Layer's (ListingSource.findPrefix: the whole folder, not only the rows loaded).
 ------------------------------------------------ */
 const TYPED_FORGET_MS = 1000
 let typed = ''
@@ -1579,7 +1579,7 @@ function typeToSelect(ev: KeyboardEvent): boolean {
   if (now - typedAt > TYPED_FORGET_MS) typed = ''
   if (ev.key === ' ' && !typed) return false   // a space starts nothing (the list's own Space)
   const s = source.value
-  if (!s?.findPrefix) return false             // an older GEM Shell
+  if (!s?.findPrefix) return false             // an older GEM Layer
   typedAt = now
   typed += ev.key
   // the same letter again: the next name starting with it; else the first at or after the focused one
@@ -1834,7 +1834,7 @@ function setFilter(next: QuickFilter) {
 }
 
 function saveTypes(next: TypeRegistry) {
-  ownTypes.value = registryOf(next)   // an older GEM Shell only (GEM Shell's File types otherwise)
+  ownTypes.value = registryOf(next)   // an older GEM Layer only (GEM Layer's File types otherwise)
   void Promise.resolve(sdk?.configWrite?.(TYPES_DOCUMENT, ownTypes.value))
     .catch((err: unknown) => console.warn('[items] could not save the file types:', err))
   // update() REPLACES the panel's props: all of them again (0.7.1 sent only the registry, and the
@@ -1859,16 +1859,16 @@ function folderExtensions(): string[] {
 }
 
 /* -----------------------------------------------
-   Properties (0.12.0, GEM Shell 2026-11-05 H4b; claude/properties-window-design.md): GEM Shell's Properties
+   Properties (0.12.0, GEM Layer 2026-11-05 H4b; claude/properties-window-design.md): GEM Layer's Properties
    entries (this list's menu, other widgets' file menus) hand them here (ui.onPropertiesRequest), Alt+Enter too
-   (the 'properties' command). The window is ours (PropertiesWindow.vue in ui.openWindow: GEM Shell's frame).
+   (the 'properties' command). The window is ours (PropertiesWindow.vue in ui.openWindow: GEM Layer's frame).
 ------------------------------------------------ */
 /** The most items whose facts the window reads (more: counted from these). */
 const PROPERTIES_FULL_MAX = 1000
 
 function openProperties(req: { paths: string[]; count: number; folder: boolean; from?: string }): void {
   if (!ui.openWindow) {
-    showSnack({ id: 'items-props', text: 'Properties need a newer GEM Shell.', timeoutMs: 5000, dedupe: 'replace' })
+    showSnack({ id: 'items-props', text: 'Properties need a newer GEM Layer.', timeoutMs: 5000, dedupe: 'replace' })
     return
   }
   const paths = req.paths.filter(Boolean).slice(0, PROPERTIES_FULL_MAX)
@@ -1891,20 +1891,20 @@ function openProperties(req: { paths: string[]; count: number; folder: boolean; 
     // 0.16.8 (2026-11-14, Guillaume): 420 x 540 at 100 % text, larger with it (its content grows; no scrollbar)
     width: Math.round(420 * textScale.value),
     height: Math.round(540 * textScale.value),
-    // 0.12.1: GEM Shell's Discard / Save footer (the attribute boxes are a draft)
+    // 0.12.1: GEM Layer's Discard / Save footer (the attribute boxes are a draft)
     saveFooter: true,
   })
 }
 
 /**
- * Alt+Enter: the selection's properties, else the folder shown's. CHANGED (0.12.1): through GEM Shell's call
+ * Alt+Enter: the selection's properties, else the folder shown's. CHANGED (0.12.1): through GEM Layer's call
  * (ui.showProperties: the same route as its menu entries, which hands them back to this list's openProperties).
  */
 function propertiesOfSelection(): void {
   const count = selection.count()
   const ask = (paths: string[], opts: { count?: number; folder?: boolean }) => ui.showProperties
     ? void ui.showProperties(paths, opts)
-    : openProperties({ paths, count: opts.count ?? paths.length, folder: !!opts.folder })   // older GEM Shell
+    : openProperties({ paths, count: opts.count ?? paths.length, folder: !!opts.folder })   // older GEM Layer
   if (count === 0) {
     const dir = cwd.value || merged.value.rpath || ''
     if (/^[A-Za-z]:[\\/]|^\\\\|^\//.test(dir)) ask([dir], { folder: true })
@@ -1914,12 +1914,12 @@ function propertiesOfSelection(): void {
   ask(paths.slice(0, PROPERTIES_FULL_MAX), { count })   // a sample when many: openProperties reads the rest
 }
 
-// GEM Shell's Properties entries come here (explorers only; older GEM Shell: absent)
+// GEM Layer's Properties entries come here (explorers only; older GEM Layer: absent)
 const stopPropertiesRequests = ui.onPropertiesRequest?.(req => openProperties(req))
 
 /** "Edit types…": a panel in the middle of the window (0.7.2: was a popover at the pane's corner). */
 function openTypesEditor() {
-  // CHANGED (0.27.0): GEM Shell's File types dialog (the menu's choice lends this widget the click)
+  // CHANGED (0.27.0): GEM Layer's File types dialog (the menu's choice lends this widget the click)
   if (shellTypes) {
     void shellTypes.edit({ suggestions: folderExtensions() })
       .catch((err: unknown) => console.warn('[items] File types not opened:', err))
@@ -1994,8 +1994,8 @@ function chooseFilter(choice: string) {
   if (next) setFilter(next)
 }
 
-// ── 0.17.0 (#16): the filter's menus on GEM Shell's menu (ui.openMenu): check boxes that stay open, so several types
-// are chosen at once (OR); Show is a radio. An older GEM Shell: the menus below, as before. ──
+// ── 0.17.0 (#16): the filter's menus on GEM Layer's menu (ui.openMenu): check boxes that stay open, so several types
+// are chosen at once (OR); Show is a radio. An older GEM Layer: the menus below, as before. ──
 
 /** A check row turned on or off in a filter menu: a type joins or leaves; a Show radio is chosen. */
 function toggleFilterRow(id: string, on: boolean) {
@@ -2041,7 +2041,7 @@ function openChipMenu(part: 'show' | 'type', anchor: HTMLElement | null) {
 /** The chip and the Filter command: the same entries, flat (ui.menu), under `anchor`. */
 async function openFilterMenu(anchor: HTMLElement | null) {
   if (!anchor) return
-  // 0.17.0: GEM Shell's menu (several types at once, the menu stays open while ticking)
+  // 0.17.0: GEM Layer's menu (several types at once, the menu stays open while ticking)
   if (typeof ui.openMenu === 'function') {
     ui.openMenu({
       at: anchor,
@@ -2055,7 +2055,7 @@ async function openFilterMenu(anchor: HTMLElement | null) {
   // 0.11.1: in a file dialog too (its Sort); the old flat list below stays out of dialogs
   if (inDialog.value && typeof ui.declaredMenu !== 'function') return
   // 0.9.1: the Filter submenu as the user arranged it in Settings › Context Menu (order, hidden entries), drawn by
-  // GEM Shell (ui.declaredMenu); an older shell without it: the list below, as before.
+  // GEM Layer (ui.declaredMenu); an older shell without it: the list below, as before.
   if (typeof ui.declaredMenu === 'function') {
     const parts = filterMenuParts(effectiveQuickFilter.value, typeRegistry.value, focusedExt(), { key: sortKey.value, dir: sortDir.value })
     const choice = await ui.declaredMenu(anchor, 'filter', { slots: parts.slots, state: parts.state, states: menuStatesNow(parts.states), label: 'Filter' })
@@ -2477,7 +2477,7 @@ const notice = computed<Notice | null>(() => {
     const askAgain = { label: 'Ask again', run: () => refresh({ user: true }) }
     switch (s.error?.code) {
       case 'E_ACCESS_DENIED':
-        return { kind: 'error', icon: '🔒', title: 'Access to this folder was denied', hint: 'GEM Shell can ask for access again.', action: askAgain }
+        return { kind: 'error', icon: '🔒', title: 'Access to this folder was denied', hint: 'GEM Layer can ask for access again.', action: askAgain }
       case 'E_NOT_FOUND':
         return { kind: 'error', icon: '🗂', title: 'This folder no longer exists', hint: 'It was moved, renamed or deleted.' }
       case 'E_NO_MEDIA':
@@ -2749,7 +2749,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
       />
     </div>
 
-    <!-- 0.23.0: GEM Shell's scroll handle over the list's edge (the list's own scrollbar hidden), along the bottom when
+    <!-- 0.23.0: GEM Layer's scroll handle over the list's edge (the list's own scrollbar hidden), along the bottom when
          arranged in columns; the Details layout has its own over its rows -->
     <gem-scroll-handle v-if="layout !== 'details'" :view="scrollEl" :axis="arrange === 'columns' ? 'x' : 'y'" />
 
@@ -2807,7 +2807,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
   border-radius: var(--local-radius);
 }
 .items-scroll-container:hover{ overscroll-behavior:contain; }
-/* 0.23.0: no scrollbar of its own: GEM Shell's scroll handle floats over the edge (<gem-scroll-handle>) */
+/* 0.23.0: no scrollbar of its own: GEM Layer's scroll handle floats over the edge (<gem-scroll-handle>) */
 .items-scroll-container{ scrollbar-width:none; }
 .items-scroll-container::-webkit-scrollbar{ display:none; }
 /* 0.10.1: Arrange in columns scrolls sideways; no side gutters (the first column's gap is in the virtual list) */
@@ -2878,7 +2878,7 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
 </style>
 
 <style skin>
-/* 0.19.0 (2026-12-13; GEM Shell's claude/shell-changes-2026-12-13-gem-files-0190.md): GEM Files' look, its default skin. The pane
+/* 0.19.0 (2026-12-13; GEM Layer's claude/shell-changes-2026-12-13-gem-files-0190.md): GEM Files' look, its default skin. The pane
    (files dragged over it), the list's lines, the rows (List, Details) and the cells (Icons, Media) with their states
    (selected, cut, hidden, the folder a drop goes into), icons, thumbnails, names, the badges, the Details header and
    its quiet columns, the marquee, the reading badge, the filter chips, the pager, and the notice (an empty folder,

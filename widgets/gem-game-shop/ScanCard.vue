@@ -1,11 +1,11 @@
 <!--
-  NEW (0.27.0, 2026-12-07): the scan's card in GEM Shell's operations tray (entry.ts `jobs.scan`), shown while the Game
+  NEW (0.27.0, 2026-12-07): the scan's card in GEM Layer's operations tray (entry.ts `jobs.scan`), shown while the Game
   Shop is off screen and still looking for games. The host frames it (title, Open, Stop: Stop ends the scan; what was
   found so far stays on the shelves). It follows the worker's messages, from the cell first.
 -->
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, type ScanMessage, type ScanProgressNote } from './scan-job'
 
 const sdk = inject<WidgetSdk>('widgetSdk')

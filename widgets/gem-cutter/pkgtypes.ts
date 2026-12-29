@@ -2,12 +2,12 @@
 //
 // GEM CUTTER 0.2.8: THE NPM PACKAGES' OWN TYPES. For each package package.json lists, its type files read from the
 // project's node_modules (GEM Cutter's read grant on the folder), handed to TypeScript (sdk.dev().language()'s sync
-// `packages`, GEM Shell 2026-11-08) at node_modules/<name>/…: completions after `format(`, hovers, real errors.
+// `packages`, GEM Layer 2026-11-08) at node_modules/<name>/…: completions after `format(`, hovers, real errors.
 //   - Where they start: package.json's "types" / "typings", every "types" in its "exports" (subpaths: date-fns/locale),
 //     else index.d.ts; none: @types/<name> (DefinitelyTyped), the same way.
 //   - Then what they import: relative files (./add.js → ./add.d.ts, a folder → its index.d.ts), /// <reference path>,
 //     and other packages they name (their own types, read the same way, once).
-//   - Limits: 1500 files and 12 MB a package, 4000 files in all (GEM Shell's). A package without types stays `any`
+//   - Limits: 1500 files and 12 MB a package, 4000 files in all (GEM Layer's). A package without types stays `any`
 //     (untyped): no error on its import, as before.
 
 export type PackageTypes = { files: { path: string; text: string }[]; untyped: string[] }

@@ -48,7 +48,7 @@ export interface CreatorsDeps {
 
 export function useCreators(d: CreatorsDeps) {
   // The channels the bar lets through (the tag, Show, the search), in its order: the racks' aisle, as tiles. The tiles
-  // in view get their avatars and banners; a channel never read (or not for a week) is read, one at a time as GEM Shell
+  // in view get their avatars and banners; a channel never read (or not for a week) is read, one at a time as GEM Layer
   // paces them (its banner, rhythm and topics come with it), like the racks in view; no video pictures.
   const creatorsPart = ref<{ toTop(): void } | null>(null)
   const READ_AGAIN_MS = 7 * 24 * 3600_000

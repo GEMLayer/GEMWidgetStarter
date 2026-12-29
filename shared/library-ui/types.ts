@@ -11,7 +11,7 @@ export type LibraryArtwork = {
   /** 3.10.0: 'loading': its picture is on its way (a shimmer, not "No cover"). */
   mode?: 'atlas' | 'cover' | 'placeholder' | 'loading'
   /**
-   * 2.9.0: a placeholder's icon (a program's own, made by GEM Shell): drawn in the middle of the plain box, at most
+   * 2.9.0: a placeholder's icon (a program's own, made by GEM Layer): drawn in the middle of the plain box, at most
    * twice its own size (an icon only drawn small stays crisp enough).
    */
   icon?: { src: string; width: number; height: number }
@@ -25,7 +25,7 @@ export type LibraryCaseVariant = 'dvd' | 'bigbox' | 'video'
 
 /**
  * 3.9.0: a poster on top of a rack, in place of its sign (a channel: its picture, its name, a line under it). src: a
- * GEM Shell image address; round: the picture in a circle (an avatar).
+ * GEM Layer image address; round: the picture in a circle (an avatar).
  */
 export type LibraryPoster = {
   src: string; caption?: string; round?: boolean

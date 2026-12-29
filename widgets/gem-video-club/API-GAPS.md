@@ -1,6 +1,6 @@
 # Media Library host integration gaps
 
-This file records only generic GEM Shell contracts still needed by the Media Library. The widget must not patch Shell components to obtain them.
+This file records only generic GEM Layer contracts still needed by the Media Library. The widget must not patch Shell components to obtain them.
 
 ## Platform parity
 

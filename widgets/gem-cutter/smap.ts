@@ -1,14 +1,14 @@
 ﻿// widgets/gem-cutter/smap.ts
 //
 // GEM CUTTER 0.2.5: THE CONSOLE'S STACKS, IN THE PROJECT'S LINES. A dev run's build carries esbuild's source map
-// (sdk.dev().build's sourceMap, GEM Shell 2026-11-08): a frame "index.js?b=3:2:947" becomes "Widget.vue:14:9".
+// (sdk.dev().build's sourceMap, GEM Layer 2026-11-08): a frame "index.js?b=3:2:947" becomes "Widget.vue:14:9".
 //   - The map: version 3, its "mappings" decoded once (the first stack of a build), per generated line.
 //   - Its sources are relative to index.js: '../src/<path>' are the project's files; node_modules' are shown as
 //     '<package>/<file>'.
 //   - A .vue file reached the bundler compiled (dev/sfc.ts: its script, its template inlined): the map's position is
 //     in that compiled module. The line is found in the .vue file by its text (most lines of a script are kept as
 //     written), else the code at the column (a template's expression); else the frame stays on index.js.
-// No source map (an older GEM Shell, a map too big): the frames stay on index.js.
+// No source map (an older GEM Layer, a map too big): the frames stay on index.js.
 
 export type BuildMap = { map: string; lineOffset: number; compiled: Record<string, string> }
 export type Position = { path: string; line: number; column: number; own: boolean }

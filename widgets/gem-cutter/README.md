@@ -1,26 +1,26 @@
 # GEM Cutter
 
-Write, run and try widgets inside GEM Shell. Your AI can edit the project's files on disk while you watch the
-preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to forge-4); the design:
+Write, run and try widgets inside GEM Layer. Your AI can edit the project's files on disk while you watch the
+preview. GEM Layer's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to forge-4); the design:
 `claude/plan-2026-11-06-code-playground.md` (project doc); the look: the "GEM Forge Prototype" artifact
 (`docs/forge-samples/prototype/`).
 
-**Its id must stay `gem-cutter`** (it was `forge`, as GEM Forge, until 2026-12-13): GEM Shell lets the built-in widget of that name build widgets, and no other.
+**Its id must stay `gem-cutter`** (it was `forge`, as GEM Forge, until 2026-12-13): GEM Layer lets the built-in widget of that name build widgets, and no other.
 
 ## 0.1.0 (2026-11-07): 0.1a, the core
 - **A project** is a folder (Open a folder…: every file, its subfolders too, `node_modules` / `.git` / `dist` left
   out; 300 files at most) or a sample in memory (Clock sample; Save to a folder… makes it a folder's). Each file is
   saved with its line ends and byte order mark as found.
-- **Run** (▶ or F5): GEM Shell builds it (`sdk.dev().build`) and runs it as `dev-<project>` (`run`). **Live reload**
+- **Run** (▶ or F5): GEM Layer builds it (`sdk.dev().build`) and runs it as `dev-<project>` (`run`). **Live reload**
   runs it again after each save and each change on disk (an AI writing the files; `watch`). A build with problems
   leaves the last good one running: the preview says so.
 - **A file changed on disk while you edited it here**: ⚠ in the Explorer, and the editor asks: Keep mine / Take the
   disk's.
 - **Explorer** (● not saved), **Code** (CodeMirror 6: TypeScript, Vue, CSS, JSON; a tab per open file, each with its
-  own undo), **Preview** (a real placement drawn by GEM Shell: grid, sidebar, toolbar; ⧉ a window), **Problems** (a
+  own undo), **Preview** (a real placement drawn by GEM Layer: grid, sidebar, toolbar; ⧉ a window), **Problems** (a
   click opens the line), **Output** (the project's console). Narrow: one part at a time, as tabs.
 - **Copy for AI** (the project's files as one text) and **Copy problems** (the problems and the console).
-- **Keys** (commands.ts, changeable in Keyboard shortcuts): GEM Shell hides shortcut combos from widgets, so the
+- **Keys** (commands.ts, changeable in Keyboard shortcuts): GEM Layer hides shortcut combos from widgets, so the
   editor's are commands: Ctrl+S, Ctrl+Shift+S, F5, Ctrl+Z / Y, Ctrl+F / H, F3, Ctrl+A, Ctrl+D, Ctrl+/, Alt+↑ / ↓,
   Shift+Alt+↓, Ctrl+G, Ctrl+Space.
 - Permissions: Develop (building), Read (the project's files), Write (saving them), Clipboard (Copy for AI).
@@ -28,17 +28,17 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.1.1 (2026-11-07): 0.1b, pages of tiles, kept while away
 - **Pages** (the bar under the buttons): Code and Preview to start; ＋ adds one (8 at most); double-click a page to
   rename it, right-click to rename or remove it (its parts leave the layout: ＋ Part brings them back).
-- **Tiles** on a 12-column grid (GEM Shell's hub engine: the others make room). A tile holds parts as tabs; a tab's ⋯
+- **Tiles** on a 12-column grid (GEM Layer's hub engine: the others make room). A tile holds parts as tabs; a tab's ⋯
   (or a right-click): **Detach** (its own tile), **Attach to…** (a tab of another tile), **Move to page…**, **Close**.
   **＋ Part**: ✓ on this page, "✓ (on <page>)" elsewhere (picking it moves it here). **✎ Arrange**: drag a tile by its
   head, resize it from its corner. Narrow: the page's parts as tabs, one at a time. Saved in this copy's view.
 - **Kept while away** (the lifecycle): the project lives as long as this copy of GEM Cutter (a tab switch finds it as
-  it was: its watch, its runs, each file's undo and cursor); when GEM Shell puts the copy away or restarts, its
+  it was: its watch, its runs, each file's undo and cursor); when GEM Layer puts the copy away or restarts, its
   snapshot brings it back: the folder read again, unsaved edits on top, the open files and cursors, live reload.
 
-## 0.1.2 (2026-11-07): asks before GEM Shell closes
+## 0.1.2 (2026-11-07): asks before GEM Layer closes
 
-- Closing GEM Shell with unsaved edits asks: Save and close (Save all; a sample must be saved to a folder first),
+- Closing GEM Layer with unsaved edits asks: Save and close (Save all; a sample must be saved to a folder first),
   Close without saving, Keep for later (they come back next time), Cancel. No save bar: changing page asks nothing.
 - A sample's unsaved marks come back with it after a restart.
 - The Preview part works on any page (it showed nothing when it lived on a page other than the one you ran from).
@@ -48,12 +48,12 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 - **New ▾** ▸ Empty widget… / Clock sample…: pick (or make, with the dialog's New folder) an EMPTY folder; its name is
   the project's (and the widget's id). GEM Cutter writes the files there and opens it: Ctrl+S saves straight to disk.
   Every new project carries `AGENTS.md` (the rules, for your AI), `widgets-sdk.d.ts` (the SDK's typings) and a
-  `tsconfig.json` pointing `gexplorer/widgets` at it. These three (and any `.md` / `.d.ts`) are never built.
-- **Widget ▾** ▸ Install as / Update / Uninstall (GEM Shell asks each time). Install builds the widget under entry.ts's
+  `tsconfig.json` pointing `gem/widgets` at it. These three (and any `.md` / `.d.ts`) are never built.
+- **Widget ▾** ▸ Install as / Update / Uninstall (GEM Layer asks each time). Install builds the widget under entry.ts's
   id; the build is kept while the files don't change (a slow first build: click Install again).
-- **The Explorer's right-click:** GEM Shell's file menu (Open, Open with, Show in folder, Copy path…) plus Open in
+- **The Explorer's right-click:** GEM Layer's file menu (Open, Open with, Show in folder, Copy path…) plus Open in
   the editor.
-- **GEM Shell's explorer ▸ a folder (or the folder shown) ▸ Open in GEM Cutter.** Unsaved edits: Save / Don't save /
+- **GEM Layer's explorer ▸ a folder (or the folder shown) ▸ Open in GEM Cutter.** Unsaved edits: Save / Don't save /
   Cancel first (also before New and Open a folder…).
 - The Clock sample in memory is gone (a project restored from 0.1b in memory still has Save to a folder…).
 
@@ -67,11 +67,11 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   - **Sidebar:** the editor, the result (its real placement) and the console, in a column.
   - **IDE:** ＋ Part ▸ Playground, the same at full size, plus Open as a project… (an empty folder: New project's empty
     widget with your try as its Widget.vue and the permissions you allowed).
-  - Tries ▾ (examples, your last 20), Allowed ▾ (Read, Write, Network, Clipboard: declared in its entry.ts, GEM Shell
+  - Tries ▾ (examples, your last 20), Allowed ▾ (Read, Write, Network, Clipboard: declared in its entry.ts, GEM Layer
     asks at first use). F5 / Ctrl+S in its editor run it.
 - **Export .zip…** replaces Copy for AI: the project's files (unsaved edits included, line ends and BOMs as on disk)
   in one archive, a folder named after the project. Made by GEM Cutter itself (`zip.ts`, the browser's deflate) until
-  GEM Shell has an archive API.
+  GEM Layer has an archive API.
 - Each project's console only shows its own messages.
 
 ## 0.1.5 (2026-11-07)
@@ -99,8 +99,8 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.1.8 (2026-11-07): tabs and menus
 
 - **The editor's tabs:** a right-click: Close, Close others, Close to the right, Close saved, Pin / Unpin, Copy path,
-  Copy relative path, Show in folder (GEM Shell's explorer), Show in the Explorer, Tab rows 1–3. Pinned tabs come first
-  (📌, no ×, kept by Close others). Drag a tab to reorder (GEM Shell's sortable, as its own tabs). A middle-click
+  Copy relative path, Show in folder (GEM Layer's explorer), Show in the Explorer, Tab rows 1–3. Pinned tabs come first
+  (📌, no ×, kept by Close others). Drag a tab to reorder (GEM Layer's sortable, as its own tabs). A middle-click
   closes. The tabs that don't fit the rows shown: ▾ (the active one is brought into view).
 - **The editor's right-click:** Cut, Copy, Paste, Select all, Indent, Unindent, Toggle comment, Duplicate line, Move
   line up / down, Go to line…, Find, Replace.
@@ -108,9 +108,9 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.1.9 (2026-11-07): project files
 
 - **The Explorer:** Ctrl+click and Shift+click select several; their right-click has Delete (to the Recycle Bin, GEM
-  Shell asks) and GEM Shell's own items for them all. A file: **Rename…** (when other files import it: Rename and
-  update — their imports follow — or Rename only), **Duplicate** (GEM Shell's copy). Delete and Rename are also
-  commands with no key by default (Delete and F2 are GEM Shell's): give them one in Keyboard shortcuts.
+  Shell asks) and GEM Layer's own items for them all. A file: **Rename…** (when other files import it: Rename and
+  update — their imports follow — or Rename only), **Duplicate** (GEM Layer's copy). Delete and Rename are also
+  commands with no key by default (Delete and F2 are GEM Layer's): give them one in Keyboard shortcuts.
 - **The project's name** (pointer cursor): a click shows New file…, New folder…, Show in folder, Copy path.
 - **New file / New folder** suggest a free name with your naming pattern (Settings ▸ New items: "Untitled (2).vue"), and
   a taken name typed gets it too.
@@ -140,7 +140,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.1.12 (2026-11-07)
 
-- **Undo:** after Rename and update, a move (drag into a folder) and Replace all, GEM Shell's snackbar offers Undo
+- **Undo:** after Rename and update, a move (drag into a folder) and Replace all, GEM Layer's snackbar offers Undo
   (10 s): the files go back, their references too (files saved by the change are saved back).
 - **The simulated hub:** ✥ (the frame's bottom-left grip) moves the widget to another place in the hub, by cells.
 
@@ -149,7 +149,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 - **npm packages** (＋ Part ▸ Packages; the project must be in a folder): Add a name (`date-fns`) or name@version
   (`chart.js@4`), several separated by spaces; ✕ removes one; Install all installs what package.json lists (after a
   git clone, say). Then `import { format } from 'date-fns'` in your code.
-  - It's the npm of **Node.js** on your computer (nodejs.org, the LTS): GEM Shell runs it after asking you, in the
+  - It's the npm of **Node.js** on your computer (nodejs.org, the LTS): GEM Layer runs it after asking you, in the
     project's folder, with **install scripts turned off** (`--ignore-scripts`: a package's code never runs while it
     installs). Without Node.js, the part says so.
   - package.json is made (a minimal one) on the first Add. node_modules stays out of the Explorer, the watch and
@@ -162,8 +162,8 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.2.1 (2026-11-07)
 
-- **TypeScript as you type** (GEM Shell's own TypeScript, loaded the first time a .ts, .js or .vue file is shown: a
-  second or two, once per GEM Shell run; "TypeScript 5.x: …" in Output):
+- **TypeScript as you type** (GEM Layer's own TypeScript, loaded the first time a .ts, .js or .vue file is shown: a
+  second or two, once per GEM Layer run; "TypeScript 5.x: …" in Output):
   - **Completions** while you type a name or after a dot (Ctrl+Space anywhere): what TypeScript knows, the SDK's
     methods after `sdk.` included, with their signature and documentation beside the list.
   - **Hover** a name: its type and documentation.
@@ -195,23 +195,23 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   imports): no tab switch needed to clear `import … from 'date-fns'`.
 - A problem's tooltip on **line 1** opens below the line (it was hidden under the tab bar).
 - Packages: a **moving bar** and the seconds while npm works (npm prints nothing until it's done; its output follows).
-- GEM Shell (DevBuild.cs): an import whose names aren't used yet (`import { format } from 'date-fns'` before writing
+- GEM Layer (DevBuild.cs): an import whose names aren't used yet (`import { format } from 'date-fns'` before writing
   `format(...)`) was reported as *"date-fns" was left out of the bundle*: esbuild drops it and lists it as external.
   Only imports the bundle still has count now.
 
 ## 0.2.4 (2026-11-08)
 
-- **Output's stacks** show your widget's frames only, as `index.js:line:col`; GEM Shell's and Vue's runtime frames
-  are counted on one line ("… 9 more in GEM Shell's runtime (Vue)").
+- **Output's stacks** show your widget's frames only, as `index.js:line:col`; GEM Layer's and Vue's runtime frames
+  are counted on one line ("… 9 more in GEM Layer's runtime (Vue)").
 - **A version that doesn't build** while the last one runs: a snackbar says the preview still runs the last version
   that built (once, until a build works again).
 - **Problems ▸ ＋ Add date-fns** on a missing package (the build's "an npm package" and TypeScript's "Cannot find
-  module"): npm adds it (GEM Shell asks first), the Packages part shows up with its progress.
+  module"): npm adds it (GEM Layer asks first), the Packages part shows up with its progress.
 - One problem tooltip at a time: while the red mark's (the gutter's) shows, the text's waits.
 
 ## 0.2.5 (2026-11-08)
 
-- **Stacks in your own lines:** a run's build carries its source map (GEM Shell 2026-11-08); a frame that read
+- **Stacks in your own lines:** a run's build carries its source map (GEM Layer 2026-11-08); a frame that read
   `index.js:2:947` now reads `Widget.vue:11:12` (a package's: `date-fns/format.js:…`). In a .vue file, the line is
   found from the compiled module (its script's lines, a template's expression); when it can't be, index.js stays.
 - In Output, a project file's place is a **link**: a click opens the file at that line.
@@ -227,7 +227,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 - **Auto-imports:** completions include the exports of the project's other files ("from ./zones"); picking one adds
   its `import` too.
 - Text changed by GEM Cutter (Replace all, a rename) keeps the cursor where it was.
-- GEM Shell (2026-11-08): no widget is named in it anymore: the developer APIs (sdk.dev()) are for a built-in widget
+- GEM Layer (2026-11-08): no widget is named in it anymore: the developer APIs (sdk.dev()) are for a built-in widget
   declaring Develop, whichever it is (`dev:access`); GEM Cutter is today's.
 
 ## 0.2.7 (2026-11-08)
@@ -261,7 +261,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   file updates its entry. **Checks ▾** chooses what runs: TypeScript today; ESLint (rules) and Prettier
   (formatting) are listed as coming, and will be more checks of the same shape. The choice is kept with the project.
 - **F2 / Delete in the Explorer:** with a file selected (focus in GEM Cutter, not in a text), F2 renames it and
-  Delete deletes the selection (asks first). Typing in the editor, F2 is still Rename symbol. Needs GEM Shell
+  Delete deletes the selection (asks first). Typing in the editor, F2 is still Rename symbol. Needs GEM Layer
   2026-11-08 (focused claims); both can be changed in Keyboard shortcuts.
 
 ## 0.2.11 (2026-11-08)
@@ -271,7 +271,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.2.12 (2026-11-08)
 
-- **Prettier** (GEM Shell 2026-11-08 runs it in the page, from its own copy: nothing to install). Four ways in:
+- **Prettier** (GEM Layer 2026-11-08 runs it in the page, from its own copy: nothing to install). Four ways in:
   - **Check all files:** turn it on in Problems ▸ **Checks ▾**. A file Prettier would format differently gets one
     warning at its first different line; .css, .md, .json, .html, .yaml files are checked too.
   - **The Explorer's right-click ▸ Format with Prettier:** a file, a folder or the selection. The files change in
@@ -301,16 +301,16 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.2.19 (2026-11-15)
 
 - **npm's output while it works, and Cancel:** the Packages part shows what npm says as it says it (it follows the
-  end unless you scroll up), and a Cancel button stops npm at once. npm now runs through GEM Shell's runner for Node
+  end unless you scroll up), and a Cancel button stops npm at once. npm now runs through GEM Layer's runner for Node
   tools: one npm per project folder, so two projects (two GEM Cutter copies) can install side by side.
 
 ## 0.3.0 (2026-11-15): workspaces
 
 - **Shared libraries work in GEM Cutter.** A project in `<root>/widgets/<name>`, where `<root>` has a `package.json`
-  and a `shared/` folder (the starter's layout), is in a workspace: GEM Cutter reads `<root>` too (GEM Shell asks once).
+  and a `shared/` folder (the starter's layout), is in a workspace: GEM Cutter reads `<root>` too (GEM Layer asks once).
   - The workspace's libraries (`shared/<name>/`, with their `library.json`) show in the Explorer under **Shared
     libraries**, with their version; rest the pointer on one to see which of the workspace's widgets use it.
-  - `import { X } from '@shared/<name>'` builds (GEM Shell bundles the library), TypeScript knows it (completions, go
+  - `import { X } from '@shared/<name>'` builds (GEM Layer bundles the library), TypeScript knows it (completions, go
     to definition), Search and Check all include the libraries.
   - Edit a library like the project's files: saved in place, and the project runs again. A file stays where it is:
     it can't move between the project and a library.
@@ -321,7 +321,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 ## 0.4.0 (2026-11-15): ESLint, rebuilding a library's widgets
 
 - **ESLint, the project's own** (its folder's, or its workspace's `node_modules/eslint` and `eslint.config.*`), run by
-  Node through GEM Shell. It loads the project's code (its configuration, its plugins), so GEM Shell asks once whether
+  Node through GEM Layer. It loads the project's code (its configuration, its plugins), so GEM Layer asks once whether
   GEM Cutter may run this project's tools (Settings ▸ Security ▸ Permissions takes it back).
   - Problems ▸ **◆ Lint**: every file (as saved). **on save**: each file you save. The Explorer's right-click ▸
     **Lint with ESLint** on files and folders. ESLint is also one of Check all's checks (Checks ▾).
@@ -334,8 +334,8 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.5.0 (2026-11-15): TypeScript in a worker
 
-- **TypeScript runs in GEM Shell's developer-tools worker**, not in the page: a big package's final check no longer
-  pauses typing or the rest of GEM Shell. Completions, hovers, problems, go to definition, rename, references and
+- **TypeScript runs in GEM Layer's developer-tools worker**, not in the page: a big package's final check no longer
+  pauses typing or the rest of GEM Layer. Completions, hovers, problems, go to definition, rename, references and
   signatures ask it and wait for the answer (each a Promise); an auto-import's name goes in at once, its import a
   moment after. If the worker can't start, GEM Cutter says why (Output and the console): no TypeScript, no silent
   fallback.
@@ -347,7 +347,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   workspace, any of its files (read from the disk). Not found or outside: the build says it can't resolve it and
   Output says why.
 - **TypeScript's problems as you type** are listed only for the text the file has: a check that answers after more
-  typing is dropped (the next one is listed). With GEM Shell's fix to the worker's sync order, the "no exported
+  typing is dropped (the next one is listed). With GEM Layer's fix to the worker's sync order, the "no exported
   member 'C'" kind of problem, left from a half-typed name, goes away.
 - A build's problems in a file that rewrites its imports for the build (shared reach, `?raw`) are no longer taken as
   stale.
@@ -361,10 +361,10 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.5.3 (2026-11-15): placements declared, explorer projects as panes
 
-- **The preview's placements** are the ones the build's entry.ts declares (`sdk.dev().previewContexts`, GEM Shell's
+- **The preview's placements** are the ones the build's entry.ts declares (`sdk.dev().previewContexts`, GEM Layer's
   rules): the others are greyed with a tooltip. An explorer offers grid only (explorers work in panes); a window-only
   widget none (⧉ opens it). A build that drops the placement shown switches to the first declared (Output says so).
-- **Explorer and navigable projects in grid** (GEM Shell F5) are a pane starting on the system drive. GEM Cutter in a
+- **Explorer and navigable projects in grid** (GEM Layer F5) are a pane starting on the system drive. GEM Cutter in a
   hub: click the preview and the tab's path bar, Back / Forward / Up and Favorites follow it (as an explorer placed
   in that hub). GEM Cutter in a window: the preview has its own path bar and ◀ ▶ ▲.
 
@@ -379,12 +379,12 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.6.0 (2026-11-15): the Terminal part
 
-- **＋ Part ▸ Terminal**: a terminal another widget provides (GEM Console's: GEM Shell's `shell.terminal` point),
-  drawn by GEM Shell over the tile. It is **GEM Cutter's** terminal: it runs as GEM Cutter, the first console asks
+- **＋ Part ▸ Terminal**: a terminal another widget provides (GEM Console's: GEM Layer's `shell.terminal` point),
+  drawn by GEM Layer over the tile. It is **GEM Cutter's** terminal: it runs as GEM Cutter, the first console asks
   "GEM Cutter: run consoles" (Terminal, now in entry.ts), the tray card names GEM Cutter, and its consoles end with
   GEM Cutter. GEM Console's own consoles are separate. Greyed out when no widget you have provides one.
 - Several providers: the tile asks which (remembered; **Change…** in its bar). One you installed (not shipped with
-  GEM Shell): the tile asks you to allow it first, once per version of it.
+  GEM Layer): the tile asks you to allow it first, once per version of it.
 - It follows the project's folder (the workspace's, else the project's): a `cd` each time it changes.
 - **npm output here too** (the tile's bar, remembered): npm's output from Packages (install, add, remove, a library's
   rebuild) also shows in the terminal's **Tool output** tab. Output and Packages keep theirs (the default).
@@ -397,7 +397,7 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 - Opening a project in a workspace moved the terminal twice (the project's folder, then the workspace's): it moves
   once, when the project is open.
-- ✎ Arrange: the terminal (drawn by GEM Shell above the page) covered its tile's move and resize handles. While the
+- ✎ Arrange: the terminal (drawn by GEM Layer above the page) covered its tile's move and resize handles. While the
   page is arranged it steps aside and the tile says it comes back when you're done.
 
 ## 0.6.2 (2026-11-15): cleanup
@@ -406,14 +406,14 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
 
 ## 0.6.3 (2026-11-16): the tab kit in the SDK's typings
 
-- GEM Cutter's copy of the SDK's typings (`types/widgets-sdk.d.ts`, built in) knows GEM Shell's tab kit:
-  `useTabStrip`, `TabItem`, `TabBadge`, `TabStripOptions` from `gexplorer/widgets`, and `<gem-tab-strip>`.
+- GEM Cutter's copy of the SDK's typings (`types/widgets-sdk.d.ts`, built in) knows GEM Layer's tab kit:
+  `useTabStrip`, `TabItem`, `TabBadge`, `TabStripOptions` from `gem/widgets`, and `<gem-tab-strip>`.
 - A project with its own `widgets-sdk.d.ts` (made with New ▾) keeps its copy: replace it with the starter's to get
   them there.
 
-## 0.6.4 (2026-11-16): GEM Shell's tab strip
+## 0.6.4 (2026-11-16): GEM Layer's tab strip
 
-- The editor's tabs are GEM Shell's tab strip (`<gem-tab-strip>`), as its own tabs: pinned first (📌, no ✕), dragged to
+- The editor's tabs are GEM Layer's tab strip (`<gem-tab-strip>`), as its own tabs: pinned first (📌, no ✕), dragged to
   reorder, a middle-click or the ✕ closes, and after a close the others keep their widths a moment so the next ✕ is
   under the pointer; ← / → move between tabs; Tab rows 1–3 (the tab's menu) with the rest under ▾ N; a file not
   saved shows a dot. The active tab out of sight still comes forward.
@@ -426,11 +426,11 @@ preview. GEM Shell's part: `PhotinoVue1/FORGE-SHELL-ADDITIONS.md` (forge-1 to fo
   `rows`. It now reads the `id` of the object entry.ts exports by default: `export default { … }`,
   `export default defineWidget({ … })`, or `export default def` with `const def = { … }`; only that object's own
   `id`, with comments and strings skipped (project.ts: `entryIdOf`). The Widget ▾ menu (install, uninstall, "comes
-  with GEM Shell") uses it.
+  with GEM Layer") uses it.
 
 ## 0.9.1 (2026-12-16): arranging as on a hub
 
-- **✎ Arrange** is GEM Shell's `useGridArrange` (its own gesture is gone): a tile follows the pointer, a dashed outline
+- **✎ Arrange** is GEM Layer's `useGridArrange` (its own gesture is gone): a tile follows the pointer, a dashed outline
   shows where it lands; the others wait until it rests over a spot, lean, then slide to the closest place along the
   drag. Two tiles no longer trade places over and over on the line between two cells. Resizing waits the same way.
   Esc cancels. A click on a tile's tab after dragging it no longer switches to that tab.

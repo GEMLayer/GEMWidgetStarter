@@ -4,7 +4,7 @@
 // prints): the computer, when and how long, a table of the figures (min, average, max, 95th percentile), a graph per
 // resource with the markers, each core's average load, the followed program. And the raw figures as CSV.
 // Names that come from the computer (programs, adapters) are escaped.
-import type { MonitorInfo } from 'gexplorer/widgets'
+import type { MonitorInfo } from 'gem/widgets'
 import type { Recording, RecRow } from './recorder'
 import { bytes, rate, clock } from './store'
 
@@ -94,8 +94,8 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
         ['Disks: busiest (active)', r => r.diskActive, pctF],
         ['Network: in', r => r.netIn, rateF],
         ['Network: out', r => r.netOut, rateF],
-        ['GEM Shell: CPU', r => r.selfCpu, pctF],
-        ['GEM Shell: memory', r => r.selfMem, bytesF],
+        ['GEM Layer: CPU', r => r.selfCpu, pctF],
+        ['GEM Layer: memory', r => r.selfMem, bytesF],
     ]
     if (fname) lines.push(
         [`${fname}: CPU`, r => r.fCpu, pctF],
@@ -127,7 +127,7 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
             { title: `${fname}: memory`, fmt: bytesF, series: [{ name: 'Private memory', color: '#9a63d6', get: r => r.fMem }] },
         )
     }
-    charts.push({ title: 'GEM Shell', sub: 'itself and its web view', fmt: pctF, series: [{ name: 'CPU', color: '#3d8fc4', get: r => r.selfCpu }] })
+    charts.push({ title: 'GEM Layer', sub: 'itself and its web view', fmt: pctF, series: [{ name: 'CPU', color: '#3d8fc4', get: r => r.selfCpu }] })
 
     // each core's average
     const nCores = Math.max(0, ...rows.map(r => r.cores.length))
@@ -149,7 +149,7 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>
-/* px-ok:begin: a saved HTML file, opened outside GEM Shell (no Appearance settings there): its sizes stay px */
+/* px-ok:begin: a saved HTML file, opened outside GEM Layer (no Appearance settings there): its sizes stay px */
 :root { --bg: #faf8f3; --fg: #1f1c17; --muted: #6d665b; --line: #e3ddd0; --card: #fff; --brass: #b8862f; }
 @media (prefers-color-scheme: dark) { :root { --bg: #18171a; --fg: #ebe7df; --muted: #a39d92; --line: #34313a; --card: #211f24; } }
 * { box-sizing: border-box; }
@@ -199,7 +199,7 @@ ${markers}
 <h2>Over time</h2>
 ${charts.map(c => chart(rec, c)).join('\n')}
 ${cores}
-<footer>Made by GEM Monitor in GEM Shell. A program's CPU is a share of the whole computer (100% = every core busy). The bands show the range in each slice of time when there are more samples than room.</footer>
+<footer>Made by GEM Monitor in GEM Layer. A program's CPU is a share of the whole computer (100% = every core busy). The bands show the range in each slice of time when there are more samples than room.</footer>
 </main></body></html>
 `
 }

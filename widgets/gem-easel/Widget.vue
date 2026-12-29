@@ -1,28 +1,28 @@
 ﻿<!-- widgets/picture-editor/Widget.vue -->
 <!--
-    GEM PICTURE EDITOR 0.1.0 (2026-11-05): one picture, handed by GEM Shell ("Edit picture"), in a window of its own
+    GEM PICTURE EDITOR 0.1.0 (2026-11-05): one picture, handed by GEM Layer ("Edit picture"), in a window of its own
     (sdk.window(): the window context). The picture's own pixels are the ink's units (an <svg viewBox="0 0 W H"> over
     the <img>), so a stroke's width is in pixels of the picture, whatever the zoom.
       - Tools: pen, highlighter, arrow, rectangle, ellipse, text, eraser (whole strokes), crop (a frame; nothing is cut
         until Save or Copy), hand. A right-drag erases with any tool.
       - Wheel: zoom around the pointer; − / Fit / + and the key 0. Middle-drag, Space + drag, the hand: move.
       - Copy (Ctrl+C): the result on the clipboard. Save: asks every time, over the original (in its own format:
-        PNG, JPEG 92 %, WebP 92 %, BMP) or a copy (GEM Shell's save dialog, "<name> (edited).png" beside it). Discard:
+        PNG, JPEG 92 %, WebP 92 %, BMP) or a copy (GEM Layer's save dialog, "<name> (edited).png" beside it). Discard:
         drops the changes and closes.
-      - The window's draft (setDraft): closing with changes asks Save / Discard / Stay; Ctrl+S saves; GEM Shell's close
+      - The window's draft (setDraft): closing with changes asks Save / Discard / Stay; Ctrl+S saves; GEM Layer's close
         question counts them. While changes aren't saved, the strokes and the crop are kept (keep) and come back after
         a restart ("Unsaved edit of ... — Resume").
-    0.3.0 (GEM Shell P4b): TEXT IN THE PICTURE. The Read text tool (the ink kit's text zones, turned on here: GEM Shell's
+    0.3.0 (GEM Layer P4b): TEXT IN THE PICTURE. The Read text tool (the ink kit's text zones, turned on here: GEM Layer's
     sdk.text() is the reader) opens the text panel: drag zones over text (outlines only, numbered in reading order; a
     right-press on one removes it), then Read (no zone: the whole picture, or the part the crop keeps). The text is
     editable; Copy text, Copy picture and text (one clipboard entry), Save text… (a .txt). The text and the zones are
     kept with the edit for a restart.
     0.5.0 (2026-12-07; claude/shell-changes-2026-12-07-picture-editor-grid.md, Guillaume): IN A HUB'S GRID too. There it
-    opens its own pictures: Open a picture… (GEM Shell's file dialog), a picture file dropped on it, or "Edit picture" ▸
-    On the <hub> (GEM Shell hands it the file: sdk.onHandOff). It remembers its picture and the edits not saved
-    (instanceData 'picture'): after a restart, Reopen <name> (a click: GEM Shell may ask to read its folder). Another
+    opens its own pictures: Open a picture… (GEM Layer's file dialog), a picture file dropped on it, or "Edit picture" ▸
+    On the <hub> (GEM Layer hands it the file: sdk.onHandOff). It remembers its picture and the edits not saved
+    (instanceData 'picture'): after a restart, Reopen <name> (a click: GEM Layer may ask to read its folder). Another
     picture while changes aren't saved asks Save / Discard first; Discard drops the changes and closes the picture;
-    Ctrl+S saves; GEM Shell's close question counts the changes (ui.setDraft). Narrower than 640 px, the bar folds: the
+    Ctrl+S saves; GEM Layer's close question counts the changes (ui.setDraft). Narrower than 640 px, the bar folds: the
     tool, the colour and the size each one button with a menu, the picture's actions under ⋯.
 -->
 <template>
@@ -57,7 +57,7 @@
             <div class="pe-group" role="group" aria-label="Colour">
                 <button v-for="c in COLORS" :key="c" class="pe-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': c }"
                         :aria-label="COLOUR_NAMES[c]" :aria-pressed="color === c" v-gem-tooltip="COLOUR_NAMES[c]" @click="color = c"></button>
-                <!-- 0.7.0: GEM Shell's colour picker (was the browser's) -->
+                <!-- 0.7.0: GEM Layer's colour picker (was the browser's) -->
                 <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" label="Colour" tip="Another colour" apply="settled"
                                   :aria-pressed="!COLORS.includes(color)" />
             </div>
@@ -164,16 +164,16 @@ import { ref, computed, inject, onMounted, onBeforeUnmount, nextTick, watch } fr
 import {
     beginInk, drawInk, undoInk, beginInkZone, drawInkZones, readInkText,
     type WidgetSdk, type InkStroke, type InkLook, type InkUndo, type InkMode, type InkZone, type TextLanguage,
-} from 'gexplorer/widgets'
-import { observeSize } from 'gexplorer/widgets'
+} from 'gem/widgets'
+import { observeSize } from 'gem/widgets'
 import { encodePicture, formatOf, type Crop } from './encode'
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
 const ui = sdk.ui!()
 const win = sdk.window?.() ?? null
 
-// ── What GEM Shell handed us ────────────────────────────────────────────────
-/** What a picture is: GEM Shell's hand-off (sdk.window().opened, sdk.onHandOff), or one the editor opened itself. */
+// ── What GEM Layer handed us ────────────────────────────────────────────────
+/** What a picture is: GEM Layer's hand-off (sdk.window().opened, sdk.onHandOff), or one the editor opened itself. */
 type Opened = { kind: 'file' | 'screenshot' | 'blank'; path: string; name: string; needsElevation?: boolean; saveIn?: string }
 /**
  * 0.6.0 (Guillaume: "if we just open the easel, it should at least show a blank picture, not just tell you there's
@@ -197,7 +197,7 @@ const placed = !win && !preview
 /** 0.5.0: the copy's own data (a placed copy: its picture and the edits not saved), null in a window or a preview. */
 const data = placed ? sdk.instanceData?.() ?? null : null
 /**
- * 0.2.0: a screenshot (GEM Shell's private copy of what was on the clipboard): no original to save over; Save as starts
+ * 0.2.0: a screenshot (GEM Layer's private copy of what was on the clipboard): no original to save over; Save as starts
  * in the user's screenshots folder (opened.saveIn), under the screenshot's name.
  */
 const isShot = computed(() => opened.value?.kind === 'screenshot')
@@ -214,7 +214,7 @@ function mimeOf(n: string): string {
 }
 
 type Tool = 'pen' | 'hl' | 'arrow' | 'rect' | 'ellipse' | 'text' | 'eraser' | 'crop' | 'zones' | 'hand'
-/** 0.3.0: text recognition (GEM Shell P4b and later): the Read text tool only where the shell offers it. */
+/** 0.3.0: text recognition (GEM Layer P4b and later): the Read text tool only where the shell offers it. */
 const canRead = typeof sdk.text === 'function'
 const ALL_TOOLS: { id: Tool; cmd: string; label: string; icon: string }[] = [
     { id: 'pen', cmd: 'tool-pen', label: 'Pen', icon: '✎' },
@@ -546,7 +546,7 @@ function stemOf(n: string): string {
 }
 
 /**
- * Saves the changes: asks every time, over the original (its own format) or a copy (GEM Shell's save dialog). Throws
+ * Saves the changes: asks every time, over the original (its own format) or a copy (GEM Layer's save dialog). Throws
  * when nothing was saved (cancelled, failed): the window's close question then keeps it open.
  */
 async function save(): Promise<void> {
@@ -902,7 +902,7 @@ function onCommand(id: string) {
 
 function onKey(e: KeyboardEvent) {
     if (e.defaultPrevented) return
-    // 0.5.0: a placed copy saves on Ctrl+S itself (a window's is GEM Shell's)
+    // 0.5.0: a placed copy saves on Ctrl+S itself (a window's is GEM Layer's)
     if (placed && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
         e.preventDefault()
         onSaveClick()
@@ -910,7 +910,7 @@ function onKey(e: KeyboardEvent) {
     }
     if ((e.target as HTMLElement).closest?.('input, textarea, select')) return
     if (e.key === 'Escape' && (cropDraft.value || tool.value === 'crop' || tool.value === 'hand' || tool.value === 'zones')) {
-        // Out of cropping / moving first; the next Escape closes the window (GEM Shell asks if changes aren't saved)
+        // Out of cropping / moving first; the next Escape closes the window (GEM Layer asks if changes aren't saved)
         e.preventDefault()
         cropDraft.value = null
         tool.value = 'pen'
@@ -934,7 +934,7 @@ onMounted(async () => {
     win?.setDraft({ dirty: () => dirty.value, save, discard: discardChanges })
     win?.setTitle(name.value)
     if (placed) {
-        // 0.5.0: GEM Shell's close question counts its changes; they come back after a restart (Reopen)
+        // 0.5.0: GEM Layer's close question counts its changes; they come back after a restart (Reopen)
         ui.setDraft?.({ dirty: () => dirty.value, save, discard: discardChanges, keepable: () => true, label: () => name.value })
         stopHandOff = sdk.onHandOff?.(o => { void openPicture(o as Opened) }) ?? null
         const msg = sdk.messaging?.()
@@ -959,7 +959,7 @@ onMounted(async () => {
     await load()
     rootEl.value?.focus({ preventScroll: true })
 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 2026-12-03: GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 observeSize(stageEl, () => measure())
 // 0.5.0: the bar folds under 640 px
 observeSize(rootEl, s => { narrow.value = s.width < 640 })
@@ -997,7 +997,7 @@ defineExpose({ onCommand })
     }
     .pe-group { display: flex; align-items: center; gap: 2px; }
     .pe-sp { flex: 1 1 auto; }
-    /* 0.4.0: the tools' look is the skin's (tool); the text buttons are GEM Shell's (their size only here) */
+    /* 0.4.0: the tools' look is the skin's (tool); the text buttons are GEM Layer's (their size only here) */
     .pe-tool, .pe-size, .pe-zl {
         appearance: none;
         min-width: 28px;
@@ -1059,11 +1059,11 @@ defineExpose({ onCommand })
     .pe-row--wrap { flex-wrap: wrap; }
     .pe-hint { margin: 0; opacity: .75; line-height: 1.4; }
     .pe-lang { display: flex; align-items: center; gap: 6px; }
-    .pe-lang select { flex: 1 1 auto; min-width: 0; }   /* 0.4.0: GEM Shell's select */
+    .pe-lang select { flex: 1 1 auto; min-width: 0; }   /* 0.4.0: GEM Layer's select */
     .pe-textarea {
         flex: 1 1 auto;
         min-height: 160px;
-        resize: none;   /* 0.4.0: GEM Shell's field */
+        resize: none;   /* 0.4.0: GEM Layer's field */
     }
     .pe-loading, .pe-msg { padding: 24px; opacity: .8; font-size: 13px; }
     /* 0.5.0: a placed copy with no picture; the narrow bar's pickers */
@@ -1086,10 +1086,10 @@ defineExpose({ onCommand })
 </style>
 
 <style skin>
-/* 0.4.0 (2026-12-04; GEM Shell's claude/picture-editor-conversion-design.md): the Picture Editor's look, its default
+/* 0.4.0 (2026-12-04; GEM Layer's claude/picture-editor-conversion-design.md): the Picture Editor's look, its default
    skin: the bars and the Text panel, the tool palette (flat icons, the tool in use pressed), the colour swatches, the
    area around the picture (the usual neutral checkerboard, the same in every theme) and the picture's shadow. Its text
-   buttons, the language list and the text area are GEM Shell's controls (Save and Read text its primary buttons). */
+   buttons, the language list and the text area are GEM Layer's controls (Save and Read text its primary buttons). */
 @colours editor "Picture Editor" {
     text "Text": theme(fg);
     muted "Quiet text": theme(muted);

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { getDrives, iconFor, ensureIconsFor, startRename, useGemContext } from 'gexplorer/widgets'
-import type { DriveStats, FavoriteTreeNode, WidgetMenuItemMessage, WidgetSdk } from 'gexplorer/widgets'
+import { getDrives, iconFor, ensureIconsFor, startRename, useGemContext } from 'gem/widgets'
+import type { DriveStats, FavoriteTreeNode, WidgetMenuItemMessage, WidgetSdk } from 'gem/widgets'
 import TreePanel from './TreePanel.vue'
 import TreeToolbar from './TreeToolbar.vue'
 import { key, label, newMemory, newState, within, type Root, type RootSource, type TreeMemory } from './tree'
 
 type Config = { data?: { folders?: { path: string; label: string }[] }; view?: Record<string, unknown> }
 const props = defineProps<{ config?: Config; sourceId?: string }>()
-// 0.7.0: GEM Shell's context (the place, the text scale)
+// 0.7.0: GEM Layer's context (the place, the text scale)
 const ctx = useGemContext()
 const emit = defineEmits<{ (e: 'event', event: { type: 'update:config'; payload: Config }): void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -23,7 +23,7 @@ const iconKeys = new Map<string, string>()
 // The folder you're browsing when the tree opens ('Location' cap)
 const initialPath = sdk?.getCurrentPath?.() || null
 const available = computed(() => !life || life.visibility.value !== 'collapsed')
-// 0.6.0 (GEM Shell D4b, 2026-10-31): hidden / protected folders as the user set them in GEM Shell (Settings ▸
+// 0.6.0 (GEM Layer D4b, 2026-10-31): hidden / protected folders as the user set them in GEM Layer (Settings ▸
 // Files & drives), read through sdk.prefs(); none on an older shell. A change lists the tree again (listKey:
 // the panel is redrawn, its expanded folders kept in memory).
 const shellPrefs = sdk?.prefs?.() ?? null
@@ -288,7 +288,7 @@ onBeforeUnmount(() => { disposed = true; favoriteRequest++; driveStatsRequest++ 
 </style>
 
 <style skin>
-/* 0.7.0 (2026-12-04; GEM Shell's claude/treeview-conversion-design.md): Tree View's look, its default skin: the panel
+/* 0.7.0 (2026-12-04; GEM Layer's claude/treeview-conversion-design.md): Tree View's look, its default skin: the panel
    (its surface fading with Widget backgrounds), its buttons, the rows (selected, on the selected folder's path, cut,
    opening), the columns, the narrow level, the roots list, the toolbar, the error bar. Its colours are the theme's in
    every theme (they were written for a dark one). Motion: the disclosure turns, a folder's rows slide in as it opens,

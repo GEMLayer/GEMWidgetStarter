@@ -1,4 +1,4 @@
-import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gexplorer/widgets'
+import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gem/widgets'
 import { folderKey, parentFolderKey, type FolderDate, type IndexedFolder } from './scan-index.ts'
 
 export const VIDEO_EXTENSIONS = ['mp4','m4v','mkv','avi','mov','wmv','webm','mpg','mpeg','ts','m2ts'] as const
@@ -76,7 +76,7 @@ const MAX_DEPTH = 32
 const ROWS_PAGE = 1000
 /** Media details are asked for this many files at a time. */
 const DETAILS_BATCH = 100
-/** NEW (0.25.0): folders' dates are asked for this many at a time (GEM Shell's files.dates: 1,000 a call at most) */
+/** NEW (0.25.0): folders' dates are asked for this many at a time (GEM Layer's files.dates: 1,000 a call at most) */
 const DATES_BATCH = 1000
 
 /** What identifies one version of a file: a changed size or date means it was replaced. */
@@ -94,22 +94,22 @@ function settled(source: ListingSource): Promise<ListingSnapshot> {
   })
 }
 
-/** What the scan lists (videos, covers and folders: the rest is left out by GEM Shell's filter). */
+/** What the scan lists (videos, covers and folders: the rest is left out by GEM Layer's filter). */
 export const LISTED_EXTENSIONS: string[] = [...VIDEO_EXTENSIONS, ...COVER_EXTENSIONS]
 
 /**
  * NEW (0.20.0): what the scan reads through: a folder's entries (videos, covers, folders) and the media details of
- * some files. sdkFolderPort is the page's (the SDK); scan-worker.ts's is GEM Shell's `files`.
+ * some files. sdkFolderPort is the page's (the SDK); scan-worker.ts's is GEM Layer's `files`.
  */
 export interface FolderPort {
   list(path: string): Promise<ListingEntry[]>
   /** Missing: no media details (the widget has no Media capability). */
   mediaInfo?(paths: string[]): Promise<MediaProbe[]>
-  /** NEW (0.25.0): folders' dates (GEM Shell's fsDates); missing (older GEM Shell): every scan lists every folder. */
+  /** NEW (0.25.0): folders' dates (GEM Layer's fsDates); missing (older GEM Layer): every scan lists every folder. */
   dates?(paths: string[]): Promise<FolderDate[]>
 }
 
-/** The page's FolderPort: GEM Shell's listings (consent asked when a folder is denied) and mediaInfo. */
+/** The page's FolderPort: GEM Layer's listings (consent asked when a folder is denied) and mediaInfo. */
 export function sdkFolderPort(sdk: WidgetSdk, owner: string): FolderPort {
   let count = 0
   return {
@@ -212,7 +212,7 @@ export function createVideoScan(
 
   /**
    * 0.25.0: the dates of the next folders to list, read before they're listed (a change after that only makes the next
-   * scan list them again). Without dates (older GEM Shell, or the call failed): null, listed again next time.
+   * scan list them again). Without dates (older GEM Layer, or the call failed): null, listed again next time.
    */
   async function dateQueue(): Promise<void> {
     const batch: Queued[] = []
@@ -320,7 +320,7 @@ export function createVideoScan(
 
 export type VideoScan = ReturnType<typeof createVideoScan>
 
-/** The whole scan on the page (as before 0.20.0): GEM Shell's listings and mediaInfo through the SDK. */
+/** The whole scan on the page (as before 0.20.0): GEM Layer's listings and mediaInfo through the SDK. */
 export async function scanVideoSources(
   sdk: WidgetSdk,
   roots: string[],

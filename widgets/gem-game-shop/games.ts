@@ -27,16 +27,16 @@ export const STORES: StoreId[] = ['steam', 'epic', 'gog', 'rockstar', 'ea', 'ubi
 
 /**
  * One way to start a release, best first:
- *   link  through the store's app (GEM Shell's app links: steam://, com.epicgames.launcher://); `launcher` names it
- *   exe   the game's own program (GEM Shell's openPath, with this widget's Exec grant); `launcher`: the store's app
+ *   link  through the store's app (GEM Layer's app links: steam://, com.epicgames.launcher://); `launcher` names it
+ *   exe   the game's own program (GEM Layer's openPath, with this widget's Exec grant); `launcher`: the store's app
  *         it opens by itself (Rockstar's, EA's), for "Starts …"
- *   app   a Microsoft Store app by its id (GEM Shell's installedApps().launch, 0.8.0: Xbox games)
+ *   app   a Microsoft Store app by its id (GEM Layer's installedApps().launch, 0.8.0: Xbox games)
  */
 export type GameLaunch =
   | { kind: 'link'; uri: string; scheme: string; launcher: string }
   | { kind: 'exe'; path: string; launcher?: string }
   | { kind: 'app'; appId: string; launcher: string }
-  /** 0.16.0: a store's own program starts it (GEM Shell's launcher command: Battle.net's launch code). */
+  /** 0.16.0: a store's own program starts it (GEM Layer's launcher command: Battle.net's launch code). */
   | { kind: 'command'; scheme: string; code: string; launcher: string }
 
 export type GameRelease = {
@@ -101,7 +101,7 @@ export const isModpack = (game: Pick<GameItem, 'releases'>) => game.releases.som
 export const MINECRAFT_LAUNCHER_APP = 'Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft'
 /**
  * 0.23.0: where the icon on a modpack's box comes from: Minecraft's own program on this computer (the Launcher found
- * among the games, by its title: an Xbox / Store box or a program), else the Launcher's Store app (GEM Shell makes its
+ * among the games, by its title: an Xbox / Store box or a program), else the Launcher's Store app (GEM Layer makes its
  * icon only once the installed programs were allowed: never a question). Minecraft's own icon, from the user's own
  * install: nothing of it is shipped with the widget.
  */
@@ -171,7 +171,7 @@ export function launcherRelease(game: LauncherGame): GameRelease {
   if (game.store === 'ubisoft' && game.ubisoftId) {
     launches.push({ kind: 'link', uri: ubisoftLaunchUri(game.ubisoftId), scheme: UBISOFT_SCHEME, launcher: 'Ubisoft Connect' })
   }
-  // 0.16.0: Battle.net starts the game itself, by its launch code (GEM Shell's launcher command)
+  // 0.16.0: Battle.net starts the game itself, by its launch code (GEM Layer's launcher command)
   const code = game.store === 'battlenet' ? battlenetCode(game.title) : undefined
   if (code) launches.push({ kind: 'command', scheme: BATTLENET_SCHEME, code, launcher: 'Battle.net' })
   // The game's program: Rockstar's and EA's open their launcher themselves

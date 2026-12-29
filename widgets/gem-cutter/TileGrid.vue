@@ -1,14 +1,14 @@
 ﻿<!-- widgets/gem-cutter/TileGrid.vue -->
 <!--
     GEM CUTTER 0.1b: one page of tiles (layout.ts). A tile's head holds its parts as tabs; each tab's ⋯ (or a right-click
-    on it) offers Detach, Attach to…, Move to page…, Close (GEM Shell's own menu). Arranging (✎ in the bar): drag a
-    tile by its head to move it, the others make room; drag its corner to resize it (GEM Shell's useGridArrange).
+    on it) offers Detach, Attach to…, Move to page…, Close (GEM Layer's own menu). Arranging (✎ in the bar): drag a
+    tile by its head to move it, the others make room; drag its corner to resize it (GEM Layer's useGridArrange).
     Narrow: the page's parts as tabs above one part at a time (one arrangement per page, folded when there's no room).
 -->
 <template>
     <div ref="root" class="gcut-grid-host">
         <template v-if="narrow">
-            <!-- 0.6.4: GEM Shell's tab strip; the problems' count is the tab's note -->
+            <!-- 0.6.4: GEM Layer's tab strip; the problems' count is the tab's note -->
             <gem-tab-strip class="gcut-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
                            activation="auto" label="Parts" @activate="(k: string) => narrowPart = k as PartId"
                            @menu="(k: string, e: MouseEvent) => partMenu(e, k as PartId)" />
@@ -41,8 +41,8 @@
 
 <script setup lang="ts">
 import { computed, inject, ref, watch, type Component } from 'vue'
-import { observeSize, useGridArrange } from 'gexplorer/widgets'
-import type { WidgetSdk, TabItem } from 'gexplorer/widgets'
+import { observeSize, useGridArrange } from 'gem/widgets'
+import type { WidgetSdk, TabItem } from 'gem/widgets'
 import type { Project } from './project'
 import {
     COLS, MAX_ROWS, type Layout, type PartKind, type PartId, kindOf, partTitle, newPartId,
@@ -74,7 +74,7 @@ const fitRows = computed(() => Math.max(12, ...page.value.tiles.map(t => t.rect.
 /** Rows share the height (at least 20 px each: past that, the page scrolls). Layout v2: 24 columns, finer rows. */
 const rowH = computed(() => Math.max(20, Math.floor((height.value - GAP * (fitRows.value - 1)) / fitRows.value)))
 /** A preview part gets its id (its own options: layout.previews). */
-// 0.6.1: the Terminal tile knows when the page is arranged (GEM Shell's terminal, drawn above, covered the handles)
+// 0.6.1: the Terminal tile knows when the page is arranged (GEM Layer's terminal, drawn above, covered the handles)
 const extra = (id: PartId) => (kindOf(id) === 'preview' ? { partId: id } : kindOf(id) === 'terminal' ? { arranging: props.arranging } : {})
 const gridStyle = computed(() => ({
     gridTemplateColumns: `repeat(${COLS}, minmax(0, 1fr))`,
@@ -117,7 +117,7 @@ async function partMenu(e: MouseEvent, kind: PartId) {
 }
 
 // ── Arranging: drag a tile by its head, resize from its corner (the hubs' engine) ──────────────────────────────────
-// 0.9.1: GEM Shell's useGridArrange: the pace, the motion and the landing place of Edit Layout
+// 0.9.1: GEM Layer's useGridArrange: the pace, the motion and the landing place of Edit Layout
 const gridEl = ref<HTMLElement | null>(null)
 const grid = useGridArrange({
     el: gridEl,
@@ -130,6 +130,6 @@ const grid = useGridArrange({
     onCommit: rects => emit('change', setRects(props.layout, page.value.id, rects)),
 })
 
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(root, (_s, el) => { height.value = (el as HTMLElement).clientHeight })
 </script>

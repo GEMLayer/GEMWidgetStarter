@@ -4,7 +4,7 @@ import type { PosterInfo, Channel, Video } from '../core/items'
 import { rhythmOf } from '../core/memory'
 import type { Filter, SortBy } from '../core/pages'
 import type { Ledger } from '../core/memory'
-import type { WidgetSettings } from 'gexplorer/widgets'
+import type { WidgetSettings } from 'gem/widgets'
 import type { Ref, ShallowRef, Reactive } from 'vue'
 
 export type Info = PosterInfo & { quiet: boolean; overdue: boolean }

@@ -1,11 +1,11 @@
 // widgets/corkboard/menus.ts
 //
-// THE RIGHT-CLICK MENUS (0.1.0): GEM Shell's own menus (sdk.ui().contextMenu), so the user arranges them in
+// THE RIGHT-CLICK MENUS (0.1.0): GEM Layer's own menus (sdk.ui().contextMenu), so the user arranges them in
 // Settings › Context Menu like any widget's. The items are declared in entry.ts (MENU_CONTEXTS, MENU_ITEMS, below);
 // the lists that change (flags, due dates, colours, groups, boards, stacks, ink tools) are declared submenus whose
 // entries come with each right-click; menuStates grey or hide what doesn't apply (not in a group, one page...).
 // A choice comes back to Widget.vue's onMenuItem → handle() here, with the context and the ref given at the click.
-import type { WidgetSdk, WidgetMenuNode } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetMenuNode } from 'gem/widgets'
 import { FLAGS, PAPER_COLORS, COLOR_NAMES, PINS, TABLE_MAX, dueInfo, ymd, nextWeekday, isText, hasInk, checklistRun, type Stack, type Group, type Photo, type FlagId, type PaperColor, type PinColor } from './model'
 import type { Desk } from './store'
 import type { InkTool } from './model'

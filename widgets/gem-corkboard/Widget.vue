@@ -18,14 +18,14 @@
 
 <script setup lang="ts">
 import { ref, computed, inject, onBeforeUnmount } from 'vue'
-import { useGemContext, type WidgetSdk, type WidgetMenuItemMessage, type WidgetPopoverHandle } from 'gexplorer/widgets'
+import { useGemContext, type WidgetSdk, type WidgetMenuItemMessage, type WidgetPopoverHandle } from 'gem/widgets'
 import BoardApp from './BoardApp.vue'
 import Pad from './Pad.vue'
 
 const props = defineProps<{
     sourceId: string
     config?: Record<string, any>
-    /** GEM Shell passes it; 0.6.2: the place comes from GEM Shell's context (useGemContext) */
+    /** GEM Layer passes it; 0.6.2: the place comes from GEM Layer's context (useGemContext) */
     placement?: { context?: 'grid' | 'sidebar' | 'toolbar' | 'embedded'; size?: any }
 }>()
 

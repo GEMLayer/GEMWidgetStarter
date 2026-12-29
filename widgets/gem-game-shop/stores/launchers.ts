@@ -1,6 +1,6 @@
 // widgets/game-library/stores/launchers.ts
 //
-// The stores that list their games only in Windows' installed programs (0.8.0, Phase 2; GEM Shell's
+// The stores that list their games only in Windows' installed programs (0.8.0, Phase 2; GEM Layer's
 // sdk.installedApps(), GAME-LIBRARY-SHELL-ADDITIONS.md part B): Rockstar Games, the EA app, Ubisoft Connect and
 // Battle.net. Each game's uninstall entry gives its name, folder and (usually) its program; pure, tested on entries
 // shaped like real ones.
@@ -19,7 +19,7 @@
 
 export type LauncherStore = 'rockstar' | 'ea' | 'ubisoft' | 'battlenet'
 
-/** What GEM Shell's list gives for a program (the SDK's InstalledApp, the fields read here). */
+/** What GEM Layer's list gives for a program (the SDK's InstalledApp, the fields read here). */
 export type InstalledAppLike = {
   id: string
   name: string
@@ -28,7 +28,7 @@ export type InstalledAppLike = {
   displayIcon?: string
   sizeKb?: number
   uninstallKey: string
-  /** 0.11.2: 'store' for a packaged app (GEM Shell lists the Store apps too), with its id. */
+  /** 0.11.2: 'store' for a packaged app (GEM Layer lists the Store apps too), with its id. */
   kind?: 'desktop' | 'store'
   appId?: string
 }
@@ -83,7 +83,7 @@ function inside(child: string, parent: string): boolean {
 }
 
 /**
- * The launcher stores' games in GEM Shell's list. skipDirs: the folders of games found in Steam or Epic (and their
+ * The launcher stores' games in GEM Layer's list. skipDirs: the folders of games found in Steam or Epic (and their
  * libraries): an entry inside one is left out.
  */
 export function pickLauncherGames(apps: InstalledAppLike[], skipDirs: string[] = []): LauncherGame[] {

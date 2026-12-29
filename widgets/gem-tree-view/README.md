@@ -6,7 +6,7 @@ Tree View opts into the Shell's `contexts.sidebar.fillRemaining` layout contract
 
 ## Its look: a skin (0.7.0, 2026-12-04)
 
-GEM Shell's `claude/treeview-conversion-design.md`.
+GEM Layer's `claude/treeview-conversion-design.md`.
 - **The default skin** (`Widget.vue`'s `<style skin>`) draws the panel (its surface fades with Widget backgrounds), the
   header and its buttons, the rows (selected, on the selected folder's path, cut, a message), the disclosures, the
   names, the columns and their headers, the scroll arrows, the narrow level, the roots list (with each drive's space),
@@ -16,7 +16,7 @@ GEM Shell's `claude/treeview-conversion-design.md`.
 - **Motion** (the skin's): the disclosure › turns as a folder opens; a folder's rows slide in as it opens (a state of
   the widget's own, `opening`, on the rows under the folder just opened: not the rows the list adds as you scroll); the
   selected row's bar draws in.
-- The place and the text scale come from GEM Shell's context (`useGemContext()`); narrow and columns are still measured
+- The place and the text scale come from GEM Layer's context (`useGemContext()`); narrow and columns are still measured
   (the same panel shows in the toolbar's popover).
 
 ## Build and install
@@ -29,9 +29,9 @@ npm run test -- treeview
 npm run build -- treeview
 ```
 
-`build` writes `dist/runtime-widgets/treeview/index.js` and installs it in GEM Shell's `UserInterface/public/runtime-widgets/treeview/` (where GEM Shell is: the starter's README); `--no-install` builds only. It does not change Shell source or the user's sidebar configuration.
+`build` writes `dist/runtime-widgets/treeview/index.js` and installs it in GEM Layer's `UserInterface/public/runtime-widgets/treeview/` (where GEM Layer is: the starter's README); `--no-install` builds only. It does not change Shell source or the user's sidebar configuration.
 
-Build GEM Shell in Release, start it, then choose **Tree View** in the sidebar, grid, or toolbar widget picker. The host discovers runtime-widget directories. Allow the widget's Read, Metadata, Clipboard, Write and Favorites permissions through the normal host UI.
+Build GEM Layer in Release, start it, then choose **Tree View** in the sidebar, grid, or toolbar widget picker. The host discovers runtime-widget directories. Allow the widget's Read, Metadata, Clipboard, Write and Favorites permissions through the normal host UI.
 
 ## Behavior
 

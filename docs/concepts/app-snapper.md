@@ -2,9 +2,9 @@
 
 ## Product goal
 
-The App Snapper presents an existing native application window in a widget slot. The native application follows the GEM Shell window, placement and visibility: moving or resizing the Shell updates the slot, minimizing the Shell hides or minimizes the attached application, and changing tabs or collapsing the containing area removes it from view.
+The App Snapper presents an existing native application window in a widget slot. The native application follows the GEM Layer window, placement and visibility: moving or resizing the Shell updates the slot, minimizing the Shell hides or minimizes the attached application, and changing tabs or collapsing the containing area removes it from view.
 
-The widget supplies discovery, attachment status and user controls. GEM Shell owns all native window observation and positioning.
+The widget supplies discovery, attachment status and user controls. GEM Layer owns all native window observation and positioning.
 
 ## Why this requires a host capability
 
@@ -51,7 +51,7 @@ The concrete implementation may use a native child window, a managed companion w
 ### Discovery and authorization
 
 - Present a host-owned picker containing attachable top-level windows.
-- Exclude GEM Shell, transient system windows and windows the current process cannot safely manage.
+- Exclude GEM Layer, transient system windows and windows the current process cannot safely manage.
 - Explain elevation or integrity-level incompatibilities.
 - Remember an application identity only when the user asks; do not treat a process ID or native handle as durable identity.
 
@@ -60,7 +60,7 @@ The concrete implementation may use a native child window, a managed companion w
 - Translate the widget anchor rectangle to native screen coordinates.
 - Observe Shell movement, resize, monitor changes, WebView zoom and DPI changes.
 - Follow grid/sidebar/toolbar resizing and tab, Hub, sidebar and collapse visibility.
-- Hide or minimize the attached window with GEM Shell and restore it to the correct state.
+- Hide or minimize the attached window with GEM Layer and restore it to the correct state.
 - Clip the application to the widget slot where the platform supports it.
 - Reconcile bounds after missed events without continuous high-frequency polling.
 
@@ -77,7 +77,7 @@ Native event hooks should drive updates. Polling is acceptable as a low-frequenc
 
 - Detect close, crash, restart, handle recreation, application relaunch and process elevation changes.
 - Restore the application's original parent, style, bounds, visibility and taskbar behavior on detach when possible.
-- Release the attachment when the widget is removed or GEM Shell exits.
+- Release the attachment when the widget is removed or GEM Layer exits.
 - Define whether closing the widget detaches or also closes the application; default to detach.
 - Surface `lost` and `blocked` states to the widget with actionable reasons.
 
@@ -93,7 +93,7 @@ The first version should attach an already running window selected by the user. 
 
 ## Cases the host design must test
 
-- Per-monitor DPI and moving GEM Shell between monitors.
+- Per-monitor DPI and moving GEM Layer between monitors.
 - Maximized, minimized, borderless, modal and always-on-top applications.
 - Elevated applications and applications running under another user/session.
 - Applications that recreate their top-level window during startup or navigation.

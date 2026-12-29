@@ -7,7 +7,7 @@
 // real folder first; a project in memory (a sample from 0.1a/0.1b, restored) still saves with Save to a folder….
 // The guide files (AGENTS.md, widgets-sdk.d.ts, tsconfig.json) and every .md / .d.ts are left out of the build.
 //
-// INSTALL (0.1c): built without { project } (its own id, entry.ts's), then sdk.dev().install after GEM Shell's
+// INSTALL (0.1c): built without { project } (its own id, entry.ts's), then sdk.dev().install after GEM Layer's
 // question; that build is kept for the files as they are, so a second click installs at once (the install must
 // follow the user's click within 5 s: a slow first build may need it).
 //
@@ -19,18 +19,18 @@
 //
 // KEPT WHILE GEM CUTTER IS AWAY (0.1b, the lifecycle): the project object itself lives as long as this copy of GEM
 // Cutter (Widget.vue: a resource cell), so a tab switch finds it as it was: its watch, its runs, each file's editor
-// state (editorStates: undo, selection). When GEM Shell puts the copy away for good (hibernation, a restart),
+// state (editorStates: undo, selection). When GEM Layer puts the copy away for good (hibernation, a restart),
 // snapshot() is what's saved (plain data: the folder or the sample's files, unsaved edits, open tabs, cursors, live
 // reload) and restore() brings it back: the folder read again, the edits put back on top.
 //
 // WORKSPACES (0.3.0, 2026-11-15; claude/forge-dev-tools-design.md 4b): a project at <root>/widgets/<name> whose <root>
 // has a package.json and a shared/ folder (the starter's layout) is in a WORKSPACE: GEM Cutter reads <root> too (GEM
 // Shell asks once for it). Its suite libraries (shared/<name>/, library.json) are files of the project under
-// @shared/<name>/... (the name widgets import), built with it (GEM Shell maps @shared/* to them), checked by TypeScript,
+// @shared/<name>/... (the name widgets import), built with it (GEM Layer maps @shared/* to them), checked by TypeScript,
 // edited and saved in place; the watch is on <root>; npm and the build's packages are <root>'s (its package.json and
 // node_modules). Paths never leave their place: a project file stays in the project, a library's in its library.
 import { reactive, markRaw } from 'vue'
-import type { WidgetSdk, WidgetDev, DevProblem, DevChange, ListingEntry, DevInstalledState, NamingToken, DevLintProblem } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetDev, DevProblem, DevChange, ListingEntry, DevInstalledState, NamingToken, DevLintProblem } from 'gem/widgets'
 import { GUIDE_FILES } from './templates'
 import { createMapper } from './smap'
 import { zipFiles } from './zip'
@@ -90,7 +90,7 @@ export type Reveal = { path: string; line: number; column: number; seq: number }
 
 /**
  * 0.2.4: a console message's stack, readable: the widget's own frames kept (their URL shortened to index.js:line:col),
- * GEM Shell's and Vue's runtime frames (/runtime/vue.js, the host) counted on one line.
+ * GEM Layer's and Vue's runtime frames (/runtime/vue.js, the host) counted on one line.
  */
 export function tidyStack(text: string, place?: (build: number | null, line: number, column: number) => string | null): string {
     if (!/\n\s+at\s/.test(text)) return text
@@ -107,13 +107,13 @@ export function tidyStack(text: string, place?: (build: number | null, line: num
                 return mapped ?? `${file}:${l}${c ? ':' + c : ''}`
             }))
     }
-    if (hidden) out.push(`    … ${hidden} more in GEM Shell's runtime (Vue)`)
+    if (hidden) out.push(`    … ${hidden} more in GEM Layer's runtime (Vue)`)
     return out.join('\n')
 }
 
 /** 0.2.4: the npm package an import names ('date-fns/locale' → 'date-fns', '@a/b/c' → '@a/b'); null: not a package. */
 export function packageOf(spec: string): string | null {
-    if (!spec || /^[./]/.test(spec) || /^(vue|gexplorer\/widgets)$/.test(spec) || spec.includes(':')) return null
+    if (!spec || /^[./]/.test(spec) || /^(vue|gem\/widgets)$/.test(spec) || spec.includes(':')) return null
     const parts = spec.split('/')
     const name = spec.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]
     return /^(?:@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]{0,213}$/.test(name) ? name : null
@@ -466,7 +466,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /**
      * 0.3.0: the workspace <folder> is in: <root>/widgets/<name> with <root>/package.json and <root>/shared/ (the
-     * starter's layout). Reading <root> asks GEM Shell's Read question once; refused, or another layout: none ('').
+     * starter's layout). Reading <root> asks GEM Layer's Read question once; refused, or another layout: none ('').
      */
     async function findWorkspace(folder: string): Promise<string> {
         const parts = folder.replace(/[\\/]+$/, '').split(/[\\/]/)
@@ -817,7 +817,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         const f = p.file ? file(p.file) : undefined
         return !!f && builtTexts.has(f.path) && builtTexts.get(f.path) !== f.text
     }
-    // 0.8.1 (GEM Shell 2026-12-07, batch 2): the skin files a build made (skins/<file>.skin.css), written beside their
+    // 0.8.1 (GEM Layer 2026-12-07, batch 2): the skin files a build made (skins/<file>.skin.css), written beside their
     // source as the starter's build does (skins/<Name>.<type>.gemskin), only when their bytes changed. A .gemskin is
     // neither a text nor a picture here: its own writes never come back as changes (no build loop).
     const writtenSkins = new Map<string, string>()
@@ -856,7 +856,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             broken = false
             void writeSkinFiles(r.skinFiles)   // 0.8.1
             starting = r.sourceMap ? createMapper(r.sourceMap, path => file(path)?.text) : null
-            const ran = await dev.run(s.id, r.code, { skin: r.skin })   // 0.8.0: its default skin with it (GEM Shell 2026-12-07)
+            const ran = await dev.run(s.id, r.code, { skin: r.skin })   // 0.8.0: its default skin with it (GEM Layer 2026-12-07)
             const mapper = starting
             starting = null
             if (!ran.ok) { say(`Not run: ${ran.error}`, false); return false }
@@ -1047,7 +1047,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** <files> written in <folder> (an empty one: the user picked or made it), then opened. false: not made (said why). */
     async function createAt(folder: string, files: { path: string; text: string }[]): Promise<boolean> {
-        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Cutter.', false); return false }
+        if (!sdk.fsWriteText) { say('This GEM Layer can\'t write files for GEM Cutter.', false); return false }
         try {
             if ((await listAll(folder)).length) {
                 say(`${baseName(folder)} isn't empty: pick an empty folder for a new project (or Open a folder… to open it).`, false)
@@ -1071,8 +1071,8 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     /**
      * 0.1d, Export .zip…: the project's files (as they are in GEM Cutter, unsaved edits included; their line ends and
      * byte order marks as on disk) in a .zip archive the user saves: a folder named after the project. For an AI:
-     * everything in one file. TODO (GEM Shell archives): GEM Cutter makes the archive itself today (zip.ts, the
-     * browser's deflate); move to GEM Shell's archive API once it exists.
+     * everything in one file. TODO (GEM Layer archives): GEM Cutter makes the archive itself today (zip.ts, the
+     * browser's deflate); move to GEM Layer's archive API once it exists.
      */
     async function exportZip(): Promise<void> {
         const ui = sdk.ui?.()
@@ -1128,7 +1128,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     }
 
     /** <rel> renamed to <newName> (same folder; <asPath>: newName is the whole new path); <edits>: the references to update (saved unless already edited). */
-    // ── Undo (0.1.12): a rename's or a move's references, a Replace all: GEM Shell's snackbar with Undo ─────────────
+    // ── Undo (0.1.12): a rename's or a move's references, a Replace all: GEM Layer's snackbar with Undo ─────────────
     type Before = { path: string; text: string; saved: string }
     /** <b>'s file back to what it was: its saved text written again when it was saved since, then its edit. */
     async function restoreFile(b: Before) {
@@ -1163,7 +1163,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         }
         if (s.folder) {
             const r = await sdk.fsRename?.(diskPath(rel), diskPath(to))
-            if (!r?.ok) { say(`Not renamed: ${r?.error ?? 'GEM Shell can\'t rename for GEM Cutter here.'}`, false); return null }
+            if (!r?.ok) { say(`Not renamed: ${r?.error ?? 'GEM Layer can\'t rename for GEM Cutter here.'}`, false); return null }
         }
         f.path = to
         const swap = (p: string) => (p === rel ? to : p)
@@ -1200,12 +1200,12 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         return undo
     }
 
-    /** These files (and folders) to the Recycle Bin: GEM Shell asks first. */
+    /** These files (and folders) to the Recycle Bin: GEM Layer asks first. */
     async function deletePaths(rels: string[]): Promise<void> {
         if (!rels.length) return
         const under = (p: string) => rels.some(r => p === r || p.startsWith(`${r}/`))
         if (s.folder) {
-            if (!sdk.fsDelete) { say('This GEM Shell can\'t delete for GEM Cutter.', false); return }
+            if (!sdk.fsDelete) { say('This GEM Layer can\'t delete for GEM Cutter.', false); return }
             // 0.3.0: the shared libraries' folder itself is the workspace's, never deleted from here
             rels = rels.filter(r => r !== SHARED.slice(0, -1))
             if (!rels.length) return
@@ -1233,7 +1233,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (s.liveReload && file('entry.ts')) scheduleRun(0)
     }
 
-    /** A copy beside each (GEM Shell's copy: the naming pattern names it). */
+    /** A copy beside each (GEM Layer's copy: the naming pattern names it). */
     async function duplicatePaths(rels: string[]): Promise<void> {
         if (!s.folder || !sdk.fsCopy || !rels.length) return
         try { await sdk.fsCopy(rels.map(r => ({ from: diskPath(r), to: diskPath(r) }))) } catch (err) {
@@ -1399,7 +1399,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (!s.folder) { say('Packages need a project folder (New ▾ or Open a folder…).', false); return false }
         if (s.workspace) return !!s.workspacePackage   // 0.3.0: the workspace's own
         if (file('package.json')) return isDirty('package.json') ? await save('package.json') : true
-        if (!sdk.fsWriteText) { say('This GEM Shell can\'t write files for GEM Cutter.', false); return false }
+        if (!sdk.fsWriteText) { say('This GEM Layer can\'t write files for GEM Cutter.', false); return false }
         const text = JSON.stringify({ name: s.id || 'widget', version: '0.0.0', private: true, dependencies: {} }, null, 2) + '\n'
         try {
             await sdk.fsWriteText(joinPath(s.folder, 'package.json'), sepOf(s.folder) === '\\' ? text.replace(/\n/g, '\r\n') : text, { overwrite: false })
@@ -1416,15 +1416,15 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     function setToolEcho(fn: ((text: string) => void) | null) { toolEcho = fn }
     const echo = (text: string) => { try { toolEcho?.(text) } catch (err) { console.error('[cutter] terminal echo failed', err) } }
 
-    // 0.2.19: the running npm's stop (GEM Shell's Node tools' runner: its output comes while it works)
+    // 0.2.19: the running npm's stop (GEM Layer's Node tools' runner: its output comes while it works)
     let pkgStop: AbortController | null = null
     const PKG_OUTPUT = 64 * 1024
     /** 0.2.19: stops the running npm at once (the Packages part's Cancel). */
     function cancelPackages() { pkgStop?.abort() }
 
-    /** 0.2.4: npm, for the Packages part and Problems' "＋ Add <name>" (a click: GEM Shell asks first). */
+    /** 0.2.4: npm, for the Packages part and Problems' "＋ Add <name>" (a click: GEM Layer asks first). */
     async function packagesOp(kind: 'install' | 'add' | 'add-dev' | 'remove', list: string[] = []): Promise<boolean> {
-        if (!dev?.packages) { say('This GEM Shell has no npm packages yet.', false); return false }
+        if (!dev?.packages) { say('This GEM Layer has no npm packages yet.', false); return false }
         if (s.pkg.busy) { say('npm is already working: wait for it.', false); return false }
         Object.assign(s.pkg, {
             busy: true, output: '', started: Date.now(),
@@ -1477,7 +1477,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (s.liveReload && file('entry.ts')) scheduleRun(0)
     }
 
-    /** Install / Update (right after the user's click: GEM Shell asks first). */
+    /** Install / Update (right after the user's click: GEM Layer asks first). */
     async function install(): Promise<void> {
         if (!dev || s.installing) return
         s.installing = true
@@ -1486,7 +1486,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             const b = await buildForInstall()
             if (!b) return
             if (performance.now() - t0 > 4000) {
-                say(`Built as ${b.type}: click Install again to install it (GEM Shell asks right after your click).`)
+                say(`Built as ${b.type}: click Install again to install it (GEM Layer asks right after your click).`)
                 return
             }
             const r = await dev.install(b.type, b.code, { skin: b.skin })   // 0.8.0: its default skin installed with it
@@ -1506,18 +1506,18 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         await refreshInstalled()
     }
 
-    // ── ESLint (0.4.0, GEM Shell's Node tools: the folder's own ESLint; claude/forge-dev-tools-design.md 4c) ───────
+    // ── ESLint (0.4.0, GEM Layer's Node tools: the folder's own ESLint; claude/forge-dev-tools-design.md 4c) ───────
     const ESLINT_TAG = ' · ESLint'
     /** ESLint's problems in Problems' terms (the rule in the text: "… · ESLint no-unused-vars"). */
     const asProblem = (path: string, m: DevLintProblem): DevProblem => ({ file: path, line: m.line, column: m.column, text: `${m.text}${ESLINT_TAG}${m.rule ? ` ${m.rule}` : ''}`, rule: m.severity })
     const isEslintProblem = (p: DevProblem) => p.text.includes(ESLINT_TAG)
 
     /**
-     * The folder's ESLint on these project files (all the project's when null). ask: GEM Shell's question for the
+     * The folder's ESLint on these project files (all the project's when null). ask: GEM Layer's question for the
      * project's tools may open (a click started it). Their problems by file; null when ESLint didn't run (s.eslint says why).
      */
     async function lint(paths: string[] | null, ask: boolean): Promise<Map<string, DevProblem[]> | null> {
-        if (!dev?.lint || !s.folder) { s.eslint = { state: 'failed', note: 'This GEM Shell can\'t run ESLint (GEM Shell 2026-11-15 or later).' }; return null }
+        if (!dev?.lint || !s.folder) { s.eslint = { state: 'failed', note: 'This GEM Layer can\'t run ESLint (GEM Layer 2026-11-15 or later).' }; return null }
         const targets = paths ? paths.map(toToolPath) : [toToolPath('')].filter(Boolean)
         s.eslint = { state: 'running', note: '' }
         const r = await dev.lint(packageFolder(), targets, { ask })

@@ -4,7 +4,7 @@
 // clipped by the player's place, kept on screen, closed by a click elsewhere, Esc, the button
 // again or the button leaving the page. The slider follows the volume while it's open.
 import { inject, onBeforeUnmount, ref, watch } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import VolumePopover from './VolumePopover.vue'
 
 export function useVolumePopover(opts: {

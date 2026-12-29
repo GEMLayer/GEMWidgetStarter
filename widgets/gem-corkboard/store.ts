@@ -1,20 +1,20 @@
 // widgets/corkboard/store.ts
 //
-// ONE COPY'S DESK (0.1.0): its boards, groups, stacks and notes. CHANGED (0.5.0): kept by GEM Shell as the copy's own
+// ONE COPY'S DESK (0.1.0): its boards, groups, stacks and notes. CHANGED (0.5.0): kept by GEM Layer as the copy's own
 // data (sdk.instanceData(): its live document 'desk'), so a removed Corkboard keeps its notes (Add widget ▸ Removed:
 // seen, placed again, or deleted by the user). Saved shortly after a change and when the page hides.
 //
 // Everything that changes the desk goes through here, so the board, the open stack and the menus agree:
 // views (board ▸ group ▸ stack), stacks, notes, groups and their pins, boards, flags and due dates. A change
 // that removes things takes a snapshot first: the snackbar's Undo puts it back.
-// Pictures are GEM Shell image assets ('persistent'): made from pasted or dropped pictures and from copies;
+// Pictures are GEM Layer image assets ('persistent'): made from pasted or dropped pictures and from copies;
 // deleted a while after the last note using them is gone (not at once: Undo may bring the note back).
 // NEW (0.5.0, the pad): the live document is ONE object for everything showing the desk in this page (its board, a pad
-// holding one of its notes: each its own Desk over it), saved by GEM Shell, caught up by it when another window saved
+// holding one of its notes: each its own Desk over it), saved by GEM Layer, caught up by it when another window saved
 // a newer one. A change is announced to the other Desks (their views recompute); a note edited by one editor too
 // (noteEdited / onNoteEdited), so the others showing it draw it again.
 import { ref, computed, shallowRef, triggerRef, type Ref } from 'vue'
-import type { WidgetSdk, GridRect, LiveDoc } from 'gexplorer/widgets'
+import type { WidgetSdk, GridRect, LiveDoc } from 'gem/widgets'
 import {
     type DeskData, type Stack, type Group, type Board, type Note, type Block, type Item, type Place, type FlagId, type Photo,
     type PinColor, type Surface, type PaperColor,
@@ -48,7 +48,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
     const tick = ref(0)
     const changed = () => { tick.value++; triggerRef(d) }
 
-    // ── Load / save (CHANGED 0.5.0: GEM Shell's live document) ─────────────
+    // ── Load / save (CHANGED 0.5.0: GEM Layer's live document) ─────────────
     /** The desk has no document (a pad opened a Corkboard whose data is gone): nothing is saved. */
     const missing = ref(false)
 
@@ -492,7 +492,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         try {
             const opts = { width: 1600, format: 'png' as const, storage: 'persistent' as const }
             const img = typeof data === 'object' && 'path' in data
-                ? await sdk.mediaImageCreate({ type: 'file', path: data.path }, opts)   // chosen in GEM Shell's file dialog
+                ? await sdk.mediaImageCreate({ type: 'file', path: data.path }, opts)   // chosen in GEM Layer's file dialog
                 : await sdk.mediaImageCreate({ type: 'bytes', data }, opts)
             return { asset: img.assetId, url: img.url, w: img.width, h: img.height }
         } catch (err: any) {
@@ -503,7 +503,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
     }
     /**
      * NEW (0.4.0): a picture asset's bytes for a file (null: unreadable, left out). compact: WebP when that is smaller
-     * (0.2.2). The asset's url is GEM Shell's own (same origin), so this fetch is allowed.
+     * (0.2.2). The asset's url is GEM Layer's own (same origin), so this fetch is allowed.
      */
     async function pictureBlob(url: string, compact = false): Promise<Blob | null> {
         try {

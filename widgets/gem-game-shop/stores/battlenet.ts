@@ -1,7 +1,7 @@
 // widgets/game-library/stores/battlenet.ts
 //
 // Battle.net's launch codes (0.16.0): Battle.net has no link that starts a game (battlenet://<code> only opens the
-// game's page), but its program does: Battle.net.exe --exec="launch <code>". GEM Shell runs that for the widget
+// game's page), but its program does: Battle.net.exe --exec="launch <code>". GEM Layer runs that for the widget
 // (sdk.appLinks().launch('battlenet', code), GAME-LIBRARY-SHELL-ADDITIONS.md part G); the widget gives the code.
 // Battle.net's uninstall entries name the game, not its code: the codes by name, as Battle.net's own shortcuts use
 // them. A game not listed starts from its program, as before (and its page can be opened).

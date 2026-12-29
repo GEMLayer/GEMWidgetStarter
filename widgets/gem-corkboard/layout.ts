@@ -1,7 +1,7 @@
 // widgets/corkboard/layout.ts
 //
 // WHERE THINGS GO ON A BOARD (0.1.0). A view (a board, or a group opened) is one tall grid of `cols` columns, shown
-// a page of `rows` rows at a time: rows 0..rows-1 are page 1, and so on. Dragging and resizing are GEM Shell's own
+// a page of `rows` rows at a time: rows 0..rows-1 are page 1, and so on. Dragging and resizing are GEM Layer's own
 // (0.8.0: useGridArrange with its pages, Board.vue); what this file adds:
 //   - pages: nothing straddles two pages;
 //   - the widget changing width: positions are kept for the column count they were made with, and re-flowed in
@@ -10,7 +10,7 @@
 // 0.2.5: the grid is twice as fine (model GRID): the same columns as 0.2.4 split in two, each way. Items are 1 × 1 up
 // to a whole page; new ones are DEF_SPAN × DEF_SPAN.
 // Pure: no DOM.
-import type { GridRect } from 'gexplorer/widgets'
+import type { GridRect } from 'gem/widgets'
 import { GRID, DEF_SPAN, clamp, type Place } from './model'
 
 export type Geometry = {

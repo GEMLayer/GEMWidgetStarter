@@ -1,5 +1,5 @@
 import { computed, ref, watch, type ComputedRef } from 'vue'
-import type { PartProvider, WidgetSdk } from 'gexplorer/widgets'
+import type { PartProvider, WidgetSdk } from 'gem/widgets'
 import { CALENDAR_PANEL_POINT, CALENDAR_PROVIDER_POINT } from './calendarProvider'
 import { resolveCalendarSelection } from './calendarSelection'
 import { useCalendarProvider, type ResolvedCalendarProvider } from './useCalendarProvider'

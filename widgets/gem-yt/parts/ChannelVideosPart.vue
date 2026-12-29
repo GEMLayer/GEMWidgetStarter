@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // GEM YT 0.9.0 (2026-11-24, GEM YT 1.0): a channel's videos as their own page (they opened on the racks before). Its
 // head: the banner, the avatar, the name, subscribers · latest · rhythm, Overdue / Quiet, its tags; ‹ Back, its page on
-// YouTube. Then its videos as Feed's cards, all of them, and More videos at the end (GEM Shell scrolls the channel's
+// YouTube. Then its videos as Feed's cards, all of them, and More videos at the end (GEM Layer scrolls the channel's
 // page on YouTube for older ones). A video plays in the watch page's tiles.
 // 0.9.4 (2026-11-25): Latest | Popular (YouTube's own list of the channel's most watched).
 import { computed } from 'vue'

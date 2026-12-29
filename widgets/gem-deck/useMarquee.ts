@@ -1,6 +1,6 @@
 // useMarquee.ts - Marquee scroll logic for current track title
 import { ref, watch, computed, onMounted, onBeforeUnmount, nextTick, type Ref } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 
 export function useMarquee(
   currentTitle: Ref<string>,
@@ -17,7 +17,7 @@ export function useMarquee(
   const marqueeDir = computed(() => config?.value?.marqueeDirection ?? 'right')
   const marqueeSpeed = computed(() => Number(config?.value?.marqueeSpeed ?? 35))
   
-  // 1.6.4 (2026-12-03): the box and the text through GEM Shell's observeSize (with the widget's box); was its own
+  // 1.6.4 (2026-12-03): the box and the text through GEM Layer's observeSize (with the widget's box); was its own
   // ResizeObserver, observed and unobserved as the marquee ran
   observeSize(marqueeBox, () => rafBatchIfIdle(updateMarquee))
   observeSize(marqueeCopy, () => rafBatchIfIdle(updateMarquee))

@@ -2,7 +2,7 @@
 <!--
     GEM CORKBOARD (0.1.0): the toolbar (board switcher, search, new note, snap, ⋯), then the board (Board.vue) or
     the open stack (StackView.vue). The desk (store.ts) is provided to both. Keys arrive as commands (onCommand),
-    right-click menus are GEM Shell's (menus.ts, onMenuItem), dialogs are GEM Shell popovers and message boxes.
+    right-click menus are GEM Layer's (menus.ts, onMenuItem), dialogs are GEM Layer popovers and message boxes.
 -->
 <template>
     <div ref="rootEl" class="cb-root" :class="['surf-' + (board?.surface ?? 'cork'), { narrow, tight, tiny }]" tabindex="-1" @paste="onPaste">
@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 import { ref, computed, provide, inject, onMounted, onBeforeUnmount, markRaw } from 'vue'
-import { useGemContext, type WidgetSdk, type WidgetMenuItemMessage } from 'gexplorer/widgets'
+import { useGemContext, type WidgetSdk, type WidgetMenuItemMessage } from 'gem/widgets'
 import Board from './Board.vue'
 import StackView from './StackView.vue'
 import PhotoView from './PhotoView.vue'
@@ -60,7 +60,7 @@ import { createMenus } from './menus'
 import { dueCount, noteText, noteLabel, parseText, blk, uid, type Stack, type Group, type Block, type Photo, type Item } from './model'
 import { exportStack, exportBoard, stackMarkdown, boardMarkdown, importStack, importBoard, copyKind, ARCHIVE_JSON, type InlinePicture, type CopyFiles } from './exchange'
 import { makeZip, readZip, isZip, type ZipEntryIn } from './zip'
-import { undoInk, type InkUndo } from 'gexplorer/widgets'
+import { undoInk, type InkUndo } from 'gem/widgets'
 import type { InkTool } from './model'
 
 const props = defineProps<{
@@ -70,7 +70,7 @@ const props = defineProps<{
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
 const ui = sdk.ui!()
-// 0.5.0: the copy's desk on GEM Shell's live document (sdk.instanceData): a pad holding one of its notes edits the same data
+// 0.5.0: the copy's desk on GEM Layer's live document (sdk.instanceData): a pad holding one of its notes edits the same data
 const desk = createDesk(sdk)
 
 // ── Shared with Board.vue and StackView.vue ─────────────────────────────────
@@ -123,7 +123,7 @@ const stackView = ref<StackViewApi | null>(null)
 const boardView = ref<BoardApi | null>(null)
 const photoView = ref<{ redraw(): void } | null>(null)
 const photoId = computed(() => desk.openPhotoObj.value?.id ?? null)
-/** 0.2.1: pictures to pin chosen in GEM Shell's own file dialog (several at once: each on the next free cell). */
+/** 0.2.1: pictures to pin chosen in GEM Layer's own file dialog (several at once: each on the next free cell). */
 async function pickPhotos(at: { col: number; row: number } | null) {
     const paths = await shared.pickPictures({ title: 'Pin pictures on the board', acceptLabel: 'Pin', multiple: true })
     for (const [i, path] of paths.entries()) await desk.addPhoto({ path }, i === 0 ? at : null)
@@ -142,14 +142,14 @@ const focusedId = computed(() => desk.focused.value?.id ?? null)
 
 const board = computed(() => desk.board.value)
 const due = computed(() => { void desk.tick.value; return board.value ? dueCount(desk.d.value, board.value.id) : 0 })
-// 0.6.2: from GEM Shell's context (was placement.context); tight / tiny: the board's narrow layouts, by its box at 100 %
+// 0.6.2: from GEM Layer's context (was placement.context); tight / tiny: the board's narrow layouts, by its box at 100 %
 // text (were container queries at 520 and 460 px)
 const gem = useGemContext()
 const narrow = computed(() => gem.place === 'sidebar')
 const tight = computed(() => gem.box.width > 0 && gem.box.width <= 520)
 const tiny = computed(() => gem.box.width > 0 && gem.box.width <= 460)
 
-// ── Dialogs (GEM Shell popovers) ─────────────────────────────────────────────
+// ── Dialogs (GEM Layer popovers) ─────────────────────────────────────────────
 function center(component: any, title: string, p: Record<string, unknown>) {
     const anchor = rootEl.value
     if (!anchor) return
@@ -200,7 +200,7 @@ const FILE_MAX = 256 * 1024 * 1024
 const fileName = (s: string) => (s.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Corkboard').slice(0, 80)
 const picExt = (type: string) => type === 'image/webp' ? 'webp' : type === 'image/jpeg' ? 'jpg' : type === 'image/gif' ? 'gif' : 'png'
 /**
- * Saves a copy where the user picks (GEM Shell's save dialog): a Corkboard file, or Markdown when the user picks
+ * Saves a copy where the user picks (GEM Layer's save dialog): a Corkboard file, or Markdown when the user picks
  * that type (the name ends in .md). 0.4.0: a Corkboard file is an archive: corkboard.json and its pictures as files
  * (pictures/1.webp…, WebP when that's smaller; a picture used twice is in it once).
  */
@@ -241,7 +241,7 @@ async function saveCopyFile(kind: CopyFileKind, name: string, json: (inline: Inl
         await sdk.fsWriteBytes(path, zip, { overwrite: true }); saved()
     } catch (err) { failed(err) }
 }
-/** Opens a .gembrd / .gemstk file (GEM Shell's file dialog, those two types only) and adds it as a separate copy. */
+/** Opens a .gembrd / .gemstk file (GEM Layer's file dialog, those two types only) and adds it as a separate copy. */
 async function openCopyFile(): Promise<boolean> {
     const [path] = (await ui.openFiles({
         title: 'Open a Corkboard file', acceptLabel: 'Open', access: 'read',
@@ -466,11 +466,11 @@ onMounted(async () => {
 onBeforeUnmount(() => { if (closeT) clearTimeout(closeT); offs.forEach(f => f()); desk.release() })
 </script>
 
-<!-- not scoped: the dialogs (GEM Shell popovers) use the same cb-* classes -->
+<!-- not scoped: the dialogs (GEM Layer popovers) use the same cb-* classes -->
 <style src="./corkboard.css"></style>
 
 <style skin>
-/* 0.6.0 (2026-12-04; GEM Shell's claude/corkboard-conversion-design.md): the Corkboard's look, its default skin: the
+/* 0.6.0 (2026-12-04; GEM Layer's claude/corkboard-conversion-design.md): the Corkboard's look, its default skin: the
    board's surface, the bar, the stacks (paper and tape), the pictures (prints), the groups, the pins, the handwriting
    (Caveat) and the motion. The board's surface, a paper's and a pin's colours are the user's choices (data colours: the
    widget hands them over); paper stays paper-coloured in every theme. The open stack, the picture view, the pad and the
@@ -525,7 +525,7 @@ board {
         radial-gradient(circle at 70% 70%, var(--my-light) 0px 1px, transparent 1.6px) 0 0 / 13px 7px,
         radial-gradient(circle at 50% 10%, var(--my-fleck) 0px 0.8px, transparent 1.4px) 0 0 / 17px 19px;
 }
-/* 0.6.3: tinted toward the text colour, so the bar stands apart from GEM Shell's background (both were the theme's) */
+/* 0.6.3: tinted toward the text colour, so the bar stands apart from GEM Layer's background (both were the theme's) */
 bar { background-color: mix(var(--my-text) 8%, var(--my-chrome)); border-bottom: 1px solid var(--my-line); }
 
 note { background-color: var(--my-paper); background-image: linear-gradient(135deg, transparent 86%, #00000012); box-shadow: 0 1px 1px #0000001f, 0 9px 14px -9px #1e120661; }

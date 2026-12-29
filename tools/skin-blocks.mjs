@@ -1,6 +1,6 @@
 // tools/skin-blocks.mjs
 //
-// NEW (2026-11-30, GEM Shell Session O, R2; GEM Shell's claude/widget-contract-refactor-design.md 3.4): A WIDGET'S LOOK
+// NEW (2026-11-30, GEM Layer Session O, R2; GEM Layer's claude/widget-contract-refactor-design.md 3.4): A WIDGET'S LOOK
 // IN ITS COMPONENTS. Each .vue file of the widget may hold one <style skin> block beside its <style scoped>: the
 // look a skin may change, written in skin.css's language (tools/skin-css.mjs: slots, states, decorations, fonts, @size,
 // @context), plus the widget's DECLARATIONS:
@@ -10,33 +10,33 @@
 //       <name> "<Label>": ratio of(radius) <number>;
 //   }
 //       <name> "<Label>": data;
-//       NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md, the gaps log): a COLOUR FROM DATA, one the
+//       NEW (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md, the gaps log): a COLOUR FROM DATA, one the
 //       widget gives per element from its data (a page's colour the user picked: style="--my-page: …" on the element):
 //       not in Customize (neither the user nor a theme sets it), but skin rules use it like any other (var(--my-page)).
 //       a group of colours the user and skins change (was entry.ts `customize`): <designed> is theme(<palette key>)
-//       or var(--gem-...), or NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 3) a colour of its own
+//       or var(--gem-...), or NEW (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md 3) a colour of its own
 //       (#rgb, #rrggbb, #rrggbbaa: the same in every theme, a brass gauge's, a series'); on(<value>) the colour it's read on (textOn); at() the group's elements (marks: inspect,
 //       and its glass); glass: the group's elements can be glass (glass(<value>): tinted by that value);
 //       when(<variant> <option>): its colours count only while that option shows (else read from their uses, below);
 //       on a colour (R4, Drives): that colour only (a colour used in scoped CSS under a v-if: no skin rule to read)
 //   @slot <name> "<Label>" [states(<state> "<Label>", ...)];
-//   NEW (2026-12-02; GEM Shell's claude/widget-values-design.md): the values the widget exposes (v-gem-values sets them):
+//   NEW (2026-12-02; GEM Layer's claude/widget-values-design.md): the values the widget exposes (v-gem-values sets them):
 //   @values <group> "<Label>" { <name> "<Label>": yes/no; <name> "<Label>": <min> to <max>; }
 //   A yes / no value is a state too (every slot's: :<name>), and 0 / 1 in from(); a number is used with from().
-//       NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 2): a slot's label and the widget's own states
+//       NEW (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md 2): a slot's label and the widget's own states
 //       it can be in, written once here: its elements carry only data-gem-skin="<name>" (and :data-gem-state, the
 //       states it's in now). As if written on each of its tags (tools/skin-manifest.mjs): the states reach the slots
 //       inside it too. A tag may still say them, the same; a slot declared and never tagged stops the build.
 //   @variant <name> "<Label>": <option> "<Label>", <option> "<Label>"[, ...];
 //       a variant (was the data-gem-skin-variant tags): its options, the first the default. The widget renders the
-//       one its skin chose: v-if on useGemContext().variant.<name> (GEM Shell's single source of truth)
+//       one its skin chose: v-if on useGemContext().variant.<name> (GEM Layer's single source of truth)
 //
-//   NEW (2026-12-03, GEM Shell's libraries batch 2; claude/shell-changes-2026-12-03-skin-family.md):
+//   NEW (2026-12-03, GEM Layer's libraries batch 2; claude/shell-changes-2026-12-03-skin-family.md):
 //   @family <name>;
 //       the SKIN FAMILY the widget belongs to (one name, as a slot's): every widget of a family wears the others' skins
-//       on GEM Shell's Skins page ("From the <widget>"), their slots matched by name. Written in a shared library's
+//       on GEM Layer's Skins page ("From the <widget>"), their slots matched by name. Written in a shared library's
 //       block, it holds for every widget wearing that library's look (the Game Shop and the Video Club: gem-store).
-//   NEW (2026-12-04, GEM Shell's libraries batch 3):
+//   NEW (2026-12-04, GEM Layer's libraries batch 3):
 //   @look <library>;
 //       the widget WEARS A SHARED LIBRARY'S LOOK: that library's <style skin> blocks are its own too, drawn under its
 //       own (the library's first: a widget's rule is drawn over its library's, as CSS does). Only in a widget's block,
@@ -55,7 +55,7 @@
 //     counts while that option shows;
 //   - the variants and the blocks go to the skin manifest (tools/skin-manifest.mjs) and the default skin
 //     (tools/default-skin.mjs).
-// CHANGED (2026-12-07): GEM Shell carries COPIES of the skin tools (this file, skin-css.mjs, skin-manifest.mjs,
+// CHANGED (2026-12-07): GEM Layer carries COPIES of the skin tools (this file, skin-css.mjs, skin-manifest.mjs,
 // default-skin.mjs, font-facts.mjs, libs.mjs) for GEM Forge's build (UserInterface/src/widgets/dev/skins, their Node
 // imports shimmed there): copy them there again, unchanged, when they change here.
 import fs from 'node:fs'
@@ -127,7 +127,7 @@ export function skinBlocksOf(dir, root = process.cwd(), libraryDirs = []) {
             const skins = descriptor.styles.filter(s => s.attrs.skin)
             if (skins.length > 1) problems.push(`${short}: ${skins.length} <style skin> blocks: one a component.`)
             for (const s of skins) {
-                if (s.scoped || s.module || (s.lang && s.lang !== 'css')) problems.push(`${short}:${s.loc.start.line}: <style skin> is plain (no scoped, module or lang): GEM Shell draws it.`)
+                if (s.scoped || s.module || (s.lang && s.lang !== 'css')) problems.push(`${short}:${s.loc.start.line}: <style skin> is plain (no scoped, module or lang): GEM Layer draws it.`)
                 out.push({ file: short, content: s.content, line: s.loc.start.line, dir: owner })
             }
         }
@@ -221,7 +221,7 @@ export function declarationsOf(blocks) {
         const glass = /\bglass(?:\(\s*([a-z][a-z0-9-]*)\s*\))?/.exec(rest)
         const group = { id, label, marks, values: [] }
         const when = /\bwhen\(\s*([a-z][a-z0-9-]*)\s+([a-z][a-z0-9-]*)\s*\)/.exec(rest)
-        if (when) group.when = { variant: when[1], is: when[2] }   // the build's (customizeWithWhen), not GEM Shell's
+        if (when) group.when = { variant: when[1], is: when[2] }   // the build's (customizeWithWhen), not GEM Layer's
         if (glass) group.surface = glass[1] ? `--my-${glass[1]}` : true
         for (const d of node.nodes ?? []) {
             if (d.type === 'comment') continue
@@ -246,7 +246,7 @@ export function declarationsOf(blocks) {
                 v.designed = key ?? gex ?? hex.toLowerCase()
                 if (kind) v.kind = kind
                 if (on) v.textOn = on
-                if (wVar) v.when = { variant: wVar, is: wIs }   // R4: the build's (customizeWithWhen), not GEM Shell's
+                if (wVar) v.when = { variant: wVar, is: wIs }   // R4: the build's (customizeWithWhen), not GEM Layer's
                 values.set(name, kind === 'fill' ? 'fill' : 'colour')
             }
             group.values.push(v)
@@ -258,7 +258,7 @@ export function declarationsOf(blocks) {
     function slot(node, at) {
         const where = at(node)
         if (node.nodes?.length) { problems.push(`${where}: @slot takes no { }: @slot <name> "<Label>" [states(<state> "<Label>", ...)] [controls(own)];`); return }
-        // CHANGED (2026-12-02; GEM Shell's claude/widget-boilerplate-design.md 1): controls(own), an area owning its controls
+        // CHANGED (2026-12-02; GEM Layer's claude/widget-boilerplate-design.md 1): controls(own), an area owning its controls
         const m = /^([a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)?)\s+"([^"]{1,40})"\s*(?:states\((.*?)\))?\s*(controls\(\s*own\s*\))?\s*$/s.exec(node.params.trim())
         if (!m) { problems.push(`${where}: @slot <name> "<Label>" [states(<state> "<Label>", ...)] [controls(own)]; (a label 1-40 characters)`); return }
         const [, name, label, list, ownControls] = m
@@ -377,7 +377,7 @@ export function skinBlocks({ dir, root = process.cwd(), entry, manifest = () => 
             const file = id.split('?')[0]
             if (file.endsWith('.vue') && !id.includes('?')) {
                 if (!BLOCK().test(code)) return null
-                // NEW (2026-12-02; GEM Shell's claude/widget-boilerplate-design.md 3): a component outside the widget's
+                // NEW (2026-12-02; GEM Layer's claude/widget-boilerplate-design.md 3): a component outside the widget's
                 // folder had its look stripped and never collected, silently: the build says so. CHANGED (2026-12-03):
                 // a shared library's the widget imports is collected (buildStart): only another place is refused.
                 const within = (d) => { const r = path.relative(d, file); return !!r && !r.startsWith('..') && !path.isAbsolute(r) }

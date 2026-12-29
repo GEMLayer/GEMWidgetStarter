@@ -1,6 +1,6 @@
 ﻿// widgets/console/termTheme.ts
 //
-// The terminal's look for xterm.js, which CSS doesn't reach (it draws its own rows): 0.4.0 (2026-12-04; GEM Shell's
+// The terminal's look for xterm.js, which CSS doesn't reach (it draws its own rows): 0.4.0 (2026-12-04; GEM Layer's
 // claude/console-conversion-design.md) the skin's: its terminal colours and its 16 ANSI colours (@colours terminal,
 // ansi: var(--my-…)) and the font of its terminal slot, read on the probe (<i class="gc-probe" data-gem-skin="terminal">)
 // inside <at>. Read again when the look changes (useGemContext().look: consoles.ts applyLook). Shown in another widget
@@ -65,7 +65,7 @@ export function termLook(at: HTMLElement | null): TermLook {
     dot.remove()
     const cs = getComputedStyle(probe)
     const family = cs.fontFamily.trim()
-    // 0.4.2: the skin's text size on the slot (GEM Shell writes it as --gem-text-size), against the one around it
+    // 0.4.2: the skin's text size on the slot (GEM Layer writes it as --gem-text-size), against the one around it
     const sizeOf = (s: CSSStyleDeclaration) => Number.parseFloat(s.getPropertyValue('--gem-text-size')) || 1
     const outer = probe.parentElement ? sizeOf(getComputedStyle(probe.parentElement)) : 1
     const size = Math.min(1.5, Math.max(0.7, sizeOf(cs) / outer))

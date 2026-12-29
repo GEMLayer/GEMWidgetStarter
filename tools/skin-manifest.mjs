@@ -1,12 +1,12 @@
 // tools/skin-manifest.mjs
 //
-// WIDGET SKINS: THE MANIFEST (2026-11-26, GEM Shell Session K, W2; README "Skins"). A Vite plugin the build runs: it reads
+// WIDGET SKINS: THE MANIFEST (2026-11-26, GEM Layer Session K, W2; README "Skins"). A Vite plugin the build runs: it reads
 // the skin tags in the widget's templates (every .vue file the bundle uses) and the build writes what it found as the FIRST
 // LINE of index.js:
 //
 //   /*@gem-skins {"v":1,"slots":{...},"variants":{...}}*/
 //
-// GEM Shell reads that line (Backend/Core/WidgetSkinManifest.cs) without running the widget; being in index.js, the
+// GEM Layer reads that line (Backend/Core/WidgetSkinManifest.cs) without running the widget; being in index.js, the
 // identity hash covers it. The author only tags elements:
 //
 //   data-gem-skin="<name>"             an image slot: a skin can give this element a picture
@@ -14,12 +14,12 @@
 //   data-gem-skin-size="<min>-<max>"   the size the slot shows at, in CSS px (or "<max>"; absent: 16-512): a skin's
 //                                      picture is kept at twice max, and refused under min
 //   data-gem-skin-slice="<n>" | "<t> <r> <b> <l>"   a frame's default slice, in your own picture's pixels
-//   data-gem-skin-label="<text>"       the slot's name in GEM Shell's Skins page (absent: its name, in words)
+//   data-gem-skin-label="<text>"       the slot's name in GEM Layer's Skins page (absent: its name, in words)
 //   REMOVED (R2): data-gem-skin-variant / -option / -variant-label. A variant is declared in <style skin> (@variant,
 //   tools/skin-blocks.mjs) and rendered with v-if on useGemContext().variant.<name>: the build reads the slots' option
 //   from that v-if (README "Writing a widget's look")
 //
-// NEW (2026-11-28, GEM Shell W5-2; claude/widget-parts-design.md 2): A POINT'S SKIN NAMES. The elements of a part
+// NEW (2026-11-28, GEM Layer W5-2; claude/widget-parts-design.md 2): A POINT'S SKIN NAMES. The elements of a part
 // another widget draws for a point you consume live in that widget (it tags them data-gem-point-skin="<name>"), so
 // you declare the names in entry.ts, on the point, with a slot's fields, and your skins dress them:
 //
@@ -31,11 +31,11 @@
 // a number, a list of numbers), never computed, spread or from a variable; the build says so and stops. They go in the
 // line's "points" ({ "<point>": { "slots": { ... } } }): 8 points, 16 names each, 64 slots in all with your own.
 //
-// NEW (2026-11-29, GEM Shell Session O, T3; claude/skin-abilities-text-design.md 3, 5): CONTROLS, LAYERS, DECORATIONS.
+// NEW (2026-11-29, GEM Layer Session O, T3; claude/skin-abilities-text-design.md 3, 5): CONTROLS, LAYERS, DECORATIONS.
 //
-//   data-gem-control="<kind>"          one of GEM Shell's controls: button, button-primary, field, select, check,
+//   data-gem-control="<kind>"          one of GEM Layer's controls: button, button-primary, field, select, check,
 //                                      switch, tab, link. Every element with that kind is one slot, gem-<kind>, drawn
-//                                      first in GEM Shell's control look (its buttons and fields), then your default
+//                                      first in GEM Layer's control look (its buttons and fields), then your default
 //                                      skin's gem-<kind> rule, then the user's skins. Not with data-gem-skin on one
 //                                      element: a control of your own is data-gem-skin="<name>" (with -kind, below)
 //   data-gem-skin-kind="<kind>"        on data-gem-skin: your own slot, edited like that control on the Skins page (and
@@ -45,9 +45,9 @@
 //                                      16 a widget
 //   data-gem-skin-decor                on data-gem-skin: a non-interactive slot (a ghost digit): its opacity may go to 0 %
 //
-// The gem- prefix is GEM Shell's: your own slot names never start with it.
+// The gem- prefix is GEM Layer's: your own slot names never start with it.
 //
-// NEW (2026-11-30, GEM Shell Session O, G3; claude/skin-abilities-states-design.md 2): YOUR WIDGET'S OWN STATES.
+// NEW (2026-11-30, GEM Layer Session O, G3; claude/skin-abilities-states-design.md 2): YOUR WIDGET'S OWN STATES.
 //
 //   data-gem-skin-states="<name>[=<label>], ..."   the states this element can be in (16 at most; CHANGED 2026-12-01, was 8): written as is,
 //                                      on a slot or on any element around slots (a card, a tool, a mode). Every slot
@@ -64,10 +64,10 @@
 //
 // Names: [a-z][a-z0-9-]{0,39}. The same name may be written in several places (a slot used twice); written differently
 // (another kind, size, slice or label), the build stops. Every value is written as is: a bound one (:data-gem-skin="x")
-// stops the build, as GEM Shell can only follow what the build read. 64 slots and 16 variants (2-8 options each) at most.
+// stops the build, as GEM Layer can only follow what the build read. 64 slots and 16 variants (2-8 options each) at most.
 // No tag: no line (the widget has nothing to skin).
 //
-// GEM Forge's build in GEM Shell (Backend/Dev/DevBuild.cs) must write the same line: KEEP THE TWO ALIKE.
+// GEM Forge's build in GEM Layer (Backend/Dev/DevBuild.cs) must write the same line: KEEP THE TWO ALIKE.
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -78,8 +78,8 @@ const require = createRequire(import.meta.url)
 export const MARKER = '/*@gem-skins '
 export const SKIN_NAME = /^[a-z][a-z0-9-]{0,39}$/
 /**
- * NEW (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 1): a slot's name, or a SUB-SLOT's, <slot>.<name>
- * (one level): its parent's look with its own changes on top, state by state and field by field (GEM Shell draws the
+ * NEW (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md 1): a slot's name, or a SUB-SLOT's, <slot>.<name>
+ * (one level): its parent's look with its own changes on top, state by state and field by field (GEM Layer draws the
  * two merged). It takes its parent's kind, control likeness, states and whether a user acts on it; the parent needn't
  * be tagged itself (it is then declared from the sub-slot, its label from @slot or its name).
  */
@@ -87,7 +87,7 @@ export const SLOT_NAME = /^[a-z][a-z0-9-]{0,39}(?:\.[a-z][a-z0-9-]{0,39})?$/
 export const parentOf = (name) => name.includes('.') ? name.slice(0, name.indexOf('.')) : null
 const MAX_SLOTS = 64, MAX_VARIANTS = 16, MIN_OPTIONS = 2, MAX_OPTIONS = 8, MAX_SIZE = 1024, MAX_LABEL = 40
 const MAX_POINTS = 8, MAX_POINT_SLOTS = 16, MAX_POINT_NAME = 80   // NEW (W5-2)
-/** A point, as GEM Shell's parts (widgets/partDecl.ts POINT_RE). */
+/** A point, as GEM Layer's parts (widgets/partDecl.ts POINT_RE). */
 export const POINT_NAME = /^[a-z0-9][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$/
 
 const SLOT = 'data-gem-skin', FRAME = 'data-gem-skin-frame', SIZE = 'data-gem-skin-size', SLICE = 'data-gem-skin-slice',
@@ -104,13 +104,13 @@ const MAX_ELEMENT_STATES = 16, MAX_WIDGET_STATES = 24   // CHANGED (2026-12-01):
 const INTERACTIVE_TAGS = new Set(['button', 'a', 'input', 'select', 'textarea', 'summary', 'option'])
 const INTERACTIVE_ROLES = new Set(['button', 'link', 'checkbox', 'switch', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio',
     'option', 'radio', 'slider', 'spinbutton', 'textbox', 'combobox', 'searchbox', 'treeitem', 'gridcell'])
-/** NEW (T3): GEM Shell's control kinds (Backend/Core/WidgetSkinManifest.cs ControlKinds). */
+/** NEW (T3): GEM Layer's control kinds (Backend/Core/WidgetSkinManifest.cs ControlKinds). */
 export const CONTROL_KINDS = ['button', 'button-primary', 'field', 'select', 'check', 'switch', 'tab', 'link',
-    'slider', 'slider-track', 'slider-fill', 'slider-knob',   // CHANGED (2026-12-02): GEM Shell's slider (<gem-slider>) and its parts
-    'color']   // NEW (2026-12-17): the swatch of GEM Shell's colour picker (<gem-color-picker>)
-/** NEW (2026-12-17): GEM Shell's colour picker in a template. */
+    'slider', 'slider-track', 'slider-fill', 'slider-knob',   // CHANGED (2026-12-02): GEM Layer's slider (<gem-slider>) and its parts
+    'color']   // NEW (2026-12-17): the swatch of GEM Layer's colour picker (<gem-color-picker>)
+/** NEW (2026-12-17): GEM Layer's colour picker in a template. */
 const COLOR_TAGS = new Set(['gem-color-picker', 'GemColorPicker'])
-/** NEW (2026-12-02): the control slots GEM Shell's <gem-slider> brings (its elements carry them; a part is a decoration of it). */
+/** NEW (2026-12-02): the control slots GEM Layer's <gem-slider> brings (its elements carry them; a part is a decoration of it). */
 const SLIDER_SLOTS = ['slider', 'slider-track', 'slider-fill', 'slider-knob']
 const MAX_LAYERS = 16
 
@@ -124,7 +124,7 @@ export class SkinTagError extends Error {}
  * option } }], problems: [text] }. A file whose template doesn't parse has none (the Vue plugin reports it).
  */
 /**
- * CHANGED (2026-12-01; GEM Shell's claude/skin-api-pain-points-design.md 2): <declared>, the <style skin> blocks' @slot
+ * CHANGED (2026-12-01; GEM Layer's claude/skin-api-pain-points-design.md 2): <declared>, the <style skin> blocks' @slot
  * (name -> { label, states, where }): a tag naming a declared slot takes its label and states, as if written there (the
  * states reach the slots inside it too); a tag's own must say the same.
  */
@@ -133,9 +133,9 @@ const KIND_WORDS = { button: 'buttons', field: 'text fields', select: 'lists', c
 // NEW (2026-12-02): the field types a text field is (an <input> without a type is one)
 const FIELD_TYPES = new Set(['text', 'search', 'number', 'email', 'url', 'tel', 'password', 'date', 'time', 'datetime-local', 'month', 'week'])
 /**
- * NEW (2026-12-02): the GEM Shell control an untagged element is, by its tag, its static type and role: a switch, a tab,
+ * NEW (2026-12-02): the GEM Layer control an untagged element is, by its tag, its static type and role: a switch, a tab,
  * a check (checkbox, radio), a field (text-like input, textarea), a select, a button; else null (a bound type or role:
- * not known at build). The same order as GEM Shell's theme/widgetSkins.ts NATIVE_CONTROLS.
+ * not known at build). The same order as GEM Layer's theme/widgetSkins.ts NATIVE_CONTROLS.
  */
 function nativeControlOf(node) {
     const attr = (n) => (node.props ?? []).find(p => p.type === ATTRIBUTE && p.name === n)?.value?.content?.trim()
@@ -221,17 +221,17 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
                 else a[p.name] = (p.value?.content ?? '').trim()
             } else if (p.type === DIRECTIVE && p.name === 'bind' && p.arg?.type === SIMPLE_EXPRESSION
                 && (String(p.arg.content).startsWith(SLOT) || String(p.arg.content) === CONTROL)) {
-                problems.push(`${where}: ${p.arg.content} is bound (:${p.arg.content}="…"): write its value as is. GEM Shell `
+                problems.push(`${where}: ${p.arg.content} is bound (:${p.arg.content}="…"): write its value as is. GEM Layer `
                     + 'can only follow what the build read.')
             }
         }
-        // NEW (2026-12-02; GEM Shell's claude/slider-control-design.md): <gem-slider> brings GEM Shell's slider slots
+        // NEW (2026-12-02; GEM Layer's claude/slider-control-design.md): <gem-slider> brings GEM Layer's slider slots
         if (node.tag === 'gem-slider' || node.tag === 'GemSlider') {
             for (const k of SLIDER_SLOTS) tags.push({ where, slot: { name: `gem-${k}`, kind: 'image', label: null, min: null, max: null, slice: null,
                 control: k, as: k, layer: false, decor: k !== 'slider', states: around.map(s => ({ ...s })), interactive: true } })
             return around
         }
-        // NEW (2026-12-17; GEM Shell's claude/colour-picker-design.md): <gem-color-picker> is GEM Shell's swatch (gem-color),
+        // NEW (2026-12-17; GEM Layer's claude/colour-picker-design.md): <gem-color-picker> is GEM Layer's swatch (gem-color),
         // or the widget's own slot (data-gem-skin on it: read below, as any element's)
         if (COLOR_TAGS.has(node.tag) && !(SLOT in a)) {
             tags.push({ where, slot: { name: 'gem-color', kind: 'image', label: null, min: null, max: null, slice: null,
@@ -239,10 +239,10 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
             return around
         }
         if (!Object.keys(a).length) {
-            // NEW (2026-12-02; GEM Shell's claude/widget-boilerplate-design.md 1): an untagged native control is GEM
+            // NEW (2026-12-02; GEM Layer's claude/widget-boilerplate-design.md 1): an untagged native control is GEM
             // Shell's control of its kind (theme/widgetSkins.ts NATIVE_CONTROLS draws the same). Counted only in a
             // widget with a look (skinManifest's hasLook): a widget not yet converted keeps its own buttons.
-            // Inside an area owning its controls: the area's own slot <area>-<kind> (GEM Shell draws it from `within`)
+            // Inside an area owning its controls: the area's own slot <area>-<kind> (GEM Layer draws it from `within`)
             const k = nativeControlOf(node)
             if (k && area) {
                 const name = `${area.name}-${k}`, words = `${area.label}: ${KIND_WORDS[k]}`
@@ -282,12 +282,12 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
         const statesHere = [...own.map(s => ({ ...s, on: null })), ...around.filter(s => !own.some(o => o.name === s.name))]
 
         const tag = { where }
-        // NEW (T3): one of GEM Shell's controls
+        // NEW (T3): one of GEM Layer's controls
         if (CONTROL in a) {
             const k = a[CONTROL]
             if (!CONTROL_KINDS.includes(k)) problems.push(`${where}: ${CONTROL}="${k}": one of ${CONTROL_KINDS.join(', ')}.`)
             for (const other of [SLOT, FRAME, LAYER, KIND, DECOR, SIZE, SLICE])
-                if (other in a) problems.push(`${where}: ${CONTROL} and ${other} on one element: a GEM Shell control, or a slot of your own (${SLOT} with ${KIND}).`)
+                if (other in a) problems.push(`${where}: ${CONTROL} and ${other} on one element: a GEM Layer control, or a slot of your own (${SLOT} with ${KIND}).`)
             if (CONTROL_KINDS.includes(k)) tag.slot = { name: `gem-${k}`, kind: 'image', label: label(a[LABEL], where, problems), min: null, max: null, slice: null, control: k, as: k, layer: false, decor: false, states: statesHere, interactive: true }
         }
         // A slot (an image or a frame; NEW T3: or a layer)
@@ -296,7 +296,7 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
         const slotName = CONTROL in a ? undefined : isFrame ? a[FRAME] : isLayer ? a[LAYER] : a[SLOT]
         if (slotName !== undefined) {
             if (!SLOT_NAME.test(slotName)) problems.push(`${where}: "${slotName}" isn't a skin name ([a-z][a-z0-9-], 40 at most; a sub-slot <slot>.<name>).`)   // CHANGED (2026-12-01): a sub-slot
-            else if (slotName.startsWith('gem-')) problems.push(`${where}: "${slotName}": the gem- prefix is GEM Shell's (its controls: ${CONTROL}).`)
+            else if (slotName.startsWith('gem-')) problems.push(`${where}: "${slotName}": the gem- prefix is GEM Layer's (its controls: ${CONTROL}).`)
             if (KIND in a && !CONTROL_KINDS.includes(a[KIND])) problems.push(`${where}: ${KIND}="${a[KIND]}": one of ${CONTROL_KINDS.join(', ')}.`)
             if ((KIND in a || DECOR in a) && (isFrame || isLayer)) problems.push(`${where}: ${KIND} and ${DECOR} go with ${SLOT}.`)
             if (DECOR in a && a[DECOR] !== '' && a[DECOR] !== 'true') problems.push(`${where}: ${DECOR} takes no value (or "true").`)
@@ -317,7 +317,7 @@ export function skinTagsOf(source, file, root = process.cwd(), declared = new Ma
             if (LABEL in a) { if (!(STATES in a)) problems.push(`${where}: ${LABEL} without ${SLOT}, ${FRAME} or ${STATES}.`); else label(a[LABEL], where, problems) }
         }
         // REMOVED (R2): a variant's option tags. A variant is declared in <style skin> (@variant) and rendered with v-if
-        // on useGemContext().variant.<name> (GEM Shell's choice): the option not chosen isn't in the DOM
+        // on useGemContext().variant.<name> (GEM Layer's choice): the option not chosen isn't in the DOM
         for (const k of [VARIANT, OPTION, VARIANT_LABEL]) if (k in a)
             problems.push(`${where}: ${k} is gone: declare the variant in <style skin> (@variant <name> "<Label>": <option> "<Label>", ...) and render its options with v-if on useGemContext().variant.<name>.`)
         if (tag.slot) tags.push(tag)
@@ -342,8 +342,8 @@ export function scriptSkinTagsOf(source, file, root = process.cwd(), declared = 
 }
 
 /**
- * NEW (2026-12-07; GEM Shell's claude/shell-changes-2026-12-07-popover-frame-skin.md): the slots a popover's frame wears,
- * named in the script (ui.openPopover({ …, skin: { frame: '<slot>', title: '<slot>' } })): GEM Shell tags its dialog and
+ * NEW (2026-12-07; GEM Layer's claude/shell-changes-2026-12-07-popover-frame-skin.md): the slots a popover's frame wears,
+ * named in the script (ui.openPopover({ …, skin: { frame: '<slot>', title: '<slot>' } })): GEM Layer tags its dialog and
  * title bar with them, so they count as tagged here. Written as is (string literals), like a template's tags.
  */
 export function popoverSlots(source, shortName, declared, tags, problems) {
@@ -353,7 +353,7 @@ export function popoverSlots(source, shortName, declared, tags, problems) {
         for (const f of m[1].matchAll(/\b(frame|title)\s*:\s*(?:'([^']*)'|"([^"]*)"|([^,\s}]+))/g)) {
             const where = `${shortName}:${lineAt(m.index + m[0].indexOf(f[0]))} openPopover skin.${f[1]}`
             const name = f[2] ?? f[3]
-            if (name === undefined) { problems.push(`${where}: write the slot's name as is ('<slot>'): GEM Shell can only follow what the build read.`); continue }
+            if (name === undefined) { problems.push(`${where}: write the slot's name as is ('<slot>'): GEM Layer can only follow what the build read.`); continue }
             if (!SLOT_NAME.test(name) || name.startsWith('gem-')) { problems.push(`${where}: "${name}" isn't one of your skin's names ([a-z][a-z0-9-]).`); continue }
             const decl = declared.get(name)
             tags.push({ where, popover: true, slot: { name, kind: 'image', label: decl?.label ?? null, min: null, max: null, slice: null,
@@ -369,7 +369,7 @@ function parseStates(text, where, problems) {
         const eq = part.indexOf('=')
         const name = (eq < 0 ? part : part.slice(0, eq)).trim(), text = eq < 0 ? undefined : part.slice(eq + 1).trim()
         if (!SKIN_NAME.test(name)) { problems.push(`${where}: ${STATES}: "${name}" isn't a state name ([a-z][a-z0-9-], 40 at most).`); continue }
-        if (BUILT_IN_STATES.includes(name)) { problems.push(`${where}: ${STATES}: "${name}" is a built-in state (${BUILT_IN_STATES.join(', ')}): GEM Shell follows it already.`); continue }
+        if (BUILT_IN_STATES.includes(name)) { problems.push(`${where}: ${STATES}: "${name}" is a built-in state (${BUILT_IN_STATES.join(', ')}): GEM Layer follows it already.`); continue }
         if (out.some(s => s.name === name)) { problems.push(`${where}: ${STATES}: "${name}" is written twice.`); continue }
         out.push({ name, label: label(text, where, problems) })
     }
@@ -516,7 +516,7 @@ export function pointSkinsOf(entryFile, root = process.cwd()) {
 }
 
 /**
- * NEW (2026-11-29, GEM Shell Session N, DS3; tools/default-skin.mjs): the widget's colours, read from <entryFile>
+ * NEW (2026-11-29, GEM Layer Session N, DS3; tools/default-skin.mjs): the widget's colours, read from <entryFile>
  * without running it (as consumes[].skin): { values: Map(name -> 'fill' | 'ratio' | 'colour'), groups: Set(id),
  * problems: [text] }. What skin.css's :root and @opaque may name. A value's name and kind written as is (strings).
  */
@@ -637,7 +637,7 @@ export function manifestOf(tagsById, ids, pointSkins = { points: new Map(), prob
     }
     // NEW (2026-12-01): a slot declared (@slot) that no element carries (a sub-slot's parent is carried by it)
     for (const [name, d] of declaredSlots) if (!slots.has(name)) problems.push(`${d.where}: @slot ${name}: no element is tagged ${SLOT}="${name}" (nor ${FRAME}, ${LAYER}).`)
-    // NEW (2026-12-02): the areas owning their controls (each a slot here): a control's untagged elements inside them aren't GEM Shell's
+    // NEW (2026-12-02): the areas owning their controls (each a slot here): a control's untagged elements inside them aren't GEM Layer's
     const areas = [...declaredSlots].filter(([n, d]) => d.ownControls && slots.has(n)).map(([n]) => n)
     for (const s of slots.values()) if (s.control && areas.length) s.except = areas
     const layers = [...slots.values()].filter(s => s.layer).length   // NEW (T3)
@@ -745,11 +745,11 @@ export function skinManifest({ root = process.cwd(), entry = null, declared = ()
         generateBundle(_options, bundle) {
             const ids = []
             for (const out of Object.values(bundle)) if (out.type === 'chunk') ids.push(...out.moduleIds)
-            // NEW (2026-12-02): a widget without a look: its untagged controls aren't GEM Shell's (only tagged ones)
+            // NEW (2026-12-02): a widget without a look: its untagged controls aren't GEM Layer's (only tagged ones)
             const counted = hasLook() ? tagsById : new Map([...tagsById].map(([id, t]) => [id, { ...t, tags: t.tags.filter(x => !x.inferred) }]))
             try { manifest = manifestOf(counted, ids, entry ? pointSkinsOf(entry, root) : undefined, declared() ?? new Map(), slots() ?? new Map(), values() ?? new Map()) }
             catch (e) { this.error(e instanceof SkinTagError ? e.message : String(e?.message ?? e)) }
-            // NEW (2026-12-03; GEM Shell's Backend/Core/WidgetSkinManifest.cs family): its skin family
+            // NEW (2026-12-03; GEM Layer's Backend/Core/WidgetSkinManifest.cs family): its skin family
             if (manifest && family()) manifest.family = family()
         },
         manifest: () => manifest,

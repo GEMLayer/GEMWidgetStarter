@@ -4,7 +4,7 @@
 // CHANGED 2026-10-22: one source, the tree (the flat list and the config "entries" fallback are gone), and
 // one refresh.
 import { ref, onMounted, inject } from 'vue'
-import type { FavoriteTreeFolder, FavoriteTreeNode, WidgetSdk } from 'gexplorer/widgets'
+import type { FavoriteTreeFolder, FavoriteTreeNode, WidgetSdk } from 'gem/widgets'
 import { buildRootRows, type RootRow } from './favorites.model'
 
 export function useFavoritesData() {

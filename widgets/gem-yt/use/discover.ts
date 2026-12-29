@@ -4,7 +4,7 @@ import { emptyDiscover, DISCOVER_DOC, suggested, hideFeaturedBy, featuredNext, c
 import type { Suggested } from '../core/discover'
 import type { DiscoverCard } from '../parts/cards'
 import { channelParam } from '../core/items'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { Mode } from '../core/pages'
 import type { Channel, Video } from '../core/items'
 import type { ShownTags } from '../core/tags'
@@ -84,7 +84,7 @@ export function useDiscover(d: DiscoverDeps) {
       if (fc) { await d.readFeatured(fc); askDiscoverPictures() }
     }
   }
-  /** The pictures of the first cards (GEM Shell makes only what this session read: the rest stay plain). */
+  /** The pictures of the first cards (GEM Layer makes only what this session read: the rest stay plain). */
   function askDiscoverPictures() {
     for (const c of discoverCards.value.slice(0, 60)) {
       d.picture(c.avatar, d.AVATAR, d.LATER)

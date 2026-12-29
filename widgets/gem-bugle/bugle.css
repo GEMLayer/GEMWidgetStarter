@@ -73,7 +73,7 @@
 .lichess-link:disabled { opacity: .6; cursor: wait; }
 .lichess-note { display: block; margin-top: 2px; opacity: .7; }
 /* 0.20.1: the team picker (a popover, as the Sources), and its button on the scores page */
-/* 0.26.0 (C3): its face is the skin's link; the picker on GEM Shell's controls (its chips GEM Shell's buttons, pressed when
+/* 0.26.0 (C3): its face is the skin's link; the picker on GEM Layer's controls (its chips GEM Layer's buttons, pressed when
    followed) */
 .score-teams { border: 0; padding: 2px 4px; background: none; font-size: 11px; line-height: 1; text-underline-offset: 3px; cursor: pointer; }
 .team-picker { width: min(620px, calc(100vw - 64px)); }
@@ -270,7 +270,7 @@
 .compact-toolbar .compact-empty-action { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .source-manager { width: min(680px, calc(100vw - 64px)); max-height: min(660px, calc(100vh - 110px)); overflow: auto; padding: 2px 8px 8px; color: var(--fg, #edf3fa); font-family: var(--gem-font, ui-sans-serif, system-ui, sans-serif); }
-.source-manager { scrollbar-width: none; }   /* 0.28.1: GEM Shell's scroll handle instead (.source-manager-box holds it) */
+.source-manager { scrollbar-width: none; }   /* 0.28.1: GEM Layer's scroll handle instead (.source-manager-box holds it) */
 .source-manager::-webkit-scrollbar { display: none; }
 .source-manager-box { position: relative; }
 .source-manager h2 { margin: 10px 0 3px; font-size: 16px; }
@@ -290,12 +290,12 @@
 .starter-grid article button { align-self: flex-start; border-color: var(--gem-accent, #63a9ff); }
 .starter-grid article button:disabled { border-color: var(--border, #586474); }
 .source-address-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; margin-top: 4px; }
-/* 0.26.0 (C3): Sources' fields, selects and buttons are GEM Shell's controls (its control skin): only their width here */
+/* 0.26.0 (C3): Sources' fields, selects and buttons are GEM Layer's controls (its control skin): only their width here */
 .source-manager input, .source-manager select { width: 100%; }
 .source-manager button:disabled { cursor: wait; }
 .source-error { padding: 6px 8px; border-left: 3px solid #d36a51; background: color-mix(in srgb, #d36a51 12%, transparent); }
 .source-candidates, .source-list { margin-top: 10px; padding-top: 2px; border-top: 1px solid var(--border, #586474); }
-.candidate-tabs { margin: 4px 0; }   /* 0.4.3: GEM Shell's tab strip (section look) */
+.candidate-tabs { margin: 4px 0; }   /* 0.4.3: GEM Layer's tab strip (section look) */
 .candidate-preview { padding: 8px; border: 1px solid var(--border, #586474); border-radius: var(--radius-sm, 5px); background: color-mix(in srgb, var(--surface-2, #202a34) 70%, transparent); }
 .candidate-preview ul { margin: 5px 0 0; padding-left: 18px; font-size: 11px; }
 .candidate-preview li + li { margin-top: 3px; }
@@ -497,7 +497,7 @@
 .trivia-credit { margin: 4px 0 0; font-style: italic; font-size: 10px; line-height: 1.3; color: var(--muted-ink); }
 .trivia-credit a { color: inherit; }
 
-/* 0.18.0: a picture that opens large on a click (PictureViewer in GEM Shell's centred popover) */
+/* 0.18.0: a picture that opens large on a click (PictureViewer in GEM Layer's centred popover) */
 .picture-opens { cursor: zoom-in; }
 
 /* 0.18.0: the daily serial on the page flow (SerialPage.vue): a book's columns, two to a wide page. Each block a direct

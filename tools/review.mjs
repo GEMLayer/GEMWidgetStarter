@@ -1,30 +1,30 @@
 // tools/review.mjs
 //
-// THE PACKAGING CHECK (GEM Shell 2026-10-31, Session E5e; claude/overlay-hardening-design.md M6)
-// Every build reads the widget's sources (and the shared libraries it imports) for what GEM Shell refuses or
+// THE PACKAGING CHECK (GEM Layer 2026-10-31, Session E5e; claude/overlay-hardening-design.md M6)
+// Every build reads the widget's sources (and the shared libraries it imports) for what GEM Layer refuses or
 // changes at run time, so a widget author learns it at build time, and the official repo's review gets the list:
 //
 //   ERRORS (the build stops unless the widget allows the rule, with a reason)
-//     page-root   document.body / document.documentElement: GEM Shell refuses a widget inserting into <body> / <html>
+//     page-root   document.body / document.documentElement: GEM Layer refuses a widget inserting into <body> / <html>
 //     top-layer   showModal(), showPopover(), togglePopover(), <dialog>, the popover attribute: refused / hidden
-//     iframe      an <iframe>: a page inside the widget, out of GEM Shell's checks
+//     iframe      an <iframe>: a page inside the widget, out of GEM Layer's checks
 //     eval        eval(), new Function(): code made from text, unreviewable
 //     page-keys   a keydown / keyup / keypress / input / beforeinput listener on window or document: it only sees
 //                 the keys typed in the widget's own box
 //   WARNINGS (built; listed for the review)
 //     teleport    <Teleport to=…>: it lands in the widget's overlay layer (its box + 24 px), or stays where it is in a
 //                 popover, unless `to` is an element of the widget's own
-//     fixed       position: fixed: relative to the widget's box (GEM Shell contains it), or the window in its overlay layer
+//     fixed       position: fixed: relative to the widget's box (GEM Layer contains it), or the window in its overlay layer
 //     vue-app     createApp() / createSSRApp(): a second Vue app, outside the widget's tree (no SDK, its Teleports not
 //                 sent to the overlay layer)
-//     shadow      attachShadow(): a shadow root (GEM Shell's styles and checks see less of it)
+//     shadow      attachShadow(): a shadow root (GEM Layer's styles and checks see less of it)
 //
 // ALLOWING A RULE (a reviewed case): widgets/<type>/review.allow.json
 //     { "allow": { "<rule>": "<why this widget needs it: at least 15 characters>" } }
 //   or, for one build only, `npm run build -- <type> --allow <rule>` (recorded as such, no reason).
 //
 // The result: dist/reviews/<type>.json (rule, level, file, line, the line's text, allowed and why), next to the
-// build (not in dist/runtime-widgets/<type>/, which holds exactly index.js: what GEM Shell hashes). After the build
+// build (not in dist/runtime-widgets/<type>/, which holds exactly index.js: what GEM Layer hashes). After the build
 // the bundle itself is read too: an error rule found in index.js but not in the sources (a bundled npm package) is
 // listed as a warning.
 //
@@ -38,19 +38,19 @@ export const RULES = [
     {
         id: 'page-root', level: 'error',
         test: /\bdocument\s*\.\s*(body|documentElement)\b/,
-        what: 'reaches the page\'s <body> / <html>: GEM Shell refuses a widget inserting there',
+        what: 'reaches the page\'s <body> / <html>: GEM Layer refuses a widget inserting there',
         fix: 'draw in your own box; outside it, use sdk.ui().menu, sdk.ui().openPopover or a message box',
     },
     {
         id: 'top-layer', level: 'error',
         test: /\.\s*(showModal|showPopover|togglePopover)\s*\(|<dialog\b|<[A-Za-z][^>]*\spopover(?=[\s=>\/])|\.popover\s*=\s*['"`]|setAttribute\s*\(\s*['"`]popover['"`]/,
-        what: 'uses the browser\'s top layer (a modal <dialog>, a popover): GEM Shell refuses or hides it',
+        what: 'uses the browser\'s top layer (a modal <dialog>, a popover): GEM Layer refuses or hides it',
         fix: 'use a message box (sdk.ui().messageBox) or sdk.ui().openPopover',
     },
     {
         id: 'iframe', level: 'error',
         test: /<iframe\b|createElement\s*\(\s*['"`]iframe['"`]/i,
-        what: 'makes an <iframe>: a page inside the widget, out of GEM Shell\'s checks',
+        what: 'makes an <iframe>: a page inside the widget, out of GEM Layer\'s checks',
         fix: 'show the content yourself; web pages open in the browser (sdk.openUrl)',
     },
     {
@@ -62,19 +62,19 @@ export const RULES = [
     {
         id: 'page-keys', level: 'error',
         test: /\b(window|document)\s*\.\s*(addEventListener\s*\(\s*['"`](keydown|keyup|keypress|input|beforeinput)['"`]|on(keydown|keyup|keypress|input|beforeinput)\s*=(?!=))/,
-        what: 'listens to keys page-wide: GEM Shell lets it see only the keys typed in the widget\'s own box',
+        what: 'listens to keys page-wide: GEM Layer lets it see only the keys typed in the widget\'s own box',
         fix: 'listen on your own elements; actions on keys are commands (entry.ts commands, README "Keys")',
     },
     {
         id: 'teleport', level: 'warning',
         test: /<Teleport\b[^>]*\bto\s*=/i,
-        what: 'teleports: GEM Shell sends it to your overlay layer (your box + 24 px; in a popover of yours: it stays in the popover) unless `to` is an element of yours (your box, the pane header slot, your layer, your popovers)',
+        what: 'teleports: GEM Layer sends it to your overlay layer (your box + 24 px; in a popover of yours: it stays in the popover) unless `to` is an element of yours (your box, the pane header slot, your layer, your popovers)',
         fix: 'for menus and panels outside your box, use sdk.ui().menu or sdk.ui().openPopover',
     },
     {
         id: 'fixed', level: 'warning',
         test: /position\s*:\s*fixed\b|\.position\s*=\s*['"`]fixed['"`]/,
-        what: 'position: fixed: inside your box it is relative to your box (GEM Shell contains it); in your overlay layer, to the window (clipped to your box + 24 px)',
+        what: 'position: fixed: inside your box it is relative to your box (GEM Layer contains it); in your overlay layer, to the window (clipped to your box + 24 px)',
         fix: 'inside your box, position: absolute says the same, clearly; outside it, sdk.ui().openPopover',
     },
     {
@@ -86,7 +86,7 @@ export const RULES = [
     {
         id: 'shadow', level: 'warning',
         test: /\.\s*attachShadow\s*\(/,
-        what: 'makes a shadow root: GEM Shell\'s styles and checks see less of it',
+        what: 'makes a shadow root: GEM Layer\'s styles and checks see less of it',
         fix: 'scoped styles (<style scoped>) are enough in a widget',
     },
 ]

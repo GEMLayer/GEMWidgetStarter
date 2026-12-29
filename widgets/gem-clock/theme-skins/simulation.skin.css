@@ -1,9 +1,9 @@
 /* Skin: Simulation
    Author: GEM
 
-   The Simulation theme's clock (GEM Shell ships it with that theme: Defaults/themes/simulation/skins/simulation.gemskin;
+   The Simulation theme's clock (GEM Layer ships it with that theme: Defaults/themes/simulation/skins/simulation.gemskin;
    built from here into dist/theme-skins/simulation.gemskin). Was "Matrix wake", the Clock 0.11.5's rain renderer
-   rebuilt as a plain GEM Shell skin (claude/plan-2026-12-01-proof-skins.md, P5).
+   rebuilt as a plain GEM Layer skin (claude/plan-2026-12-01-proof-skins.md, P5).
    Three layers of falling code behind the digits, each a picture that repeats every 384 px down and is moved down by
    exactly that much on a loop (no seam), each at its own speed: the far one small, dim and slow, the near one large and
    quick. A head glyph near white, a bright one under it, the rest of a streak fading up; half the glyphs mirrored. A

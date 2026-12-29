@@ -1,7 +1,7 @@
 /* Skin: Departure lounge
    Author: GEM
 
-   The Clock 0.11.5's split-flap renderer, rebuilt as a plain GEM Shell skin (claude/plan-2026-12-01-proof-skins.md, P4).
+   The Clock 0.11.5's split-flap renderer, rebuilt as a plain GEM Layer skin (claude/plan-2026-12-01-proof-skins.md, P4).
    The widget only gives a cell per character (digit-cell, holding digit); everything here is the skin's: the board, the
    cards and their hinges, the label, and the flap: when a digit changes, the old card's top half falls over the hinge
    (:changed, content: was, -gem-clip) and the new one shows under it. Lengths in em follow the digits' size.

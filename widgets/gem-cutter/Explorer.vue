@@ -2,11 +2,11 @@
 <!--
     GEM CUTTER 0.1: the project's files as a tree (folders first, folded and unfolded with a click). ● marks a file with
     unsaved edits, ⚠ one that changed on disk while edited here. A click opens it in the editor.
-    0.1c, right-click (a folder project): GEM Shell's file menu (entry.ts menuContexts 'cutter.file' / 'cutter.folder',
-    subject 'files'): Open, Open with ▸, Show in folder (GEM Shell's explorer), Copy path…, other widgets' actions;
+    0.1c, right-click (a folder project): GEM Layer's file menu (entry.ts menuContexts 'cutter.file' / 'cutter.folder',
+    subject 'files'): Open, Open with ▸, Show in folder (GEM Layer's explorer), Copy path…, other widgets' actions;
     0.1.6: on a folder or the project's name, GEM Cutter's own New file… and New folder… (onMenuItem, Widget.vue);
     "Open in the editor" went (a click does it).
-    0.1.9: several selected (Ctrl+click, Shift+click): their menu holds Delete (and GEM Shell's items for them all);
+    0.1.9: several selected (Ctrl+click, Shift+click): their menu holds Delete (and GEM Layer's items for them all);
     a file's: Rename… (its references updated, if you want), Duplicate, Delete. Delete (the key) deletes the selection
     while the Explorer has the focus. The project's name: a click shows New file…, New folder…, Show in folder.
     0.1.10: the selection is always shown (a right-click selects the row it's on, unless it's in the selection); the
@@ -15,7 +15,7 @@
     out of the menu when several are selected.
     0.3.0: a workspace's shared libraries under "Shared libraries" (@shared): each library's row tells its version, what
     it is and which of the workspace's widgets use it (found when the pointer first rests on it). 0.3.1: the rows'
-    tooltips are GEM Shell's (v-gem-tooltip), not the browser's title. Edited like the
+    tooltips are GEM Layer's (v-gem-tooltip), not the browser's title. Edited like the
     project's files; a file can't move between the project and a library.
 -->
 <template>
@@ -50,7 +50,7 @@
 
 <script setup lang="ts">
 import { computed, inject, nextTick, reactive, ref, watch } from 'vue'
-import type { TooltipOptions, WidgetSdk } from 'gexplorer/widgets'
+import type { TooltipOptions, WidgetSdk } from 'gem/widgets'
 import { SHARED, type Project } from './project'
 import { isSkipped } from './checks'
 import { prettyFor } from './pretty'
@@ -58,7 +58,7 @@ import { prettyFor } from './pretty'
 const props = defineProps<{ project: Project }>()
 const sdk = inject<WidgetSdk>('widgetSdk')!
 
-// GEM Shell's menu for a file or a folder of the project (a folder project only: the paths are real)
+// GEM Layer's menu for a file or a folder of the project (a folder project only: the paths are real)
 function folderMenu(e: MouseEvent, rel: string) {
     const full = props.project.pathOf(rel)
     if (full) void sdk.ui?.().contextMenu(e, { context: 'cutter.folder', ref: rel, selection: [full] })
@@ -149,7 +149,7 @@ async function headMenu(e: MouseEvent) {
     const id = await sdk.ui?.().menu(e.currentTarget as HTMLElement, [
         { id: 'new-file', label: 'New file…' },
         { id: 'new-folder', label: 'New folder…' },
-        { id: 'folder', label: 'Show in folder', title: 'In GEM Shell\'s explorer' },
+        { id: 'folder', label: 'Show in folder', title: 'In GEM Layer\'s explorer' },
         { id: 'copy', label: 'Copy path' },
     ], { label: pr.state.name })
     if (!id) return
@@ -186,7 +186,7 @@ function libraryOf(r: Row) {
     return props.project.state.libraries.find(l => l.name === r.path.slice(SHARED.length))
 }
 const isLibRow = (r: Row) => r.path === SHARED_DIR || !!libraryOf(r)
-/** 0.3.1: GEM Shell's tooltips (easier to read than the browser's title): the path; a library's details. */
+/** 0.3.1: GEM Layer's tooltips (easier to read than the browser's title): the path; a library's details. */
 function tipOf(r: Row): TooltipOptions | string {
     const ws = props.project.state.workspace
     if (r.path === SHARED_DIR) return { content: 'Shared libraries', detail: `The workspace's libraries (${ws}${ws.includes('\\') ? '\\' : '/'}shared), imported as @shared/<name> and built into each widget that uses them.` }

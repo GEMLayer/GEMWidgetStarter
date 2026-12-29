@@ -6,7 +6,7 @@
 // shelves until the next scan). The worker posts its progress and the videos found after each step; the Video Club puts
 // them on the shelves as they come. Its result waits in a cell when it ends while the Video Club is away.
 //
-// The folders and the previous scan's videos aren't the job's params (GEM Shell keeps a job's params small): the Video
+// The folders and the previous scan's videos aren't the job's params (GEM Layer keeps a job's params small): the Video
 // Club hands them over with the worker's `begin` call, at once.
 import type { ScannedVideo, ScanProgress, ScanResult, ScanSeed } from './scanner'
 

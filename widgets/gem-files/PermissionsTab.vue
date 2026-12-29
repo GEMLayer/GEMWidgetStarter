@@ -1,8 +1,8 @@
 ﻿<script setup lang="ts">
 // widgets/items/PermissionsTab.vue
 //
-// NEW (0.13.0, GEM Shell 2026-11-05, H4c-3; claude/permissions-design.md): the Properties window's Permissions tab,
-// drawing the draft PropertiesWindow.vue keeps (permissionsDraft.ts): GEM Shell's footer saves it with the rest.
+// NEW (0.13.0, GEM Layer 2026-11-05, H4c-3; claude/permissions-design.md): the Properties window's Permissions tab,
+// drawing the draft PropertiesWindow.vue keeps (permissionsDraft.ts): GEM Layer's footer saves it with the rest.
 // The same look on Windows and Linux: "Your access", the owner, then who may use it with five words (No access,
 // Read, Read & run, Read & write, Full control); what only one OS has sits under Advanced (Windows: denied rows,
 // inheritance from the folder, where a folder's row applies; Linux: the mode as digits, UNTESTED).
@@ -14,12 +14,12 @@
 // 0.13.2 (H4c-5): People lists allowed rows and "No access" rows (Windows writes "No access" as a row denying
 // everything: infoNote says so when it happens); Advanced → Denied lists the partly denied rows. An inherited row
 // this item's "No access" overrules is struck through.
-// 0.14.0 (H4c-6): ONE LINE PER PERSON (the draft's `lines`, from GEM Shell's `people`): their real access, where it
-// comes from (its folder / here / lowered here / No access here), every line editable (the folder's too: GEM Shell
+// 0.14.0 (H4c-6): ONE LINE PER PERSON (the draft's `lines`, from GEM Layer's `people`): their real access, where it
+// comes from (its folder / here / lowered here / No access here), every line editable (the folder's too: GEM Layer
 // writes the rows it takes); × puts their access back to the folder's. "Add or edit…": someone already listed is
-// focused and flashed. Older GEM Shell (no `people`): the rows, read-only.
+// focused and flashed. Older GEM Layer (no `people`): the rows, read-only.
 import { computed, ref, watch, nextTick } from 'vue'
-import type { PermissionLevel, FsPrincipal } from 'gexplorer/widgets'
+import type { PermissionLevel, FsPrincipal } from 'gem/widgets'
 import { LEVELS, LEVEL_WORDS, APPLIES_TO, type PermissionsDraft, type PermRow } from './permissionsDraft'
 import PrincipalPicker from './PrincipalPicker.vue'
 
@@ -87,7 +87,7 @@ function onInherit(ev: Event): void {
 
 const readOnlyWhy = computed(() => {
   if (!perms.value?.features.supported) return null
-  if (!canEdit.value) return 'This widget may only read them (GEM Shell too old, or no Permissions capability).'
+  if (!canEdit.value) return 'This widget may only read them (GEM Layer too old, or no Permissions capability).'
   return null
 })
 </script>
@@ -152,7 +152,7 @@ const readOnlyWhy = computed(() => {
               </tr>
               <tr v-if="!lines.length"><td colspan="3" class="ipw-muted">No one.</td></tr>
             </tbody>
-            <!-- Older GEM Shell (no one-line-per-person model): the rows, read-only -->
+            <!-- Older GEM Layer (no one-line-per-person model): the rows, read-only -->
             <tbody v-else>
               <tr v-for="r in allowRows" :key="r.key"><td :title="r.who.id">{{ r.who.name }}</td><td>{{ LEVEL_WORDS[r.level] }}</td><td></td></tr>
               <tr v-for="(e, i) in inherited.filter(x => !x.deny)" :key="`i${i}`" class="ipt-inh">
@@ -164,7 +164,7 @@ const readOnlyWhy = computed(() => {
         <div v-if="canEdit && hasPeople && features?.addPrincipals" class="ipt-bar">
           <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('allow')">Add or edit a person or group…</button>
         </div>
-        <p v-if="!hasPeople && canEdit" class="ipw-muted">Editing who may use it needs a newer GEM Shell.</p>
+        <p v-if="!hasPeople && canEdit" class="ipw-muted">Editing who may use it needs a newer GEM Layer.</p>
         <p v-if="anyDeny" class="ipw-note">Some access is denied: <button type="button" class="ipt-link" data-gem-control="link" @click="showView('advanced')">see Advanced</button>.</p>
         <p v-if="modeDirty" class="ipw-note">The mode typed under Advanced is saved instead of these rows.</p>
         <p v-if="infoNote" class="ipt-info">{{ infoNote }}</p>
@@ -246,7 +246,7 @@ const readOnlyWhy = computed(() => {
 
 <style scoped>
 /* 0.19.1 (2026-12-13): the skin's colours (var(--my-…)). Its buttons, selects, checkboxes, fields and the People /
-   Advanced tabs are GEM Shell's controls; the headings, the rows' × and the link are GEM Files' slots or GEM Shell's
+   Advanced tabs are GEM Layer's controls; the headings, the rows' × and the link are GEM Files' slots or GEM Layer's
    link (Widget.vue's <style skin>). Here: the structure. */
 .ipt { display: flex; flex-direction: column; gap: 6px; outline: none; }
 .ipt h3 { margin: 4px 0 0; font-size: 10px; }
@@ -261,7 +261,7 @@ const readOnlyWhy = computed(() => {
 .ipw-rows dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .ipt-line { display: flex; align-items: center; gap: 6px; }
 .ipt-changed { font-weight: 600; }
-/* People / Advanced: GEM Shell's tabs */
+/* People / Advanced: GEM Layer's tabs */
 .ipt-views { display: inline-flex; align-self: flex-start; gap: 2px; }
 .ipt-view { padding: 2px 10px; font-size: 11px; }
 .ipt-dot { margin-left: 4px; color: var(--my-danger); }

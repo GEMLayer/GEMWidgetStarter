@@ -5,7 +5,7 @@
 //   empty: the smallest widget (entry.ts, Widget.vue) with the boilerplate commented.
 //   clock: the clock sample (samples.ts), its id and name the project's.
 // Both carry the guide for AIs: AGENTS.md (the SDK's rules), widgets-sdk.d.ts (the starter's typings, as GEM Cutter was
-// built with them) and a tsconfig.json pointing 'gexplorer/widgets' at it (editors and AIs read the types; GEM Cutter's
+// built with them) and a tsconfig.json pointing 'gem/widgets' at it (editors and AIs read the types; GEM Cutter's
 // build leaves these three out: buildFilesOf, project.ts).
 import SDK_TYPINGS from '../../types/widgets-sdk.d.ts?raw'
 import { CLOCK, type SampleFile } from './samples'
@@ -32,7 +32,7 @@ function emptyFiles(id: string, name: string): SampleFile[] {
     return [
         {
             path: 'entry.ts',
-            text: `// entry.ts: what GEM Shell reads about this widget before it runs it (AGENTS.md says more).
+            text: `// entry.ts: what GEM Layer reads about this widget before it runs it (AGENTS.md says more).
 import Widget from './Widget.vue'
 
 export default {
@@ -61,10 +61,10 @@ export default {
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import type { WidgetSdk, WidgetPlacement } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetPlacement } from 'gem/widgets'
 
 const props = defineProps<{ sourceId: string; placement?: WidgetPlacement; config?: { view?: Record<string, unknown> } }>()
-// GEM Shell's API for this copy (widgets-sdk.d.ts): sdk.ui(), sdk.lifecycle(), sdk.fsReadText…
+// GEM Layer's API for this copy (widgets-sdk.d.ts): sdk.ui(), sdk.lifecycle(), sdk.fsReadText…
 const sdk = inject<WidgetSdk>('widgetSdk')!
 void sdk
 
@@ -118,16 +118,16 @@ const TSCONFIG = `{
     "noEmit": true,
     "jsx": "preserve",
     "skipLibCheck": true,
-    "paths": { "gexplorer/widgets": ["./widgets-sdk.d.ts"] }
+    "paths": { "gem/widgets": ["./widgets-sdk.d.ts"] }
   },
   "include": ["**/*.ts", "**/*.vue"]
 }
 `
 
 function agentsMd(id: string, name: string): string {
-    return `# ${name}: a GEM Shell widget (for AIs and people editing it)
+    return `# ${name}: a GEM Layer widget (for AIs and people editing it)
 
-This folder is a widget project, opened in **GEM Cutter** (GEM Shell's editor). GEM Cutter watches the folder: when you
+This folder is a widget project, opened in **GEM Cutter** (GEM Layer's editor). GEM Cutter watches the folder: when you
 write a file here, it rebuilds and runs the widget again within a second or so. Its problems (and the widget's console)
 show in GEM Cutter; the user can copy them for you with *Copy problems*.
 
@@ -139,37 +139,37 @@ show in GEM Cutter; the user can copy them for you with *Copy problems*.
   \`placement.size.width / height\`, its context: grid, sidebar, toolbar), \`config\` (\`config.view\`: what
   \`sdk.setView\` saved for this copy). Other \`.vue\` / \`.ts\` / \`.css\` files may be imported with relative paths.
 - \`widgets-sdk.d.ts\`: **the whole API, with its rules in the comments: read it before using something.** Import its
-  types from \`'gexplorer/widgets'\` (tsconfig.json points there). The SDK itself: \`inject<WidgetSdk>('widgetSdk')\`.
+  types from \`'gem/widgets'\` (tsconfig.json points there). The SDK itself: \`inject<WidgetSdk>('widgetSdk')\`.
 - \`env.d.ts\`: what the build understands beyond TypeScript: \`import text from './notes.txt?raw'\` gives a file's text
   as a string (a file of the project, of a shared library, or of the workspace).
 - This file, \`tsconfig.json\`, \`widgets-sdk.d.ts\` and \`env.d.ts\` are not part of the widget (GEM Cutter doesn't build them).
 
-## The rules GEM Shell enforces
+## The rules GEM Layer enforces
 - **Draw in your own box only.** Never reach the page's own body or html element, never use the browser's top layer
   (modal dialog elements, popovers), no iframes, no second Vue app. Menus, popovers and dialogs outside the box:
   \`sdk.ui().menu\`, \`openPopover\`, \`messageBox\`, \`prompt\`, \`confirm\`, \`snack\`. Fixed positioning is relative
   to your box.
-- **No code from text:** no \`eval\`, no \`new Function\`. GEM Shell refuses them.
+- **No code from text:** no \`eval\`, no \`new Function\`. GEM Layer refuses them.
 - **Keys:** never listen on \`window\` / \`document\`; listen on your own elements. Actions on keys are commands
   (entry.ts \`commands\`, then \`defineExpose({ onCommand })\`): the user can change their keys.
 - **Permissions:** each capability used (Read, Write, Network, Clipboard, Exec…) is declared in entry.ts with a reason
-  the user reads (\`{ cap: 'Read', reason: '…' }\`); GEM Shell asks the user at first use. What the user gives while the
-  project is edited in GEM Cutter lasts while GEM Shell runs.
+  the user reads (\`{ cap: 'Read', reason: '…' }\`); GEM Layer asks the user at first use. What the user gives while the
+  project is edited in GEM Cutter lasts while GEM Layer runs.
 - **The user's gesture:** opening a link, a file or a place (\`sdk.navigate\`, \`openPath\`, \`openUrl\`, \`reveal\`),
   menus and file dialogs work only right after the user's own click or key press in the widget.
-- **Packages:** no npm packages yet (only \`vue\` and \`'gexplorer/widgets'\`): write the code in the project.
+- **Packages:** no npm packages yet (only \`vue\` and \`'gem/widgets'\`): write the code in the project.
 
 ## Size and placement
 A widget can be in a hub's grid (any size), the sidebar (a column, about 280 px wide) or the toolbar (a 36 px strip,
 with a popover). Read \`placement.size\` and show less when it is small: GEM Cutter's Preview shows each placement.
 
 ## Keeping state (the lifecycle)
-GEM Shell may unload a widget that isn't shown and bring it back. \`sdk.lifecycle()\`: \`persistReactive(key, init)\`
+GEM Layer may unload a widget that isn't shown and bring it back. \`sdk.lifecycle()\`: \`persistReactive(key, init)\`
 for plain data (kept, even across a restart), \`persistRef(key, init, { dispose })\` for resources (timers, watches:
 rebuilt, never saved), \`onSuspend(fn)\`. A data cell holds plain data only (no class instances, Maps, functions).
 
 ## Installing
-GEM Cutter's *Widget ▾ ▸ Install* builds the widget as \`${id}\` and installs it after GEM Shell's question; *Update*
+GEM Cutter's *Widget ▾ ▸ Install* builds the widget as \`${id}\` and installs it after GEM Layer's question; *Update*
 replaces it: its copies on screen restart with the new version (their lifecycle data kept).
 `
 }

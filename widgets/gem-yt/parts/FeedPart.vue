@@ -5,7 +5,7 @@
 // own channels: Discover learns from the same list). A video plays in the watch page's tiles; its channel's name opens
 // its videos. Two rows of each at first ("Show all N"); the spacing is the hub grid's (12 px at most).
 import { computed, inject, reactive, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { clock } from '../core/items'
 import type { FeedSection, VideoCard } from './cards'
 import { hubGap } from './hubGrid'
@@ -33,7 +33,7 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
 </script>
 
 <template>
-  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <!-- 0.30.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
   <div class="ytw">
   <div ref="viewEl" data-gem-skin="page" class="feed" :style="{ padding: `${gap}px`, gap: `${gap * 2}px` }">
     <section v-for="{ s, cards } in visible" :key="s.id" class="section" :aria-label="s.title">

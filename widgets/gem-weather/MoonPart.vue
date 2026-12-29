@@ -1,14 +1,14 @@
 ﻿<script setup lang="ts">
 // NEW (1.6.0, 2026-11-28): Weather's moon phase as a part for another widget (entry.ts provides
-// 'gem.clock.contribution', id 'moon'): the clock's contribution beside its dial. GEM Shell draws it over the
+// 'gem.clock.contribution', id 'moon'): the clock's contribution beside its dial. GEM Layer draws it over the
 // clock's box from Weather's own code, running as Weather (sdk: Weather's, this part's own owner). It needs nothing:
 // no network, no location, no settings (the date alone, moon.ts). Redrawn every hour; its timer ends with it.
-// Its colours are the consumer's --part-* values when GEM Shell sets them (claude/widget-parts-design.md 4), the
+// Its colours are the consumer's --part-* values when GEM Layer sets them (claude/widget-parts-design.md 4), the
 // page's text colour until then.
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { moonLitPath, moonPhase } from './moon'
 
-// GEM Shell passes the host's name and its Text size to every part: not used here (the text follows the page's)
+// GEM Layer passes the host's name and its Text size to every part: not used here (the text follows the page's)
 defineOptions({ inheritAttrs: false })
 defineProps<{ hostName?: string; textScale?: number }>()
 

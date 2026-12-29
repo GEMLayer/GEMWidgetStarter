@@ -1,11 +1,11 @@
 ﻿<script setup lang="ts">
-// NEW (0.11.5, 2026-11-28): the contributions' arranging, in a GEM Shell popover below "Arrange" (sdk.ui().openPopover):
+// NEW (0.11.5, 2026-11-28): the contributions' arranging, in a GEM Layer popover below "Arrange" (sdk.ui().openPopover):
 // drawn above everything and kept on screen, so a short place (a stack's header taking room, a low grid row) never
 // cuts it off, as the box hanging under the contributions did. Clock passes the lists and the actions; each change
 // comes back through update() (Widget.vue).
 // CHANGED (0.13.0): was ComplicationPicker.vue ("complications" are contributions).
-// CHANGED (0.18.0, 2026-12-02; GEM Shell's conversion standard): its buttons are GEM Shell's (untagged: the popover wears
-// the Clock's skin, so they're the Clock's gem-button), its tips GEM Shell's tooltips; "Saved for <skin> only" is gone
+// CHANGED (0.18.0, 2026-12-02; GEM Layer's conversion standard): its buttons are GEM Layer's (untagged: the popover wears
+// the Clock's skin, so they're the Clock's gem-button), its tips GEM Layer's tooltips; "Saved for <skin> only" is gone
 // (one arrangement since 0.12.0: the skin's name was never passed)
 type Item = { id: string; label: string; from: string }
 defineProps<{

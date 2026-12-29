@@ -189,7 +189,7 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
 <style scoped>
 /* 0.19.1 (2026-12-13): the cards, tags, tag fields and suggestions are GEM Files' slots (type-card, type-name, tag,
    tag-field, tag-remove, tag-input, offer-chip, quiet-button; Widget.vue's <style skin>), the checkboxes, name field and
-   buttons GEM Shell's controls, the colours the skin's (the tags were a fixed blue for a dark theme: now the accent).
+   buttons GEM Layer's controls, the colours the skin's (the tags were a fixed blue for a dark theme: now the accent).
    Here: the structure. */
 .itp {
   display: flex; flex-direction: column; gap: 12px;

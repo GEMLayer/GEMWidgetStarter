@@ -9,7 +9,7 @@ import {
   type WidgetSdk,
   type WidgetMenuItemMessage,
   useGemContext,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 import {
   chooseDensity,
   DENSITY_BOXES,
@@ -36,7 +36,7 @@ const props = defineProps<{
   placement?: Placement
 }>()
 
-// NEW (0.10.0, 2026-11-30; GEM Shell's claude/widget-contract-refactor-design.md): GEM Shell's context, the single
+// NEW (0.10.0, 2026-11-30; GEM Layer's claude/widget-contract-refactor-design.md): GEM Layer's context, the single
 // source of truth for where Drives is (place, box) and the variant its skin chose (bars)
 const ctx = useGemContext()
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -96,7 +96,7 @@ function navTo(drive: DriveSnapshot): void {
   if (!isEmpty(drive) && drive.root) void sdk?.navigate?.(drive.root)
 }
 
-// ── 0.7.0: a drive's menu, F2, Alt+Enter (GEM Shell 2026-11-13, drive properties) ───────────────────
+// ── 0.7.0: a drive's menu, F2, Alt+Enter (GEM Layer 2026-11-13, drive properties) ───────────────────
 const rootEl = ref<HTMLElement | null>(null)
 
 /** The drive the user is on: the focused one, else the one right-clicked or clicked last. */
@@ -111,7 +111,7 @@ function driveOf(root: string | null): DriveSnapshot | undefined {
   return root ? drives.value.find(d => d.root === root) : undefined
 }
 
-/** Right-click: the drive's menu (its own items, then GEM Shell's Copy path / Properties). */
+/** Right-click: the drive's menu (its own items, then GEM Layer's Copy path / Properties). */
 function onDriveMenu(drive: DriveSnapshot, e: MouseEvent): void {
   lastRoot = drive.root
   if (!ui?.contextMenu) return
@@ -159,12 +159,12 @@ function labelElOf(root: string): HTMLElement | null {
 
 /**
  * Renames the drive in place (F2, the menu's Rename): its name becomes editable where it is shown; Enter keeps
- * it. GEM Shell asks once for the drive itself (its name only) and offers "Retry as administrator" if Windows
+ * it. GEM Layer asks once for the drive itself (its name only) and offers "Retry as administrator" if Windows
  * refuses. Checked against its file system's rules as you type.
  */
 async function renameDrive(drive: DriveSnapshot): Promise<void> {
   if (isEmpty(drive)) return
-  if (!sdk?.fsVolumeInfo || !sdk.fsSetVolumeLabel) { snack('Renaming drives needs a newer GEM Shell.'); return }
+  if (!sdk?.fsVolumeInfo || !sdk.fsSetVolumeLabel) { snack('Renaming drives needs a newer GEM Layer.'); return }
   const info = await sdk.fsVolumeInfo(drive.root).catch((err: any) => {
     snack(`Couldn't read ${drive.name}: ${err?.message ?? err}`)
     return null
@@ -283,7 +283,7 @@ async function refreshStats(): Promise<void> {
   }
 }
 
-// CHANGED (0.10.0): GEM Shell's context (a window shows it as the grid does)
+// CHANGED (0.10.0): GEM Layer's context (a window shows it as the grid does)
 const context = computed(() => ctx.place === 'window' ? 'grid' : ctx.place)
 
 /** Modern config is under view; the flat keys keep shipped/older placements compatible. */
@@ -295,7 +295,7 @@ const view = computed<Record<string, any>>(() => ({
 const showFsType = computed(() => view.value.showFsType !== false)
 const showCapacity = computed(() => view.value.showCapacity !== false)
 // 0.7.5 (2026-11-14): the box "as at 100 %" text: the densities' sizes are at 100 %, so at large text a box picks the
-// density of a smaller one. CHANGED (0.10.0): GEM Shell's context's box (was placement.size.fit)
+// density of a smaller one. CHANGED (0.10.0): GEM Layer's context's box (was placement.size.fit)
 const boxWidth = computed(() => ctx.box.width)
 const boxHeight = computed(() => ctx.box.height)
 
@@ -319,7 +319,7 @@ const columns = computed(() => {
   const padding = density.value === 'micro' ? 3 : DENSITY_BOXES[density.value].padding
   const automatic = boxWidth.value
     ? Math.max(1, Math.floor((boxWidth.value - 2 * padding + gap.value) / (minWidth + gap.value)))
-    : 3   // 0.10.3: outside GEM Shell (a preview: no box), three (was placement.size.cols)
+    : 3   // 0.10.3: outside GEM Layer (a preview: no box), three (was placement.size.cols)
   const preference = finiteNumber(view.value.columns) && view.value.columns > 0
     ? Math.floor(view.value.columns)
     : count
@@ -504,7 +504,7 @@ defineExpose({ onMenuItem, onCommand })
   color: inherit;
   font: inherit;
   text-align: left;
-  cursor: var(--gem-cursor-link, pointer);   /* 0.7.1: one click opens it (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-link, pointer);   /* 0.7.1: one click opens it (GEM Layer's cursor handle) */
 }
 
 .drive-item.empty {
@@ -559,7 +559,7 @@ defineExpose({ onMenuItem, onCommand })
   height: 6px;
   overflow: hidden;
   border-radius: 999px;
-  /* 0.7.6: customizable (0.10.0: the skin block's @colours usage; 0.10.3: no fallbacks, GEM Shell always sets them) */
+  /* 0.7.6: customizable (0.10.0: the skin block's @colours usage; 0.10.3: no fallbacks, GEM Layer always sets them) */
   background: var(--my-usage-track);
 }
 
@@ -660,7 +660,7 @@ defineExpose({ onMenuItem, onCommand })
   height: 3px;
 }
 
-/* 0.7.3: GEM Shell's file dialog shows it as in the sidebar */
+/* 0.7.3: GEM Layer's file dialog shows it as in the sidebar */
 .context-sidebar,
 .context-dialog {
   height: auto;
@@ -831,9 +831,9 @@ defineExpose({ onMenuItem, onCommand })
 
 /* 0.9.1: .drive-spec's and .drive-device's fades, the default skin's (drive-spec, drive-device) */
 
-/* 0.10.3 (GEM Shell's sweep, 2026-12-05): the container queries below are kept on purpose. They measure each card's
+/* 0.10.3 (GEM Layer's sweep, 2026-12-05): the container queries below are kept on purpose. They measure each card's
    own box in real pixels to see whether its text fits at the current text size (a safety net), not the widget's box
-   for a layout choice (that is GEM Shell's context: chooseDensity, columns). */
+   for a layout choice (that is GEM Layer's context: chooseDensity, columns). */
 /* 0.7.8: the safety net in the grid: a card too short for its capacity line (very large text, a squeezed box) shows
    the percentage in its heading, as compact does, rather than half a line */
 .context-grid .drive-item,
@@ -907,7 +907,7 @@ defineExpose({ onMenuItem, onCommand })
 card {
     background-color: theme(surface2);
     border: 1px solid theme(border);
-    /* 0.10.1 (GEM Shell's motion, F5): the colours quick, the lift a little slower */
+    /* 0.10.1 (GEM Layer's motion, F5): the colours quick, the lift a little slower */
     transition: background-color 120ms ease, border-color 120ms ease, translate 180ms ease-out;
 }
 card:hover {

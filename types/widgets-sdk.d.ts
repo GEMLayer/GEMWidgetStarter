@@ -1,16 +1,16 @@
 // types/widgets-sdk.d.ts
-// Public API surface for GExplorer widget development.
+// Public API surface for GemLayer widget development.
 // Copy this file into your widget project's types/ folder.
 
 import type { Component, ComputedRef, Ref } from 'vue'
 
-declare module 'gexplorer/widgets' {
+declare module 'gem/widgets' {
 
     // ── Capability-gated SDK ───────────────────────────────────────────────
     // Injected by WidgetHost. Never import an app SDK instance directly — use:
     //
     //   import { inject } from 'vue' // or /runtime/vue.js
-    //   import type { WidgetSdk } from 'gexplorer/widgets'
+    //   import type { WidgetSdk } from 'gem/widgets'
     //
     //   const sdk = inject<WidgetSdk>('widgetSdk')
     //
@@ -66,8 +66,8 @@ declare module 'gexplorer/widgets' {
         openEntry?: (entry: any) => Promise<void>
         openFolder?: (entry: any) => Promise<void>
         /**
-         * Shows a file in a GExplorer pane: selected, scrolled into view, the keyboard on the list. Where: the
-         * focused GExplorer pane, else the tab goes to the file's folder (as navigation does); newTab: a folder
+         * Shows a file in a GemLayer pane: selected, scrolled into view, the keyboard on the list. Where: the
+         * focused GemLayer pane, else the tab goes to the file's folder (as navigation does); newTab: a folder
          * tab of its own (one already showing that folder is reused). Only right after the user's own click or
          * key press in this widget: otherwise refused ('no-gesture') and written to the security log. A folder
          * path shows that folder selected in its parent. 'not-found': nothing at that path.
@@ -82,7 +82,7 @@ declare module 'gexplorer/widgets' {
         geolocate?: () => Promise<GeoCity>
         /**
          * 2026-12-07 (entry.ts `signIns` and `Network` declared): "Sign in with…" a site. Only right after the user's own
-         * click or key press in this widget: GEM Shell's box asks, then the user's own browser opens at the site, where
+         * click or key press in this widget: GEM Layer's box asks, then the user's own browser opens at the site, where
          * they sign in; the site's token is kept as your widget's secret `name` (every copy of your widget), sent in
          * your requests as any secret (`headers: { Authorization: { secret: name, format: 'Bearer {}' } }`), never seen
          * by you. Signed in: `sdk.secrets().status(name)` says `kind: 'oauth'`, its scopes and expiry. Sign out:
@@ -93,7 +93,7 @@ declare module 'gexplorer/widgets' {
          * 2026-11-01 ('AppLinks' declared, with `links`): an installed app's links (steam://rungameid/620...).
          *   const r = await sdk.appLinks!().open('steam://rungameid/620')   // straight from a click or key press
          * open: only right after the user's own click or key press in this widget; only a link matching one of
-         * the TEMPLATES declared for its scheme (GEM Shell 2026-11-03: "steam://rungameid/{id}", nothing added after
+         * the TEMPLATES declared for its scheme (GEM Layer 2026-11-03: "steam://rungameid/{id}", nothing added after
          * the id); the user is asked once per scheme and set of templates (the shell's consent dialog, naming the
          * app and listing them). Some schemes are never opened (http(s), file, ms-*, search-ms...: openUrl / openPath).
          * available(scheme): an app on this computer opens that declared scheme's links (no prompt, nothing opened).
@@ -108,7 +108,7 @@ declare module 'gexplorer/widgets' {
          */
         web?: () => WidgetWeb
         /**
-         * 2026-11-22 ('PageData' declared with your `rules`): a site's own page data, read by GEM Shell with your rules,
+         * 2026-11-22 ('PageData' declared with your `rules`): a site's own page data, read by GEM Layer with your rules,
          * signed in as your widget is, handed to you as items (README "Page data").
          *   const yt = sdk.pageData!('youtube')
          *   const r = await yt.read('subscriptions')            // { ok, items: { channel: [...] }, at, cached, problems }
@@ -131,7 +131,7 @@ declare module 'gexplorer/widgets' {
          */
         installedApps?: () => WidgetInstalledApps
         /**
-         * GEM Shell 2026-11-06 ('Terminal' declared): console sessions, the strongest permission there is (a console
+         * GEM Layer 2026-11-06 ('Terminal' declared): console sessions, the strongest permission there is (a console
          * runs any command as the user). README "A console".
          *   const t = sdk.terminal!()
          *   const s = await t.shells()                                  // ids and names, never paths; asks nothing
@@ -140,41 +140,41 @@ declare module 'gexplorer/widgets' {
          *   const release = t.captureKeys(termElement)                  // Ctrl+C, Ctrl+R, Esc… reach you there
          * open: only right after the user's own click or key press in this widget; the user is asked once (and asked
          * again before Allow). sessions(): this copy's live sessions, after a remount (session.replay() gives the last
-         * output to draw again). Moving a session to a folder: session.cd(path) ONLY (GEM Shell quotes the folder for
+         * output to draw again). Moving a session to a folder: session.cd(path) ONLY (GEM Layer quotes the folder for
          * that shell and types it while the session waits at its prompt: 'busy' otherwise); never write a path into a
          * session yourself. Output carries OSC 133;A (the prompt starts) and OSC 9;9;"<folder>" (where the shell is),
-         * genuine: GEM Shell drops every other folder or prompt mark and OSC 52 (clipboard). Copy with
+         * genuine: GEM Layer drops every other folder or prompt mark and OSC 52 (clipboard). Copy with
          * clipboardSetText on a gesture. Links in the output: open them with openUrl on the user's click only.
          * Sessions keep running while you're hidden; while one runs something, the tray shows a card with Stop.
          */
         terminal?: () => WidgetTerminal
         /**
-         * GEM Shell 2026-11-06 ('Performance' declared; the process list and following a process: 'Processes' too): the
+         * GEM Layer 2026-11-06 ('Performance' declared; the process list and following a process: 'Processes' too): the
          * computer's resources, read-only. info(); watch({ sets, intervalMs, pid? }, onSample) → a watch (change, stop,
          * onSample, onEnded). Asked the first time (no click needed). The backend reads only what some watch shows:
          * stop or narrow yours when you show less. README "The computer's resources".
          */
         monitor?: () => WidgetMonitor
         /**
-         * GEM Shell 2026-12-20 ('Notifications' declared): the computer's own notifications, in its look, with your name
+         * GEM Layer 2026-12-20 ('Notifications' declared): the computer's own notifications, in its look, with your name
          * on them. show({ id, title, body?, buttons?, snooze?, reminder? }); onAction(fn): a click ({ id, action: 'open' })
          * or one of your buttons ({ id, action: '<button id>' }). Asked the first time. README "Notifications".
          */
         notify?: () => WidgetNotify
         /**
-         * GEM Shell 2026-11-07 ('Develop' declared): GEM Forge's own; GEM Shell refuses it to every other widget.
+         * GEM Layer 2026-11-07 ('Develop' declared): GEM Forge's own; GEM Layer refuses it to every other widget.
          * build(files) compiles and bundles a project's files into a widget's bundle (never run).
          */
         dev?: () => WidgetDev
         /**
-         * GEM Shell 2026-11-15: parts other widgets provide for a point in your entry.ts `consumes` (WidgetConsume).
+         * GEM Layer 2026-11-15: parts other widgets provide for a point in your entry.ts `consumes` (WidgetConsume).
          * list(point) → the providers (built-ins first, with their static props); mount(el, point, provider) → the
-         * part drawn by GEM Shell over el (an element of your own box or window: it follows el, clipped to your box,
+         * part drawn by GEM Layer over el (an element of your own box or window: it follows el, clipped to your box,
          * your menus above it) and a typed handle. Never in your own component tree.
-         * GEM Shell's points ('shell.terminal', GEM Console's): the part runs AS YOU, your grants (Terminal declared;
-         * its consoles are yours), the point's calls only. A provider the user installed (not shipped with GEM Shell)
+         * GEM Layer's points ('shell.terminal', GEM Console's): the part runs AS YOU, your grants (Terminal declared;
+         * its consoles are yours), the point's calls only. A provider the user installed (not shipped with GEM Layer)
          * is asked about once, right after your user's click (E_ASK until then), and again for another build of it.
-         * A widget's own points ('gem.clock.contribution'): the part runs AS ITS PROVIDER (GEM Shell 2026-11-28): its
+         * A widget's own points ('gem.clock.contribution'): the part runs AS ITS PROVIDER (GEM Layer 2026-11-28): its
          * own code, grants and saved data; nothing of yours is lent, so no question is asked. Each provides entry has an
          * id: list() gives one entry per id, mount(el, point, provider, id) draws it (WidgetPartHandle: display-only).
          * To provide one: entry.ts `provides` (WidgetProvide).
@@ -182,12 +182,12 @@ declare module 'gexplorer/widgets' {
         parts?: () => WidgetParts
         /**
          * 2026-10-30: the values of the settings this widget declares (entry.ts `settings`), which the user sets on its
-         * page in GEM Shell's Settings (drawn by the shell). One set for every copy of the widget. Only for widgets
+         * page in GEM Layer's Settings (drawn by the shell). One set for every copy of the widget. Only for widgets
          * declaring settings. Same object on every call.
          */
         settings?: () => WidgetSettings
         /**
-         * GEM Shell 2026-11-18: true in Appearance's preview, the copy of your widget shown on its stage while the user
+         * GEM Layer 2026-11-18: true in Appearance's preview, the copy of your widget shown on its stage while the user
          * customizes its look (owner appearance-preview_<type>). Reads, media, your view and state, menus and questions
          * work there; what would change something outside your box (opening, navigating, writing, moving, deleting,
          * messaging, jobs, the network…) rejects with code 'E_PREVIEW': catch it like any refusal. Show sample content
@@ -196,15 +196,15 @@ declare module 'gexplorer/widgets' {
          */
         inPreview?: () => boolean
         /**
-         * NEW (GEM Shell 2026-11-22): which preview you are in: 'appearance' (Appearance's stage), 'catalog' (Add
+         * NEW (GEM Layer 2026-11-22): which preview you are in: 'appearance' (Appearance's stage), 'catalog' (Add
          * widget: show what you are; sample content if you have none), 'removed' (Add widget ▸ Removed: a removed copy
          * with ITS OWN data, read-only: show it plainly, it's how the user sees what that copy kept). null: placed.
          */
-        previewKind?: () => 'appearance' | 'catalog' | 'removed' | 'skins' | null   // CHANGED (GEM Shell 2026-11-27): 'skins', the Widget skins page's stage
+        previewKind?: () => 'appearance' | 'catalog' | 'removed' | 'skins' | null   // CHANGED (GEM Layer 2026-11-27): 'skins', the Widget skins page's stage
         /**
-         * NEW (GEM Shell 2026-11-22): THIS COPY'S OWN DATA, KEPT BY GEM SHELL. Use it for anything you keep per copy
+         * NEW (GEM Layer 2026-11-22): THIS COPY'S OWN DATA, KEPT BY GEM LAYER. Use it for anything you keep per copy
          * (a board's notes, a page not sent yet) instead of configRead / configWrite under names you make up: it costs
-         * you nothing more, and GEM Shell then knows what belongs to which copy:
+         * you nothing more, and GEM Layer then knows what belongs to which copy:
          *   - a copy the user removes keeps its data: Add widget ▸ Removed shows it (your widget itself, previewKind
          *     'removed', reading that data), and the user places it again with its data, or deletes it for good;
          *   - live(name, init) gives one live document for every holder in the page (two copies showing the same notes
@@ -219,22 +219,22 @@ declare module 'gexplorer/widgets' {
          */
         instanceData?: () => WidgetInstanceData
         /**
-         * 2026-10-31: GEM Shell's file preferences, set by the user in Settings ▸ Files & drives, for every widget
+         * 2026-10-31: GEM Layer's file preferences, set by the user in Settings ▸ Files & drives, for every widget
          * alike: show hidden files, show protected system files. Read-only and reactive: watch it and list again
          * (pass them to openListing's filter: showHidden / showProtected). Absent on older shells. Same object on
          * every call.
          */
         prefs?: () => Readonly<WidgetShellPrefs>
         /**
-         * GEM Shell 2026-11-06: the OS GEM Shell runs on, from its backend (the browser's user agent isn't reliable in
-         * GEM Shell's web view). No capability. Absent on older shells.
+         * GEM Layer 2026-11-06: the OS GEM Layer runs on, from its backend (the browser's user agent isn't reliable in
+         * GEM Layer's web view). No capability. Absent on older shells.
          */
         platform?: () => 'win32' | 'darwin' | 'linux'
         /**
-         * NEW (GEM Shell 2026-12-22): GEM Shell's file types (Pictures, Videos, Music, Documents, Archives and the user's
+         * NEW (GEM Layer 2026-12-22): GEM Layer's file types (Pictures, Videos, Music, Documents, Archives and the user's
          * own): offer these instead of a list of your own, so every widget and the menus' "Applies to" mean the same
-         * files. list (reactive), get(id), edit() (GEM Shell's File types dialog, right after the user's own click in
-         * the widget), importOwn() (move the types your widget kept itself to GEM Shell, once). No capability. Absent on
+         * files. list (reactive), get(id), edit() (GEM Layer's File types dialog, right after the user's own click in
+         * the widget), importOwn() (move the types your widget kept itself to GEM Layer, once). No capability. Absent on
          * older shells. Same object on every call.
          */
         fileTypes?: () => WidgetFileTypes
@@ -242,7 +242,7 @@ declare module 'gexplorer/widgets' {
          * Where this widget sends the user (the runAction prop they replaced is gone). Each resolves to { ok: true } or
          * { ok: false, reason: 'no-gesture' | 'not-on-screen' | 'bad-argument' }.
          *   navigate   a place: one location (a folder, a hub "home:", a sys: page) or 2-4 folders side by side
-         *              (an array). One folder: the focused GExplorer pane, else the whole tab (the GExplorer
+         *              (an array). One folder: the focused GemLayer pane, else the whole tab (the GemLayer
          *              itself: its own pane). A page or folders side by side a pane would have taken: the user
          *              is asked (this whole tab, or its tab); a split tab with no pane focused: asked too (a pane,
          *              the whole tab, its tab). In the file dialog: the dialog (one folder only). newTab: its tab
@@ -255,26 +255,26 @@ declare module 'gexplorer/widgets' {
          *              agree with what the widget shows (a layout it chose itself), nothing is written now;
          *              it is kept if a later setting is saved.
          * navigate, openPath and openUrl only right after the user's own click or key press in this widget
-         * (the GExplorer moving its own view to a folder excepted, and, GEM Shell 2026-11-06, a `role: 'navigable'`
+         * (the GemLayer moving its own view to a folder excepted, and, GEM Layer 2026-11-06, a `role: 'navigable'`
          * widget placed in a hub's grid moving its own pane to a folder); otherwise refused and written to the
          * security log.
          * openFolder(entry) goes to the folder; openEntry(entry) opens a file (gesture rule) or goes to the
          * folder a shortcut leads to.
          */
         /**
-         * NEW (GEM Shell 2026-12-08, GEM Navigator): `step`, for a widget that follows its pane (a browser): your page went
-         * back / forward by itself (the mouse's own buttons, a site's Back): GEM Shell steps the pane's history when its
+         * NEW (GEM Layer 2026-12-08, GEM Navigator): `step`, for a widget that follows its pane (a browser): your page went
+         * back / forward by itself (the mouse's own buttons, a site's Back): GEM Layer steps the pane's history when its
          * neighbouring entry is that place, else goes there as any navigate.
          */
         /**
-         * NEW (GEM Shell 2026-12-10): `leftByItself`, for a widget that follows its pane (a browser): the place you are
+         * NEW (GEM Layer 2026-12-10): `leftByItself`, for a widget that follows its pane (a browser): the place you are
          * leaving sent you on by itself (a page's redirect by script, not the user's click: WebHistory.byPage). GEM
          * Shell's Back then skips that place, as Chrome does, so Back gets out of a page that redirects every time.
          */
         navigate?: (to: string | string[], options?: { newTab?: boolean; replace?: boolean; step?: 'back' | 'forward'; leftByItself?: boolean }) => Promise<WidgetViewResult>
         /**
-         * NEW (GEM Shell 2026-12-14): can your view go to <to> now? GEM Shell's rule for where you are: in its file
-         * dialog, only folders (a hub, a GEM Shell page or web pages only can't be opened from it). Not ok: show the
+         * NEW (GEM Layer 2026-12-14): can your view go to <to> now? GEM Layer's rule for where you are: in its file
+         * dialog, only folders (a hub, a GEM Layer page or web pages only can't be opened from it). Not ok: show the
          * place greyed, with <why> as its tooltip; navigate refuses it the same way (reason 'not-here'). It only asks:
          * no click needed. Absent on older shells (treat as ok).
          */
@@ -294,69 +294,69 @@ declare module 'gexplorer/widgets' {
          */
         fsReadText?: (path: string, opts?: { maxBytes?: number }) => Promise<{ text: string; encoding: string }>
         /**
-         * GEM Shell 2026-11-05 (H4b). Read capability. SHA-256 and MD5 of one file (one read for both; ask for one
+         * GEM Layer 2026-11-05 (H4b). Read capability. SHA-256 and MD5 of one file (one read for both; ask for one
          * with sha256 / md5: false), progress as it reads (bytes, total; -1: unknown): { result, cancel() }. result
          * resolves { sha256?, md5?, stopped } (stopped: cancelled) or rejects with an Error whose `code` is E_NOT_FOUND,
          * E_IS_FOLDER, E_BUSY (4 at a time per widget), E_ACCESS_DENIED, E_ELEVATION_DECLINED, E_READ_FAILED. A file
-         * in a protected folder asks for administrator rights there once. Older GEM Shell: absent.
+         * in a protected folder asks for administrator rights there once. Older GEM Layer: absent.
          */
         fsHash?: (path: string, opts?: { sha256?: boolean; md5?: boolean; onProgress?: (done: number, total: number) => void }) => FsHashRun
         /**
-         * GEM Shell 2026-11-05 (H4b). Metadata capability. Properties of items, one per path, in order: size, size on
+         * GEM Layer 2026-11-05 (H4b). Metadata capability. Properties of items, one per path, in order: size, size on
          * disk, dates, attributes, link; a single path also gets its owner and permissions. Never prompts (a
          * protected item: `limited`). A folder's size: not yet (the indexer, later: folderSize stays null).
          */
         fsProperties?: (paths: string[]) => Promise<FsPropertiesItem[]>
         /**
-         * NEW (GEM Shell 2026-12-23). Read or Metadata capability. Whether each path is there, a folder, and its modified
+         * NEW (GEM Layer 2026-12-23). Read or Metadata capability. Whether each path is there, a folder, and its modified
          * date, many at once (one item per path, in order). A folder's date changes when an entry is added, removed or
          * renamed in it, not when a file inside is overwritten in place (and some network drives don't keep it). For a
          * widget that keeps an index of the folders it scanned: only those whose date changed need listing again.
-         * Never prompts. Older GEM Shell: absent.
+         * Never prompts. Older GEM Layer: absent.
          */
         fsDates?: (paths: string[]) => Promise<FsDatesItem[]>
         /**
-         * GEM Shell 2026-11-05 (H4b). Write capability. Read-only (files) and hidden (Windows) of one item: a Write
-         * grant on it is asked once ("This file" suggested); refused by its own permissions: GEM Shell offers
+         * GEM Layer 2026-11-05 (H4b). Write capability. Read-only (files) and hidden (Windows) of one item: a Write
+         * grant on it is asked once ("This file" suggested); refused by its own permissions: GEM Layer offers
          * "Retry as administrator". Rejects with an Error whose `code` is E_PERMISSION, E_NOT_FOUND, E_UNSUPPORTED,
          * E_ACCESS_DENIED, E_ELEVATION_DECLINED or E_FAILED.
          */
         fsSetAttributes?: (path: string, attrs: { readOnly?: boolean; hidden?: boolean }) => Promise<void>
         /**
-         * GEM Shell 2026-11-13 (drive properties). Metadata capability. The drive holding a path (any path on it):
-         * name, type, file system, space, partition, device, BitLocker (read-only), whether GEM Shell can rename it
+         * GEM Layer 2026-11-13 (drive properties). Metadata capability. The drive holding a path (any path on it):
+         * name, type, file system, space, partition, device, BitLocker (read-only), whether GEM Layer can rename it
          * (`canLabel`, `labelRules`) and the OS's tools for it (`tools`). Never prompts. Rejects with an Error whose
-         * `code` is E_NOT_FOUND (no drive there) or E_FAILED. Older GEM Shell: absent.
+         * `code` is E_NOT_FOUND (no drive there) or E_FAILED. Older GEM Layer: absent.
          */
         fsVolumeInfo?: (path: string) => Promise<FsVolumeInfo>
         /**
-         * GEM Shell 2026-11-13 (drive properties). Write capability. Renames the drive at its root ("C:\"; "" removes
+         * GEM Layer 2026-11-13 (drive properties). Write capability. Renames the drive at its root ("C:\"; "" removes
          * the name). Asks once for a Write grant on the drive itself ("This drive only": nothing in it); Windows
-         * refusing without administrator rights: GEM Shell offers "Retry as administrator". Check the name against
+         * refusing without administrator rights: GEM Layer offers "Retry as administrator". Check the name against
          * `labelRules` first. Rejects with an Error whose `code` is E_BAD_LABEL (message: what its file system
          * refuses), E_PERMISSION, E_CANCELLED (the user kept the name), E_UNSUPPORTED, E_ACCESS_DENIED,
          * E_ELEVATION_DECLINED, E_BAD_REQUEST (not a drive's root) or E_FAILED. Every drive list gets the new name
-         * (`drives:changed`). Older GEM Shell: absent.
+         * (`drives:changed`). Older GEM Layer: absent.
          */
         fsSetVolumeLabel?: (root: string, label: string) => Promise<void>
         /**
-         * GEM Shell 2026-11-13 (drive properties). Metadata capability. Opens the OS's own tool for a drive, one of
+         * GEM Layer 2026-11-13 (drive properties). Metadata capability. Opens the OS's own tool for a drive, one of
          * fsVolumeInfo's `tools`: 'cleanup' (Disk Cleanup) or 'optimize' (Optimize Drives: defragments a hard disk,
          * trims an SSD). Only right after the user's own click or key press in this widget (rejects otherwise, in the
-         * security log). Windows may ask for administrator rights itself. Stand-ins until GEM Shell has its own.
-         * Older GEM Shell: absent.
+         * security log). Windows may ask for administrator rights itself. Stand-ins until GEM Layer has its own.
+         * Older GEM Layer: absent.
          */
         volumeTool?: (path: string, tool: 'cleanup' | 'optimize') => Promise<void>
         /**
-         * GEM Shell 2026-11-05 (H4c). Metadata capability. Who may do what with one item: owner, rows (explicit and
+         * GEM Layer 2026-11-05 (H4c). Metadata capability. Who may do what with one item: owner, rows (explicit and
          * inherited), your own access, what its drive can do (features). Never prompts. Rejects with an Error whose
-         * `code` is E_NOT_FOUND, E_ACCESS_DENIED or E_READ_FAILED. Older GEM Shell: absent.
+         * `code` is E_NOT_FOUND, E_ACCESS_DENIED or E_READ_FAILED. Older GEM Layer: absent.
          */
         fsPermissions?: (path: string) => Promise<FsPermissions>
         /**
-         * GEM Shell 2026-11-05 (H4c). Permissions capability. Changes them in one call: `entries` replace the item's
+         * GEM Layer 2026-11-05 (H4c). Permissions capability. Changes them in one call: `entries` replace the item's
          * explicit rows; `ownerId`, `inherit` (Windows), `unixMode` (Linux). The Permissions grant is asked on the
-         * item's folder once; GEM Shell asks before a risky change and offers "Retry as administrator". Rejects with
+         * item's folder once; GEM Layer asks before a risky change and offers "Retry as administrator". Rejects with
          * an Error whose `code` is E_CANCELLED (the user kept them), E_PERMISSION, E_NOT_FOUND, E_UNSUPPORTED,
          * E_BAD_REQUEST, E_ACCESS_DENIED, E_INVALID_OWNER (H4c-4: Windows refused the owner, administrator rights
          * declined or not offered; `part`: 'owner'), E_ELEVATION_DECLINED or E_FAILED. Nothing is written when it
@@ -364,15 +364,15 @@ declare module 'gexplorer/widgets' {
          */
         fsSetPermissions?: (path: string, change: FsPermissionsChange) => Promise<void>
         /**
-         * GEM Shell 2026-11-05 (H4c). Permissions capability. People and groups whose name holds <query>: the
+         * GEM Layer 2026-11-05 (H4c). Permissions capability. People and groups whose name holds <query>: the
          * built-in ones, this computer's, then the domain's when the PC is joined (directoryUnreachable: it didn't
          * answer in time). An empty query: the built-in ones. The grant is asked on <forPath> the first time.
          */
         searchPrincipals?: (query: string, forPath: string, limit?: number) => Promise<{ items: FsPrincipal[]; directoryUnreachable: boolean }>
-        /** GEM Shell 2026-11-05 (H4c). Permissions capability. A typed name ("DOMAIN\\name", "Everyone") as a principal; null: unknown. */
+        /** GEM Layer 2026-11-05 (H4c). Permissions capability. A typed name ("DOMAIN\\name", "Everyone") as a principal; null: unknown. */
         resolvePrincipal?: (name: string, forPath: string) => Promise<FsPrincipal | null>
         /**
-         * GEM Shell 2026-11-05 (H4c-4). Permissions capability. GEM Shell's risk question NOW, for a draft the user
+         * GEM Layer 2026-11-05 (H4c-4). Permissions capability. GEM Layer's risk question NOW, for a draft the user
          * just changed (<change>: the whole draft, as fsSetPermissions would get it): true, go on (no risk, or
          * accepted: Save won't ask again for it); false, the user kept them: undo that LAST choice only. The
          * Permissions grant is asked first (once). Rejects with an Error whose `code` is E_PERMISSION. Nothing written.
@@ -394,7 +394,7 @@ declare module 'gexplorer/widgets' {
         fsMkdir?: (path: string) => Promise<void>
         /**
          * Write cap (2026-10-29). Creates a new folder in parentDir under the next free name ("New folder",
-         * "New folder (2)"...: the host picks it, as GEM Shell's New Folder) and resolves with its path; asks
+         * "New folder (2)"...: the host picks it, as GEM Layer's New Folder) and resolves with its path; asks
          * for the Write grant there first when missing. Real folders only (not your VFS).
          */
         fsNewFolder?: (parentDir: string) => Promise<string>
@@ -406,16 +406,16 @@ declare module 'gexplorer/widgets' {
          */
         fsWriteText?: (path: string, text: string, opts?: { overwrite?: boolean; bom?: boolean }) => Promise<void>
         /**
-         * NEW (GEM Shell 2026-11-05). Write cap. Writes a whole binary file (a picture you saved): a Uint8Array, an
+         * NEW (GEM Layer 2026-11-05). Write cap. Writes a whole binary file (a picture you saved): a Uint8Array, an
          * ArrayBuffer or a Blob (canvas.toBlob), at most 256 MB. overwrite false (the default): fails when the file
          * exists. The grant asked is for the file itself (a file picked in ui().saveFile, or handed to a picture
          * editor, is granted alone: no prompt). Rejects on failure.
          */
         fsWriteBytes?: (path: string, data: Uint8Array | ArrayBuffer | Blob, opts?: { overwrite?: boolean }) => Promise<void>
         /**
-         * NEW (GEM Shell 2026-11-05). Read cap. A whole file's bytes as a Blob (`type`: its MIME type). maxBytes:
+         * NEW (GEM Layer 2026-11-05). Read cap. A whole file's bytes as a Blob (`type`: its MIME type). maxBytes:
          * default 64 MB, at most 256 MB (rejects, code E_TOO_LARGE). A file in a protected folder asks for
-         * administrator rights there once. A picture to show: `URL.createObjectURL(blob)` (GEM Shell's pages show
+         * administrator rights there once. A picture to show: `URL.createObjectURL(blob)` (GEM Layer's pages show
          * blob: and data: pictures, not a loopback stream's); your canvas stays readable. Rejects with an Error
          * whose `code` says why (E_NOT_FOUND, E_IS_FOLDER, E_TOO_LARGE, E_ACCESS_DENIED...).
          */
@@ -445,7 +445,7 @@ declare module 'gexplorer/widgets' {
         /**
          * Read cap. Starts an OS drag of these items, as this widget (same
          * arguments as the old free startNativeDrag, now deprecated).
-         * options.payload: what a drop inside GEM Shell receives ({ type, data }, e.g.
+         * options.payload: what a drop inside GEM Layer receives ({ type, data }, e.g.
          * { type: 'gex/file-refs', data: refs }). The host adds the source (this widget
          * instance) and clears it when the drag ends: no setActiveDragPayload any more.
          */
@@ -479,7 +479,7 @@ declare module 'gexplorer/widgets' {
          */
         audio?: () => WidgetAudio
         /**
-         * This instance's videos (the host's video rack, 2026-10-25): <video> elements GEM Shell
+         * This instance's videos (the host's video rack, 2026-10-25): <video> elements GEM Layer
          * owns, shown in the widget with <gem-video-surface :video="handle">. A video held by a
          * background job (jobs().ensure(...).hold(handle)) keeps playing, parked in the shell, while
          * the widget is unmounted, and the remounted widget gets the same element back with
@@ -490,12 +490,12 @@ declare module 'gexplorer/widgets' {
         /**
          * This instance's background jobs: kinds declared in entry.ts `jobs`. A job outlives
          * the instance unmounting (its card shows in the operations tray meanwhile) and ends
-         * with the instance's removal, the card's Stop, end(), or GEM Shell closing.
+         * with the instance's removal, the card's Stop, end(), or GEM Layer closing.
          * Same object on every call.
          */
         jobs?: () => WidgetJobs
         /**
-         * NEW (GEM Shell 2026-12-06): your own computation off GEM Shell's page (README "Work off the page:
+         * NEW (GEM Layer 2026-12-06): your own computation off GEM Layer's page (README "Work off the page:
          * workers"): workers running your entry.ts `compute` modules. Present when you declare `compute`; no
          * capability. At most 2 live at once; a call answers within 60 s or the worker is ended (E_TIMEOUT).
          * Workers end with your instance. Same object on every call.
@@ -509,25 +509,25 @@ declare module 'gexplorer/widgets' {
          */
         ui?: () => WidgetUi
         /**
-         * NEW (GEM Shell 2026-11-05). Your own window, when GEM Shell runs your widget in one (the window context: a
+         * NEW (GEM Layer 2026-11-05). Your own window, when GEM Layer runs your widget in one (the window context: a
          * picture editor opened by "Edit picture", `role: 'picture-editor'`); null anywhere else. README "A picture
          * editor". Same object on every call.
          */
         window?: () => WidgetWindow | null
         /**
-         * GEM Shell 2026-12-07: a file the user hands this placed copy: a picture editor (role 'picture-editor') placed
+         * GEM Layer 2026-12-07: a file the user hands this placed copy: a picture editor (role 'picture-editor') placed
          * in a hub's grid hears "Edit picture" ▸ On the <hub>. What it gets is a window's `opened` ({ kind, path, name,
-         * needsElevation }): that file only, read and written while GEM Shell runs. A file handed before you listen is
+         * needsElevation }): that file only, read and written while GEM Layer runs. A file handed before you listen is
          * heard when you do. Returns: stop listening (on unmount).
          *   onBeforeUnmount(sdk.onHandOff?.(o => openPicture(o)) ?? (() => {}))
          */
         onHandOff?: (fn: (opened: WidgetWindowOpen) => void) => () => void
         /**
-         * NEW (GEM Shell 2026-11-05, P4b). Text in a picture, recognised on this computer (Windows' own recognition:
+         * NEW (GEM Layer 2026-11-05, P4b). Text in a picture, recognised on this computer (Windows' own recognition:
          * nothing leaves the computer). No capability: your own pixels. recognize(png, { language }): the text, its
          * lines and words (boxes in the picture's pixels); no language: the user's choice (Settings ▸ Pictures), else
          * their Windows languages. Rejects with an Error whose `code` is a TextErrorCode. One recognition at a time
-         * for all of GEM Shell (the next waits). For zones over a picture: the ink kit's readInkText. README
+         * for all of GEM Layer (the next waits). For zones over a picture: the ink kit's readInkText. README
          * "Text in a picture". Same object on every call.
          */
         text?: () => WidgetText
@@ -648,7 +648,7 @@ declare module 'gexplorer/widgets' {
         mediaVideoFramesCreate?: (source: { path: string; timesMs: number[] }, options?: MediaImageOptions) => Promise<{ frames: MediaVideoFrame[] }>
         /**
          * Media cap (2026-10-25). What a video holds (container, codecs, profile, bit depth, audio and
-         * subtitle tracks) and how it can play in GEM Shell on THIS machine, decided with what its
+         * subtitle tracks) and how it can play in GEM Layer on THIS machine, decided with what its
          * graphics hardware decodes and what crashed it before. Read by ffprobe in its own process; cached
          * per file. Rejects { code }: E_NOT_FOUND, E_UNAVAILABLE (folder needing administrator rights),
          * E_UNSUPPORTED (no ffmpeg), E_TIMEOUT, E_CODEC.
@@ -666,7 +666,7 @@ declare module 'gexplorer/widgets' {
         /**
          * NEW (2026-12-24, V6). Media cap. GEM draws a visualization on your <canvas>, from your own music (the same
          * rule as mediaVisual): one of GEM Layer's ('bars', 'scope', 'rings', 'tunnel', 'cover-glow') or a .gemviz
-         * object (GEM Shell's docs/design/design-2026-12-24-visualizations.md: layers, a trail, numbers that follow
+         * object (GEM Layer's docs/design/design-2026-12-24-visualizations.md: layers, a trail, numbers that follow
          * the music: "0.25 + beat * 0.05"). A file that doesn't pass the check comes back as { error, errors }.
          * GEM limits flashing (no more than 3 a second) and follows reduce motion. setTrack() gives the text layers'
          * words and the cover; stop() when your view goes (it's stopped with your widget too).
@@ -675,7 +675,7 @@ declare module 'gexplorer/widgets' {
          */
         mediaVisualization?: (canvas: HTMLCanvasElement, viz: string | object) => MediaVisualization | { error: string; errors: string[] }
         /**
-         * NEW (GEM Shell 2026-12-24, V6). Media cap, right after the user's click or key in your widget (a choice in
+         * NEW (GEM Layer 2026-12-24, V6). Media cap, right after the user's click or key in your widget (a choice in
          * your ui.menu counts). A visualization (as mediaVisualization's `viz`) as GEM's TEMPORARY WALLPAPER: behind
          * the hubs wherever the wallpaper shows, while your own music plays; paused, the wallpaper fades back. Dimmed
          * for reading: GEM's card in the operations tray has the user's Dim slider and Stop. One for all of GEM (a
@@ -685,7 +685,7 @@ declare module 'gexplorer/widgets' {
          */
         mediaWallpaper?: (viz: string | object) => MediaWallpaper | { error: string; errors: string[] }
         /**
-         * NEW (GEM Shell 2026-12-25, V6). Media cap. The visualizations you may draw: GEM Layer's (id 'bars'…), then
+         * NEW (GEM Layer 2026-12-25, V6). Media cap. The visualizations you may draw: GEM Layer's (id 'bars'…), then
          * the user's own, the .gemviz files they added in GEM (Appearance ▸ Visualizations; id 'mine:<id>'). Pass an
          * id to mediaVisualization / mediaWallpaper. Read it again each time you show a choice: the user adds and
          * removes theirs (a removed one's id comes back as { error }).
@@ -714,7 +714,7 @@ declare module 'gexplorer/widgets' {
          * Only public internet addresses: this computer, the local network and cloud metadata addresses
          * are refused (error 'E_PRIVATE_ADDRESS: ...'). At most 3 redirects, 30 s.
          * An answer that isn't 2xx REJECTS (it never resolves with ok: false): the Error's message is
-         * "HTTP <status>: <statusText>" (or the refusal's reason), and since GEM Shell 2026-11-03 it carries
+         * "HTTP <status>: <statusText>" (or the refusal's reason), and since GEM Layer 2026-11-03 it carries
          * `status` and `statusText` too (0 / '' when no answer came: refused, offline, timed out):
          *   try { const r = await sdk.networkFetch!(url) } catch (e: any) { if (e.status === 404) ... }
          */
@@ -747,13 +747,13 @@ declare module 'gexplorer/widgets' {
          */
         clipboardGetFiles?: (opts?: { pathsLimit?: number; inFolder?: string; under?: string[] }) => Promise<ClipboardState>
         /**
-         * NEW (GEM Shell 2026-11-05). Clipboard cap. Puts a picture (PNG bytes) on the clipboard, replacing what was
+         * NEW (GEM Layer 2026-11-05). Clipboard cap. Puts a picture (PNG bytes) on the clipboard, replacing what was
          * there: every program can paste it. Only right after the user's own click or key press in your widget
          * (a command's key counts): rejects otherwise, and the security log notes it. At most 256 MB.
          */
         clipboardSetImage?: (png: Uint8Array | ArrayBuffer | Blob, opts?: { text?: string }) => Promise<void>
         /**
-         * NEW (GEM Shell 2026-11-05, P4b). Clipboard cap. Puts text on the clipboard, replacing what was there (text
+         * NEW (GEM Layer 2026-11-05, P4b). Clipboard cap. Puts text on the clipboard, replacing what was there (text
          * read in a picture). The same rule as clipboardSetImage: only right after the user's own click or key press
          * in your widget. 4 million characters at most. clipboardSetImage's opts.text: the picture and its text in
          * ONE clipboard entry (a text editor pastes the text, a picture editor the picture).
@@ -782,10 +782,10 @@ declare module 'gexplorer/widgets' {
         // A favorite opens a place: one location, or 2-4 folders side by side (sdk.navigate takes the same).
         getGlobalFavorites?: () => Promise<FavoriteTreeNode[]>
         /**
-         * NEW (GEM Shell 2026-12-14): opens favorite <id> as GEM Shell keeps it, through your view's navigate (the
+         * NEW (GEM Layer 2026-12-14): opens favorite <id> as GEM Layer keeps it, through your view's navigate (the
          * same rules: your user's click; refused where your view can't go: reason 'not-here'). Prefer it to
          * navigate(item.locations). Where your view may not manage (useGemContext().allows.manage false: the file
-         * dialog), the favorites' writes (add, rename, remove, move, side) reject with GEM Shell's reason.
+         * dialog), the favorites' writes (add, rename, remove, move, side) reject with GEM Layer's reason.
          */
         openFavorite?: (id: string, options?: { newTab?: boolean }) => Promise<WidgetViewResult>
         /**
@@ -793,12 +793,12 @@ declare module 'gexplorer/widgets' {
          * is not a place. opts.allowDuplicate (2026-10-28): added anyway, only when the user chose so ("Keep both").
          */
         /**
-         * GEM Shell 2026-12-11 (web favorites): <locations> may be web addresses (https://…, a public site), alone or
+         * GEM Layer 2026-12-11 (web favorites): <locations> may be web addresses (https://…, a public site), alone or
          * side by side with folders. opts.side: at the top level, the side of the bar (default: its first location's:
          * a web address 'end', else 'start').
          */
         addFavorite?: (locations: string[], label?: string, parentFolderId?: string, opts?: { allowDuplicate?: boolean; side?: FavoriteSide }) => Promise<{ added: boolean; id: string }>
-        /** side (GEM Shell 2026-12-11): at the top level (default 'start'). */
+        /** side (GEM Layer 2026-12-11): at the top level (default 'start'). */
         addFolder?: (label: string, parentFolderId?: string, side?: FavoriteSide) => Promise<void>
         /** By the favorite's id. */
         removeFavorite?: (id: string) => Promise<void>
@@ -812,19 +812,19 @@ declare module 'gexplorer/widgets' {
         removeFolder?: (folderId: string) => Promise<void>
         reorderGlobalRootNodes?: (nodeIds: string[]) => Promise<void>
         /**
-         * GEM Shell 2026-12-11: a move whose target is at the top level takes the target's side (dragged across the
+         * GEM Layer 2026-12-11: a move whose target is at the top level takes the target's side (dragged across the
          * separator, a row changes side); into a folder, it has none.
          */
         applyFavoritesMove?: (spec: FavoritesMoveSpec) => Promise<void>
         /**
-         * GEM Shell 2026-12-11: top-level favorite or folder <nodeId> to side <side>, first or last of it (default last).
+         * GEM Layer 2026-12-11: top-level favorite or folder <nodeId> to side <side>, first or last of it (default last).
          * Nested ones have no side (nothing happens).
          */
         setFavoriteSide?: (nodeId: string, side: FavoriteSide, where?: 'first' | 'last') => Promise<void>
         /**
-         * GEM Shell 2026-12-11 (site icons): the icon of a web address that is one of the user's favorites, as a PNG
+         * GEM Layer 2026-12-11 (site icons): the icon of a web address that is one of the user's favorites, as a PNG
          * data URL (its own, else its site's); null: none yet, or not a favorite (no other address is answered).
-         * Reactive: read it in a render or a computed; it comes once GEM Shell has it (from the page when the favorite
+         * Reactive: read it in a render or a computed; it comes once GEM Layer has it (from the page when the favorite
          * was added from it, else fetched once), and follows the site's when it's visited. Show it as an <img>; a skin
          * may tint it with the theme (mask-image of the picture).
          */
@@ -931,18 +931,18 @@ declare module 'gexplorer/widgets' {
         | 'Permissions'
         /** 2026-11-06: console sessions (sdk.terminal): they run any command as the user. */
         | 'Terminal'
-        /** 2026-11-06: the computer's numbers (sdk.monitor): CPU per core, memory, disks, network, GPU, GEM Shell's own use. */
+        /** 2026-11-06: the computer's numbers (sdk.monitor): CPU per core, memory, disks, network, GPU, GEM Layer's own use. */
         | 'Performance'
         /** 2026-11-06: the processes that run and following one (sdk.monitor watches with 'processes' or a pid). */
         | 'Processes'
         /** 2026-11-07: build widgets from a project's files (sdk.dev). GEM Forge's only: refused to any other widget. */
         | 'Develop'
-        /** 2026-12-20: the computer's own notifications (sdk.notify), also while GEM Shell is closed (`at`). */
+        /** 2026-12-20: the computer's own notifications (sdk.notify), also while GEM Layer is closed (`at`). */
         | 'Notifications'
         /**
-         * 2026-11-22 (older GEM Shells: ignored): your sites' own page data, read by GEM Shell with YOUR rules files and
+         * 2026-11-22 (older GEM Layers: ignored): your sites' own page data, read by GEM Layer with YOUR rules files and
          * handed to you as items (README "Page data"). Declared with `rules: [ruleFile, ...]` (JSON files you import);
-         * each one's domains must be among your Web domains. Read with sdk.pageData(site) (GEM Shell 2026-11-22, 8c3).
+         * each one's domains must be among your Web domains. Read with sdk.pageData(site) (GEM Layer 2026-11-22, 8c3).
          */
         | 'PageData'
 
@@ -971,7 +971,7 @@ declare module 'gexplorer/widgets' {
         resize(cols: number, rows: number): void
         cd(path: string): Promise<{ ok: true } | TerminalFailure>
         /**
-         * GEM Shell 2026-11-15: one command line (4096 characters at most, no control characters), typed by GEM Shell
+         * GEM Layer 2026-11-15: one command line (4096 characters at most, no control characters), typed by GEM Layer
          * then Enter, only while the session waits at its prompt with nothing typed ('busy' otherwise). Use it, not
          * write(), to run something for the user: it never mixes with what they typed.
          */
@@ -982,7 +982,7 @@ declare module 'gexplorer/widgets' {
         onData(fn: (data: string) => void): () => void
         onExit(fn: (code: number) => void): () => void
         onBusy(fn: (busy: boolean) => void): () => void
-        /** GEM Shell 2026-11-15: what was typed at the prompt was erased again (Backspace): a cd that got 'busy' can go now. */
+        /** GEM Layer 2026-11-15: what was typed at the prompt was erased again (Backspace): a cd that got 'busy' can go now. */
         onReady(fn: () => void): () => void
     }
     export type MonitorSet = 'cpu' | 'memory' | 'disks' | 'network' | 'gpu' | 'temps' | 'self' | 'processes'
@@ -1017,16 +1017,16 @@ declare module 'gexplorer/widgets' {
         /** 0–100 (its busiest GPU engine) and its video memory: with the 'gpu' set only. */
         gpu: number
         /**
-         * CHANGED (GEM Shell 2026-12-20): the video memory it really holds (Windows' Local Usage; was Dedicated Usage,
+         * CHANGED (GEM Layer 2026-12-20): the video memory it really holds (Windows' Local Usage; was Dedicated Usage,
          * which charges a surface shared by several processes to each of them).
          */
         gpuMem: number
-        /** NEW (GEM Shell 2026-12-20): system memory the GPU uses for it (spill). */
+        /** NEW (GEM Layer 2026-12-20): system memory the GPU uses for it (spill). */
         gpuSpill: number
-        /** NEW (GEM Shell 2026-12-20): an estimate of what's paged out of the GPU; null: unknown on this system. */
+        /** NEW (GEM Layer 2026-12-20): an estimate of what's paged out of the GPU; null: unknown on this system. */
         gpuPaged: number | null
         /**
-         * NEW (GEM Shell 2026-12-20): the graphics and compute APIs whose libraries it loaded, the most telling first:
+         * NEW (GEM Layer 2026-12-20): the graphics and compute APIs whose libraries it loaded, the most telling first:
          * 'CUDA', 'HIP', 'OpenCL', 'Vulkan', 'D3D12', 'OpenGL', 'D3D11', 'D3D10', 'D3D9'. Loaded doesn't prove used
          * (almost every program with a window loads D3D11). Read only for processes holding GPU memory, every 10 s at
          * most; null when not read, [] when none (or the process can't be read). With the 'gpu' set only. A tree's is
@@ -1035,7 +1035,7 @@ declare module 'gexplorer/widgets' {
         runtimes?: string[] | null
     }
 
-    /** A process and the ones it started, summed ('self': GEM Shell; follow: a pid). */
+    /** A process and the ones it started, summed ('self': GEM Layer; follow: a pid). */
     export type MonitorTree = Omit<MonitorProcess, 'ppid'> & { count: number; parts: MonitorProcess[] }
 
     export type MonitorSample = {
@@ -1106,22 +1106,22 @@ declare module 'gexplorer/widgets' {
         notes: string[]
         ms: number
         /**
-         * GEM Shell 2026-11-08: a dev run's source map (a build with { project } only): esbuild's map of index.js (its
+         * GEM Layer 2026-11-08: a dev run's source map (a build with { project } only): esbuild's map of index.js (its
          * sources: '../src/<path>', node_modules' under '…/node_modules/'), the lines put before esbuild's first one,
          * and each .vue file's compiled module (a .vue file's positions in the map are its compiled module's).
          */
         sourceMap?: { map: string; lineOffset: number; compiled: Record<string, string> }
         /**
-         * GEM Shell 2026-12-07: the project's skins are built as the starter builds them (its own skin tools): the
+         * GEM Layer 2026-12-07: the project's skins are built as the starter builds them (its own skin tools): the
          * components' <style skin> blocks, the skin manifest first in code, and this, its DEFAULT SKIN (default.gemskin's
          * bytes, base64), made for the type the build runs as ('dev-<project>' with { project }). Give it to run() or
          * install() with the code. null: the project has no <style skin> block. A mistake in a skin is an error at its line.
          */
         skin?: string | null
-        /** GEM Shell 2026-12-07: what the skins came to (the manifest's slots, the default skin's). null: none. */
+        /** GEM Layer 2026-12-07: what the skins came to (the manifest's slots, the default skin's). null: none. */
         skins?: { slots: number; defaultSlots: number; colours: number; fonts: number; pictures: number } | null
         /**
-         * GEM Shell 2026-12-07: the project's skin files (skins/<file>.skin.css, "@base default;" too) built as the
+         * GEM Layer 2026-12-07: the project's skin files (skins/<file>.skin.css, "@base default;" too) built as the
          * starter builds them: write each beside its source (path 'skins/<Name>.<type>.gemskin', bytes base64; made for
          * the widget's own type). Empty when there are none or the build has errors.
          */
@@ -1130,8 +1130,8 @@ declare module 'gexplorer/widgets' {
     export type DevRunResult =
         | { ok: true; type: string; build: number; reopened: number }
         | { ok: false; error: string; code?: string }
-    // ── Parts: provides / consumes (GEM Shell 2026-11-15) ───────────────────────────────────────────────────────
-    /** GEM Shell's own points: their parts run as the consumer (shell.terminal: Terminal declared). */
+    // ── Parts: provides / consumes (GEM Layer 2026-11-15) ───────────────────────────────────────────────────────
+    /** GEM Layer's own points: their parts run as the consumer (shell.terminal: Terminal declared). */
     export type ShellPoint = 'shell.terminal'
     /**
      * entry.ts `provides: WidgetProvide[]`: a part you provide for a point (dotted, lower case), with static data
@@ -1140,16 +1140,16 @@ declare module 'gexplorer/widgets' {
      * only the point's calls: terminal(), ui().menu / confirm / snack, clipboardSetText, openUrl, platform), from its
      * own copy of your code: never as you, never talking to your own copies. Its contract: it exposes
      * (defineExpose) print(text), run(line), cd(folder), newSession(shell?) (each may return { ok: false, error })
-     * and emits 'exit' (code). It gets the props hostName and textScale (GEM Shell's Text size, 1 at 100 %).
-     * For a widget's point (named after the consuming widget: 'gem.clock.contribution') it runs AS YOU (GEM Shell
+     * and emits 'exit' (code). It gets the props hostName and textScale (GEM Layer's Text size, 1 at 100 %).
+     * For a widget's point (named after the consuming widget: 'gem.clock.contribution') it runs AS YOU (GEM Layer
      * 2026-11-28): your own copy of your code with your own SDK (your capabilities, grants and settings, for the part's
      * own owner: its sdk.instanceData() is its own and comes back), drawn over the consumer's box; clicks there are
      * yours. It gets the props hostName and textScale. Each entry for a widget's point needs an `id` (a-z, 0-9, -, 32
-     * at most: 'moon'); one without is ignored. GEM Shell's points take no id.
+     * at most: 'moon'); one without is ignored. GEM Layer's points take no id.
      */
     export type WidgetProvide = { point: string; id?: string; component?: unknown; label?: string; props?: Record<string, unknown> }
     /**
-     * GEM Shell 2026-11-28 (W5-2): a skin name of a point you consume (WidgetConsume.skin): a slot's fields, written as
+     * GEM Layer 2026-11-28 (W5-2): a skin name of a point you consume (WidgetConsume.skin): a slot's fields, written as
      * is (the build reads entry.ts without running it). README "Skins", "Skin names for the parts other widgets draw".
      */
     export type PointSkinSlot = {
@@ -1161,7 +1161,7 @@ declare module 'gexplorer/widgets' {
         slice?: number | string | number[]
     }
     /**
-     * GEM Shell 2026-11-28 (W5-2, read from W5-3): a value you give the parts drawn for a point, as the CSS variable
+     * GEM Layer 2026-11-28 (W5-2, read from W5-3): a value you give the parts drawn for a point, as the CSS variable
      * --part-<name> on their frame: one of your colours ('--my-<name>') or a palette key; a surface may put one of
      * your skin slots' pictures over its colour.
      */
@@ -1172,16 +1172,16 @@ declare module 'gexplorer/widgets' {
     export type WidgetConsume = {
         point: string
         multiple?: boolean
-        /** GEM Shell 2026-11-28 (W5-2): the point's skin names, dressed by your skins in every provider's part. */
+        /** GEM Layer 2026-11-28 (W5-2): the point's skin names, dressed by your skins in every provider's part. */
         skin?: Record<string, PointSkinSlot>
-        /** GEM Shell 2026-11-28 (W5-2, read from W5-3): what you give its parts (--part-<name>). */
+        /** GEM Layer 2026-11-28 (W5-2, read from W5-3): what you give its parts (--part-<name>). */
         gives?: Record<string, PartGive>
     }
     export type PartProvider = {
         type: string
         name: string
         point: string
-        /** GEM Shell 2026-11-28: its provides entry's id ('' for GEM Shell's points): mount(el, point, type, id). */
+        /** GEM Layer 2026-11-28: its provides entry's id ('' for GEM Layer's points): mount(el, point, type, id). */
         id: string
         label: string
         version: string
@@ -1204,7 +1204,7 @@ declare module 'gexplorer/widgets' {
         onExit(fn: (code: number) => void): () => void
         close(): void
     }
-    /** GEM Shell 2026-11-28: a part of a widget's point (display-only: no calls, no events). */
+    /** GEM Layer 2026-11-28: a part of a widget's point (display-only: no calls, no events). */
     export type WidgetPartHandle = {
         readonly provider: string
         /** Its provides entry's id. */
@@ -1227,20 +1227,20 @@ declare module 'gexplorer/widgets' {
 
     export type WidgetDev = {
         /**
-         * The packaging check, the .vue files compiled, the bundle made by GEM Shell's esbuild: the starter's build,
-         * in GEM Shell. Only the project's files, vue and gexplorer/widgets (and, with packagesFrom, its npm packages). 300 files, 8 MB.
-         * { project } (GEM Shell 2026-11-07): a build to run(): its id becomes 'dev-<project>', its name
+         * The packaging check, the .vue files compiled, the bundle made by GEM Layer's esbuild: the starter's build,
+         * in GEM Layer. Only the project's files, vue and gem/widgets (and, with packagesFrom, its npm packages). 300 files, 8 MB.
+         * { project } (GEM Layer 2026-11-07): a build to run(): its id becomes 'dev-<project>', its name
          * "<name> (being edited)". Without it: the widget as it will be installed.
          */
         /**
-         * GEM Shell 2026-11-07: options.packagesFrom, the project's folder: its npm packages (node_modules, filled by
+         * GEM Layer 2026-11-07: options.packagesFrom, the project's folder: its npm packages (node_modules, filled by
          * packages()) are bundled, their licences added to the notices. Without it, an npm import is an error.
          */
         build(files: DevFile[], options?: { project?: string; packagesFrom?: string }): Promise<DevBuildResult>
         /**
-         * GEM Shell 2026-11-07: a { project } build's bundle run as widget 'dev-<project>' (its own identity,
-         * 'dev:<project>': its permissions are asked as for any widget and last while GEM Shell runs, or until end()).
-         * Its open windows are reopened on the new build (reopened: how many). GEM Shell 2026-12-07: { skin }, the
+         * GEM Layer 2026-11-07: a { project } build's bundle run as widget 'dev-<project>' (its own identity,
+         * 'dev:<project>': its permissions are asked as for any widget and last while GEM Layer runs, or until end()).
+         * Its open windows are reopened on the new build (reopened: how many). GEM Layer 2026-12-07: { skin }, the
          * build's default skin (DevBuildResult.skin), worn by its preview and its windows; none: an earlier one goes.
          */
         run(project: string, code: string, options?: { skin?: string | null }): Promise<DevRunResult>
@@ -1249,16 +1249,16 @@ declare module 'gexplorer/widgets' {
         /** The project's bundle and permissions gone (done for you when this copy of GEM Forge is removed). */
         end(project: string): Promise<{ ok: boolean; error?: string }>
         /**
-         * GEM Shell 2026-11-07: a project you ran, shown by GEM Shell over <el> (an element of your own box) in a real
+         * GEM Layer 2026-11-07: a project you ran, shown by GEM Layer over <el> (an element of your own box) in a real
          * placement: its own copy with context 'grid' (default: el's size), 'sidebar' (a column, 280 px at most) or
          * 'toolbar' (a 36 px strip). It follows el, is clipped to your box, and remounts on every run(). You never
-         * touch its DOM; your menus and popovers draw above it. GEM Shell 2026-11-07: <el> may also be in one of your own
+         * touch its DOM; your menus and popovers draw above it. GEM Layer 2026-11-07: <el> may also be in one of your own
          * windows (sdk.ui().openWindow): drawn just above that window, clipped to it. openWindow's { title }: after the
          * project's name in the window's header and on its card in the operations tray.
          */
         preview(el: HTMLElement, project: string, options?: DevPreviewOptions): Promise<{ ok: true; preview: DevPreviewHandle } | { ok: false; error: string }>
         /**
-         * GEM Shell 2026-11-15: the placements the project's current build declares (its entry.ts contexts, by GEM
+         * GEM Layer 2026-11-15: the placements the project's current build declares (its entry.ts contexts, by GEM
          * Shell's rules: an explorer in grid only, a window-only widget none, none declared: grid). preview() and
          * set() refuse the others. An explorer or navigable project previewed in grid is a pane: it starts on the
          * system drive; when your copy is in the active tab's hub, a click in it makes it the tab's focused pane
@@ -1268,59 +1268,59 @@ declare module 'gexplorer/widgets' {
         /** What the projects you ran write to the console, and their uncaught errors. Returns the release. */
         onConsole(fn: (m: DevConsoleMessage) => void): () => void
         /**
-         * GEM Shell 2026-11-07: a project folder watched with its subfolders: after a burst of changes calms,
+         * GEM Layer 2026-11-07: a project folder watched with its subfolders: after a burst of changes calms,
          * { changes, overflow } (paths relative, with /; overflow: read it all again). node_modules, .git, dist, bin,
          * obj and editors' temporary files are left out. Read the files with openListing / fsReadText (declare Read).
          */
         watch(folder: string, onChange: (e: { changes: DevChange[]; overflow: boolean }) => void): Promise<{ ok: true; stop: () => void } | { ok: false; error: string }>
         /**
-         * GEM Shell 2026-11-07: a bundle built WITHOUT { project } installed as the user's widget <type>, after GEM
+         * GEM Layer 2026-11-07: a bundle built WITHOUT { project } installed as the user's widget <type>, after GEM
          * Shell's own question; right after the user's own click or key press in GEM Forge. An update loads at once
-         * (GEM Shell 2026-11-07): its copies on screen remount with it (lifecycle data kept), its windows reopen.
-         * GEM Shell 2026-12-07: { skin }, the build's default skin (DevBuildResult.skin), installed with it.
+         * (GEM Layer 2026-11-07): its copies on screen remount with it (lifecycle data kept), its windows reopen.
+         * GEM Layer 2026-12-07: { skin }, the build's default skin (DevBuildResult.skin), installed with it.
          */
         install(type: string, code: string, options?: { skin?: string | null }): Promise<DevInstallResult>
         /**
-         * GEM Shell 2026-11-07: whether <type> is a widget: 'yours' (the user installed it: update or uninstall it),
-         * 'builtin' (comes with GEM Shell: its name can't be used), 'none'. No question.
+         * GEM Layer 2026-11-07: whether <type> is a widget: 'yours' (the user installed it: update or uninstall it),
+         * 'builtin' (comes with GEM Layer: its name can't be used), 'none'. No question.
          */
         installed?(type: string): Promise<DevInstalledState>
         /**
-         * GEM Shell 2026-11-07: a widget the user installed removed, after GEM Shell's own question; right after the
+         * GEM Layer 2026-11-07: a widget the user installed removed, after GEM Layer's own question; right after the
          * user's own click or key press in GEM Forge. Never a built-in one. A copy already running keeps going until
-         * GEM Shell restarts.
+         * GEM Layer restarts.
          */
         uninstall?(type: string): Promise<DevUninstallResult>
         /**
-         * GEM Shell 2026-11-07: a project's npm packages, by the npm of Node.js on the computer (in <folder>: its
+         * GEM Layer 2026-11-07: a project's npm packages, by the npm of Node.js on the computer (in <folder>: its
          * package.json, its node_modules). 'version': Node's and npm's versions (no question). 'install' (what
          * package.json lists), 'add' (names, or name@version: saved in package.json), 'remove': right after the user's
-         * click or key press, after GEM Shell's question and the folder's Write grant. Install scripts never run.
-         * GEM Shell 2026-11-15: options.onOutput(text) gets npm's output while it works (in pieces, as it comes);
+         * click or key press, after GEM Layer's question and the folder's Write grant. Install scripts never run.
+         * GEM Layer 2026-11-15: options.onOutput(text) gets npm's output while it works (in pieces, as it comes);
          * options.signal (an AbortController's) stops it at once ({ ok: false, cancelled: true }). One npm per project
          * folder at a time (two projects can work side by side).
          */
         packages?(op: DevPackagesOp, folder?: string, names?: string[], options?: DevToolRunOptions): Promise<DevPackagesResult>
         /**
-         * GEM Shell 2026-11-15: the folder's own ESLint (node_modules/eslint) on <paths> (relative to the folder, with /)
+         * GEM Layer 2026-11-15: the folder's own ESLint (node_modules/eslint) on <paths> (relative to the folder, with /)
          * or the whole folder, through Node: its problems by file. It runs the PROJECT'S code (its config, plugins): the
          * widget's permission to run the folder's tools, asked once (on the user's click; options.ask false: never
          * asked, { code: 'E_NEEDS_GRANT' } instead). Other codes: E_NO_ESLINT, E_NO_CONFIG, E_NO_NODE, E_CANCELLED.
          */
         lint?(folder: string, paths?: string[], options?: DevToolRunOptions & { ask?: boolean }): Promise<DevLintResult>
         /**
-         * GEM Shell 2026-11-15: npm run <script> [args] in the folder (one of its package.json's scripts: the project's
+         * GEM Layer 2026-11-15: npm run <script> [args] in the folder (one of its package.json's scripts: the project's
          * code; the same permission as lint), right after the user's click or key press; output streamed.
          */
         runScript?(folder: string, script: string, args?: string[], options?: DevToolRunOptions): Promise<DevPackagesResult>
         /**
-         * GEM Shell 2026-11-07: TypeScript over the project's files, in the page (loaded the first time: a few MB, once
-         * per GEM Shell run). sync() the files (unsaved edits included) before asking; offsets are the file's own
+         * GEM Layer 2026-11-07: TypeScript over the project's files, in the page (loaded the first time: a few MB, once
+         * per GEM Layer run). sync() the files (unsaved edits included) before asking; offsets are the file's own
          * (in a .vue file: its <script> blocks are read, the template isn't). Disposed with this copy of GEM Forge.
          */
         language?(): Promise<{ ok: true; service: DevLanguageService } | { ok: false; error: string }>
         /**
-         * GEM Shell 2026-11-08: Prettier in the page (loaded the first time: about 2 MB, once per GEM Shell run). Texts
+         * GEM Layer 2026-11-08: Prettier in the page (loaded the first time: about 2 MB, once per GEM Layer run). Texts
          * in, texts out: no file is read or written. The parser comes from the path's extension; options: Prettier's
          * formatting options only (endOfLine 'auto' unless given).
          */
@@ -1336,9 +1336,9 @@ declare module 'gexplorer/widgets' {
     }
     /** Prettier couldn't read the text (a syntax error: 1-based line and column when known). */
     export type DevPrettierError = { ok: false; error: string; line?: number; column?: number }
-    /** GEM Shell 2026-11-08: sdk.dev().prettier()'s service. */
+    /** GEM Layer 2026-11-08: sdk.dev().prettier()'s service. */
     export type DevPrettierService = {
-        /** Prettier's version (GEM Shell's). */
+        /** Prettier's version (GEM Layer's). */
         version: string
         /** Whether Prettier formats this kind of file (.ts .js .vue .css .scss .less .html .md .json .yaml…). */
         supports(path: string): boolean
@@ -1347,21 +1347,21 @@ declare module 'gexplorer/widgets' {
         /** Whether the text is formatted already (Prettier's --check). */
         check(path: string, text: string, options?: DevPrettierOptions): Promise<{ ok: true; formatted: boolean } | DevPrettierError>
     }
-    /** 'add-dev' (GEM Shell 2026-11-15): saved in devDependencies. */
+    /** 'add-dev' (GEM Layer 2026-11-15): saved in devDependencies. */
     export type DevPackagesOp = 'version' | 'install' | 'add' | 'add-dev' | 'remove'
-    /** GEM Shell 2026-11-15: one ESLint problem (lines and columns 1-based). */
+    /** GEM Layer 2026-11-15: one ESLint problem (lines and columns 1-based). */
     export type DevLintProblem = { line: number; column: number; endLine?: number; endColumn?: number; severity: 'error' | 'warning'; rule: string | null; text: string }
     export type DevLintResult =
         | { ok: true; files: { path: string; problems: DevLintProblem[] }[]; errors: number; warnings: number; cut: boolean; output?: string }
         | { ok: false; error: string; code?: string; output?: string; cancelled?: boolean }
-    /** GEM Shell 2026-11-15: a Node tool's run (npm): its output while it works, and a signal that stops it. */
+    /** GEM Layer 2026-11-15: a Node tool's run (npm): its output while it works, and a signal that stops it. */
     export type DevToolRunOptions = { onOutput?: (text: string) => void; signal?: AbortSignal }
     export type DevPackagesResult =
         | { ok: true; node?: string; npm?: string; output?: string }
         | { ok: false; error: string; code?: string; output?: string; cancelled?: boolean }
     /**
-     * GEM Shell 2026-11-07: sdk.dev().language()'s service (TypeScript). Paths relative, with /; offsets in the file's text.
-     * CHANGED (GEM Shell 2026-11-15): it runs in GEM Shell's developer-tools worker: every method answers a Promise
+     * GEM Layer 2026-11-07: sdk.dev().language()'s service (TypeScript). Paths relative, with /; offsets in the file's text.
+     * CHANGED (GEM Layer 2026-11-15): it runs in GEM Layer's developer-tools worker: every method answers a Promise
      * (a long type check no longer stops the page); all of them are there.
      */
     export type DevLanguageService = {
@@ -1369,8 +1369,8 @@ declare module 'gexplorer/widgets' {
         readonly version: string
         /**
          * The project's files as they are now (.ts .js .vue .json .d.ts; 300 files, 2 MB each, 8 MB in all). aliases:
-         * a module name and the project file it is ('gexplorer/widgets' -> 'widgets-sdk.d.ts'); untyped: npm packages
-         * whose imports are any. packages (GEM Shell 2026-11-08): the npm packages' own types read from node_modules
+         * a module name and the project file it is ('gem/widgets' -> 'widgets-sdk.d.ts'); untyped: npm packages
+         * whose imports are any. packages (GEM Layer 2026-11-08): the npm packages' own types read from node_modules
          * ('node_modules/<name>/….d.ts' and package.json; 4000 files, 32 MB; the same array again: not read again).
          */
         sync(files: { path: string; text: string }[], options?: { aliases?: Record<string, string>; untyped?: string[]; packages?: { path: string; text: string }[] }): Promise<{ ok: boolean; error?: string }>
@@ -1382,24 +1382,24 @@ declare module 'gexplorer/widgets' {
         problems(path: string): Promise<DevLanguageProblem[]>
         /** Where the name at offset is declared: a project file (path), or outside it (external: 'lib.dom.d.ts', 'vue'). */
         definition(path: string, offset: number): Promise<{ path?: string; external?: string; from: number; to: number }[]>
-        /** GEM Shell 2026-11-08: TypeScript's formatting (indentation, spaces; quotes and semicolons as written): edits
+        /** GEM Layer 2026-11-08: TypeScript's formatting (indentation, spaces; quotes and semicolons as written): edits
          *  on the file's text, in order (apply them from the last one to the first). A .vue file: inside its scripts only. */
         format(path: string, options?: { indent?: number; tabs?: boolean }): Promise<{ from: number; to: number; text: string }[]>
-        /** GEM Shell 2026-11-08: whether the name at offset can be renamed (its name and place), or why not. */
+        /** GEM Layer 2026-11-08: whether the name at offset can be renamed (its name and place), or why not. */
         renameInfo(path: string, offset: number): Promise<{ ok: true; name: string; from: number; to: number } | { ok: false; error: string }>
-        /** GEM Shell 2026-11-08: the edits renaming it in the project's files (a .vue file's scripts; its template: yours). */
+        /** GEM Layer 2026-11-08: the edits renaming it in the project's files (a .vue file's scripts; its template: yours). */
         rename(path: string, offset: number, newName: string): Promise<{ ok: true; edits: DevLanguageEdit[] } | { ok: false; error: string }>
-        /** GEM Shell 2026-11-08: its references in the project's files (its declaration marked). */
+        /** GEM Layer 2026-11-08: its references in the project's files (its declaration marked). */
         references(path: string, offset: number): Promise<{ path: string; from: number; to: number; definition: boolean }[]>
-        /** GEM Shell 2026-11-08: the call's signatures around offset (while typing its arguments). */
+        /** GEM Layer 2026-11-08: the call's signatures around offset (while typing its arguments). */
         signature(path: string, offset: number): Promise<DevSignatureHelp | null>
-        /** GEM Shell 2026-11-08: the packages' type files still being prepared (parsed between frames); 0: ready. */
+        /** GEM Layer 2026-11-08: the packages' type files still being prepared (parsed between frames); 0: ready. */
         preparing(): Promise<number>
         dispose(): void
     }
-    /** GEM Shell 2026-11-08: a change in one of the project's files (offsets in its text). */
+    /** GEM Layer 2026-11-08: a change in one of the project's files (offsets in its text). */
     export type DevLanguageEdit = { path: string; from: number; to: number; text: string }
-    /** GEM Shell 2026-11-08: signature help; parameter: the argument the cursor is in. */
+    /** GEM Layer 2026-11-08: signature help; parameter: the argument the cursor is in. */
     export type DevSignatureHelp = {
         active: number
         parameter: number
@@ -1407,7 +1407,7 @@ declare module 'gexplorer/widgets' {
     }
     export type DevCompletion = {
         name: string
-        /** GEM Shell 2026-11-08: another module's export (an auto-import): completionDetails' edits add its import. */
+        /** GEM Layer 2026-11-08: another module's export (an auto-import): completionDetails' edits add its import. */
         module?: string
         /** TypeScript's kind: 'method', 'property', 'function', 'var', 'keyword'… */
         kind: string
@@ -1434,7 +1434,7 @@ declare module 'gexplorer/widgets' {
     }
     export type DevConsoleMessage = { project: string; level: 'log' | 'info' | 'warn' | 'error' | 'debug'; text: string; at: number }
 
-    // ── Notifications (sdk.notify(), GEM Shell 2026-12-20) ─────────────────
+    // ── Notifications (sdk.notify(), GEM Layer 2026-12-20) ─────────────────
     /** A button of yours: id a-z 0-9 _ - (not "open" or "snooze"), a short label. */
     export type NotifyButton = { id: string; label: string }
     export type NotifyOptions = {
@@ -1446,19 +1446,19 @@ declare module 'gexplorer/widgets' {
         body?: string
         /** 3 at most. */
         buttons?: NotifyButton[]
-        /** A "Snooze 5 min" button: GEM Shell shows it again itself (no code of yours runs). */
+        /** A "Snooze 5 min" button: GEM Layer shows it again itself (no code of yours runs). */
         snooze?: boolean
         /** It stays on screen until answered, with the system's reminder sound. */
         reminder?: boolean
         /**
-         * GEM Shell 2026-12-20 (batch 2): when to show it (ms since 1970, or a Date), a year ahead at most. Kept and shown
-         * then, GEM Shell running or not (closed: the system starts it briefly). Past or absent: now.
+         * GEM Layer 2026-12-20 (batch 2): when to show it (ms since 1970, or a Date), a year ahead at most. Kept and shown
+         * then, GEM Layer running or not (closed: the system starts it briefly). Past or absent: now.
          */
         at?: number | Date
         /** A scheduled one the computer was off or asleep for: 'show' (default: shown on return, "Missed at …") or 'skip' (dropped after an hour). */
         late?: 'show' | 'skip'
         /**
-         * GEM Shell 2026-12-20: 'default' (the system's usual sound), 'alarm' (stays on screen and rings until answered,
+         * GEM Layer 2026-12-20: 'default' (the system's usual sound), 'alarm' (stays on screen and rings until answered,
          * for what mustn't be missed; Linux: rings once, where the desktop plays sounds) or 'none'.
          */
         sound?: 'default' | 'alarm' | 'none'
@@ -1469,13 +1469,13 @@ declare module 'gexplorer/widgets' {
     export type WidgetNotify = {
         /** scheduled: true when it waits for its `at`. */
         show(opts: NotifyOptions): Promise<{ ok: true; scheduled: boolean } | NotifyFailure>
-        /** GEM Shell 2026-12-20 (batch 2): a waiting one no longer shown (an answer to one already shown is ignored). */
+        /** GEM Layer 2026-12-20 (batch 2): a waiting one no longer shown (an answer to one already shown is ignored). */
         cancel(id: string): Promise<{ ok: true } | NotifyFailure>
         /** All of yours. */
         cancelAll(): Promise<{ ok: true } | NotifyFailure>
         /**
          * A click or a button: handed to the copy that showed it, else another copy of your widget, else kept until one
-         * listens (a click that opened GEM Shell: you get it once you mount). Returns: stop listening.
+         * listens (a click that opened GEM Layer: you get it once you mount). Returns: stop listening.
          */
         onAction(fn: (a: NotifyAction) => void): () => void
     }
@@ -1487,13 +1487,13 @@ declare module 'gexplorer/widgets' {
 
     export type WidgetTerminal = {
         shells(opts?: { refresh?: boolean }): Promise<TerminalShellsResult>
-        /** cwd '' or left out (GEM Shell 2026-11-06): the user's home folder. */
+        /** cwd '' or left out (GEM Layer 2026-11-06): the user's home folder. */
         open(opts: { shell: string; cwd?: string; cols: number; rows: number }): Promise<{ ok: true; session: TerminalSession } | TerminalFailure>
         sessions(): Promise<TerminalSession[]>
         /**
          * The console's keys inside <el>: while the USER put the focus there (a press in it, Tab into it) and a
          * session is live, every key reaches you, Ctrl / Alt combos and Esc included, and none of your commands or
-         * GEM Shell's runs. Except the actions GEM Shell keeps (leave the pane, focus the next / previous pane, the
+         * GEM Layer's runs. Except the actions GEM Layer keeps (leave the pane, focus the next / previous pane, the
          * cheat sheet: on the user's keys), unless you claim that key (entry.ts keyboard.claims). Returns the release.
          */
         captureKeys(el: HTMLElement): () => void
@@ -1519,7 +1519,7 @@ declare module 'gexplorer/widgets' {
     /**
      * entry.ts, 2026-11-01: { cap: 'AppLinks', reason: '…', links: AppLinkDecl[] }. scheme: lower-case letters,
      * digits, + . - ; label: the app's name in the consent dialog and Settings ▸ Permissions.
-     * templates (GEM Shell 2026-11-03): the exact shapes of the links the widget opens, at most 8 per scheme, 200
+     * templates (GEM Layer 2026-11-03): the exact shapes of the links the widget opens, at most 8 per scheme, 200
      * characters each: literal text, and {id} for one id (1 to 128 of A-Z a-z 0-9 . _ : - or %3A; no / ? & # = +):
      *   ['steam://rungameid/{id}', 'com.epicgames.launcher://apps/{id}?action=launch&silent=true']
      * A link must match one whole: nothing can be added after the id (launch arguments, other commands). The backend
@@ -1527,14 +1527,14 @@ declare module 'gexplorer/widgets' {
      * "<prefix>{id}", with a console warning.
      */
     /**
-     * launch (2026-11-02): the app has a launcher command in GEM Shell (today only 'battlenet'): appLinks().launch(scheme,
+     * launch (2026-11-02): the app has a launcher command in GEM Layer (today only 'battlenet'): appLinks().launch(scheme,
      * code) starts its game through the app's own program (Battle.net.exe --exec="launch <code>"), the same permission
      * as its links.
      */
     export type AppLinkDecl = { scheme: string; templates?: string[]; /** @deprecated templates */ prefixes?: string[]; label?: string; launch?: boolean }
     /**
      * An entry of entry.ts `capabilities` (the plain string 'Read' is the same as { cap: 'Read' }). reason: shown in
-     * GEM Shell's questions. together (GEM Shell 2026-11-06, H10): asked in ONE question with your other `together`
+     * GEM Layer's questions. together (GEM Layer 2026-11-06, H10): asked in ONE question with your other `together`
      * ones, the first time you need any of them (README "Several permissions in one question"). Only STANDING
      * permissions can be grouped: Network, Geolocation, Terminal, AppLinks (each declared scheme), Apps (the list).
      * Scoped ones (Read, Write, Metadata, Exec, Permissions: about a folder or a file) are asked when the path is known:
@@ -1542,22 +1542,22 @@ declare module 'gexplorer/widgets' {
      */
     export type WidgetCapabilityDecl = { cap: string; reason?: string; together?: boolean; links?: AppLinkDecl[]; /** PageData: your rules files (2026-11-22) */ rules?: PageDataRules[] }
     /**
-     * 2026-11-22: a PageData rules file (schema 1), plain JSON. GEM Shell checks it and leaves it out, with a console
+     * 2026-11-22: a PageData rules file (schema 1), plain JSON. GEM Layer checks it and leaves it out, with a console
      * error, when it can't be used: addresses only on its `domains` (each covered by your Web domains), never a sign-in
      * or account page, no path naming a password, a token, a key, a cookie or a session id. `label`s (optional) word
-     * GEM Shell's question: a page's ("your subscriptions"), an item kind's ("channels"). The question and its grant
+     * GEM Layer's question: a page's ("your subscriptions"), an item kind's ("channels"). The question and its grant
      * cover what the file reads: its pages (addresses, parameters, page variable), its kinds of items and their field
      * names. A new version reading other ones is asked again; one only fixing how they're read is not.
      */
     export type PageDataRules = {
         schema: number; site: string; version: string; domains: string[]; base?: string; lang?: string; requires?: string[]; about?: string
         pages: Record<string, { label?: string; /** minutes, 1 to 1440 (default 30) */ fresh?: number; url: string; params?: Record<string, string>; data: { var: string }; collect: string[]; skipUnder?: string[]
-            /** 2026-11-23 (requires 'more'): the next parts of the list: the page's own requests at `response` (a path of the site) while GEM Shell scrolls it, `max` scrolls (1 to 10). Part of the grant. */
+            /** 2026-11-23 (requires 'more'): the next parts of the list: the page's own requests at `response` (a path of the site) while GEM Layer scrolls it, `max` scrolls (1 to 10). Part of the grant. */
             more?: { response: string; max: number } }>
         items: Record<string, { label?: string; find: string; when?: unknown; key?: string; let?: Record<string, unknown>; fields: Record<string, unknown>; optional?: string[] }>
     }
     /**
-     * entry.ts contexts.grid sizes (GEM Shell 2026-11-06; README "Your size in a hub"). width / height in px: what
+     * entry.ts contexts.grid sizes (GEM Layer 2026-11-06; README "Your size in a hub"). width / height in px: what
      * your content needs (minSize) or can use (maxSize), turned into cells with the hub's cell size when the user adds
      * or resizes you (rounded up). cols / rows: cells (deprecated: a cell's size changes with the window).
      */
@@ -1575,7 +1575,7 @@ declare module 'gexplorer/widgets' {
         open(uri: string): Promise<AppLinkResult>
         available(scheme: string): Promise<boolean>
         /**
-         * 2026-11-02 (older GEM Shells: absent): starts a game through a store's own program, for a store with no link
+         * 2026-11-02 (older GEM Layers: absent): starts a game through a store's own program, for a store with no link
          * that does (Battle.net: battlenet:// only opens its page). scheme declared with launch: true; code: the store's
          * launch code (Battle.net: 2 to 8 letters or digits, "Pro", "WoW", "Fen"). Same rules as open().
          */
@@ -1601,36 +1601,36 @@ declare module 'gexplorer/widgets' {
         /** Your surface's own address, after every page change. Returns the unsubscribe. */
         onNavigate(cb: (url: string) => void): () => void
         /**
-         * NEW (GEM Shell 2026-12-08, GEM Navigator; a browsing surface, `browse: true`): the page's history as Chromium
+         * NEW (GEM Layer 2026-12-08, GEM Navigator; a browsing surface, `browse: true`): the page's history as Chromium
          * keeps it, on each change: its entries (an id and an address, the last 100) and the current one's index. Compare
          * with the last one: a new entry is a new page; the same entry with another address a replace (a redirect, the
          * site's own, desktop / mobile); the index moved: Back / Forward, whoever did it (the mouse's own buttons too).
-         * Older GEM Shells: absent.
+         * Older GEM Layers: absent.
          */
         onHistory?(cb: (h: WebHistory) => void): () => void
-        /** NEW (GEM Shell 2026-12-08; a browsing surface): the page's title, when it changes. */
+        /** NEW (GEM Layer 2026-12-08; a browsing surface): the page's title, when it changes. */
         onTitle?(cb: (title: string) => void): () => void
-        /** NEW (GEM Shell 2026-12-08; a browsing surface): a page loaded, or couldn't be (error: WebView2's WebErrorStatus, status: the server's). */
+        /** NEW (GEM Layer 2026-12-08; a browsing surface): a page loaded, or couldn't be (error: WebView2's WebErrorStatus, status: the server's). */
         onLoaded?(cb: (l: WebLoaded) => void): () => void
-        /** 2026-11-22 (older GEM Shells: absent): ads and trackers GEM Shell blocked on the page shown now. */
+        /** 2026-11-22 (older GEM Layers: absent): ads and trackers GEM Layer blocked on the page shown now. */
         readonly blocked?: number
         /** 2026-11-22: blocking applies to this surface now (on in Settings, for its site and for this copy of your widget). */
         readonly blocking?: boolean
-        /** 2026-11-24 (Encourage this creator): how many creators the user encourages (never which; the list is the user's, in GEM Shell's Settings). */
+        /** 2026-11-24 (Encourage this creator): how many creators the user encourages (never which; the list is the user's, in GEM Layer's Settings). */
         readonly encouraged?: number
         /** 2026-11-24: this page is an encouraged creator's: not filtered, its ads play (the user's choice, in the shield's menu). */
         readonly creatorEncouraged?: boolean
-        /** 2026-11-24 (Encourage, fix 1): after the user's click or key press in the widget, the creator of the page it shows encouraged (true) or not; GEM Shell's snackbar says so, with Undo. Older shells: absent (use showBlocking). */
+        /** 2026-11-24 (Encourage, fix 1): after the user's click or key press in the widget, the creator of the page it shows encouraged (true) or not; GEM Layer's snackbar says so, with Undo. Older shells: absent (use showBlocking). */
         encourage?(on: boolean): Promise<WebResult>
         /** 2026-11-22: the count or the state changed (throttled). Returns the unsubscribe. */
         onBlocked?(cb: (info: WebBlocked) => void): () => void
         /**
-         * 2026-11-22: GEM Shell's ad blocking menu beside `anchor` (default: the surface's element), right after the
+         * 2026-11-22: GEM Layer's ad blocking menu beside `anchor` (default: the surface's element), right after the
          * user's click or key press in your widget (no-gesture otherwise). Its switches are the user's: this copy of
          * your widget, the site for every widget, Settings. Your widget can't turn blocking off itself.
          */
         showBlocking?(anchor?: HTMLElement | { x: number; y: number }): Promise<WebResult>
-        /** 2026-11-22 (older GEM Shells: absent): its page plays sound now (it keeps running out of view while it does). */
+        /** 2026-11-22 (older GEM Layers: absent): its page plays sound now (it keeps running out of view while it does). */
         readonly playing?: boolean
         /** 2026-11-22: its sound is off. */
         readonly muted?: boolean
@@ -1639,9 +1639,9 @@ declare module 'gexplorer/widgets' {
         /** 2026-11-22: its sound off / on. */
         mute?(muted: boolean): void
         /**
-         * 2026-11-25 (older GEM Shells: absent): the page's video (the one playing, else the largest) in picture in
+         * 2026-11-25 (older GEM Layers: absent): the page's video (the one playing, else the largest) in picture in
          * picture, the system's floating window over everything, or out of it ('toggle' by default). Right after a
-         * click or key press in your widget (no-gesture otherwise): GEM Shell forwards that gesture to the page. While a
+         * click or key press in your widget (no-gesture otherwise): GEM Layer forwards that gesture to the page. While a
          * video floats, the page keeps running out of view (like sound). error: "unsupported:…" (the browser doesn't
          * allow it), "no-video:…", or the page's own refusal.
          */
@@ -1649,40 +1649,40 @@ declare module 'gexplorer/widgets' {
         /** 2026-11-25: a video of the page is in picture in picture now (onMedia's `pip` says when it changes). */
         readonly inPip?: boolean
         /**
-         * 2026-12-28 (older GEM Shells: absent): this view waits. Your widget copy is shown on two screens and its page
+         * 2026-12-28 (older GEM Layers: absent): this view waits. Your widget copy is shown on two screens and its page
          * is live on the other one (surface(el, { screens: 'one' }), the default); GEM draws a card over this view
          * ("Playing on screen N · Click to view here"), and a click there brings the page, live. Nothing to do for
          * most widgets; dim your own page controls here if you like.
          */
         readonly elsewhere?: boolean
-        /** 2026-12-28 (older GEM Shells: absent): this view started or stopped waiting. Returns the unsubscribe. */
+        /** 2026-12-28 (older GEM Layers: absent): this view started or stopped waiting. Returns the unsubscribe. */
         onElsewhere?(cb: (info: WebElsewhere) => void): () => void
         /**
-         * 2026-12-28 (older GEM Shells: absent): the page brought here from the other screen, live (no reload), right
+         * 2026-12-28 (older GEM Layers: absent): the page brought here from the other screen, live (no reload), right
          * after a click or key press in your widget (no-gesture otherwise); not-allowed when this view isn't waiting.
          * For your own "Watch here" button; GEM's card does the same.
          */
         viewHere?(): WebResult
         /**
-         * 2026-11-25 (older GEM Shells: absent): the page goes over another element of your widget (its box, one of
+         * 2026-11-25 (older GEM Layers: absent): the page goes over another element of your widget (its box, one of
          * its open popovers or floating windows) as it is: no reload, a playing video goes on. Send its regions again
          * for the new element's size. false: not an element of your widget.
          */
         moveTo?(el: HTMLElement): boolean
         /**
-         * 2026-11-25 (older GEM Shells: absent): the page's main video (playing first, then the largest) played,
+         * 2026-11-25 (older GEM Layers: absent): the page's main video (playing first, then the largest) played,
          * paused or toggled. 'play' and 'toggle' right after a click or key press in your widget (no-gesture
          * otherwise); 'pause' at any time. The state after.
          */
         media?(what: 'play' | 'pause' | 'toggle'): Promise<{ ok: true; playing: boolean } | { ok: false; reason: WebReason; error?: string }>
-        /** 2026-11-22 (older GEM Shells: absent): the version it asks sites for now. */
+        /** 2026-11-22 (older GEM Layers: absent): the version it asks sites for now. */
         readonly version?: 'desktop' | 'mobile'
         /** How it's chosen: 'auto' (by the surface's width), or what you set. */
         readonly versionMode?: WebVersion
         /** 'auto', 'desktop' or 'mobile'. A change loads the page again; a playing video goes on where it was. */
         setVersion?(mode: WebVersion): void
         /**
-         * 2026-12-05 (older GEM Shells: absent): the colour scheme its page is told (prefers-color-scheme): 'light' or
+         * 2026-12-05 (older GEM Layers: absent): the colour scheme its page is told (prefers-color-scheme): 'light' or
          * 'dark' ('' before it opens). A site following the device's theme (YouTube's default) draws its own light or
          * dark look from it.
          */
@@ -1695,7 +1695,7 @@ declare module 'gexplorer/widgets' {
          */
         setScheme?(mode: WebScheme): void
         /**
-         * 2026-12-05 (older GEM Shells: absent): its page recoloured to fit the theme (true), or in its own colours (false,
+         * 2026-12-05 (older GEM Layers: absent): its page recoloured to fit the theme (true), or in its own colours (false,
          * the default). The site's neutral colours (backgrounds, surfaces, text, dividers, hover layers) take their place
          * on the theme's background-to-text scale; colourful ones are kept. opts override it: keep (colours left alone),
          * accent (colours that become the theme's accent), pin (a colour to a role). Colours: #hex or rgb()/rgba(), 16
@@ -1704,25 +1704,25 @@ declare module 'gexplorer/widgets' {
          */
         recolour?(on: boolean, opts?: WebRecolour): Promise<WebResult>
         /**
-         * 2026-11-24 (older GEM Shells: absent): parts of the page placed into your tiles, from ONE live page (one
+         * 2026-11-24 (older GEM Layers: absent): parts of the page placed into your tiles, from ONE live page (one
          * player, one load). `place`: each region's rectangle in px from the surface element's top-left; the regions are
          * those your rules file declares for `site` ("regions": names and selectors; the first selector that matches
          * wins). Your own page shows everywhere else over the element (its tiles' heads, your own parts, the gaps):
          * put those INSIDE the surface's element. null: the whole page again. At least 120 x 68 px each, 8 at most.
-         * theme (default true): the site's colour variables from GEM Shell's Appearance (your rules file's "theme":
+         * theme (default true): the site's colour variables from GEM Layer's Appearance (your rules file's "theme":
          * { "--site-var": "bg" | "surface" | "surface-2" | "fg" | "fg-muted" | "border" | "accent" | "accent-fg" |
          * "danger" }). Call it again when your tiles move (it replaces the last placement).
          */
         regions?(site: string, place: Record<string, WebRegionRect> | null, opts?: { theme?: boolean }): Promise<WebResult>
         /**
-         * 2026-11-24 (older GEM Shells: absent): the page's main video / audio, about once a second while it changes:
+         * 2026-11-24 (older GEM Layers: absent): the page's main video / audio, about once a second while it changes:
          * { playing, time, duration, ended } (seconds). No permission. Returns a function that stops listening.
          */
         onMedia?(cb: (m: WebMedia) => void): () => void
         /**
-         * 2026-11-24 (older GEM Shells: absent): what the page shown says NOW, from your rules file's "now" fields for
+         * 2026-11-24 (older GEM Layers: absent): what the page shown says NOW, from your rules file's "now" fields for
          * `site`: cb({ name: text | null }) each time they change (about once a second at most). Under your PageData
-         * permission (the field names are part of it: GEM Shell asks). Each field: a parameter of the page's address
+         * permission (the field names are part of it: GEM Layer asks). Each field: a parameter of the page's address
          * ({ "param": "v" }), or one element's attribute or text ({ "selector": [...], "attr": "href" } | "text": true),
          * 200 characters at most, `match`: a pattern whose first group is kept. Never a form field, never on a sign-in
          * page. One `now` per surface: a second call replaces the first. stop() ends it.
@@ -1731,28 +1731,30 @@ declare module 'gexplorer/widgets' {
          */
         now?(site: string, cb: (fields: Record<string, string | null>) => void): Promise<WebResult & { stop?: () => void }>
         /**
-         * 2026-11-24 (older GEM Shells: absent): what the page shown GETS from its site, read through your rules file's
+         * 2026-11-24 (older GEM Layers: absent): what the page shown GETS from its site, read through your rules file's
          * "responses" for `site`: cb({ response, page, items }) each time one comes. Each response: a name, the page's own
          * JSON responses at `url` (a path on your rules' domains) and / or its global `var` (read when a document loads,
          * not after the site moved on in-page), and the kinds of `items` taken out of them (the same item rules as your
          * pages). You get those items only, as plain values (never the response). Under your PageData permission (the
-         * names, paths, variables and items are part of it: GEM Shell asks). JSON only, status 200, 6 MB at most, 30 per
+         * names, paths, variables and items are part of it: GEM Layer asks). JSON only, status 200, 6 MB at most, 30 per
          * 10 s; never a request's body, never on a sign-in page. One `onData` per surface: a second call replaces the
          * first. stop() ends it. Needs "requires": ["responses"].
          *   "responses": { "video": { "url": "/youtubei/v1/player", "var": "ytInitialPlayerResponse", "item": "videoOwner" } }
          */
         onData?(site: string, cb: (d: WebData) => void): Promise<WebResult & { stop?: () => void }>
-        /** Ends it (GEM Shell also does when your widget's instance goes). */
+        /** Ends it (GEM Layer also does when your widget's instance goes). */
         dispose(): void
     }
     /** 2026-11-22: page: blocked on the page shown now; total: since the surface opened; blocking: as WebSurface.blocking. */
     export type WebBlocked = { page: number; total: number; blocking: boolean; /** 2026-11-24 */ encouraged?: number; /** 2026-11-24 */ creatorEncouraged?: boolean }
     /** 2026-11-22: a surface's sound. */
     export type WebAudio = { playing: boolean; muted: boolean }
+    /** GEM Layer 2026-12-27: the window a widget's copy is drawn in (sdk.ui().viewport()). */
+    export type WidgetViewport = { width: number; height: number; scale: number }
     /** 2026-12-28: a view waiting (its page live on another screen: that screen's number when known), or holding it again. */
     export type WebElsewhere = { elsewhere: boolean; screen?: number }
     /** 2026-11-24: the page's main video / audio (WebSurface.onMedia): seconds. */
-    /** 2026-11-25: pip, a video of the page is in picture in picture (older GEM Shells: absent). */
+    /** 2026-11-25: pip, a video of the page is in picture in picture (older GEM Layers: absent). */
     export type WebMedia = { playing: boolean; time: number; duration: number; ended: boolean; pip?: boolean }
     /** 2026-11-24: what one response (or the page's global) carried (WebSurface.onData); page: the address it came on. */
     export type WebData = { response: string; page: string; items: Record<string, Array<Record<string, string | number | boolean | Array<string | number | boolean>>>> }
@@ -1760,19 +1762,19 @@ declare module 'gexplorer/widgets' {
     export type WebRegionRect = { x: number; y: number; width: number; height: number }
     /** 2026-11-22: which version of sites a surface asks for (surface(el, { url, version })). */
     export type WebVersion = 'auto' | 'desktop' | 'mobile'
-    /** NEW (GEM Shell 2026-12-08): a browsing surface's history (WebSurface.onHistory). */
+    /** NEW (GEM Layer 2026-12-08): a browsing surface's history (WebSurface.onHistory). */
     /**
-     * NEW (GEM Shell 2026-12-10): navSeq, the latest new load's number; byPage, the page started it (a script, a timed
-     * redirect: not the user, not GEM Shell, not Back / Forward / Reload). A new entry with byPage and a new navSeq: the
+     * NEW (GEM Layer 2026-12-10): navSeq, the latest new load's number; byPage, the page started it (a script, a timed
+     * redirect: not the user, not GEM Layer, not Back / Forward / Reload). A new entry with byPage and a new navSeq: the
      * page before sent you on by itself (sdk.navigate { leftByItself: true }).
      */
     export type WebHistory = { canBack: boolean; canForward: boolean; index: number; entries: Array<{ id: number; url: string }>; navSeq: number; byPage: boolean }
-    /** NEW (GEM Shell 2026-12-08): a page loaded, or couldn't be (WebSurface.onLoaded). */
+    /** NEW (GEM Layer 2026-12-08): a page loaded, or couldn't be (WebSurface.onLoaded). */
     /** 2026-12-08: `certificate` true: the page failed because its certificate did (an expired one, a wrong site...). */
     /** 2026-12-09: `superseded` true: a newer load of the page began before this one ended (a Back, a site's own
      *  redirect): its error isn't the page's failure. */
     export type WebLoaded = { ok: boolean; error: string; status: number; certificate?: boolean; superseded?: boolean
-        /** NEW (GEM Shell 2026-12-12): the load turned into a download; the page shown is still the one before (ok: true). */
+        /** NEW (GEM Layer 2026-12-12): the load turned into a download; the page shown is still the one before (ok: true). */
         download?: boolean }
     /** 2026-12-05: how a web page's colour scheme is chosen (WebSurface.setScheme). */
     export type WebScheme = 'theme' | 'light' | 'dark'
@@ -1790,10 +1792,10 @@ declare module 'gexplorer/widgets' {
     export type PageDataValue = string | number | boolean | Array<string | number | boolean>
     export type PageDataItems = Record<string, Array<Record<string, PageDataValue>>>
     export type PageDataResult =
-        | { ok: true; items: PageDataItems; /** when it was read (ms) */ at: number; /** from GEM Shell's cache */ cached: boolean; problems: string[]; /** 2026-11-23: parts of the list read beyond the page (older shells: absent) */ more?: number; /** 2026-11-25: the choice made before reading (older shells: absent: the page as it is) */ chosen?: string }
+        | { ok: true; items: PageDataItems; /** when it was read (ms) */ at: number; /** from GEM Layer's cache */ cached: boolean; problems: string[]; /** 2026-11-23: parts of the list read beyond the page (older shells: absent) */ more?: number; /** 2026-11-25: the choice made before reading (older shells: absent: the page as it is) */ chosen?: string }
         /**
          * 2026-11-26: reason 'challenge': the site asked whether a person is there (its rules' `challenge` addresses, or a
-         * captcha box on the page). GEM Shell shows that page to the person in a window of its own and holds your reads
+         * captcha box on the page). GEM Layer shows that page to the person in a window of its own and holds your reads
          * of the site (they wait) until it's answered or the window is closed; `url`: its address. Nothing to do on your
          * side but not counting it as an empty page.
          */
@@ -1805,29 +1807,29 @@ declare module 'gexplorer/widgets' {
         pages(): Promise<PageDataPage[]>
         /**
          * A page's items. fresh: read again (unless the last read is under a minute old). 2026-11-23: more: on a page whose
-         * rules have `more`, GEM Shell scrolls it that many times (its max at most), adding the next parts of the list
+         * rules have `more`, GEM Layer scrolls it that many times (its max at most), adding the next parts of the list
          * (each counts as a read of the day; kept in the cache: asking no more, or as many, again doesn't scroll again).
          * 2026-11-25: choose: on a page whose rules have that choice (`choices`: { oldest: { label, click: [selectors],
-         * text: '^Oldest$', response: '/youtubei/v1/browse' } }), GEM Shell's hidden reader makes that ONE click first (a
+         * text: '^Oldest$', response: '/youtubei/v1/browse' } }), GEM Layer's hidden reader makes that ONE click first (a
          * sort, a tab) and gives the list it brings (`chosen` says it was made; an older shell gives the page as it is).
          * Fenced: the text pattern may take no word of an action (Subscribe, Delete, Buy...), only a choice control is
          * clicked (a tab, an option), and after it nothing that could change anything leaves the page but the declared
-         * response's request. Part of your PageData permission (the choice's label is in GEM Shell's question).
-         * 2026-11-26 (older GEM Shells: never called): onPart, with `more` or `choose`: the parts as they come, before the
+         * response's request. Part of your PageData permission (the choice's label is in GEM Layer's question).
+         * 2026-11-26 (older GEM Layers: never called): onPart, with `more` or `choose`: the parts as they come, before the
          * read ends: part 0 the page's list (with a choice, the chosen list), then 1, 2... each more of it. `items`: what
          * that part adds (by each kind's key), plain like the result's; its pictures may be asked for (image()) at once.
          * The result still has everything. A read already running for the same page gives this caller its result only.
-         * 2026-11-26: cachedOnly: only what GEM Shell has kept (any age: a scan's reads), never a read of the site;
+         * 2026-11-26: cachedOnly: only what GEM Layer has kept (any age: a scan's reads), never a read of the site;
          * none: reason 'not-cached'.
          */
         read(page: string, params?: Record<string, string>, opts?: { fresh?: boolean; more?: number; choose?: string; onPart?: (p: { items: PageDataItems; part: number }) => void; cachedOnly?: boolean }): Promise<PageDataResult>
         /**
-         * 2026-11-22: a picture an item gave you (an avatar, a thumbnail), as a local address for <img> (GEM Shell's image
-         * cache, your room). Only addresses GEM Shell handed you in an item; re-encoded, at most 4096 px a side.
+         * 2026-11-22: a picture an item gave you (an avatar, a thumbnail), as a local address for <img> (GEM Layer's image
+         * cache, your room). Only addresses GEM Layer handed you in an item; re-encoded, at most 4096 px a side.
          */
         image(url: string, opts?: { width?: number; height?: number; fit?: 'cover' | 'contain'; format?: 'jpeg' | 'png' }): Promise<PageDataImageResult>
         /**
-         * 2026-11-26 (older GEM Shells: absent): a list of reads of one page, run by GEM Shell as a job of this copy
+         * 2026-11-26 (older GEM Layers: absent): a list of reads of one page, run by GEM Layer as a job of this copy
          * (`kind`: one your entry.ts `jobs` declares). It goes on while your widget isn't on screen: each entry is your
          * own read (your PageData permission, the day's cap, the cache), 6 to 30 s after the last one (at once when
          * the cache answered). Its card in the operations tray (while you're not on screen): the title, "37 of 231",
@@ -1836,7 +1838,7 @@ declare module 'gexplorer/widgets' {
          * for what you still lack (your own reads of what it did read are cached).
          */
         scan?(page: string, list: Array<Record<string, string>>, opts: { kind: string; title: string; fresh?: boolean }): PageDataScan | { ok: false; reason: 'bad-argument'; error: string }
-        /** 2026-11-26: this copy's scan of <kind> (since GEM Shell started): how far it got, and its handle; null: none. */
+        /** 2026-11-26: this copy's scan of <kind> (since GEM Layer started): how far it got, and its handle; null: none. */
         scanState?(kind: string): (PageDataScanState & { handle: PageDataScan }) | null
     }
     export type PageDataScanState = { running: boolean; paused: boolean; done: number; total: number; failed: number; stopped?: string }
@@ -1854,16 +1856,16 @@ declare module 'gexplorer/widgets' {
     export interface WidgetWeb {
         /** 2026-11-25: `key` (letters, digits, - _; 40 at most): the page kept under it while a job holds it comes back over `el`, as it is (see WidgetJob.hold). */
         /**
-         * NEW (GEM Shell 2026-12-08, GEM Navigator): `browse: true`, a BROWSING surface, for a browser (`role: 'browser'`)
+         * NEW (GEM Layer 2026-12-08, GEM Navigator): `browse: true`, a BROWSING surface, for a browser (`role: 'browser'`)
          * only: any public site the user goes to (no domains, never the bar; never this computer or the local network),
-         * with your browser's own sign-ins; its page's title, icon and connection show in GEM Shell's path bar and tab.
+         * with your browser's own sign-ins; its page's title, icon and connection show in GEM Layer's path bar and tab.
          * README "A browser for GEM Navigator".
          *
-         * NEW (GEM Shell 2026-12-10): `pageMenu` (default true): a right-click on your page opens GEM Shell's page menu
+         * NEW (GEM Layer 2026-12-10): `pageMenu` (default true): a right-click on your page opens GEM Layer's page menu
          * (Copy, Paste, Open in a new tab, Copy link address, Open in your browser…), arranged by the user in the context
          * menu editor ("Web pages"). `false`: no menu (a page that is your widget's own interface: a game, a map).
          *
-         * NEW (GEM Shell 2026-12-28, several screens): `screens` ('one' by default): your widget copy shown on two
+         * NEW (GEM Layer 2026-12-28, several screens): `screens` ('one' by default): your widget copy shown on two
          * screens keeps one live page per surface; the other screen's view waits with GEM's card ("Playing on screen
          * N · Click to view here"), and a click brings the page over, live: a video plays once, where the user looks.
          * `'each'`: a page per screen (a map or a dashboard both live). `name` (letters, digits, - and _, 40 at most):
@@ -1873,13 +1875,13 @@ declare module 'gexplorer/widgets' {
         surface(el: HTMLElement, opts: { url: string; version?: WebVersion; key?: string; browse?: boolean; pageMenu?: boolean; screens?: 'one' | 'each'; name?: string }): Promise<WebSurface | { ok: false; reason: WebReason; error?: string }>
         /**
          * userAdded only, right after the user's click or key press in your widget: the consent dialog for that domain.
-         * CHANGED (GEM Shell 2026-12-06): asked for its site (news.bbc.co.uk → bbc.co.uk, as siteOf names it); `domain`
+         * CHANGED (GEM Layer 2026-12-06): asked for its site (news.bbc.co.uk → bbc.co.uk, as siteOf names it); `domain`
          * in the answer is the site asked for.
          */
         addDomain(domain: string): Promise<WebResult & { domain?: string }>
         /**
-         * NEW (GEM Shell 2026-12-06; older shells: absent): the site an address belongs to, its registrable domain from
-         * the Public Suffix List (news.bbc.co.uk → bbc.co.uk, a.b.github.io → b.github.io), as GEM Shell asks about it
+         * NEW (GEM Layer 2026-12-06; older shells: absent): the site an address belongs to, its registrable domain from
+         * the Public Suffix List (news.bbc.co.uk → bbc.co.uk, a.b.github.io → b.github.io), as GEM Layer asks about it
          * (addDomain, the consent, a user-added page's domain). null: not a site a surface can show (not http(s), an IP
          * address, a local name, a public suffix alone). No permission, no gesture; synchronous.
          *   const site = web.siteOf(story.url)   // 'bbc.co.uk'
@@ -1890,8 +1892,8 @@ declare module 'gexplorer/widgets' {
         /**
          * 2026-11-25 (older shells: absent): which of these creators (their ids on the site, 2000 at most) the user
          * encourages, on `site`: one of your rules files (its first domain is the list's site). Under your PageData
-         * permission for that site (GEM Shell asks as for your pages). For a filter of the creators you show; the list
-         * itself stays GEM Shell's. Ask again when WebBlocked.encouraged changes.
+         * permission for that site (GEM Layer asks as for your pages). For a filter of the creators you show; the list
+         * itself stays GEM Layer's. Ask again when WebBlocked.encouraged changes.
          */
         encouragedAmong?(site: string, ids: string[]): Promise<WebResult & { ids?: string[] }>
     }
@@ -1928,7 +1930,7 @@ declare module 'gexplorer/widgets' {
     }
 
     // ── Widget settings (entry.ts `settings`, 2026-10-30) ─────────────────
-    // Declared fields; GEM Shell draws them on the widget's page in Settings, checks and stores the values (one set
+    // Declared fields; GEM Layer draws them on the widget's page in Settings, checks and stores the values (one set
     // per widget type), and hands them over through sdk.settings().
     export type WidgetSettingValue = boolean | string | number | string[] | Array<{ key: string; value: string }>
     export type WidgetSettingShowWhen = { key: string; equals?: unknown; in?: unknown[]; truthy?: boolean }
@@ -1953,13 +1955,13 @@ declare module 'gexplorer/widgets' {
         | (WidgetSettingBase & { type: 'action'; buttonLabel?: string; whenClosed?: 'queue' })
         /**
          * One of the widget's secrets (2026-11-01; sdk.secrets(): they belong to the widget type, every instance
-         * uses them). GEM Shell's page shows whether it is saved, and enters (its own box), replaces or forgets it,
+         * uses them). GEM Layer's page shows whether it is saved, and enters (its own box), replaces or forgets it,
          * with no instance open. name and hosts as in secrets().prompt. It has no value in `values`: when the user
          * saves or forgets it there, the instances hear onChange(values, <this field's key>).
          */
         | (WidgetSettingBase & {
             type: 'secret'; name: string; hosts: string[]; kind?: 'value' | 'client-credentials'; tokenUrl?: string
-            /** NEW (GEM Shell 2026-12-23): its "Don't have one?" help in GEM Shell's box, as secrets().prompt's `help`. */
+            /** NEW (GEM Layer 2026-12-23): its "Don't have one?" help in GEM Layer's box, as secrets().prompt's `help`. */
             help?: { url: string; steps?: string[]; goal?: { label: string; url: string }; copy?: Array<{ label: string; value: string }> }
         })
     /** entry.ts `settings`. */
@@ -1967,34 +1969,34 @@ declare module 'gexplorer/widgets' {
         fields: WidgetSettingField[]
         groups?: Array<{ title: string; description?: string; keys: string[] }>
     }
-    // ── Colours the user can change (entry.ts `customize`, GEM Shell 2026-11-18; settings, enabledWhen 2026-11-18;
+    // ── Colours the user can change (entry.ts `customize`, GEM Layer 2026-11-18; settings, enabledWhen 2026-11-18;
     //    surfaces 2026-11-20) ──────────────────────────────────────────────────────────────────────────────────────
-    // CHANGED (GEM Shell 2026-11-30, R2): you no longer write `customize` in entry.ts: declare your colours in your
+    // CHANGED (GEM Layer 2026-11-30, R2): you no longer write `customize` in entry.ts: declare your colours in your
     // components' <style skin> blocks (@colours, README "Writing a widget's look"); the build gives entry.ts this list
-    // (enabledWhen read from where they're used). The types below are its shape, as GEM Shell receives it.
+    // (enabledWhen read from where they're used). The types below are its shape, as GEM Layer receives it.
     /** A palette colour of the user's theme, for a value's `designed` and `textOn`. */
     export type WidgetPaletteKey =
         | 'bg' | 'surface1' | 'surface2' | 'surface3' | 'sunken' | 'fg' | 'muted' | 'border' | 'accent' | 'onAccent'
         | 'danger' | 'success' | 'warning' | 'info' | 'cat1' | 'cat2' | 'cat3' | 'cat4' | 'cat5' | 'cat6'
     /**
-     * One colour the user may change. Your CSS uses var(--my-<name>), always set by GEM Shell on your widget's host (as
+     * One colour the user may change. Your CSS uses var(--my-<name>), always set by GEM Layer on your widget's host (as
      * designed, the theme's, or one copy's own): no fallback needed. --my- is reserved for this.
      *   name         a-z, 0-9, '-' (40 at most), unique in the whole widget (every group). KEEP IT ACROSS VERSIONS:
      *                themes store the user's colours by it; a renamed value loses them (and a theme made for your
      *                widget stops reaching it)
-     *   designed     what it is as you designed it: a palette colour ('accent') or one of GEM Shell's variables
+     *   designed     what it is as you designed it: a palette colour ('accent') or one of GEM Layer's variables
      *                ('--btn-bg'; not a --my- one)
      *   textOn       for the readability check: what this colour is read on, another value's name or a palette key
      *   kind         for the readability check: 'text' (the strictest), 'fill', 'control', 'decor'.
-     *                GEM Shell 2026-11-29: a 'fill' value may also be a gradient (a theme's, a skin's: for a background);
-     *                a 'ratio' value isn't a colour: a ratio of GEM Shell's radius (Roundness), with of: 'radius' and
-     *                designed: a number (0-4; 1 is GEM Shell's own radius): var(--my-<name>) is a length, for
+     *                GEM Layer 2026-11-29: a 'fill' value may also be a gradient (a theme's, a skin's: for a background);
+     *                a 'ratio' value isn't a colour: a ratio of GEM Layer's radius (Roundness), with of: 'radius' and
+     *                designed: a number (0-4; 1 is GEM Layer's own radius): var(--my-<name>) is a length, for
      *                border-radius (a skin can make your corners squarer while they still follow Roundness)
-     *   enabledWhen  CHANGED (GEM Shell 2026-11-29: a look you choose is a skin's variant, not a setting): used only
+     *   enabledWhen  CHANGED (GEM Layer 2026-11-29: a look you choose is a skin's variant, not a setting): used only
      *                while the skin worn shows one version of you: { variant: '<a variant your tags declare>', is:
      *                '<option>' | ['<option>', …] }. Otherwise the Widget skins page greys it, with the reason, and the
      *                readability check and Surprise me leave it out
-     * NEW (GEM Shell 2026-11-29): YOUR DEFAULT SKIN. widgets/<type>/skin.css (README, "Default skin") gives these values
+     * NEW (GEM Layer 2026-11-29): YOUR DEFAULT SKIN. widgets/<type>/skin.css (README, "Default skin") gives these values
      * as your default skin designs them (:root { --my-<name>: … }); what it doesn't give stays as `designed`.
      */
     export type WidgetCustomizeValue = {
@@ -2005,16 +2007,16 @@ declare module 'gexplorer/widgets' {
         kind?: 'text' | 'fill' | 'control' | 'decor'
         enabledWhen?: WidgetVariantWhen
     } | {
-        /** GEM Shell 2026-11-29: a ratio of GEM Shell's radius (Roundness): var(--my-<name>) is a length. */
+        /** GEM Layer 2026-11-29: a ratio of GEM Layer's radius (Roundness): var(--my-<name>) is a length. */
         name: string
         label?: string
         kind: 'ratio'
         of: 'radius'
-        /** 0-4: 1 is GEM Shell's own radius, 0.5 half of it, 0 square. */
+        /** 0-4: 1 is GEM Layer's own radius, 0.5 half of it, 0 square. */
         designed: number
         enabledWhen?: WidgetVariantWhen
     }
-    /** NEW (GEM Shell 2026-11-29): a value used only while the skin worn shows <variant> as one of <is>. */
+    /** NEW (GEM Layer 2026-11-29): a value used only while the skin worn shows <variant> as one of <is>. */
     export type WidgetVariantWhen = { variant: string; is: string | string[] }
     /**
      * entry.ts `customize: WidgetCustomizeGroup[]` (20 groups, 40 values each at most): what Appearance ▸ <your widget>
@@ -2023,9 +2025,9 @@ declare module 'gexplorer/widgets' {
      *   marks     CSS selectors (inside your widget, 10 at most) of the group's elements, for inspect mode (Customize
      *             a part…); or put data-gem-part="<id>" on them. A part is an area whose colours Appearance changes:
      *             never skinned, never glass.
-     *   REMOVED (GEM Shell 2026-11-29): settings (a look you choose is a skin's variant: data-gem-skin-variant; every
+     *   REMOVED (GEM Layer 2026-11-29): settings (a look you choose is a skin's variant: data-gem-skin-variant; every
      *             setting is in Settings ▸ your widget)
-     *   surface   the group's surfaces can take a finish (GEM Shell 2026-11-20): glass over a picture today, a skin
+     *   surface   the group's surfaces can take a finish (GEM Layer 2026-11-20): glass over a picture today, a skin
      *             later. Mark each element whose background takes it with data-gem-surface="<id>" (inside your
      *             widget). true: its glass is tinted with --gem-surface; '--my-<name>' (one of the group's values):
      *             tinted with that colour. The user turns the glass off per group (Appearance, the theme's).
@@ -2037,17 +2039,17 @@ declare module 'gexplorer/widgets' {
         marks?: string[]
         surface?: true | `--my-${string}`
     }
-    /** entry.ts `preview` (GEM Shell 2026-11-18): the preview copy's own starting config, over your `defaults`. */
+    /** entry.ts `preview` (GEM Layer 2026-11-18): the preview copy's own starting config, over your `defaults`. */
     export type WidgetPreviewDecl = {
         config?: { data?: Record<string, unknown>; view?: Record<string, unknown> }
         /**
-         * NEW (GEM Shell 2026-11-22): one line about a removed copy's data, shown in Add widget ▸ Removed ("3 boards,
+         * NEW (GEM Layer 2026-11-22): one line about a removed copy's data, shown in Add widget ▸ Removed ("3 boards,
          * 42 notes"). Called without your widget on screen, with that copy's data, read-only. null: nothing to say.
          */
         summary?: (data: WidgetInstanceData) => Promise<string | null> | string | null
     }
 
-    // ── A copy's own data: sdk.instanceData() (GEM Shell 2026-11-22) ────────────────────────────────────────────
+    // ── A copy's own data: sdk.instanceData() (GEM Layer 2026-11-22) ────────────────────────────────────────────
     /** A document of the copy's: its name (letters, digits, . _ - and up to 3 "/"), size and last save. */
     export type InstanceDocInfo = { name: string; bytes: number; modified: number }
     /** A copy of your widget placed now: id (pass it to of()), its place's name ("Home hub", "Sidebar"), where in it. */
@@ -2084,17 +2086,17 @@ declare module 'gexplorer/widgets' {
         of(id: string): WidgetInstanceData
     }
 
-    /** NEW (GEM Shell 2026-12-22): one of GEM Shell's file types (sdk.fileTypes()). Extensions lowercase, no dot. */
+    /** NEW (GEM Layer 2026-12-22): one of GEM Layer's file types (sdk.fileTypes()). Extensions lowercase, no dot. */
     export interface WidgetFileType {
         readonly id: string
         readonly label: string
         readonly icon: string
         readonly exts: readonly string[]
-        /** One of GEM Shell's own (Pictures…); false: one the user made. */
+        /** One of GEM Layer's own (Pictures…); false: one the user made. */
         readonly builtIn: boolean
     }
 
-    /** NEW (GEM Shell 2026-12-22): sdk.fileTypes(). */
+    /** NEW (GEM Layer 2026-12-22): sdk.fileTypes(). */
     export interface WidgetFileTypes {
         /** The types to offer, in order: the built-in ones the user didn't leave out, then the user's own. Reactive. */
         readonly list: readonly WidgetFileType[]
@@ -2103,29 +2105,29 @@ declare module 'gexplorer/widgets' {
         /** A type by id, one the user left out too (a filter saved with it still works); undefined: no such type. */
         get(id: string): WidgetFileType | undefined
         /**
-         * GEM Shell's File types dialog: the user leaves built-in types out, makes and edits their own; list follows.
+         * GEM Layer's File types dialog: the user leaves built-in types out, makes and edits their own; list follows.
          * Only right after the user's own click or key press in the widget (else it throws). suggestions: extensions
          * (no dot) offered as one-click tags (the files on screen).
          */
         edit(opts?: { suggestions?: string[] }): Promise<void>
         /**
-         * Moves the types your widget kept itself to GEM Shell, once per widget type: those whose name isn't taken are
+         * Moves the types your widget kept itself to GEM Layer, once per widget type: those whose name isn't taken are
          * added; hidden: built-in ids your widget left out (left out of the lists). Again later: { added: 0 }.
          */
         importOwn(types: Array<{ label: string; exts: string[] }>, opts?: { hidden?: string[] }): Promise<{ added: number }>
     }
 
-    /** sdk.prefs() (2026-10-31): GEM Shell's file preferences, the user's, read-only. */
+    /** sdk.prefs() (2026-10-31): GEM Layer's file preferences, the user's, read-only. */
     export interface WidgetShellPrefs {
         /** Show files and folders marked hidden. */
         showHidden: boolean
         /** Show protected system files (hidden AND system: desktop.ini, $Recycle.Bin…). */
         showProtected: boolean
         /**
-         * NEW (2026-12-13): GEM Shell's motion setting (Settings ▸ Motion), for motion your widget does in code (a canvas,
+         * NEW (2026-12-13): GEM Layer's motion setting (Settings ▸ Motion), for motion your widget does in code (a canvas,
          * a timer, scrollIntoView's behavior): 'full'; 'reduced': short fades and colour changes only, nothing slides,
          * zooms, spins or scrolls by itself; 'none': nothing moves. Your CSS needs nothing: `@media
-         * (prefers-reduced-motion)` follows the setting (from GEM Shell's next start), skins follow it, and 'none' ends
+         * (prefers-reduced-motion)` follows the setting (from GEM Layer's next start), skins follow it, and 'none' ends
          * every CSS animation and transition at once. Absent on older shells (treat as 'full').
          */
         motion?: 'full' | 'reduced' | 'none'
@@ -2144,14 +2146,14 @@ declare module 'gexplorer/widgets' {
          */
         onAction(key: string, fn: () => void | { message?: string } | Promise<void | { message?: string }>): () => void
         /**
-         * NEW (GEM Shell 2026-11-22): one of your settings changed from your own UI (a menu, a toggle), so it can be in
+         * NEW (GEM Layer 2026-11-22): one of your settings changed from your own UI (a menu, a toggle), so it can be in
          * both places: checked like the Settings page's, saved, every copy told (onChange). false: not a declared
          * setting, not a value it takes, an action or a secret, or one the theme holds (Appearance). Older shells:
          * absent.
          */
         set?(key: string, value: WidgetSettingValue): Promise<boolean>
         /**
-         * NEW (GEM Shell 2026-12-06): opens your settings page (Settings ▸ Widgets ▸ yours) on `key`'s field: its
+         * NEW (GEM Layer 2026-12-06): opens your settings page (Settings ▸ Widgets ▸ yours) on `key`'s field: its
          * Settings tab, the field scrolled into view, focused and marked briefly. Only right after the user's click or
          * key press in your widget (false otherwise, or when `key` isn't one of your settings). Older shells: absent.
          *   <button @click="sdk.settings!().open?.('dailyChess')">The settings</button>
@@ -2219,7 +2221,7 @@ declare module 'gexplorer/widgets' {
         | 'gex/custom'
 
     /**
-     * NEW (GEM Shell 2026-12-12): 'gex/url' data, a web link dragged in (a page's link, GEM Web's address, another
+     * NEW (GEM Layer 2026-12-12): 'gex/url' data, a web link dragged in (a page's link, GEM Web's address, another
      * browser's, a web favorite): http / https only. file: a picture dragged from a web page (its name, its size in
      * bytes or null), saved by the Files widget with sdk.ui().saveDroppedFile; its bytes stay with the host.
      * A widget's drop declaration may give it its own effect: drop.effects { 'gex/url': 'link', 'gex/url:file': 'copy' }
@@ -2513,7 +2515,7 @@ declare module 'gexplorer/widgets' {
 
     // ── Sortable / Selection ───────────────────────────────────────────────
 
-    // CHANGED (GEM Shell 2026-11-03): the sortable's types as the shell has them (widgets/sortable/index.ts, engine.ts);
+    // CHANGED (GEM Layer 2026-11-03): the sortable's types as the shell has them (widgets/sortable/index.ts, engine.ts);
     // they were loose stand-ins, and DropIntent was wrong (a string where the shell gives { targetId, placement }).
     export type SortableId = string | number
     export type SortableOrientation = 'vertical' | 'horizontal'
@@ -2534,7 +2536,7 @@ declare module 'gexplorer/widgets' {
         onPreview?: (intent: DropIntent | null, blocked: boolean, clientX: number, clientY: number) => void
         onCommit?: (ordered: T[], intent: DropIntent) => void
         onBlocked?: (item: T, intent: DropIntent | null, clientX: number, clientY: number) => void
-        /** GEM Shell's drag ghost for the dragged item (colours and text). */
+        /** GEM Layer's drag ghost for the dragged item (colours and text). */
         ghost?: { describe: (item: T) => { bg: string; border: string; color: string; label: string; subLabel?: string } }
         onUpdate?: () => void
     }
@@ -2616,7 +2618,7 @@ declare module 'gexplorer/widgets' {
         destroy(): void
     }
 
-    /** Where a dragged item would land, relative to the item under the pointer (CHANGED GEM Shell 2026-11-03: as the shell gives it). */
+    /** Where a dragged item would land, relative to the item under the pointer (CHANGED GEM Layer 2026-11-03: as the shell gives it). */
     export type DropPlacement = 'before' | 'after' | 'inside'
     export type DropIntent = { targetId: SortableId; placement: DropPlacement }
 
@@ -2664,7 +2666,7 @@ declare module 'gexplorer/widgets' {
      * (locations: one, or 2-4 folders side by side) and is known by its id.
      */
     /**
-     * GEM Shell 2026-12-11 (web favorites): the side of the bar a top-level favorite or folder is on: 'start' (left;
+     * GEM Layer 2026-12-11 (web favorites): the side of the bar a top-level favorite or folder is on: 'start' (left;
      * above in a column), 'end' (right; below). Absent: 'start'. The user's (dragging across, the Edit dialog).
      */
     export type FavoriteSide = 'start' | 'end'
@@ -2672,12 +2674,12 @@ declare module 'gexplorer/widgets' {
         id: string
         kind: 'item'
         label: string
-        /** Folders, pages (home:, sys:) and, since GEM Shell 2026-12-11, web addresses: 1–4, side by side. */
+        /** Folders, pages (home:, sys:) and, since GEM Layer 2026-12-11, web addresses: 1–4, side by side. */
         locations: string[]
         side?: FavoriteSide
         /**
-         * NEW (GEM Shell 2026-12-14): GEM Shell's judgement for your view: false where it can't open it from there
-         * (its file dialog: a hub, a GEM Shell page, web pages only), with <why>. Show it greyed (v-gem-place does it
+         * NEW (GEM Layer 2026-12-14): GEM Layer's judgement for your view: false where it can't open it from there
+         * (its file dialog: a hub, a GEM Layer page, web pages only), with <why>. Show it greyed (v-gem-place does it
          * for you); openFavorite / navigate refuse it there anyway.
          */
         available?: boolean
@@ -2715,8 +2717,8 @@ declare module 'gexplorer/widgets' {
     export function useSortable<T>(source: Ref<T[]>, options: UseSortableOptions<T>): UseSortableReturn<T>
     export function useScrollHints(options: any): any
 
-    // ── Tab kit (NEW GEM Shell 2026-11-16; README "Tabs") ──────────────────
-    // What GEM Shell's own tab strips do (its main tabs, a stack's header, the sidebar's tabs, its pages), headless.
+    // ── Tab kit (NEW GEM Layer 2026-11-16; README "Tabs") ──────────────────
+    // What GEM Layer's own tab strips do (its main tabs, a stack's header, the sidebar's tabs, its pages), headless.
     // <gem-tab-strip> draws it; use this alone to draw your own tabs with the same behaviour.
 
     /** A small mark on a tab: a dot, a spinning ring (busy), new output (unread), not saved (dirty). */
@@ -2742,7 +2744,7 @@ declare module 'gexplorer/widgets' {
         badge?: TabBadge | null
         /** A short pill after the title ("here"). */
         note?: string
-        /** Reserved for tab groups (a later GEM Shell). */
+        /** Reserved for tab groups (a later GEM Layer). */
         group?: string
     }
 
@@ -2797,8 +2799,8 @@ declare module 'gexplorer/widgets' {
 
     export function useTabStrip(items: Ref<TabItem[]>, options: TabStripOptions): TabStrip
 
-    // ── NEW (GEM Shell 2026-11-30, Session O, R1-R2; claude/widget-contract-refactor-design.md 3): your context ───
-    // GEM Shell's single source of truth for where your widget is shown and how its skin dresses it. Reactive.
+    // ── NEW (GEM Layer 2026-11-30, Session O, R1-R2; claude/widget-contract-refactor-design.md 3): your context ───
+    // GEM Layer's single source of truth for where your widget is shown and how its skin dresses it. Reactive.
     //
     //   const ctx = useGemContext()
     //   <AnalogFace v-if="ctx.variant.face === 'analog'" />  <DigitalFace v-else />   (the first option in v-else)
@@ -2809,7 +2811,7 @@ declare module 'gexplorer/widgets' {
     export type GemShape = 'wide' | 'tall' | 'square'
     export type GemPlace = 'grid' | 'sidebar' | 'toolbar' | 'embedded' | 'dialog' | 'window'
     export type GemContext = {
-        /** Your size class: your box at 100 % text against entry.ts `sizes` (GEM Shell's: s under 240 px on a side, l from 360 px on both). */
+        /** Your size class: your box at 100 % text against entry.ts `sizes` (GEM Layer's: s under 240 px on a side, l from 360 px on both). */
         readonly size: GemSize
         /** wide from 7:5, tall from 5:7, else square. */
         readonly shape: GemShape
@@ -2818,21 +2820,21 @@ declare module 'gexplorer/widgets' {
         readonly variant: Readonly<Record<string, string>>
         /** Your box at 100 % text (placement.size.fit), for your own decisions (a page shown from 150 x 72...). */
         readonly box: { readonly width: number; readonly height: number }
-        /** NEW (2026-12-03): your box at 100 % text as of the last resize's end (box follows a resize; this holds until it ends). Base your own layout switches on it: they happen once, when the user lets go. 0 x 0 outside GEM Shell. */
+        /** NEW (2026-12-03): your box at 100 % text as of the last resize's end (box follows a resize; this holds until it ends). Base your own layout switches on it: they happen once, when the user lets go. 0 x 0 outside GEM Layer. */
         readonly settled: { readonly width: number; readonly height: number }
-        /** NEW (2026-12-04): GEM Shell's text scale (2 at 200 % Text size, the OS scale included). box × textScale is your box in px; text you draw outside CSS (a terminal, a canvas) follows it. 1 outside GEM Shell. */
+        /** NEW (2026-12-04): GEM Layer's text scale (2 at 200 % Text size, the OS scale included). box × textScale is your box in px; text you draw outside CSS (a terminal, a canvas) follows it. 1 outside GEM Layer. */
         readonly textScale: number
-        /** NEW (2026-12-04): goes up each time your look may have changed (a skin worn or edited, the theme), once the new look is in the page. Watch it when you hand your skin's values to something CSS doesn't reach (a terminal's colours and font, a canvas) and read them again. 0 outside GEM Shell. */
+        /** NEW (2026-12-04): goes up each time your look may have changed (a skin worn or edited, the theme), once the new look is in the page. Watch it when you hand your skin's values to something CSS doesn't reach (a terminal's colours and font, a canvas) and read them again. 0 outside GEM Layer. */
         readonly look: number
         /**
-         * NEW (GEM Shell 2026-12-14): what your view may do, GEM Shell's rules. manage: change what the user keeps
-         * (favorites' add, rename, remove, move): false in GEM Shell's file dialog (it only opens a place). GEM Shell
-         * refuses it there anyway. In your template, GEM Shell's directives dress elements for you:
+         * NEW (GEM Layer 2026-12-14): what your view may do, GEM Layer's rules. manage: change what the user keeps
+         * (favorites' add, rename, remove, move): false in GEM Layer's file dialog (it only opens a place). GEM Layer
+         * refuses it there anyway. In your template, GEM Layer's directives dress elements for you:
          *   <button v-gem-allow="'manage'">   hidden where the view may not manage (your Add button)
          *   <button v-gem-place="locations">  greyed (aria-disabled, the class gem-place-off, the reason as
          *                                     aria-description and data-gem-why) where your view can't open that place;
          *                                     a click on it is caught before your own handler
-         * All true outside GEM Shell.
+         * All true outside GEM Layer.
          */
         readonly allows: { readonly manage: boolean }
     }
@@ -2841,11 +2843,11 @@ declare module 'gexplorer/widgets' {
         s?: { below: { width?: number; height?: number } }
         l?: { from: { width?: number; height?: number } }
     }
-    /** Your context, in your component's setup. Outside GEM Shell (a preview): medium, square, a grid, no variant chosen. */
+    /** Your context, in your component's setup. Outside GEM Layer (a preview): medium, square, a grid, no variant chosen. */
     export function useGemContext(): GemContext
 
-    // ── NEW (GEM Shell 2026-12-03): measuring your own elements (README "Measuring your elements") ───
-    // GEM Shell's ResizeObserver. Called in your component's setup, it goes with your widget: while your widget
+    // ── NEW (GEM Layer 2026-12-03): measuring your own elements (README "Measuring your elements") ───
+    // GEM Layer's ResizeObserver. Called in your component's setup, it goes with your widget: while your widget
     // resizes (the sidebar's edge dragged, its grid cell resized), it's called together with your box, at the pace
     // the page can take, and with the exact size when the resize stops. Reading sizes in the callback is free (the
     // layout is fresh there). Use it instead of `new ResizeObserver(...)`.
@@ -2862,7 +2864,7 @@ declare module 'gexplorer/widgets' {
     /** Calls <cb> when <target>'s size changes (and once when first observed). Stops with your component when called in its setup; else call the returned stop. */
     export function observeSize(target: SizeTarget, cb: SizeCallback): () => void
 
-    // ── Ink kit: drawing on pictures and sketches (NEW 2026-11-05, GEM Shell H1; from Corkboard's ink.ts) ───
+    // ── Ink kit: drawing on pictures and sketches (NEW 2026-11-05, GEM Layer H1; from Corkboard's ink.ts) ───
     // Strokes are data in their surface's units: the <svg>'s viewBox (1000 wide: ink scales with the picture; or the
     // picture's own pixels). A freehand stroke is exactly Corkboard's Stroke ({ c, w, pts, p? }): saved ink reads as it is.
     // `c` is a colour KEY your look resolves (yours: 'k' | 'b' | 'r' | 'hl', or a CSS colour). README "Drawing on pictures".
@@ -2921,7 +2923,7 @@ declare module 'gexplorer/widgets' {
     /** A freehand stroke's SVG path. */
     export function inkPathD(p: InkPoint[]): string
 
-    // ── Ink kit: text zones (NEW GEM Shell 2026-11-05, P4b) ───
+    // ── Ink kit: text zones (NEW GEM Layer 2026-11-05, P4b) ───
     // A part you turn on: rectangles over the picture, read with the reader you give readInkText (your
     // sdk.text().recognize). Without a reader there is no text recognition (Corkboard doesn't use it).
     // Zones are outlines only (never drawn into the pixels), in the surface's units as the strokes.
@@ -2960,7 +2962,7 @@ declare module 'gexplorer/widgets' {
     export function readInkText(image: HTMLImageElement | ImageBitmap | HTMLCanvasElement, arr: InkStroke[], look: InkLook, opts: InkTextOptions): Promise<{ text: string; parts: InkTextPart[] }>
 
     // ── Grid layout: the hubs' own engine (NEW 2026-11-02, GEM Corkboard) ───
-    // The layout maths GEM Shell uses to push widgets aside on a hub, for a widget laying its own things
+    // The layout maths GEM Layer uses to push widgets aside on a hub, for a widget laying its own things
     // out on a grid of cells (the Corkboard's stacks). Pure functions: rectangles in, rectangles out,
     // nothing mutated, nothing kept. To let people move and resize the items, use useGridArrange (below): the
     // whole gesture, as in Edit Layout. With these alone, the gesture, the pixels and the drawing are yours:
@@ -3210,7 +3212,7 @@ declare module 'gexplorer/widgets' {
          * NEW (2026-12-13): what a refresh of the same folder changed, by name, for the version it came with
          * (`changes.version === version`; an older version's are stale). Comes after the folder changed on disk
          * (another app, or yours) or a Refresh; never on a first read, a sort or another folder. Absent: not known
-         * (an older GEM Shell, a folder over a million rows).
+         * (an older GEM Layer, a folder over a million rows).
          */
         readonly changes?: ListingChanges | null
     }
@@ -3239,7 +3241,7 @@ declare module 'gexplorer/widgets' {
         find(names: string[]): Promise<number[]>
         /**
          * NEW (2026-12-14): the first index at or after `from` (wrapping round to the start) whose name starts with
-         * `prefix`, case ignored, in the current order; -1 when none. Type to select. Older GEM Shell: absent.
+         * `prefix`, case ignored, in the current order; -1 when none. Type to select. Older GEM Layer: absent.
          */
         findPrefix?(prefix: string, from?: number): Promise<number>
         /**
@@ -3572,7 +3574,7 @@ declare module 'gexplorer/widgets' {
      * Tooltips, else DEFAULT_TIP_ZONES (the top right of the main view, below the toolbar). It goes to another
      * corner when the pointer comes near. durationMs: hides that long after the last show /
      * update; omitted: until hide().
-     * anchorEl (NEW 2026-11-12): pass your widget's root. While one of GEM Shell's questions is open (the file
+     * anchorEl (NEW 2026-11-12): pass your widget's root. While one of GEM Layer's questions is open (the file
      * dialog, a message box, a permission question) the tip is hidden unless its anchor is inside that question,
      * and shows again when it closes; with no anchor it's hidden behind every question.
      */
@@ -3652,7 +3654,7 @@ declare module 'gexplorer/widgets' {
     export function useSnapResize(options: any): any
     /**
      * A pointerdown handler that calls `start` once the pointer moved past `thresholdPx` (default 4) with the
-     * button held (CHANGED GEM Shell 2026-11-03: the signature as the shell has it).
+     * button held (CHANGED GEM Layer 2026-11-03: the signature as the shell has it).
      */
     export function createDragTrigger(
         start: (downEvt: PointerEvent | MouseEvent) => void,
@@ -3713,7 +3715,7 @@ declare module 'gexplorer/widgets' {
         validator: DnDValidator
     ): Promise<{ ok: boolean; reason?: string }>
 
-    /** What a drop inside GEM Shell receives from sdk.startNativeDrag (the host adds the source). */
+    /** What a drop inside GEM Layer receives from sdk.startNativeDrag (the host adds the source). */
     export type OwnedDragPayload = { type: GemDnDType | string; data: unknown; metadata?: Record<string, any> }
     // setActiveDragPayload / clearActiveDragPayload: removed 2026-10-10 (the widget named the
     // drag's source). Pass the payload to sdk.startNativeDrag (options.payload).
@@ -3754,12 +3756,12 @@ declare module 'gexplorer/widgets' {
     export function getDrives(): DriveSnapshot[]
 
     /**
-     * NEW (GEM Shell 2026-11-14): <px> at 100 % Text size, as a CSS value following Appearance ▸ Text size (and the
+     * NEW (GEM Layer 2026-11-14): <px> at 100 % Text size, as a CSS value following Appearance ▸ Text size (and the
      * OS text scale): calc(var(--base-font-size, 12px) * px / 12). For sizes set from code, which the build doesn't
      * see (a :style binding, el.style, a CodeMirror theme). In CSS, write px: the build converts it.
      */
     export function textPx(px: number): string
-    /** NEW (GEM Shell 2026-11-14): a <px> corner at 100 % Roundness, as a CSS value (border-radius set from code). */
+    /** NEW (GEM Layer 2026-11-14): a <px> corner at 100 % Roundness, as a CSS value (border-radius set from code). */
     export function radiusPx(px: number): string
 
     // Favorites: through the SDK (getGlobalFavorites, addFavorite...: 'Favorites' cap).
@@ -3785,20 +3787,20 @@ declare module 'gexplorer/widgets' {
     //
     // THE RULE (2026-11-06): every cell is DATA or a RESOURCE.
     //   DATA      cell / persistRef / persistReactive without `dispose`: PLAIN DATA ONLY (strings, finite numbers,
-    //             booleans, null, arrays and plain objects of those). GEM Shell saves it when it puts the widget away
+    //             booleans, null, arrays and plain objects of those). GEM Layer saves it when it puts the widget away
     //             (hibernation) and hands it back when it comes again.
     //   RESOURCE  persistRef(key, init, { dispose }): anything else (a store object with methods, a function, a
     //             class instance, a Map, a handle, a watch). Never saved: rebuilt from `init` when the widget comes
     //             back, `dispose` runs when the owner is destroyed.
     // Something else in a data cell is left out when the widget is put away and the USER sees "<Widget>: part of its
-    // state can't be kept, so it will start without it." GEM Shell warns in the console when such a cell is created
+    // state can't be kept, so it will start without it." GEM Layer warns in the console when such a cell is created
     // ([lifecycle] … the key, why and this fix). GEM Monitor's live.ts is an example of a resource cell.
     export type LifecycleVisibility = 'visible' | 'collapsed'
     export type PersistOptions<T> = {
         /** Called with the current value when the owner is destroyed (close a listing, free a handle…). */
         dispose?: (value: T) => void
         /**
-         * Never written to disk when GEM Shell puts the widget away (hibernation): kept in memory while GEM Shell runs,
+         * Never written to disk when GEM Layer puts the widget away (hibernation): kept in memory while GEM Layer runs,
          * gone after a restart. For what is big (a widget may save 8 MB for the next start), already in the widget's
          * own documents, only true while it runs (a job's progress), or private. Default false.
          */
@@ -3852,7 +3854,7 @@ declare module 'gexplorer/widgets' {
     // ── Secrets (sdk.secrets()) ───────────────────────────────────────────
     /**
      * A header value naming one of the widget's secrets; format holds one {} (default '{}').
-     * part (2026-11-01): a client-credentials secret's client id ('clientId') or the access token GEM Shell got
+     * part (2026-11-01): a client-credentials secret's client id ('clientId') or the access token GEM Layer got
      * for it ('token'); the client secret itself is never sent but to the token address.
      */
     export type SecretRef = { secret: string; format?: string; part?: 'clientId' | 'token' }
@@ -3870,7 +3872,7 @@ declare module 'gexplorer/widgets' {
          *  anything covers it. */
         container?: HTMLElement
         /**
-         * 'client-credentials' (2026-11-01): an app's client id and client secret (Twitch's, for IGDB). GEM Shell
+         * 'client-credentials' (2026-11-01): an app's client id and client secret (Twitch's, for IGDB). GEM Layer
          * asks for both, checks them at tokenUrl (OAuth client_credentials) before saving, and gets the access
          * tokens itself, a new one at expiry or after a 401. Requests name the parts (SecretRef part).
          */
@@ -3878,13 +3880,13 @@ declare module 'gexplorer/widgets' {
         /** With kind 'client-credentials': where they are traded for tokens (https, fixed when asked). */
         tokenUrl?: string
         /**
-         * NEW (GEM Shell 2026-12-23): where to get one, for the shell box (not a container): "Don't have one?", the
+         * NEW (GEM Layer 2026-12-23): where to get one, for the shell box (not a container): "Don't have one?", the
          * steps (6 at most, 200 characters each) and "Open <host>". The page opens in a GEM Navigator window and the box
          * steps aside; it comes back when that window closes, and the prompt answers then. https only. Older shells
          * ignore it. goal (https): the page with the key, a button in the window's guide bar ("When you're signed in:
          * <label>"), next to "I've copied it" (closes the window). Start url: a sign-up or sign-in page.
          */
-        /** copy (GEM Shell 2026-12-23): values the user types on that site, each a copy button in the window's bar (4 at most). */
+        /** copy (GEM Layer 2026-12-23): values the user types on that site, each a copy button in the window's bar (4 at most). */
         help?: { url: string; steps?: string[]; goal?: { label: string; url: string }; copy?: Array<{ label: string; value: string }> }
     }
 
@@ -3893,15 +3895,15 @@ declare module 'gexplorer/widgets' {
         prompt(opts: SecretPromptOptions): Promise<{ saved: boolean }>
         /** hint: the value's last 4 characters (none for values under 8 characters). */
         /** 2026-12-07: a sign-in (sdk.signIn) is kind 'oauth', with the scopes granted and when it expires (ms; none: not said). */
-        /** CHANGED (GEM Shell 2026-12-26, W4): { hosts } adds `provided`: not set, but GEM Layer's key serves one of those
-         *  hosts for this widget (GEM Layer's own widgets; GEM Shell relays the requests through GEM Layer's API). */
+        /** CHANGED (GEM Layer 2026-12-26, W4): { hosts } adds `provided`: not set, but GEM Layer's key serves one of those
+         *  hosts for this widget (GEM Layer's own widgets; GEM Layer relays the requests through GEM Layer's API). */
         status(name: string, opts?: { hosts?: string[] }): Promise<{ set: boolean; provided?: boolean; hint?: string; hosts?: string[]; label?: string; updatedAt?: number; kind?: 'value' | 'client-credentials' | 'oauth'; tokenHeld?: boolean; scopes?: string[]; expiresAt?: number }>
         delete(name: string): Promise<boolean>
     }
 
     // ── Image assets (sdk.mediaImageCreate) ───────────────────────────────
     /**
-     * What GEM Shell reads: JPEG, PNG, GIF (its first frame), BMP, TIFF, and (GEM Shell 2026-11-22) WebP, AVIF and
+     * What GEM Layer reads: JPEG, PNG, GIF (its first frame), BMP, TIFF, and (GEM Layer 2026-11-22) WebP, AVIF and
      * HEIF, which it decodes in a separate worker process and converts. Every image you get is re-encoded as JPEG or
      * PNG (`format`): serve JPEG when you can choose (it's read directly, nothing to convert). Not SVG.
      */
@@ -3922,12 +3924,12 @@ declare module 'gexplorer/widgets' {
         format?: 'jpeg' | 'png'
         /**
          * 'cache' (default) or 'persistent'. A cached image unused for 30 days goes (ask again: it's made again).
-         * GEM Shell 2026-12-23: a cached image from a url goes 90 days after it was fetched, however often it's used
+         * GEM Layer 2026-12-23: a cached image from a url goes 90 days after it was fetched, however often it's used
          * (some services' terms limit caching: TMDB's, 6 months); asked again after that, it's fetched again.
          */
         storage?: 'cache' | 'persistent'
         /**
-         * GEM Shell 2026-12-07: find the picture's focus (`focus` in the result): the faces in it (the system's own face
+         * GEM Layer 2026-12-07: find the picture's focus (`focus` in the result): the faces in it (the system's own face
          * detection, on this computer: Windows'; Linux has none yet), else its busiest part (edges, skin tones, strong
          * colours). Looked at once and kept with the image (a cached image asked again answers at once).
          */
@@ -3935,7 +3937,7 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * GEM Shell 2026-12-07: a picture's focus, in % of the picture from its left and top: the point to keep in view
+     * GEM Layer 2026-12-07: a picture's focus, in % of the picture from its left and top: the point to keep in view
      * when it's shown cropped:
      *   <img :src="image.url" :style="{ objectFit: 'cover', objectPosition: `${image.focus.x}% ${image.focus.y}%` }">
      * (that keeps the point inside the box, at the same place in it). from: 'faces' (the centre of the faces found, the
@@ -3959,7 +3961,7 @@ declare module 'gexplorer/widgets' {
         height: number
         bytes: number
         storage: 'cache' | 'persistent'
-        /** GEM Shell 2026-12-07: asked with options.focus; absent from older shells or when the picture couldn't be read. */
+        /** GEM Layer 2026-12-07: asked with options.focus; absent from older shells or when the picture couldn't be read. */
         focus?: MediaImageFocus
     }
 
@@ -3967,7 +3969,7 @@ declare module 'gexplorer/widgets' {
      * sdk.mediaProbe(): 'direct' plays as it is; 'remux' only the container is foreign (AVI, TS...);
      * 'audio' its sound can't be decoded (AC-3, DTS, TrueHD...); 'video' its picture can't be decoded
      * here (HEVC without a hardware decoder for its profile, 10-bit H.264, MPEG-2, DivX...); 'none'
-     * nothing playable. Until GEM Shell converts (coming), anything but 'direct' won't play fully.
+     * nothing playable. Until GEM Layer converts (coming), anything but 'direct' won't play fully.
      */
     export type MediaVerdict = 'direct' | 'remux' | 'audio' | 'video' | 'none'
     export type MediaProbe = {
@@ -3981,14 +3983,14 @@ declare module 'gexplorer/widgets' {
         subtitles: { codec: string; language: string | null; title: string | null; default: boolean; image: boolean }[]
         /**
          * The picture's decoder profile ('hevc-main10', 'h264'...), whether this machine's graphics decode
-         * it, whether the WebView can without them, and whether it stopped GEM Shell here before (unsafe).
+         * it, whether the WebView can without them, and whether it stopped GEM Layer here before (unsafe).
          */
         decode: { profile: string; hardware: 'yes' | 'no' | 'unknown'; software: boolean; unsafe: boolean; /** The adapter judged ("1: NVIDIA ... (why)"). */ adapter?: string | null } | null
         verdict: MediaVerdict
         /** One short sentence per problem, for the user. */
         reasons: string[]
         /**
-         * Played through the shell's video rack (sdk.video()), GEM Shell converts it while it plays:
+         * Played through the shell's video rack (sdk.video()), GEM Layer converts it while it plays:
          * 'remux' (container), 'audio' (sound to AAC), 'video' (picture decoded in software and re-encoded
          * to H.264); null when it plays as it is or can't be converted. A <video> of the widget's own gets
          * no conversion.
@@ -4018,9 +4020,9 @@ declare module 'gexplorer/widgets' {
     }
 
     // ── Credits (entry.ts license / about / credits / notices) ────────────
-    // Shown on GEM Shell's About page (Settings → About GEM Shell → Widgets). Part of the bundle,
+    // Shown on GEM Layer's About page (Settings → About GEM Layer → Widgets). Part of the bundle,
     // so the identity hash covers them. A malformed entry is left out (console error), the widget
-    // still loads. Markdown is GEM Shell's safe subset: headings, paragraphs, lists, quotes, code,
+    // still loads. Markdown is GEM Layer's safe subset: headings, paragraphs, lists, quotes, code,
     // tables, **bold** *italic* ~~struck~~ `code`, [links](https://…); no HTML, no images. Links
     // open only after the user agrees.
     //
@@ -4060,12 +4062,12 @@ declare module 'gexplorer/widgets' {
 
     /**
      * 2026-12-07: entry.ts `signIns`: name -> a site your widget signs in to (OAuth 2.0 authorization code with PKCE,
-     * GEM Shell's). At most 8. README "Signing in to a site".
+     * GEM Layer's). At most 8. README "Signing in to a site".
      */
     export type WidgetSignInsDeclaration = { signIns?: Record<string, SignInDecl> }
 
     export type SignInDecl = {
-        /** The site's name, as GEM Shell's question says it ("Lichess"). 60 characters at most. */
+        /** The site's name, as GEM Layer's question says it ("Lichess"). 60 characters at most. */
         label: string
         /** The site's authorize and token addresses: https, on `hosts`. */
         authorize: string
@@ -4075,7 +4077,7 @@ declare module 'gexplorer/widgets' {
         /** Your public client id (registered with the site, or any unique name where the site takes unregistered clients). No client secret: a desktop app can't keep one. */
         clientId: string
         scopes?: string[]
-        /** What each scope lets you do, for GEM Shell's question ("play your games"). */
+        /** What each scope lets you do, for GEM Layer's question ("play your games"). */
         scopeLabels?: Record<string, string>
         /** The only hosts the token is ever sent to. */
         hosts: string[]
@@ -4097,29 +4099,29 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * NEW (2026-10-31): entry.ts `role`. `'explorer'`: a file explorer, like the GExplorer (`items`). It works in
-     * panes only (never offered for the sidebar or the toolbar). One installed explorer is GEM Shell's DEFAULT: folder
+     * NEW (2026-10-31): entry.ts `role`. `'explorer'`: a file explorer, like the GemLayer (`items`). It works in
+     * panes only (never offered for the sidebar or the toolbar). One installed explorer is GEM Layer's DEFAULT: folder
      * tabs, the file dialog and every "open a folder" use it. Another one runs only where the user places it, a hub's
      * grid, marked as not the default. Other values are ignored (with a console warning).
      */
     export type WidgetRoleDeclaration = {
         /**
-         * NEW (GEM Shell 2026-11-05): `'picture-editor'`: GEM Shell's picture editor. It runs in a window of its own
+         * NEW (GEM Layer 2026-11-05): `'picture-editor'`: GEM Layer's picture editor. It runs in a window of its own
          * (placement.context 'window', sdk.window()), opened by "Edit picture" with ONE picture handed to it; never
          * offered for a hub's grid, the sidebar or the toolbar (for now). README "A picture editor".
          *
-         * NEW (GEM Shell 2026-11-06): `'navigable'`: not a file explorer, but a folder of its own the user drives
+         * NEW (GEM Layer 2026-11-06): `'navigable'`: not a file explorer, but a folder of its own the user drives
          * like a pane's (a console). Placed in a hub's grid, it is a pane: click to focus it, the path bar shows
          * and moves its folder, so do its Back / Forward / Up, Favorites and Quick Links. In the sidebar or the
          * toolbar it is an ordinary widget. Expose WidgetNavigableExpose from Widget.vue. README "A navigable widget".
          *
-         * NEW (GEM Shell 2026-11-14): `'favorites'` / `'drives'`: lists the user's favorites / the computer's drives.
-         * One widget of each is GEM Shell's (Settings ▸ Files & drives; asked once when a second one is installed):
+         * NEW (GEM Layer 2026-11-14): `'favorites'` / `'drives'`: lists the user's favorites / the computer's drives.
+         * One widget of each is GEM Layer's (Settings ▸ Files & drives; asked once when a second one is installed):
          * the file dialog shows it beside its explorer, and Edit Layout's "Swap for" offers the others.
          */
         /*
-         * NEW (GEM Shell 2026-12-08): `'browser'`: a web browser, the explorer's pair in GEM Navigator. It shows a pane's
-         * web addresses (the explorer its folders); one browser is GEM Shell's (Settings ▸ Web; asked once when a second
+         * NEW (GEM Layer 2026-12-08): `'browser'`: a web browser, the explorer's pair in GEM Navigator. It shows a pane's
+         * web addresses (the explorer its folders); one browser is GEM Layer's (Settings ▸ Web; asked once when a second
          * one is installed). Never placed on its own: no sidebar, no toolbar, not in the widget list. It gets sdk.web()
          * without declaring Web, and its surfaces browse (surface(el, { browse: true })). Expose
          * WidgetNavigableExpose (applyExternalCwd with its `step`). README "A browser for GEM Navigator".
@@ -4128,7 +4130,7 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * NEW (GEM Shell 2026-12-19): entry.ts `blursWallpaper`. `true`: while this widget has the focus in a hub (clicked or
+     * NEW (GEM Layer 2026-12-19): entry.ts `blursWallpaper`. `true`: while this widget has the focus in a hub (clicked or
      * tabbed into), the hub's wallpaper blurs, when the theme's blur is set to "Only while a widget that asks for it has
      * focus". For content that reads better on a calm background (a file list, a web page). Left out: your focus doesn't
      * blur it, and the user clicking you ends a blur another widget started. README "The wallpaper's blur".
@@ -4138,13 +4140,13 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * NEW (GEM Shell 2026-12-19, A5): entry.ts `startsAt`. `true` or `{ label }`: in a hub you have a start place, your
-     * config `data.rpath`: GEM Shell asks for it when you're placed (the folder the user was in, filled in), changes it
-     * with ⋮ ▸ Start place… in Edit Layout, and opens you there when the hub loads and at each start of GEM Shell (never
+     * NEW (GEM Layer 2026-12-19, A5): entry.ts `startsAt`. `true` or `{ label }`: in a hub you have a start place, your
+     * config `data.rpath`: GEM Layer asks for it when you're placed (the folder the user was in, filled in), changes it
+     * with ⋮ ▸ Start place… in Edit Layout, and opens you there when the hub loads and at each start of GEM Layer (never
      * at the last folder). `label`: your word for it in the question ("Start folder"); default "Start place". Watch
-     * `data.rpath` to go there when it changes. CHANGED (GEM Shell 2026-12-19): `kind`: 'folder' (default: a folder
+     * `data.rpath` to go there when it changes. CHANGED (GEM Layer 2026-12-19): `kind`: 'folder' (default: a folder
      * only) or 'page' (a browser placed on its own: a web address, or `gem:search-page`, the search engine's page,
-     * which GEM Shell shows as that page: you receive its address). Default label for a page: "Start page".
+     * which GEM Layer shows as that page: you receive its address). Default label for a page: "Start page".
      * README "Your start place".
      */
     export type WidgetStartDeclaration = {
@@ -4152,7 +4154,7 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * NEW (GEM Shell 2026-11-06): what a `role: 'navigable'` widget exposes (`defineExpose`). Only where it is a pane
+     * NEW (GEM Layer 2026-11-06): what a `role: 'navigable'` widget exposes (`defineExpose`). Only where it is a pane
      * (a hub's grid).
      */
     export type WidgetNavigableExpose = {
@@ -4160,29 +4162,29 @@ declare module 'gexplorer/widgets' {
          * The user moved your pane: the path bar, Back / Forward / Up, a favorite, Quick Links, another widget
          * opening a folder "in the focused pane". Also once when you mount, with the pane's current place. It can be
          * a page ("home:", "sys:…") or a folder you can't use: then stay where you are and say where with
-         * sdk.navigate(yourFolder, { replace: true }). select: a name GEM Shell asked to reveal (ignore it if you
+         * sdk.navigate(yourFolder, { replace: true }). select: a name GEM Layer asked to reveal (ignore it if you
          * show no files). Going to the folder you're already in: nothing to do.
          */
         /**
-         * NEW (GEM Shell 2026-12-08): step, how the pane got there: 'go' (a new place), 'back' / 'forward' (its history).
+         * NEW (GEM Layer 2026-12-08): step, how the pane got there: 'go' (a new place), 'back' / 'forward' (its history).
          * A browser steps its page's own history for those, when the page's neighbouring entry is that address.
          */
         applyExternalCwd(locator: string, opts?: { select?: string; step?: 'go' | 'back' | 'forward' }): void
-        /** Where you are now (GEM Shell asks; null: not known yet). */
+        /** Where you are now (GEM Layer asks; null: not known yet). */
         getNavState?(): { cwd: string | null }
     }
 
-    /** NEW (GEM Shell 2026-11-05): what GEM Shell handed your window (sdk.window().opened). */
+    /** NEW (GEM Layer 2026-11-05): what GEM Layer handed your window (sdk.window().opened). */
     export type WidgetWindowOpen = {
         /**
-         * 'file': a file of the user's ("Edit picture"). 'screenshot' (GEM Shell 2026-11-05): GEM Shell's private
+         * 'file': a file of the user's ("Edit picture"). 'screenshot' (GEM Layer 2026-11-05): GEM Layer's private
          * copy of a screenshot from the clipboard, deleted when your window closes: there is no original to save
          * over; save it with ui().saveFile, starting in `saveIn`.
          */
         kind: 'file' | 'screenshot'
         /**
          * The file's full path. Your widget may read it and write it (that file only: no folder, no file beside it)
-         * as long as GEM Shell runs: the user handed it ("Edit picture"). Save anything else through ui().saveFile.
+         * as long as GEM Layer runs: the user handed it ("Edit picture"). Save anything else through ui().saveFile.
          */
         path: string
         /** Its name. */
@@ -4193,9 +4195,9 @@ declare module 'gexplorer/widgets' {
         saveIn?: string
     }
 
-    /** NEW (GEM Shell 2026-11-05): your changes, for the window GEM Shell frames (setDraft). */
+    /** NEW (GEM Layer 2026-11-05): your changes, for the window GEM Layer frames (setDraft). */
     export type WidgetWindowDraft = {
-        /** Something changed (read refs: GEM Shell follows it). */
+        /** Something changed (read refs: GEM Layer follows it). */
         dirty: () => boolean
         /** Saves; throw to keep the changes (the window stays open, your message shown). */
         save: () => Promise<void> | void
@@ -4203,8 +4205,8 @@ declare module 'gexplorer/widgets' {
         discard: () => void
     }
 
-    /** NEW (GEM Shell 2026-11-05): sdk.window(), your own window (the window context). */
-    // ── Text in a picture (NEW GEM Shell 2026-11-05, P4b): sdk.text() ───
+    /** NEW (GEM Layer 2026-11-05): sdk.window(), your own window (the window context). */
+    // ── Text in a picture (NEW GEM Layer 2026-11-05, P4b): sdk.text() ───
     /** A word and its box, in the picture's pixels. */
     export type TextWord = { text: string; x: number; y: number; width: number; height: number }
     export type TextLine = { text: string; words: TextWord[] }
@@ -4223,25 +4225,25 @@ declare module 'gexplorer/widgets' {
     }
 
     export type WidgetWindow = {
-        /** What GEM Shell handed you; null: nothing. */
+        /** What GEM Layer handed you; null: nothing. */
         readonly opened: Readonly<WidgetWindowOpen> | null
-        /** What you kept (keep) before GEM Shell closed, back when the user chose Resume; null otherwise. */
+        /** What you kept (keep) before GEM Layer closed, back when the user chose Resume; null otherwise. */
         readonly restored: unknown
-        /** GEM Shell 2026-12-24: what the copy it was opened from handed it (ui.onOpenInWindow), or null. */
+        /** GEM Layer 2026-12-24: what the copy it was opened from handed it (ui.onOpenInWindow), or null. */
         readonly relay?: unknown
         /** The window's title, after your widget's name (which you can't change). 80 characters. */
         setTitle(title: string): void
         /**
          * Your changes. Closing the window with changes asks the user Save / Discard / Stay (Save runs save); Ctrl+S
-         * saves; GEM Shell's own close question counts them. null: none.
+         * saves; GEM Layer's own close question counts them. null: none.
          */
         setDraft(draft: WidgetWindowDraft | null): void
         /**
          * Plain data (JSON, 2 MB at most) to come back with after a restart while changes aren't saved: the user is
          * offered "Unsaved edit of <title> — Resume / Discard", and Resume opens your window again with it as
          * `restored`. Kept encrypted. null: nothing kept. Throws when it isn't plain data or is too large.
-         * While something is kept, closing GEM Shell with your changes offers "Keep for later" (GEM Shell
-         * 2026-11-05): GEM Shell closes, your changes neither saved nor discarded, and they come back as above.
+         * While something is kept, closing GEM Layer with your changes offers "Keep for later" (GEM Layer
+         * 2026-11-05): GEM Layer closes, your changes neither saved nor discarded, and they come back as above.
          */
         keep(data: unknown): void
         /** Closes the window (with changes not saved: the user's question first). true: closed. */
@@ -4252,17 +4254,17 @@ declare module 'gexplorer/widgets' {
     export type WidgetViewResult =
         | { ok: true }
         | { ok: false; reason: 'no-gesture' | 'not-on-screen' | 'bad-argument' }
-        | { ok: false; reason: 'not-here'; why: string }   // NEW (2026-12-14): GEM Shell can't go there from your view (canNavigate)
+        | { ok: false; reason: 'not-here'; why: string }   // NEW (2026-12-14): GEM Layer can't go there from your view (canNavigate)
 
     // ── The props every widget gets (WidgetHost) ──────────────────────────
     //   const props = defineProps<WidgetProps>()
     // Going somewhere, opening a file or a web link, saving a view setting: the SDK (sdk.navigate / openPath /
-    // openUrl / setView / reveal), not a prop. CHANGED (2026-10-31, GEM Shell E5): a widget draws inside its own box;
+    // openUrl / setView / reveal), not a prop. CHANGED (2026-10-31, GEM Layer E5): a widget draws inside its own box;
     // menus and panels outside it go through sdk.ui().menu / sdk.ui().openPopover / message boxes (README "Drawing
     // outside your box"). inject<Ref<HTMLElement | null>>('widgetOverlay') (the widget's own layer, where a <Teleport>
     // of its lands) draws under every shell dialog and, from E5c, is clipped to the widget's box plus 24 px.
     export type WidgetPlacement = {
-        /** 'window' (GEM Shell 2026-11-05): a window of your own (sdk.window()). */
+        /** 'window' (GEM Layer 2026-11-05): a window of your own (sdk.window()). */
         context: 'grid' | 'sidebar' | 'toolbar' | 'embedded' | 'dialog' | 'window'
         /**
          * The layout chosen in the Layout menu (`config.view.layout`), else the first layout the widget declares
@@ -4275,10 +4277,10 @@ declare module 'gexplorer/widgets' {
          * - `width` / `height`: CSS px, measured in every place (the pane's header row left out), updated as it is
          *   resized; missing until first measured.
          * - `cols` / `rows`: grid cells, in a hub's grid and folder panes only.
-         * - NEW (GEM Shell 2026-11-14) `textScale`: the text size against 100 % (2 at 200 % Text size, the OS's text
+         * - NEW (GEM Layer 2026-11-14) `textScale`: the text size against 100 % (2 at 200 % Text size, the OS's text
          *   scale included). `fit`: the box "as at 100 %" (width / height divided by textScale): compare it to the
          *   numbers you chose at 100 % to pick a layout, and at large text you get the layout of a smaller box.
-         *   Missing in an older GEM Shell: use `fit?.width ?? width`.
+         *   Missing in an older GEM Layer: use `fit?.width ?? width`.
          */
         size: {
             width?: number; height?: number; cols?: number; rows?: number
@@ -4373,7 +4375,7 @@ declare module 'gexplorer/widgets' {
         setTrack(t: { title?: string; artist?: string; pos?: number; len?: number; cover?: string }): void
         stop(): void
     }
-    /** GEM Shell 2026-12-25: one of sdk.visualizations(). mine: one the user added (id 'mine:<id>'). */
+    /** GEM Layer 2026-12-25: one of sdk.visualizations(). mine: one the user added (id 'mine:<id>'). */
     export interface WidgetVisualizationInfo {
         readonly id: string
         readonly name: string
@@ -4382,7 +4384,7 @@ declare module 'gexplorer/widgets' {
         readonly license: string
         readonly mine: boolean
     }
-    /** GEM Shell 2026-12-24: what sdk.mediaWallpaper() returns. */
+    /** GEM Layer 2026-12-24: what sdk.mediaWallpaper() returns. */
     export interface MediaWallpaper {
         readonly name: string
         /** Still on the wallpaper (false once stopped: by you, the user's Stop, another one, or GEM closing). */
@@ -4485,7 +4487,7 @@ declare module 'gexplorer/widgets' {
         /** The picture is not being decoded right now. */
         readonly pictureSuspended: boolean
         /**
-         * Shown in the system's picture-in-picture window right now (GEM Shell 2026-10-25 and later;
+         * Shown in the system's picture-in-picture window right now (GEM Layer 2026-10-25 and later;
          * undefined before, when rack videos had picture-in-picture disabled). Ask for it with
          * `element.requestPictureInPicture()` from a user gesture. The window survives the widget
          * leaving the screen (the element only moves into the shell's keeper), its picture keeps
@@ -4494,19 +4496,19 @@ declare module 'gexplorer/widgets' {
          */
         readonly pictureInPicture?: boolean
         /**
-         * GEM Shell converts its stream while it plays ('remux' | 'audio' | 'video': the file can't play as
+         * GEM Layer converts its stream while it plays ('remux' | 'audio' | 'video': the file can't play as
          * it is here), or null. Set `element.src` to a loopback stream (sdk.mintStreamHttp) as usual: the
          * shell decides, and `src` / `currentSrc` keep answering that URL either way.
          */
         readonly conversion: 'remux' | 'audio' | 'video' | null
-        /** The file's audio and subtitle tracks, once known (a GEM Shell stream); null before, or for other sources. */
+        /** The file's audio and subtitle tracks, once known (a GEM Layer stream); null before, or for other sources. */
         readonly tracks: MediaTracks | null
         /** The audio track playing (index in tracks.audio), or null. */
         readonly audioTrack: number | null
         /** The subtitle track shown (index in tracks.subtitles), or null: none. */
         readonly subtitleTrack: number | null
         /**
-         * Plays another audio track: the WebView switches itself when it can, else GEM Shell converts with that
+         * Plays another audio track: the WebView switches itself when it can, else GEM Layer converts with that
          * track. The place and play / pause are kept.
          */
         selectAudioTrack(index: number): void
@@ -4552,8 +4554,8 @@ declare module 'gexplorer/widgets' {
         /** Keep this recoverable job across a normal app close and reclaim it automatically at the next launch. Requires `recovery: 'resume'` and a card. */
         restartOnLaunch?: boolean
         /**
-         * GEM Shell 2026-12-12: true, and while a job of this kind runs, closing GEM Shell asks about it (Keep running
-         * in the background / Stop and close), as for file copies and downloads: the window hides and GEM Shell waits
+         * GEM Layer 2026-12-12: true, and while a job of this kind runs, closing GEM Layer asks about it (Keep running
+         * in the background / Stop and close), as for file copies and downloads: the window hides and GEM Layer waits
          * for it, and Windows' shutdown is held up. Only for a kind that runs in a worker (`worker`), whose work goes
          * on at full speed while the window is hidden; a kind without one is refused (a warning, false). One such job
          * per widget at a time. Stop and close (or Windows ending the session) stops it: with `recovery`, it comes
@@ -4564,10 +4566,10 @@ declare module 'gexplorer/widgets' {
     export interface WidgetJob {
         readonly id: string
         readonly kind: string
-        /** Updates the card title and, while relevant, a reason to confirm before quitting GEM Shell. */
+        /** Updates the card title and, while relevant, a reason to confirm before quitting GEM Layer. */
         update(patch: { title?: string; closeWarning?: string | null }): void
         /**
-         * GEM Shell 2026-12-12: the operations tray's flap grows and flashes a moment (a result worth a look). At most
+         * GEM Layer 2026-12-12: the operations tray's flap grows and flashes a moment (a result worth a look). At most
          * once every 30 s and 5 times in 10 min per widget; false when it isn't done (the limit, the tray already
          * open, the job ended). For a job that needs the user, attention(true) instead.
          */
@@ -4578,17 +4580,17 @@ declare module 'gexplorer/widgets' {
          */
         hold(handle: AudioHandle | VideoHandle): void
         /**
-         * 2026-11-25 (older GEM Shells: refused): a web page of your widget's, opened with a key
+         * 2026-11-25 (older GEM Layers: refused): a web page of your widget's, opened with a key
          * (sdk.web().surface(el, { url, key })): it outlives your widget while the job runs, and your next
          * surface(el, { key }) takes it back as it is (no reload). What it does while your widget is hidden:
-         *   'audio' (default): it plays on out of view (its sound; GEM Shell lowers its memory use meanwhile);
+         *   'audio' (default): it plays on out of view (its sound; GEM Layer lowers its memory use meanwhile);
          *   'pause': its videos and sounds are paused when your widget lets go of it;
          *   'video': the live page shows in the job's card in the operations tray, the region `show` of your
          *            last regions (surface.regions) filling the card (its video); the tray folded: as 'audio'.
          * Called again: the options change. The job's end closes the page if your widget isn't showing it.
          */
         hold(page: WebSurface, opts?: { whenHidden?: 'audio' | 'pause' | 'video'; show?: string }): void
-        /** NEW (GEM Shell 2026-12-06): a worker of your sdk.workers(): kept until the job ends, then ended. */
+        /** NEW (GEM Layer 2026-12-06): a worker of your sdk.workers(): kept until the job ends, then ended. */
         hold(worker: WidgetWorker): void
         /**
          * The job needs the user (true) or no longer does (false): its card is marked and the
@@ -4601,7 +4603,7 @@ declare module 'gexplorer/widgets' {
         end(): void
         readonly alive: boolean
         /**
-         * NEW (GEM Shell 2026-12-06): for a kind declaring `worker` (README "Jobs in a worker"), its worker: call()
+         * NEW (GEM Layer 2026-12-06): for a kind declaring `worker` (README "Jobs in a worker"), its worker: call()
          * another of the module's functions while run(job) goes on (60 s per call), onMessage() for what run sends
          * with job.post(). null for other kinds.
          */
@@ -4620,7 +4622,7 @@ declare module 'gexplorer/widgets' {
         readonly state: unknown
         /** The widget was updated since and its kind migrates: `state` is the old version's. */
         readonly stale: boolean
-        /** GEM Shell 2026-12-24: 'close', kept through a normal close (its kind's restartOnLaunch). */
+        /** GEM Layer 2026-12-24: 'close', kept through a normal close (its kind's restartOnLaunch). */
         readonly reason: 'crash' | 'handover' | 'session' | 'close'
         readonly savedAt: number
         /** Starts the job again (same params); apply `state` yourself. */
@@ -4628,28 +4630,28 @@ declare module 'gexplorer/widgets' {
         /** Forgets it. */
         discard(): void
         /**
-         * GEM Shell 2026-12-24: kept for later (your user said so): its card in the operations tray asks again ("Open and
-         * resume", "Resume when opened", Discard), and no copy is handed it meanwhile. Older GEM Shell: absent.
+         * GEM Layer 2026-12-24: kept for later (your user said so): its card in the operations tray asks again ("Open and
+         * resume", "Resume when opened", Discard), and no copy is handed it meanwhile. Older GEM Layer: absent.
          */
         later?(): void
         /**
-         * GEM Shell 2026-12-24: another copy of your widget started it, and that copy is gone (removed, its hub deleted):
+         * GEM Layer 2026-12-24: another copy of your widget started it, and that copy is gone (removed, its hub deleted):
          * the user asked this one to continue it. Its `state` may not fit this copy (a player's queue): check, or ask.
          */
         readonly adopted?: boolean
     }
-    /** NEW (GEM Shell 2026-12-06): sdk.workers(). */
+    /** NEW (GEM Layer 2026-12-06): sdk.workers(). */
     export interface WidgetWorkers {
         /**
          * A new worker running your module <name> (entry.ts `compute`). Throws (with `code`) E_NO_WORKER (not
-         * declared), E_LIMIT (2 already live: terminate() one), E_UNAVAILABLE (a GEM Shell without workers).
+         * declared), E_LIMIT (2 already live: terminate() one), E_UNAVAILABLE (a GEM Layer without workers).
          */
         open(name: string): WidgetWorker
         /** The modules you declared. */
         names(): string[]
     }
 
-    /** NEW (GEM Shell 2026-12-06): one worker (sdk.workers().open). */
+    /** NEW (GEM Layer 2026-12-06): one worker (sdk.workers().open). */
     export interface WidgetWorker {
         readonly name: string
         /** false once ended: terminate(), a call over 60 s, a crash, a module that didn't start. */
@@ -4666,7 +4668,7 @@ declare module 'gexplorer/widgets' {
 
     export interface WidgetJobs {
         /** Starts a job of a declared kind, or returns this instance's running one. <params>: what it is (plain data, at most 16 KB), kept for its recovery. */
-        /** GEM Shell 2026-12-12: `announce`, the tray's flap draws attention as it starts (as job.announce(); not for one already running). */
+        /** GEM Layer 2026-12-12: `announce`, the tray's flap draws attention as it starts (as job.announce(); not for one already running). */
         ensure(kind: string, opts: { title: string; params?: unknown; state?: unknown; announce?: boolean }): WidgetJob
         /** This instance's running job of <kind>, or null. */
         current(kind: string): WidgetJob | null
@@ -4675,7 +4677,7 @@ declare module 'gexplorer/widgets' {
          * when the user answers its card). Call in setup(); returns the unsubscribe (call it on unmount).
          */
         /**
-         * GEM Shell 2026-12-25: opts.rank, how well this copy fits a job ADOPTED from a copy that's gone (`adopted`):
+         * GEM Layer 2026-12-25: opts.rank, how well this copy fits a job ADOPTED from a copy that's gone (`adopted`):
          * the highest takes it, ties go to the copy used last (GEM Deck: playing 2, with songs 1, empty 0).
          */
         whenPending(kind: string, fn: (job: WidgetPendingJob) => void, opts?: { rank?: () => number }): () => void
@@ -4799,11 +4801,11 @@ declare module 'gexplorer/widgets' {
         /** Pixels (320–720). */
         width?: number
         /**
-         * GEM Shell 2026-11-16: the box holds work the user would hate to lose (a form, a list being built). While
-         * dirty() returns true, your cancelling button (Escape presses it) asks first, GEM Shell's question for every
+         * GEM Layer 2026-11-16: the box holds work the user would hate to lose (a form, a list being built). While
+         * dirty() returns true, your cancelling button (Escape presses it) asks first, GEM Layer's question for every
          * dialog holding work: Keep editing / Discard, plus Save when `save` names your button that saves (the
-         * question presses it: its onClick runs; { failed } keeps the box). Closing GEM Shell lists it too. Read your
-         * refs or <values> in dirty() (reactive), so GEM Shell knows when it changes. Not for a short prompt.
+         * question presses it: its onClick runs; { failed } keeps the box). Closing GEM Layer lists it too. Read your
+         * refs or <values> in dirty() (reactive), so GEM Layer knows when it changes. Not for a short prompt.
          */
         unsaved?: {
             /** <values>: the box's content items' values as they are now. */
@@ -4882,7 +4884,7 @@ declare module 'gexplorer/widgets' {
      *     }],
      * })
      *
-     * // A form the user would hate to lose: Cancel / Escape ask first once something is typed (GEM Shell 2026-11-16).
+     * // A form the user would hate to lose: Cancel / Escape ask first once something is typed (GEM Layer 2026-11-16).
      * await ui.messageBox({
      *     title: 'New station',
      *     content: [{ type: 'input', id: 'name', label: 'Name' }, { type: 'input', id: 'url', label: 'Stream URL' }],
@@ -4904,12 +4906,12 @@ declare module 'gexplorer/widgets' {
      * if (s.type === 'action') restore()
      * ui.snackOnce('hint.dragToQueue', { text: 'Tip: drag songs onto the queue to add them.' })
      */
-    // ── GEM Shell's menu: sdk.ui().openMenu (2026-11-21) ────────────────────────────────────────────────────────────
+    // ── GEM Layer's menu: sdk.ui().openMenu (2026-11-21) ────────────────────────────────────────────────────────────
     /** A line between rows. */
     export type WidgetMenuSeparator = { type: 'separator'; id?: string }
     /** A section's title (never focused or chosen). */
     export type WidgetMenuHeader = { type: 'header'; id?: string; label: string }
-    /** A row of ui.openMenu. Only id and label are needed. Text, and GEM Shell's own pictures (labels 120 characters, 300 rows a level, 6 levels). */
+    /** A row of ui.openMenu. Only id and label are needed. Text, and GEM Layer's own pictures (labels 120 characters, 300 rows a level, 6 levels). */
     export type WidgetMenuRow = {
         type?: 'item'
         id: string
@@ -4917,7 +4919,7 @@ declare module 'gexplorer/widgets' {
         /** A symbol before the label (an emoji, a glyph). */
         icon?: string
         /**
-         * 2026-11-23: a picture before the label, in the icon's place: only a picture GEM Shell made for you, its local
+         * 2026-11-23: a picture before the label, in the icon's place: only a picture GEM Layer made for you, its local
          * address as an image call gave it ("/wasset/….jpg" or ".png": mediaImageCreate, pageData().image). Anything else
          * is left out: a menu never loads from the web. E.g. channels' avatars.
          */
@@ -4939,7 +4941,7 @@ declare module 'gexplorer/widgets' {
         checkTooltip?: string
         /** A ✕ while hovered or focused (Delete with the keys): onRemove. A string: its tooltip. */
         removable?: boolean | string
-        /** F2 or handle.rename(id): GEM Shell's rename box over the label (onRename). */
+        /** F2 or handle.rename(id): GEM Layer's rename box over the label (onRename). */
         renamable?: boolean
         /** It may be dragged (opts.drag decides where). */
         draggable?: boolean
@@ -5044,7 +5046,7 @@ declare module 'gexplorer/widgets' {
          *   function onMenuItem(m: WidgetMenuItemMessage) { if (m.itemId === 'remove') removeById(m.ref) }
          *   defineExpose({ onMenuItem })
          *
-         * A context with `subject: 'files'` also gets GEM Shell's own file items after the widget's
+         * A context with `subject: 'files'` also gets GEM Layer's own file items after the widget's
          * (2026-10-26): Open, Open with ▸, Show in folder, Copy path, Copy folder path. The shell picks
          * them and their labels; they act FOR this widget on opts.selection, which the shell filters
          * first: local file paths only, and no executables (.exe, .bat, .lnk, …) unless the widget
@@ -5052,7 +5054,7 @@ declare module 'gexplorer/widgets' {
          */
         contextMenu(event: MouseEvent, opts?: WidgetContextMenuOptions): Promise<void>
         /**
-         * GEM Shell's Open with list for a file (2026-10-26; undefined on older shells): the programs
+         * GEM Layer's Open with list for a file (2026-10-26; undefined on older shells): the programs
          * that open it, ranked (the default marked), then "Other program…" (the shell's picker). At the
          * click (at: the MouseEvent) or under a button (at: an element of this widget); same rules as
          * menu(): only right after the user's own click in the widget, only while on screen. The program
@@ -5086,7 +5088,7 @@ declare module 'gexplorer/widgets' {
          */
         declaredMenu?(at: MouseEvent | HTMLElement, submenuId: string, opts?: WidgetDeclaredMenuOptions): Promise<string | null>
         /**
-         * NEW (GEM Shell 2026-11-21; undefined on older shells): GEM Shell's menu, live. Submenus (children, or
+         * NEW (GEM Layer 2026-11-21; undefined on older shells): GEM Layer's menu, live. Submenus (children, or
          * loadChildren), a check column (onToggle: stays open), a ✕ (onRemove), inline rename (F2, handle.rename),
          * dragging rows within a level and into other levels (drag), the whole keyboard (↑ ↓ → ← Enter Space Escape,
          * Delete, F2, Alt+↑ / ↓, typing to jump), long levels paged. Same rules as menu(): the user's own click in the
@@ -5106,15 +5108,15 @@ declare module 'gexplorer/widgets' {
          * user's own click or key press, on screen); null when refused. One chain per instance (a new
          * top-level one closes the last); clicking the anchor again closes it, so do a click elsewhere, Esc, and the
          * anchor leaving the page.
-         * LEVELS (GEM Shell 2026-10-31): an anchor inside one of your open popovers (a row of a menu you
+         * LEVELS (GEM Layer 2026-10-31): an anchor inside one of your open popovers (a row of a menu you
          * opened) opens a child level next to it: the parent stays, a new child of the same parent replaces
          * the previous one, closing a level closes those under it, a click in any level counts as inside the
          * chain, Esc closes the deepest; 8 levels at most. `parent` overrides it. Drag and drop between your
          * levels works (they are all your elements). `style` restyles the frame (not for 'center', which
-         * keeps GEM Shell's frame and title). The component gets props.close() besides opts.props, and
+         * keeps GEM Layer's frame and title). The component gets props.close() besides opts.props, and
          * inject('widgetSdk') gives it this instance's SDK; a click in it counts as the widget's own
          * gesture. This is the way out of a clipping place: a widget's own <Teleport> lands in its overlay layer, clipped
-         * to its box plus 24 px from GEM Shell E5c (README "Drawing outside your box").
+         * to its box plus 24 px from GEM Layer E5c (README "Drawing outside your box").
          *
          *   ui.openPopover({ anchor: ev.currentTarget as HTMLElement, component: ColorPicker, props: { value } })
          */
@@ -5130,29 +5132,29 @@ declare module 'gexplorer/widgets' {
             /** placement 'center': the title after the widget's name (the host writes the name). */
             title?: string
             /**
-             * GEM Shell 2026-10-31: its level. Absent: automatic (an anchor inside one of your open popovers
+             * GEM Layer 2026-10-31: its level. Absent: automatic (an anchor inside one of your open popovers
              * opens a child of it, else a top-level one). One of your popover handles: a child of that one.
              * null: top level (your other popovers close).
              */
             parent?: WidgetPopoverHandle | null
-            /** GEM Shell 2026-10-31: the frame's look. Ignored for 'center'. */
+            /** GEM Layer 2026-10-31: the frame's look. Ignored for 'center'. */
             style?: WidgetPopoverStyle
             /**
-             * GEM Shell 2026-12-07: slots of your own skin (your <style skin>'s @slot names) the frame wears, so a picture
+             * GEM Layer 2026-12-07: slots of your own skin (your <style skin>'s @slot names) the frame wears, so a picture
              * or a panel opened large keeps your look on any skin: frame (the 'center' dialog, or the popover beside its
              * anchor; it wins over style), title ('center': the title bar, your widget's name in its colour). A 'center'
-             * dialog wears your skin's colours (--my-*) and rules whole either way; GEM Shell's ✕ stays GEM Shell's.
+             * dialog wears your skin's colours (--my-*) and rules whole either way; GEM Layer's ✕ stays GEM Layer's.
              *   ui.openPopover({ anchor, component, placement: 'center', skin: { frame: 'viewer', title: 'viewer-title' } })
              */
             skin?: { frame?: string; title?: string }
             /**
-             * GEM Shell 2026-10-31: a hover submenu (child levels only). Opening it needs no fresh click while the
+             * GEM Layer 2026-10-31: a hover submenu (child levels only). Opening it needs no fresh click while the
              * pointer is over your open popover; it closes by itself once the pointer has been off it, its children
              * and its parent for a moment. Opening it again on the same row leaves it open (no toggle).
              */
             hover?: boolean
             /**
-             * GEM Shell 2026-11-06: a console lives in it (README "A console", the toolbar). A click in it counts as a
+             * GEM Layer 2026-11-06: a console lives in it (README "A console", the toolbar). A click in it counts as a
              * click in your box however long it stays open (a plain popover's counts only for a minute after a click in
              * your box), and Escape while the focus is in it is yours (it closes on Escape elsewhere, a click outside,
              * the anchor again, close()). Only with the Terminal capability, top-level and beside its anchor (not
@@ -5160,66 +5162,81 @@ declare module 'gexplorer/widgets' {
              */
             console?: boolean
             /**
-             * GEM Shell 2026-11-21: 'center' only: a press on the dimmed page doesn't close it; its ✕, your Cancel,
+             * GEM Layer 2026-11-21: 'center' only: a press on the dimmed page doesn't close it; its ✕, your Cancel,
              * Escape and close() do (a form the user would lose).
              */
             modal?: boolean
         }): WidgetPopoverHandle | null
         /**
-         * GEM Shell 2026-11-05: your component in a WINDOW GEM Shell frames: its header ("<your widget's name> —
+         * GEM Layer 2026-11-05: your component in a WINDOW GEM Layer frames: its header ("<your widget's name> —
          * title", which you can't change) is the drag handle and has Fold (into the operations tray: a card with Show
          * and Close) and Close. It stays until closed, your instance removed, or Escape in it; several at once (8 per
-         * instance); kept on screen, under GEM Shell's dialogs. Opening one: the same rule as openPopover (right
+         * instance); kept on screen, under GEM Layer's dialogs. Opening one: the same rule as openPopover (right
          * after the user's own click or key in your widget, while on screen). The component gets props.close() and
-         * inject('widgetSdk'); a click in it counts as your widget's own gesture. null: refused. Older GEM Shell:
+         * inject('widgetSdk'); a click in it counts as your widget's own gesture. null: refused. Older GEM Layer:
          * absent (check `ui.openWindow`).
          *
          *   ui.openWindow?.({ component: Details, props: { path }, title: name, width: 420, height: 520 })
          */
         openWindow?(opts: WidgetWindowOptions): WidgetWindowHandle | null
         /**
-         * GEM Shell 2026-12-24: THIS placed copy itself moves into a window of its own (your widget drawn in the
+         * GEM Layer 2026-12-24: THIS placed copy itself moves into a window of its own (your widget drawn in the
          * window context: declare `contexts.window` in entry.ts, with its layouts), the same copy: its state, jobs and
-         * music go on. Its place shows that it's in its window (Show it, Bring back: GEM Shell's); closing the window
-         * puts it back. GEM Shell draws the window's title bar (your skin's @window gives its values). Folded into the
+         * music go on. Its place shows that it's in its window (Show it, Bring back: GEM Layer's); closing the window
+         * puts it back. GEM Layer draws the window's title bar (your skin's @window gives its values). Folded into the
          * operations tray, its card shows `contexts.window.card` (a component of yours, 72 px high at most, with
-         * props.show() and your SDK) under GEM Shell's title, Show and Close. Its place and size are remembered. Not
+         * props.show() and your SDK) under GEM Layer's title, Show and Close. Its place and size are remembered. Not
          * kept across a restart: it starts in its place. Same gesture and on-screen rules as openWindow; false:
-         * refused (no contexts.window, a global widget, one following a pane). Older GEM Shell: absent.
+         * refused (no contexts.window, a global widget, one following a pane). Older GEM Layer: absent.
          *   <button v-if="ui.popOut" @click="ui.popOut({ width: 560, height: 420 })">⧉</button>
          */
         popOut?(opts?: { width?: number; height?: number; title?: string }): Promise<boolean>
         /**
-         * GEM Shell 2026-12-24: GEM Shell's "Open in a window" (a sidebar widget's header menu, for a widget declaring
+         * GEM Layer 2026-12-27 (older GEM Layers: absent): the window this copy is drawn in, now: its size (CSS px) and
+         * scale (devicePixelRatio). GEM may be open on several screens; window.innerWidth answers for the window the
+         * user acts in, right for what a click or a key starts. Use this when measuring otherwise (on a timer, at
+         * mount). README "GEM on several screens".
+         */
+        viewport?(): WidgetViewport
+        /**
+         * GEM Layer 2026-12-27 (older GEM Layers: absent): the same, kept up to date (reactive: watch it, read it in a
+         * template): that window resized, or the copy moved to another screen. Call it in setup (it stops when the
+         * component unmounts), or stop() it.
+         */
+        useViewport?(): Readonly<WidgetViewport> & { stop(): void }
+        /** GEM Layer 2026-12-27 (older GEM Layers: absent): matchMedia in the window this copy is drawn in. */
+        matchMedia?(query: string): MediaQueryList
+        /**
+         * GEM Layer 2026-12-24: GEM Layer's "Open in a window" (a sidebar widget's header menu, for a widget declaring
          * contexts.window) opens a NEW copy of your widget in a window (unlike popOut: two copies; the window's goes when
          * it closes). fn runs when the user picks it: its result (plain data, 16 KB as JSON at most) is handed to the new
          * copy as `sdk.window().relay`; do what fits after (GEM Deck empties and stops: the window takes over its music).
          * label: the item's words (40 characters; default "Open in a window"); width / height: the window's first size.
-         * Returns the unregister (call it on unmount). Older GEM Shell: absent.
+         * Returns the unregister (call it on unmount). Older GEM Layer: absent.
          */
         onOpenInWindow?(fn: () => unknown, opts?: { label?: string; width?: number; height?: number }): () => void
         /**
-         * GEM Shell 2026-11-05: FILE EXPLORERS ONLY (entry.ts role: 'explorer'). GEM Shell's Properties entries (your
+         * GEM Layer 2026-11-05: FILE EXPLORERS ONLY (entry.ts role: 'explorer'). GEM Layer's Properties entries (your
          * file menu, other widgets' file menus) hand the items to your instance, with the user's click as your own
          * gesture: show them (openWindow), reading them as yourself. The latest call wins; returns the unsubscribe
-         * (call it on unmount). Not an explorer: a warning, nothing happens. Older GEM Shell: absent.
+         * (call it on unmount). Not an explorer: a warning, nothing happens. Older GEM Layer: absent.
          */
         onPropertiesRequest?(fn: (req: WidgetPropertiesRequest) => void): () => void
         /**
-         * GEM Shell 2026-11-05: shows the Properties of <paths> (1..1000) through GEM Shell, as its menu entries do:
+         * GEM Layer 2026-11-05: shows the Properties of <paths> (1..1000) through GEM Layer, as its menu entries do:
          * a file explorer draws them (yours, when your widget is one; else the default explorer open). Right after
          * the user's own click or key in your widget, while on screen. opts.count: how many in all (paths a sample);
-         * opts.folder: <paths> is the folder shown. false: refused, or no explorer open (GEM Shell says so). Older
-         * GEM Shell: absent.
+         * opts.folder: <paths> is the folder shown. false: refused, or no explorer open (GEM Layer says so). Older
+         * GEM Layer: absent.
          */
         showProperties?(paths: string[], opts?: { count?: number; folder?: boolean }): Promise<boolean>
         /**
-         * GEM Shell 2026-10-31: a drag ghost GEM Shell draws at the pointer, for a drag that leaves your box
+         * GEM Layer 2026-10-31: a drag ghost GEM Layer draws at the pointer, for a drag that leaves your box
          * (your own elements can't be drawn outside it: README "Drawing outside your box"). Only while the user
          * holds the button they pressed in your widget (null otherwise): call it from your drag's start. It
          * follows the pointer by itself and closes by itself on release; close() it earlier when your drag
-         * ends otherwise. Text only (label, subLabel: 80 characters; icon: 4). Hidden while GEM Shell is
-         * asking the user something. Older GEM Shell: absent (check `ui.dragGhost`).
+         * ends otherwise. Text only (label, subLabel: 80 characters; icon: 4). Hidden while GEM Layer is
+         * asking the user something. Older GEM Layer: absent (check `ui.dragGhost`).
          *
          *   const ghost = ui.dragGhost?.({ label: fav.label, icon: '★', offset: { x: 12, y: 8 } })
          *   // ...on drop or cancel: ghost?.close()
@@ -5238,10 +5255,10 @@ declare module 'gexplorer/widgets' {
             close(): void
         } | null
         /**
-         * GEM Shell 2026-12-11: GEM Shell's press and hold, so a hold feels the same in your widget as in GEM Shell
+         * GEM Layer 2026-12-11: GEM Layer's press and hold, so a hold feels the same in your widget as in GEM Layer
          * (the dock, the ◀ / ▶ history lists): the primary button down `holdMs` (300 ms) without moving more than 6 px.
          * Bind `on` to the element, skip the click that ends a hold. onHold gets the pointerdown that started it.
-         * Older GEM Shell: absent (check `ui.hold`).
+         * Older GEM Layer: absent (check `ui.hold`).
          *
          *   const hold = ui.hold?.((e, el) => startMoving(e))
          *   // <div v-on="hold?.on ?? {}" @click="!hold?.consumed() && open()">
@@ -5252,7 +5269,7 @@ declare module 'gexplorer/widgets' {
             consumed(): boolean
             cancel(): void
         }
-        /** GEM Shell 2026-12-11: the hold's delay, ms. */
+        /** GEM Layer 2026-12-11: the hold's delay, ms. */
         readonly holdMs?: number
         alert(message: string, opts?: { title?: string; detail?: string; variant?: MbVariant; okLabel?: string }): Promise<void>
         /** true: OK. */
@@ -5277,8 +5294,8 @@ declare module 'gexplorer/widgets' {
          */
         setHeaderStatus(text: string | null): void
         /**
-         * NEW (GEM Shell 2026-12-07; README "Moments you raise"): something just happened to <at>, your own element(s), or
-         * { keys }: the elements whose data-gem-key is one of them. GEM Shell holds your state <name> on them a moment
+         * NEW (GEM Layer 2026-12-07; README "Moments you raise"): something just happened to <at>, your own element(s), or
+         * { keys }: the elements whose data-gem-key is one of them. GEM Layer holds your state <name> on them a moment
          * (1.6 s at least, and while the animations it started run); your skin shows it, or not. <name> must be a state a
          * @slot of your <style skin> declares. Returns how many elements it was raised on (0: none of yours, or the
          * state isn't declared). Call it after the elements are drawn (await nextTick()). Nothing to undo.
@@ -5292,15 +5309,15 @@ declare module 'gexplorer/widgets' {
          * chosen, null when cancelled. Only while the widget is on screen; closes when it
          * leaves. filters: [{ label: 'Audio', extensions: ['mp3', 'flac'] }].
          * access 'write': the widget may also write the files chosen (edit them in place),
-         * those files only, while GEM Shell runs: what the user picks is the grant, no other
+         * those files only, while GEM Layer runs: what the user picks is the grant, no other
          * prompt (a folder needing administrator rights: the consent dialog asks once).
          */
         openFiles(opts?: { title?: string; startIn?: string; filters?: WidgetFileFilter[]; multiple?: boolean; access?: 'read' | 'write'; acceptLabel?: string; signal?: AbortSignal }): Promise<string[] | null>
         /**
          * The host's save dialog: the full path chosen, null when cancelled. An existing file
          * was confirmed by the user ("Replace it?") and the widget may write THAT FILE (only),
-         * while GEM Shell runs, with no other prompt: fsWriteText(path, text, { overwrite: true }).
-         * require (GEM Shell 2026-11-13): rules GEM Shell checks before Save is possible; the widget sees nothing
+         * while GEM Layer runs, with no other prompt: fsWriteText(path, text, { overwrite: true }).
+         * require (GEM Layer 2026-11-13): rules GEM Layer checks before Save is possible; the widget sees nothing
          * until the user saves. notExisting: no file of that name there (Save greyed with the reason).
          */
         saveFile(opts?: { title?: string; startIn?: string; filters?: WidgetFileFilter[]; suggestedName?: string; require?: { notExisting?: boolean }; signal?: AbortSignal }): Promise<string | null>
@@ -5308,8 +5325,8 @@ declare module 'gexplorer/widgets' {
          * The host's folder dialog: the folder chosen, null when cancelled. The folder highlighted,
          * or with none highlighted the folder shown (button "Select this folder"). acceptLabel:
          * the button's text instead ("Add to library"). access 'write': the widget may write in
-         * it (and its subfolders: an export destination), while GEM Shell runs.
-         * require (GEM Shell 2026-11-13): rules GEM Shell checks before the folder can be chosen; the widget sees
+         * it (and its subfolders: an export destination), while GEM Layer runs.
+         * require (GEM Layer 2026-11-13): rules GEM Layer checks before the folder can be chosen; the widget sees
          * nothing until the user chooses. empty: the folder has nothing in it (the button greyed with the reason;
          * the dialog's New folder makes one): pickFolder({ require: { empty: true } }) for a new project.
          */
@@ -5334,20 +5351,20 @@ declare module 'gexplorer/widgets' {
          * THE FILES WIDGET ONLY. After a 'dnd:drop' with link: true (Alt held): shortcuts in <folder> to the
          * items just dropped on this instance (the host's copy of the drop; once, within seconds).
          * Resolves with the number made.
-         * NEW (GEM Shell 2026-12-12): after a 'gex/url' drop (link or not): a .url shortcut to it in <folder>, named
+         * NEW (GEM Layer 2026-12-12): after a 'gex/url' drop (link or not): a .url shortcut to it in <folder>, named
          * after its page's title (else its site).
          */
         createLinksFromDrop(folder: string): Promise<number>
         /**
-         * NEW (GEM Shell 2026-12-12). THE FILES WIDGET ONLY. After a 'gex/url' drop whose data.file is set (a picture
+         * NEW (GEM Layer 2026-12-12). THE FILES WIDGET ONLY. After a 'gex/url' drop whose data.file is set (a picture
          * dragged from a web page; not an Alt-drop): the picture saved in <folder> under its own name (a taken name
          * gets the naming pattern), from the host's copy of its bytes (once, within seconds). Resolves with the saved
          * file's name; null when it wasn't (a snackbar says why).
          */
         saveDroppedFile?(folder: string): Promise<string | null>
         /**
-         * NEW (GEM Shell 2026-11-07): your unsaved work, as a placed widget (a hub, the sidebar, the toolbar). Closing
-         * GEM Shell then asks: Save and close (your save()), Close without saving (discard()), Cancel; and Keep for
+         * NEW (GEM Layer 2026-11-07): your unsaved work, as a placed widget (a hub, the sidebar, the toolbar). Closing
+         * GEM Layer then asks: Save and close (your save()), Close without saving (discard()), Cancel; and Keep for
          * later when keepable() says you bring the changes back yourself (your lifecycle data). No save bar, no
          * question when the user only leaves the page. One per instance (a new call replaces it); null when nothing
          * is pending. A widget window uses props.setDraft (its footer) instead.
@@ -5355,10 +5372,10 @@ declare module 'gexplorer/widgets' {
          */
         setDraft?(draft: WidgetPlacedDraft | null): boolean
         /**
-         * NEW (GEM Shell 2026-11-21): the choices of one of your actions (entry.ts `actions`), known only at run time
+         * NEW (GEM Layer 2026-11-21): the choices of one of your actions (entry.ts `actions`), known only at run time
          * (GEM Console: one per shell on this computer). Other widgets' menus then show one row per choice in your
          * submenu, in place of the action's own label ("GEM Console ▸ Open in Git Bash", "Open in PowerShell 7"), and
-         * onWidgetAction gets `payload.choiceId` (the choice's id). GEM Shell keeps them for your widget type, so they
+         * onWidgetAction gets `payload.choiceId` (the choice's id). GEM Layer keeps them for your widget type, so they
          * show while no copy of it is on screen, after a restart too. null / []: back to the action's own label.
          * At most 16; id: letters, digits, . _ : - (40 at most); label: 60 characters; icon: 8. false: not one of
          * your actions (nothing changes).
@@ -5366,30 +5383,30 @@ declare module 'gexplorer/widgets' {
          */
         setActionChoices?(actionId: string, choices: WidgetActionChoice[] | null): boolean
         /**
-         * NEW (GEM Shell 2026-11-07): the user's naming pattern for a taken name (Settings ▸ New items: "a (2).txt",
-         * "a (Copy 2).txt", a timestamp…), as GEM Shell applies it. No capability.
+         * NEW (GEM Layer 2026-11-07): the user's naming pattern for a taken name (Settings ▸ New items: "a (2).txt",
+         * "a (Copy 2).txt", a timestamp…), as GEM Layer applies it. No capability.
          */
         namingPattern?(): Promise<NamingToken[]>
         /**
-         * NEW (GEM Shell 2026-11-07): a hub's grid as the user has it: columns (12), rows in the visible height
+         * NEW (GEM Layer 2026-11-07): a hub's grid as the user has it: columns (12), rows in the visible height
          * (Settings ▸ Layout), the gap between cells in px. No capability.
          */
         hubGrid?(): { columns: number; rows: number; gap: number }
     }
 
-    /** NEW (GEM Shell 2026-11-07): a naming pattern's parts (timestamp: a .NET date format, e.g. "yyyy-MM-dd HH'h'mm"). */
+    /** NEW (GEM Layer 2026-11-07): a naming pattern's parts (timestamp: a .NET date format, e.g. "yyyy-MM-dd HH'h'mm"). */
     export type NamingToken =
         | { type: 'basename' }
         | { type: 'literal'; value: string }
         | { type: 'increment'; start?: number }
         | { type: 'timestamp'; format: string }
 
-    /** NEW (GEM Shell 2026-11-21): one row of an action on other widgets' menus (sdk.ui().setActionChoices). */
+    /** NEW (GEM Layer 2026-11-21): one row of an action on other widgets' menus (sdk.ui().setActionChoices). */
     export type WidgetActionChoice = { id: string; label: string; icon?: string }
 
-    /** NEW (GEM Shell 2026-11-07): what sdk.ui().setDraft takes. */
+    /** NEW (GEM Layer 2026-11-07): what sdk.ui().setDraft takes. */
     export type WidgetPlacedDraft = {
-        /** Something not saved (read refs: GEM Shell follows it). */
+        /** Something not saved (read refs: GEM Layer follows it). */
         dirty: () => boolean
         /** Saves; throw to keep the changes (your message is shown). */
         save: () => Promise<void> | void
@@ -5427,7 +5444,7 @@ declare module 'gexplorer/widgets' {
         /**
          * One of the widget's declared menuContexts ids ('player.track'), or a file context
          * ('file' | 'folder' | 'multi' | 'background'). Omitted: resolved from the selection.
-         * NEW (GEM Shell, 2026-12-10): or a list of the widget's contexts declared `combines: true`, when one
+         * NEW (GEM Layer, 2026-12-10): or a list of the widget's contexts declared `combines: true`, when one
          * right-click is about several things (a pin on a route): their lists show together, in the declared
          * order, separated (2 to 4; an item in two lists shows once). See README "Menus that hit several things".
          */
@@ -5488,7 +5505,7 @@ declare module 'gexplorer/widgets' {
 
     /**
      * sdk.mediaInfo(): what the OS knows of a media file (Windows: the shell's properties; Linux: none yet); absent /
-     * null: not known. GEM Shell 2026-11-05: the stream and photo details too.
+     * null: not known. GEM Layer 2026-11-05: the stream and photo details too.
      */
     export type MediaInfoItem = {
         path: string
@@ -5520,10 +5537,10 @@ declare module 'gexplorer/widgets' {
         focalLengthMm?: number | null
     }
 
-    /** GEM Shell 2026-12-23: one item of sdk.fsDates(). modified: Unix ms (UTC), null: not known; exists null: couldn't tell. */
+    /** GEM Layer 2026-12-23: one item of sdk.fsDates(). modified: Unix ms (UTC), null: not known; exists null: couldn't tell. */
     export type FsDatesItem = { path: string; exists: boolean | null; isDir: boolean; modified: number | null }
 
-    /** GEM Shell 2026-11-05: one item of sdk.fsProperties(). Dates: Unix ms (UTC); null: not known. */
+    /** GEM Layer 2026-11-05: one item of sdk.fsProperties(). Dates: Unix ms (UTC); null: not known. */
     export type FsPropertiesItem = {
         path: string
         /** false: not there. */
@@ -5534,7 +5551,7 @@ declare module 'gexplorer/widgets' {
         /** A file's size; null: a folder or not known. */
         size?: number | null
         sizeOnDisk?: number | null
-        /** A folder's size and contents come with GEM Shell's indexer (later): always null for now. */
+        /** A folder's size and contents come with GEM Layer's indexer (later): always null for now. */
         folderSize?: number | null
         created?: number | null
         modified?: number | null
@@ -5554,7 +5571,7 @@ declare module 'gexplorer/widgets' {
         message?: string
     }
 
-    /** GEM Shell 2026-11-13: one drive, sdk.fsVolumeInfo(). null: not known (a drive that isn't ready knows little). */
+    /** GEM Layer 2026-11-13: one drive, sdk.fsVolumeInfo(). null: not known (a drive that isn't ready knows little). */
     export type FsVolumeInfo = {
         /** "C:\", "\\server\share\", "/media/usb". */
         root: string
@@ -5613,7 +5630,7 @@ declare module 'gexplorer/widgets' {
         /** The OS's own tools for it (sdk.volumeTool). */
         tools: ('cleanup' | 'optimize')[]
         /**
-         * GEM Shell 2026-11-13 (D4): what the OS's optimizer last measured and did (Windows: Optimize Drives, which
+         * GEM Layer 2026-11-13 (D4): what the OS's optimizer last measured and did (Windows: Optimize Drives, which
          * runs weekly on its own); null: it never ran on this drive, or not on this OS yet. Dates: Unix ms. Older GEM
          * Shell: absent.
          */
@@ -5630,13 +5647,13 @@ declare module 'gexplorer/widgets' {
         } | null
     }
 
-    /** GEM Shell 2026-11-05: sdk.fsHash(). */
+    /** GEM Layer 2026-11-05: sdk.fsHash(). */
     export type FsHashRun = {
         readonly result: Promise<{ sha256?: string; md5?: string; stopped: boolean }>
         cancel(): void
     }
 
-    /** GEM Shell 2026-11-05 (H4c): the five levels, the same words on every OS; 'special': none of them (kept as is). */
+    /** GEM Layer 2026-11-05 (H4c): the five levels, the same words on every OS; 'special': none of them (kept as is). */
     export type PermissionLevel = 'none' | 'read' | 'readRun' | 'readWrite' | 'full' | 'special'
 
     /** A user, a group or a special one (Everyone, SYSTEM, "everyone else"); id: the OS's (a SID; Unix: "owner" / "group" / "others"). */
@@ -5660,7 +5677,7 @@ declare module 'gexplorer/widgets' {
         propagationFlags: number
     }
 
-    /** GEM Shell 2026-11-05 (H4c): sdk.fsPermissions(). */
+    /** GEM Layer 2026-11-05 (H4c): sdk.fsPermissions(). */
     export type FsPermissions = {
         owner: FsPrincipal | null
         /** Unix's owning group (null on Windows). */
@@ -5668,25 +5685,25 @@ declare module 'gexplorer/widgets' {
         entries: FsPermissionEntry[]
         /** Windows: inheritance from the folder is on. */
         inherits: boolean
-        /** What the user running GEM Shell may do with it (null: not known). */
+        /** What the user running GEM Layer may do with it (null: not known). */
         yourAccess: PermissionLevel | null
         /** Unix: "0755". */
         unixMode: string | null
         features: { supported: boolean; addPrincipals: boolean; deny: boolean; inheritance: boolean; changeOwner: boolean; search: boolean; unixBits: boolean }
         /**
          * H4c-4: the ids the user may make the owner WITHOUT administrator rights (Windows: the user and the groups
-         * that may own things); null / absent: anyone (an elevated GEM Shell) or not known. Others: "needs admin".
+         * that may own things); null / absent: anyone (an elevated GEM Layer) or not known. Others: "needs admin".
          */
         ownerChoices?: string[] | null
         /**
          * H4c-6: one line per person or group, from THEIR OWN rows that apply to the item (not their groups'): level,
          * their real access; fromFolder, what its folder gives them (null: nothing); setHere, the item has rows of its
-         * own for them; lowered, one of those denies part of what they'd have. Older GEM Shell: absent.
+         * own for them; lowered, one of those denies part of what they'd have. Older GEM Layer: absent.
          */
         people?: { who: FsPrincipal; level: PermissionLevel; fromFolder: PermissionLevel | null; setHere: boolean; lowered: boolean }[]
     }
 
-    /** GEM Shell 2026-11-05 (H4c): sdk.fsSetPermissions()'s change. entries: the EXPLICIT rows as wanted (they replace them). */
+    /** GEM Layer 2026-11-05 (H4c): sdk.fsSetPermissions()'s change. entries: the EXPLICIT rows as wanted (they replace them). */
     export type FsPermissionsChange = {
         entries?: { principalId: string; level: PermissionLevel; deny?: boolean; appliesTo?: string; rights?: number; inheritanceFlags?: number; propagationFlags?: number }[]
         ownerId?: string
@@ -5700,13 +5717,13 @@ declare module 'gexplorer/widgets' {
         people?: { principalId: string; level: Exclude<PermissionLevel, 'special'> | null }[]
     }
 
-    /** GEM Shell 2026-11-05: sdk.ui().openWindow's options. */
+    /** GEM Layer 2026-11-05: sdk.ui().openWindow's options. */
     export type WidgetWindowOptions = {
         component: Component
         props?: Record<string, unknown>
-        /** After your widget's name in GEM Shell's header (80 characters). */
+        /** After your widget's name in GEM Layer's header (80 characters). */
         title?: string
-        /** px; kept within 240..960 × 140..900 and GEM Shell's window. Default 380 × 440. */
+        /** px; kept within 240..960 × 140..900 and GEM Layer's window. Default 380 × 440. */
         width?: number
         height?: number
         /** Opens beside this element of yours (else centred, cascading). */
@@ -5717,31 +5734,31 @@ declare module 'gexplorer/widgets' {
         remember?: string
         onClose?: () => void
         /**
-         * GEM Shell 2026-11-05: GEM Shell's Discard / Save footer, always shown, for the whole window. Your component
+         * GEM Layer 2026-11-05: GEM Layer's Discard / Save footer, always shown, for the whole window. Your component
          * then gets props.setDraft(draft | null): register ONE draft for everything it edits (every tab):
          *   props.setDraft({ dirty: () => changed.value, save: async () => { ... }, discard: () => { ... } })
          * dirty is read reactively (read refs in it). save throws to keep the changes (its message shown in the
-         * footer). Closing the window with changes asks Save / Discard / Stay; Ctrl+S saves it; GEM Shell's own close
+         * footer). Closing the window with changes asks Save / Discard / Stay; Ctrl+S saves it; GEM Layer's own close
          * question counts it. Call props.setDraft(null) on unmount.
          */
         saveFooter?: boolean
         /**
-         * GEM Shell 2026-12-24: a component of yours shown in the window's card in the operations tray while it is
-         * folded, under GEM Shell's title, Show and Close (72 px high at most; your skin's colours): the window's props
+         * GEM Layer 2026-12-24: a component of yours shown in the window's card in the operations tray while it is
+         * folded, under GEM Layer's title, Show and Close (72 px high at most; your skin's colours): the window's props
          * (update() too), props.show() (back from the tray), props.close() and inject('widgetSdk'). A card that throws
-         * is left out. Older GEM Shell: ignored.
+         * is left out. Older GEM Layer: ignored.
          */
         card?: Component
     }
 
-    /** GEM Shell 2026-11-05: what a window's content gives props.setDraft (openWindow saveFooter). */
+    /** GEM Layer 2026-11-05: what a window's content gives props.setDraft (openWindow saveFooter). */
     export type WidgetWindowDraft = {
         dirty: () => boolean
         save: () => Promise<void> | void
         discard: () => void
     }
 
-    /** GEM Shell 2026-11-05: what sdk.ui().openWindow returns. */
+    /** GEM Layer 2026-11-05: what sdk.ui().openWindow returns. */
     export type WidgetWindowHandle = {
         close(): void
         /** Replaces the content's props: pass them all (close is kept). */
@@ -5755,7 +5772,7 @@ declare module 'gexplorer/widgets' {
         readonly open: boolean
     }
 
-    /** GEM Shell 2026-11-05: what GEM Shell asks an explorer to show (sdk.ui().onPropertiesRequest). */
+    /** GEM Layer 2026-11-05: what GEM Layer asks an explorer to show (sdk.ui().onPropertiesRequest). */
     export type WidgetPropertiesRequest = {
         /** The items (a sample when many: count says how many there are), or the folder shown (folder: true). */
         paths: string[]
@@ -5765,7 +5782,7 @@ declare module 'gexplorer/widgets' {
         from?: string
     }
 
-    /** GEM Shell 2026-10-31: what sdk.ui().openPopover returns (also its `parent` option). */
+    /** GEM Layer 2026-10-31: what sdk.ui().openPopover returns (also its `parent` option). */
     export type WidgetPopoverHandle = {
         close(): void
         /** Replaces the content's props: pass them all (close is kept). */
@@ -5773,9 +5790,9 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * GEM Shell 2026-10-31: a popover frame's look (sdk.ui().openPopover `style`). Colours are CSS colours or theme
+     * GEM Layer 2026-10-31: a popover frame's look (sdk.ui().openPopover `style`). Colours are CSS colours or theme
      * variables ('var(--surface-1)'); numbers in px, clamped; anything else is dropped. Size, position, stacking and
-     * the close rules stay GEM Shell's.
+     * the close rules stay GEM Layer's.
      */
     export type WidgetPopoverStyle = {
         background?: string
@@ -5861,7 +5878,7 @@ declare module 'gexplorer/widgets' {
          * NEW (2026-10-28): defaults for the user's "Disable when…": greyed while one of these situations
          * is true (the widget's menuStates ids, or 'layout:<id>'); hideWhen: left out instead (wins over
          * disableWhen). The user can change it per item in sys:context-menus.
-         * NEW (GEM Shell 2026-11-14): GEM Shell's own situations too: 'place:dialog' (the menu was opened in GEM
+         * NEW (GEM Layer 2026-11-14): GEM Layer's own situations too: 'place:dialog' (the menu was opened in GEM
          * Shell's file dialog). An `actions[]` entry shown in other widgets' menus may declare them as well, the
          * shell's only: `contextMenu: { label, icon, hideWhen: ['place:dialog'] }` (GEM Console's "Open console
          * here", GEM Forge's "Open in GEM Forge": not offered in the file dialog by default).
@@ -5888,7 +5905,7 @@ declare module 'gexplorer/widgets' {
      *   <button v-gem-command="{ id: 'play-pause', content: playing ? 'Pause' : 'Play' }">⏯</button>
      * No @click on that element (it would run twice). A button that does something else when clicked and
      * only shows a command's keys: v-gem-tooltip="{ content: 'Remove', command: 'remove-track' }".
-     * Only this widget's commands: GEM Shell knows the button's widget (never from the id).
+     * Only this widget's commands: GEM Layer knows the button's widget (never from the id).
      */
     export type WidgetCommandDecl = {
         id: string
@@ -5909,7 +5926,7 @@ declare module 'gexplorer/widgets' {
      * NEW (2026-11-02): one of the manifest's mouse gestures: entry.ts
      * `gestures: [{ id: 'scribble', name: 'Scribble on a note', description: '...', input: 'Alt+Drag' }]`.
      * What your widget does with the mouse, listed beside your commands in Keyboard shortcuts and the cheat
-     * sheet (F1, "Works here"), where the user can star it. Never bound to a key and never run by GEM Shell:
+     * sheet (F1, "Works here"), where the user can star it. Never bound to a key and never run by GEM Layer:
      * your widget reads the pointer itself, as before.
      *   id: letters, digits, . _ - ; not one of your commands' ids. name and description: required (plain text).
      *   input: up to three of Ctrl / Alt / Shift, then one of Click, DoubleClick, RightClick, MiddleClick, Drag,
@@ -5924,14 +5941,14 @@ declare module 'gexplorer/widgets' {
     }
 
     /**
-     * NEW (GEM Shell 2026-11-06): entry.ts `keyboard: { claims: ['Ctrl+C', 'Ctrl+V', 'Esc'] }`, with the Terminal
+     * NEW (GEM Layer 2026-11-06): entry.ts `keyboard: { claims: ['Ctrl+C', 'Ctrl+V', 'Esc'] }`, with the Terminal
      * capability only: the keys your console can't do without. While its captureKeys element has the user's focus, a
-     * claimed key that is also bound to an action GEM Shell keeps (leave the pane, focus the next / previous pane, the
+     * claimed key that is also bound to an action GEM Layer keeps (leave the pane, focus the next / previous pane, the
      * cheat sheet) goes to you, and the user is told once that the shell's action won't work there. Claims that would
      * leave no key to leave or move the focus are cut ("Focus the next pane" keeps its keys). At most 32.
-     * NEW (GEM Shell 2026-11-07), with the Develop capability (an editor: GEM Forge): a claimed key that is one of
-     * GEM Shell's commands (Ctrl+S, Alt+Up) may be a default key of your command marked whileTyping; it runs your
-     * command only while the user types in your widget, and stays the shell's everywhere else. GEM Shell 2026-11-08:
+     * NEW (GEM Layer 2026-11-07), with the Develop capability (an editor: GEM Forge): a claimed key that is one of
+     * GEM Layer's commands (Ctrl+S, Alt+Up) may be a default key of your command marked whileTyping; it runs your
+     * command only while the user types in your widget, and stays the shell's everywhere else. GEM Layer 2026-11-08:
      * it may also be the default of a command NOT marked whileTyping (F2 on your list's item, Delete): it runs while the
      * user's focus is in your widget and they aren't typing there. Never claimable: Esc,
      * F1, F6, Shift+F6, Ctrl+W, Ctrl+T, Ctrl+Shift+T, Ctrl+(Shift+)Tab, Ctrl+(Shift+)PageUp / PageDown, Alt+F4.
@@ -5949,11 +5966,11 @@ declare module 'gexplorer/widgets' {
         /** Measure again (the hints and the minimum follow sizes and added rows by themselves). */
         update(): void
     }
-    /** NEW (GEM Shell 2026-12-13): <gem-scroll-handle>'s ref. */
+    /** NEW (GEM Layer 2026-12-13): <gem-scroll-handle>'s ref. */
     export interface GemScrollHandleRef {
         /** Measure again (the content changed without the element resizing or scrolling). */
         update(): void
-        /** NEW (GEM Shell 2026-12-13): your own scrolls in the next ms (300; 5000 at most) are a reset, not a move: the
+        /** NEW (GEM Layer 2026-12-13): your own scrolls in the next ms (300; 5000 at most) are a reset, not a move: the
          *  handle stays hidden. A scroll that comes with the content's size changed (another folder, a list reloaded)
          *  is taken as one anyway. */
         quiet(ms?: number): void
@@ -5970,7 +5987,7 @@ declare module 'gexplorer/widgets' {
     }
 }
 
-// ── Shared UI components (registered by GEM Shell; use them in templates) ──
+// ── Shared UI components (registered by GEM Layer; use them in templates) ──
 //
 //   <gem-marquee :text="title" />
 //     One line that scrolls when it doesn't fit its box (ellipsis + tooltip with
@@ -5998,7 +6015,7 @@ declare module 'gexplorer/widgets' {
 //     room left instead; `max-height` (px) stops it. `min-rows` / `min-height` (px): never
 //     smaller than that (or its content, when shorter); the widget's place keeps the widget
 //     tall enough for it (the sidebar's minimum height). The ref (GemScrollAreaRef, from
-//     'gexplorer/widgets') gives the scrolling element (el) for sortables, measuring and
+//     'gem/widgets') gives the scrolling element (el) for sortables, measuring and
 //     scrollIntoView.
 //     In the sidebar, a widget that scrolls this way declares contexts.sidebar.scroll: 'self'
 //     (else the shell scrolls the whole widget): it is as tall as its content, up to the
@@ -6021,14 +6038,14 @@ declare module 'gexplorer/widgets' {
 //     Dragging (a button held, or an HTML drag such as files) and resting on an edge for a moment scrolls that
 //     way, faster the longer it stays (2026-11-04); your own #before / #after edges get it too.
 //     :page-ratio (0.8) and :min-page-step (px, 80): how far a click scrolls.
-//     THE SCROLL HANDLE (NEW GEM Shell 2026-12-13), either axis, on by default: a handle over the far edge (the right
+//     THE SCROLL HANDLE (NEW GEM Layer 2026-12-13), either axis, on by default: a handle over the far edge (the right
 //     one; the bottom one sideways) that takes no room. It shows while the area scrolls (the strips' arrows, the wheel,
 //     the keys, your code) and fades a moment after, and while the pointer is where a scrollbar would be: there it
 //     widens, drags, and a press beside it moves a page (held: page after page); the wheel over it scrolls the area.
 //     :handle="false" keeps the arrows only (a short strip, a bar of chips). Its look is the theme's (Appearance:
-//     Panes & path bar > Scroll handles; the chrome skin's scroll-handle slots), the same in GEM Shell and in widgets.
+//     Panes & path bar > Scroll handles; the chrome skin's scroll-handle slots), the same in GEM Layer and in widgets.
 //
-//   <div class="pane">                                      (NEW GEM Shell 2026-12-13: the handle alone)
+//   <div class="pane">                                      (NEW GEM Layer 2026-12-13: the handle alone)
 //     <div ref="list" class="list">…</div>
 //     <gem-scroll-handle :view="list" />
 //   </div>
@@ -6041,15 +6058,15 @@ declare module 'gexplorer/widgets' {
 //     press beside the handle goes. A scroller that snaps doesn't snap while the handle is dragged (it settles on
 //     the nearest stop after). Its ref's update(): measure again when the content changed without the element
 //     resizing or scrolling (pointing at the edge measures anyway).
-//     Arrow edges (NEW GEM Shell 2026-12-13): a small mark at each end of the element, a V toward more content, a flat
+//     Arrow edges (NEW GEM Layer 2026-12-13): a small mark at each end of the element, a V toward more content, a flat
 //     bar at that end, none with nothing to scroll; a press moves a page. Their colour is your content's text
-//     (inherited), with GEM Shell's text halo. :edges="false": none (you draw arrows of your own).
+//     (inherited), with GEM Layer's text halo. :edges="false": none (you draw arrows of your own).
 //     The ref's el is the scrolling element: center an item with el.scrollTo({ left, behavior }).
 //
-//   <gem-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Shell 2026-11-16)
-//     GEM Shell's tab strip (README "Tabs"): items are TabItem[] (from 'gexplorer/widgets'). variant 'section'
+//   <gem-tab-strip :items="tabs" :active-id="current" @activate="id => current = id" />   (NEW GEM Layer 2026-11-16)
+//     GEM Layer's tab strip (README "Tabs"): items are TabItem[] (from 'gem/widgets'). variant 'section'
 //     (default: a panel's sections), 'document' (closable documents, as the main tabs) or 'header' (thin);
-//     overflow 'none' (default), 'scroll' (sideways, no scrollbar) or 'wrap' (GEM Shell 2026-11-16: up to :max-rows
+//     overflow 'none' (default), 'scroll' (sideways, no scrollbar) or 'wrap' (GEM Layer 2026-11-16: up to :max-rows
 //     rows, the rest under ▾ N, @overflow(ids) when that changes); closable (✕, middle-click: @close, with the
 //     close run), reorderable (drag: @reorder with the ids in their new order; drag-disabled: not for now);
 //     activation 'manual' | 'auto'; label (the tablist's name); close-tip. @menu(id, event): a tab's right-click;
@@ -6074,21 +6091,21 @@ declare module 'vue' {
             enabled?: boolean; fill?: boolean; maxHeight?: number; minRows?: number; minHeight?: number
             // NEW (2026-11-03): sideways, floating edges, the page step
             axis?: 'y' | 'x'; edges?: 'strip' | 'overlay'; pageRatio?: number; minPageStep?: number
-            /** NEW (GEM Shell 2026-12-13): the scroll handle (default true); false: the arrows only. */
+            /** NEW (GEM Layer 2026-12-13): the scroll handle (default true); false: the arrows only. */
             handle?: boolean
         }>
-        // NEW (GEM Shell 2026-12-13): the scroll handle for a scrolling element of the widget's own
+        // NEW (GEM Layer 2026-12-13): the scroll handle for a scrolling element of the widget's own
         'gem-scroll-handle': import('vue').DefineComponent<{
             view: HTMLElement | null
             axis?: 'y' | 'x' | 'auto'
-            /** NEW (GEM Shell 2026-12-13): the arrow edges (default true). */
+            /** NEW (GEM Layer 2026-12-13): the arrow edges (default true). */
             edges?: boolean
             pageRatio?: number
             minPageStep?: number
         }>
-        // NEW (GEM Shell 2026-11-16): the shell's tab strip (README "Tabs")
+        // NEW (GEM Layer 2026-11-16): the shell's tab strip (README "Tabs")
         'gem-tab-strip': import('vue').DefineComponent<{
-            items: import('gexplorer/widgets').TabItem[]
+            items: import('gem/widgets').TabItem[]
             activeId: string | null | undefined
             variant?: 'document' | 'section' | 'header'
             overflow?: 'scroll' | 'none' | 'wrap'
@@ -6111,7 +6128,7 @@ declare module 'vue' {
             onOverflow?: (ids: string[]) => void
         }>
         'gem-video-surface': import('vue').DefineComponent<{
-            video: import('gexplorer/widgets').VideoHandle | null | undefined
+            video: import('gem/widgets').VideoHandle | null | undefined
         }>
         // NEW (2026-10-29): the shell's path field (README "A path field"): the path bar's predictions; it lists and
         // checks as your widget (your Read capability). Emits update:modelValue, enter (the text), valid (a GemPathCheck).
@@ -6122,7 +6139,7 @@ declare module 'vue' {
             onEnter?: (value: string) => void
             onValid?: (check: GemPathCheck) => void
         }>
-        // NEW (GEM Shell 2026-12-02): the shell's slider (README "A slider"): its track, fill and knob dressed by skins
+        // NEW (GEM Layer 2026-12-02): the shell's slider (README "A slider"): its track, fill and knob dressed by skins
         // (gem-slider, gem-slider-track, gem-slider-fill, gem-slider-knob). Emits update:modelValue while it moves,
         // change when a move ends.
         'gem-slider': import('vue').DefineComponent<{
@@ -6135,7 +6152,7 @@ declare module 'vue' {
             'onUpdate:modelValue'?: (value: number) => void
             onChange?: (value: number) => void
         }>
-        // NEW (GEM Shell 2026-12-17): a swatch that opens the shell's colour picker (README "A colour"), dressed by skins
+        // NEW (GEM Layer 2026-12-17): a swatch that opens the shell's colour picker (README "A colour"), dressed by skins
         // (gem-color). Emits update:modelValue with the colour to show now (Cancel: as it was), change once when one is
         // kept.
         'gem-color-picker': import('vue').DefineComponent<{

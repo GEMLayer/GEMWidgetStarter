@@ -17,10 +17,10 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount, provide, inject } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import Pager from './Pager.vue'
 import { keep } from './keep'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 
 // CHANGED (1.6.0): keep: the page shown is kept under this name across a tab switch (keep.ts)
 const props = withDefaults(defineProps<{ tick?: number; label?: string; gap?: number; keep?: string }>(), { label: 'Pages', gap: 8 })
@@ -76,7 +76,7 @@ function keys(e: KeyboardEvent) {
 }
 
 watch(() => props.tick, () => measure())
-// 2026-12-03: the view and its pages through GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: the view and its pages through GEM Layer's observeSize (with the widget's box)
 let pageStops: (() => void)[] = []
 onMounted(() => {
     measure()

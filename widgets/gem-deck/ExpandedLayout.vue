@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { startRename, useGemContext } from 'gexplorer/widgets'
-import type { GemScrollAreaRef, TooltipOptions } from 'gexplorer/widgets'
+import { startRename, useGemContext } from 'gem/widgets'
+import type { GemScrollAreaRef, TooltipOptions } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 import { reasonText } from './usePlaylist'
 import { useVolumePopover } from './useVolumePopover'
@@ -48,7 +48,7 @@ const props = defineProps<{
   // UI
   layoutClass: string
   showQueue: boolean
-  canPopOut?: boolean   // NEW (1.9.0): ⧉ (into a window of its own: GEM Shell's sdk.ui().popOut)
+  canPopOut?: boolean   // NEW (1.9.0): ⧉ (into a window of its own: GEM Layer's sdk.ui().popOut)
   isDropActive: boolean
   
   // Marquee
@@ -96,7 +96,7 @@ const volPop = useVolumePopover({
 
 const isPressing = ref(false)
 
-// NEW (1.6.0, 2026-12-03; GEM Shell's claude/cassette-deck-design.md 1): a cassette, when the skin asks for one (variant
+// NEW (1.6.0, 2026-12-03; GEM Layer's claude/cassette-deck-design.md 1): a cassette, when the skin asks for one (variant
 // cassette): its shell, a label (the queue's name; its tracks and length), a window with two packs of tape and two
 // reels. Its look and motion are the skin's (the reels turn with the value playing, the packs follow progress); its
 // size and places are this layout's (a real cassette's proportions).
@@ -326,7 +326,7 @@ defineExpose({ controlsEl, queueEl })
       </div>
     </div>
 
-    <!-- NEW (1.7.0, 2026-12-24): the music's bars (GEM Shell's sdk.mediaVisual), where there's room -->
+    <!-- NEW (1.7.0, 2026-12-24): the music's bars (GEM Layer's sdk.mediaVisual), where there's room -->
     <!-- CHANGED (1.9.0): in its window, it grows with the window -->
     <Visualizer v-if="!compact || ctx.place === 'window'" :playing="isPlaying" :title="current?.name ?? ''" :pos="currentTime" :len="duration" :grow="ctx.place === 'window'" />
 
@@ -396,7 +396,7 @@ defineExpose({ controlsEl, queueEl })
         </div>
     </template>
 
-    <!-- 1.3.0: a row's identity (data-gem-key: GEM Shell slides the others when one comes, goes or moves), its
+    <!-- 1.3.0: a row's identity (data-gem-key: GEM Layer slides the others when one comes, goes or moves), its
          states (current, missing, dragged; selected is aria-selected) -->
     <div
         v-for="(t, i) in displayQueue"

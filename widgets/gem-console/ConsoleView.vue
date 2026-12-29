@@ -8,7 +8,7 @@
 <template>
     <div class="gc-root" :class="['m-' + mode, { narrow }]">
         <div class="gc-bar" data-gem-skin="chrome">
-            <!-- 0.2.1: GEM Shell's tab strip (<gem-tab-strip>): ✕ and middle-click close (the others keep their widths while
+            <!-- 0.2.1: GEM Layer's tab strip (<gem-tab-strip>): ✕ and middle-click close (the others keep their widths while
                  you close several), ← / → between tabs, the tabs scroll sideways when they don't fit -->
             <gem-tab-strip class="gc-tabs" :items="tabItems" :active-id="activeId" variant="header" overflow="scroll"
                            closable label="Consoles" close-tip="Close this console"
@@ -51,10 +51,10 @@
                         <span class="gc-spin"></span>
                         <span>Starting {{ con.st.starting }}…</span>
                     </div>
-                    <p v-if="con.st.state === 'declined'" class="gc-dim gc-note">GEM Shell asks you first: a console runs any command as you.</p>
+                    <p v-if="con.st.state === 'declined'" class="gc-dim gc-note">GEM Layer asks you first: a console runs any command as you.</p>
                 </template>
                 <template v-else-if="con.st.state === 'no-api'">
-                    <p>This version of GEM Shell can't run consoles yet.</p>
+                    <p>This version of GEM Layer can't run consoles yet.</p>
                 </template>
                 <template v-else-if="con.st.state === 'unavailable'">
                     <p>{{ con.st.reason || 'Consoles aren\'t available on this computer.' }}</p>
@@ -69,7 +69,7 @@
                                 aria-label="Choose the shell to start" @click="pickShell(startPickBtn)">▾</button>
                     </div>
                     <p v-if="con.st.startIn" class="gc-dim gc-where" v-gem-tooltip="con.st.startIn">in {{ con.st.startIn }}</p>
-                    <p v-if="con.st.state === 'declined'" class="gc-dim gc-note">GEM Shell asks you first: a console runs any command as you.</p>
+                    <p v-if="con.st.state === 'declined'" class="gc-dim gc-note">GEM Layer asks you first: a console runs any command as you.</p>
                     <p v-if="error" class="gc-err">{{ error }}</p>
                 </template>
             </div>
@@ -79,8 +79,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
-import type { WidgetSdk, FavoriteTreeNode, TabItem } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
+import type { WidgetSdk, FavoriteTreeNode, TabItem } from 'gem/widgets'
 import { folderName, isFolderPath, samePath, type Consoles, type Tab } from './consoles'
 
 const props = defineProps<{
@@ -124,7 +124,7 @@ const startLabel = computed(() => {
 })
 const newTip = computed(() => defaultId.value && con.st.shells.length ? `New console (${con.shellLabel(defaultId.value)})` : 'New console')
 
-// 0.2.1: the tabs as GEM Shell's tab strip takes them (ids are the consoles' keys, as text); a console starting is a
+// 0.2.1: the tabs as GEM Layer's tab strip takes them (ids are the consoles' keys, as text); a console starting is a
 // last tab that can't be chosen yet
 const STARTING = '__starting__'
 const tabItems = computed<TabItem[]>(() => {
@@ -175,10 +175,10 @@ async function start(shell: string | null) {
 }
 function startDefault() { void start(defaultId.value) }
 
-// Before the first permission, GEM Shell doesn't list this computer's shells to the widget: the usual ones are offered
-// (one that isn't installed says so when started). 0.1.4: Linux's, on a Linux GEM Shell.
-// The OS from GEM Shell's backend (sdk.platform, 2026-11-06): the web view's user agent didn't say Windows. An older
-// GEM Shell without it ran on Windows only.
+// Before the first permission, GEM Layer doesn't list this computer's shells to the widget: the usual ones are offered
+// (one that isn't installed says so when started). 0.1.4: Linux's, on a Linux GEM Layer.
+// The OS from GEM Layer's backend (sdk.platform, 2026-11-06): the web view's user agent didn't say Windows. An older
+// GEM Layer without it ran on Windows only.
 const ON_WINDOWS = (sdk.platform?.() ?? 'win32') === 'win32'
 const USUAL_SHELLS = ON_WINDOWS ? [
     { id: 'powershell', label: 'Windows PowerShell' },
@@ -276,7 +276,7 @@ onMounted(() => {
     con.attach(el)
     releaseKeys = con.captureKeys(el)
 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box, at the pace the page can take while it resizes)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box, at the pace the page can take while it resizes)
 observeSize(termEl, () => con.fitNow())
 observeSize(() => termEl.value?.parentElement, (_s, el) => { width.value = (el as HTMLElement).clientWidth })
 onBeforeUnmount(() => {

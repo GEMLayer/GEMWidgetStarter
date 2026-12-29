@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 1.3.0 (2026-12-02): the timeline, drawn from the widget's own elements (was a browser range input, which a skin can't
-// reshape: GEM Shell's claude/widget-values-design.md, the cassette deck's AM / FM band). A slider for the keyboard and
+// reshape: GEM Layer's claude/widget-values-design.md, the cassette deck's AM / FM band). A slider for the keyboard and
 // screen readers (role="slider", its value in words); a press or a drag seeks, the arrows move 5 s, Page keys 30 s,
 // Home / End the ends.
 //   band        the whole timeline (nothing by default; a skin may draw a dial's window)
@@ -8,13 +8,13 @@
 //   band-track  the line it runs along
 //   band-fill   what's played, from the left (its width: the widget's)
 //   needle      where it is (its place: the widget's)
-// NEW (1.6.0, 2026-12-03; GEM Shell's claude/cassette-deck-design.md 2): the skin's variant scale "minutes" adds a
+// NEW (1.6.0, 2026-12-03; GEM Layer's claude/cassette-deck-design.md 2): the skin's variant scale "minutes" adds a
 // printed scale's numbers, which follow the track's length (a skin's own text can't):
 //   band-mark   a minute's number at its place ("0", "1", "2"…: every 1, 2, 5, 10, 15, 30 or 60 minutes, 7 at most)
 //   band-unit   "MIN", at the right
 import { ref, computed } from 'vue'
-import { useGemContext } from 'gexplorer/widgets'
-import type { TooltipOptions } from 'gexplorer/widgets'
+import { useGemContext } from 'gem/widgets'
+import type { TooltipOptions } from 'gem/widgets'
 import { useSeek } from './useSeek'   // 1.6.1: its seeking, shared with the radio's dial
 
 const props = defineProps<{

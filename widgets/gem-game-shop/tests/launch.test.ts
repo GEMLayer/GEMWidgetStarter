@@ -17,7 +17,7 @@ function port(opts: { links?: Record<string, { ok: boolean; reason?: string }>; 
   return { p, calls }
 }
 
-test('launch: Steam goes through its link when GEM Shell has app links', async () => {
+test('launch: Steam goes through its link when GEM Layer has app links', async () => {
   const { p, calls } = port({ links: {} })
   const r = await launchRelease(p, steam)
   assert.equal(r.ok, true)
@@ -28,7 +28,7 @@ test('launch: without app links, a Steam game says plainly what it waits for', a
   const { p, calls } = port()
   const r = await launchRelease(p, steam)
   assert.equal(r.ok, false)
-  assert.match(!r.ok ? r.message : '', /Steam games needs GEM Shell's app links/)
+  assert.match(!r.ok ? r.message : '', /Steam games needs GEM Layer's app links/)
   assert.deepEqual(calls, [])
 })
 
@@ -80,7 +80,7 @@ test('library doc: what was saved is checked, never a reason to fail', () => {
   assert.deepEqual(doc.preferred, { 'game:a': 'gog' })
 })
 
-test('a launcher command goes first, and an older GEM Shell without it falls through', async () => {
+test('a launcher command goes first, and an older GEM Layer without it falls through', async () => {
   const { launchRelease } = await import('../launch.ts')
   const release = { store: 'battlenet' as const, storeId: 'D4', title: 'Diablo IV', installed: true, launches: [
     { kind: 'command' as const, scheme: 'battlenet', code: 'Fen', launcher: 'Battle.net' },

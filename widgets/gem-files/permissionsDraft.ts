@@ -1,22 +1,22 @@
 ﻿// widgets/items/permissionsDraft.ts
 //
-// NEW (0.13.0, GEM Shell 2026-11-05, H4c-3; claude/permissions-design.md): the Properties window's Permissions tab,
+// NEW (0.13.0, GEM Layer 2026-11-05, H4c-3; claude/permissions-design.md): the Properties window's Permissions tab,
 // as a DRAFT kept by PropertiesWindow.vue (so switching tabs keeps it) and drawn by PermissionsTab.vue. Nothing
-// changes before Save (GEM Shell's footer): save() sends ONE fsSetPermissions call ("Retry as administrator" is GEM
+// changes before Save (GEM Layer's footer): save() sends ONE fsSetPermissions call ("Retry as administrator" is GEM
 // Shell's).
-// 0.13.1 (H4c-4): GEM Shell's risk question comes WHEN a choice is made (sdk.confirmPermissionChange, with the whole
+// 0.13.1 (H4c-4): GEM Layer's risk question comes WHEN a choice is made (sdk.confirmPermissionChange, with the whole
 // draft): "Keep them as they are" undoes that last choice only, the rest of the draft stays; Save doesn't ask again
 // for what was accepted. A part the OS refused at Save (the owner) is marked (failedPart) with its own Undo.
 // 0.13.2 (H4c-5): "No access" means no access on every OS. Windows adds up allowed rights (its folder's, its groups',
 // this item's), so an allowed row at "No access" took nothing away: there, "No access" is written as a DENIED row
 // with every right (a denied right wins), shown under People as "No access" (infoNote says so once); a partly
 // denied row (Read, Read & run, Read & write) stays under Advanced. Linux: no bits, as before.
-// 0.14.0 (H4c-6): ONE LINE PER PERSON (GEM Shell's model `people`): each person's real access and where it comes
+// 0.14.0 (H4c-6): ONE LINE PER PERSON (GEM Layer's model `people`): each person's real access and where it comes
 // from (its folder, here, lowered here). Every line is editable, the folder's too: the level chosen becomes their
-// real access, and GEM Shell writes the rows it takes (`people` in the change: an allowed row, a denied row for what
+// real access, and GEM Layer writes the rows it takes (`people` in the change: an allowed row, a denied row for what
 // the folder gives beyond it, every right denied for No access; × puts them back to the folder's). The picker adds
 // or EDITS: a person already listed is focused, never listed twice. Advanced keeps the raw rows (partly denied,
-// where each applies). An older GEM Shell (no `people`): the lines are read-only.
+// where each applies). An older GEM Layer (no `people`): the lines are read-only.
 //   rows       the item's EXPLICIT rows (allow and deny), as wanted: sent whole (they replace the explicit ones)
 //   owner      a new owner (Windows; the picker in owner mode; ownerChoices: who may own it without admin rights)
 //   inherit    inheritance from the folder on / off (Windows)
@@ -24,7 +24,7 @@
 // The same words on every OS: No access / Read / Read & run / Read & write / Full control (Special: none of them,
 // kept as it is until changed).
 import { ref, computed, watch } from 'vue'
-import type { WidgetSdk, FsPermissions, FsPrincipal, PermissionLevel, FsPermissionsChange } from 'gexplorer/widgets'
+import type { WidgetSdk, FsPermissions, FsPrincipal, PermissionLevel, FsPermissionsChange } from 'gem/widgets'
 
 export type PermRow = {
   key: number
@@ -78,7 +78,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
   const loadError = ref<string | null>(null)
   const loading = ref(false)
   const busy = ref(false)
-  /** 0.13.1: GEM Shell is asking about the last choice (the controls wait). */
+  /** 0.13.1: GEM Layer is asking about the last choice (the controls wait). */
   const checking = ref(false)
   /** 0.13.1: why the last choice was undone without the question (no grant, ...). */
   const editNote = ref<string | null>(null)
@@ -105,7 +105,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
   let modeCommitted = ''
 
   const canRead = computed(() => !!sdk.fsPermissions)
-  /** Older GEM Shell or no Permissions capability: a read-only view. */
+  /** Older GEM Layer or no Permissions capability: a read-only view. */
   const canEdit = computed(() => !!sdk.fsSetPermissions && !!perms.value?.features.supported)
   const features = computed(() => perms.value?.features ?? null)
 
@@ -250,7 +250,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     rev.value++
   }
 
-  /** Makes one choice, then GEM Shell's question about the draft: kept → that choice is undone, the rest stays. */
+  /** Makes one choice, then GEM Layer's question about the draft: kept → that choice is undone, the rest stays. */
   async function edit(apply: () => void): Promise<void> {
     if (checking.value || busy.value) return
     const before = capture()
@@ -258,7 +258,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     apply()
     editNote.value = null
     const path = pathOf()
-    if (!dirty.value || !path || !sdk.confirmPermissionChange) return   // older GEM Shell: asked at Save
+    if (!dirty.value || !path || !sdk.confirmPermissionChange) return   // older GEM Layer: asked at Save
     const change = buildChange()
     if (!change) return
     checking.value = true
@@ -278,7 +278,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     return edit(() => { const r = rows.value.find(x => x.key === row.key); if (r) r.level = level })
   }
 
-  /** 0.14.0: a person's real access as wanted; GEM Shell writes what it takes (said once on Windows). */
+  /** 0.14.0: a person's real access as wanted; GEM Layer writes what it takes (said once on Windows). */
   function setPerson(who: FsPrincipal, level: PermissionLevel): Promise<void> {
     if (level === 'special') return Promise.resolve()
     return edit(() => {
@@ -290,8 +290,8 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
       }
       if (!features.value?.deny) return
       const folder = base?.fromFolder ?? null
-      if (level === 'none') infoNote.value = `"No access" for ${who.name}: Windows adds up what its folder, its groups and this item allow, so GEM Shell writes it as a row denying every right (a denied right wins).`
-      else if (folder && (RANK[level] ?? 0) < (RANK[folder] ?? 0)) infoNote.value = `Its folder gives ${who.name} ${LEVEL_WORDS[folder]}: GEM Shell denies the difference here, so ${LEVEL_WORDS[level]} is what they get (a denied row, listed under Advanced once saved).`
+      if (level === 'none') infoNote.value = `"No access" for ${who.name}: Windows adds up what its folder, its groups and this item allow, so GEM Layer writes it as a row denying every right (a denied right wins).`
+      else if (folder && (RANK[level] ?? 0) < (RANK[folder] ?? 0)) infoNote.value = `Its folder gives ${who.name} ${LEVEL_WORDS[folder]}: GEM Layer denies the difference here, so ${LEVEL_WORDS[level]} is what they get (a denied row, listed under Advanced once saved).`
     })
   }
 
@@ -428,7 +428,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     }
   }
 
-  // ── Save / discard (GEM Shell's footer) ────────────────────────────────────
+  // ── Save / discard (GEM Layer's footer) ────────────────────────────────────
   function discard(): void {
     reset()
   }
@@ -437,7 +437,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
   async function save(): Promise<void> {
     const path = pathOf()
     if (!dirty.value || !path || !sdk.fsSetPermissions) return
-    if (checking.value) throw new Error('answer GEM Shell\'s question about the last change first.')
+    if (checking.value) throw new Error('answer GEM Layer\'s question about the last change first.')
     const change = buildChange()
     if (!change) throw new Error('the mode must be 3 or 4 digits from 0 to 7 (like 0755).')
     busy.value = true

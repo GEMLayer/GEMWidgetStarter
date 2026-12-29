@@ -1,4 +1,4 @@
-import type { DriveStats, FsVolumeInfo } from 'gexplorer/widgets'
+import type { DriveStats, FsVolumeInfo } from 'gem/widgets'
 
 export type DriveDensity = 'detailed' | 'expanded' | 'compact' | 'micro'
 

@@ -1,6 +1,6 @@
 // widgets/game-library/art-memory.ts
 //
-// The pictures remembered between starts (0.20.0, Guillaume 2026-11-02: "Let's save those pictures!"). GEM Shell
+// The pictures remembered between starts (0.20.0, Guillaume 2026-11-02: "Let's save those pictures!"). GEM Layer
 // keeps the images themselves (its cache room) and their addresses stay the same ("/wasset/<id>.<ext>", served
 // only to this widget); what was lost at each start was which picture went with which box, so every box asked again,
 // six at a time. Now that is kept in its own document (sdk.configWrite 'game-library-art'): at the next start the boxes
@@ -17,7 +17,7 @@ export const MAX_PICTURES = 5000
 export type SavedPicture = { url: string; from: string; width: number; height: number; at: number }
 export type ArtMemory = { version: 1; pictures: Record<string, SavedPicture> }
 
-/** Only GEM Shell's image addresses (anything else in the document is left out). */
+/** Only GEM Layer's image addresses (anything else in the document is left out). */
 const ASSET_URL = /^\/wasset\/[0-9a-f]{32}\.(?:jpg|png)$/
 const KEY = /^[a-z-]+:[^\n]{1,300}$/
 const HASH = /^[0-9a-f]{8}$/

@@ -1,23 +1,23 @@
 ﻿<script setup lang="ts">
 // widgets/items/PropertiesWindow.vue
 //
-// NEW (0.12.0, GEM Shell 2026-11-05, H4b P3; claude/properties-window-design.md): the Properties window. Opened by
-// Widget.vue (openProperties) in sdk.ui().openWindow: GEM Shell draws the frame ("GExplorer — <name>", drag, Fold
+// NEW (0.12.0, GEM Layer 2026-11-05, H4b P3; claude/properties-window-design.md): the Properties window. Opened by
+// Widget.vue (openProperties) in sdk.ui().openWindow: GEM Layer draws the frame ("GemLayer — <name>", drag, Fold
 // into the operations tray, Close) and, since 0.12.1, its Discard / Save footer (saveFooter); this is its content,
 // reading everything as this widget. 0.12.1: in TABS (always opening on General), so the window needs no scrollbar;
 // the attribute boxes are a DRAFT (props.setDraft): nothing changes before Save, Discard puts them back, and closing
-// with changes asks (GEM Shell's question).
+// with changes asks (GEM Layer's question).
 //   General      name, type, location (Show: reveals it in this pane), size and size on disk, dates, link target
 //   Attributes   read-only (files) and hidden (Windows) as boxes (fsSetAttributes: a Write grant on the item); the
 //                others as plain words
 //   Media        fs:mediaInfo (the OS's properties), plus media:probe's exact streams when ffmpeg is installed
 //   Permissions  0.13.0: PermissionsTab.vue, EDITABLE (a draft in permissionsDraft.ts, saved by the same footer):
 //                your access, the owner, who may use it in five words, Advanced (denied rows, inheritance, where
-//                a folder's row applies; Linux: the mode). Older GEM Shell (no fsPermissions): the old read-only list
+//                a folder's row applies; Linux: the mode). Older GEM Layer (no fsPermissions): the old read-only list
 //   Checksums    SHA-256 and MD5 on demand (fsHash: progress, Stop), a field to compare one you paste
 // Several items: how many, files / folders, the files' total size, where they are.
 // A folder's size and contents: TODO(indexer), said in the window (never walked here).
-// 0.16.0 (GEM Shell 2026-11-13, drive properties; claude/drive-properties-design.md):
+// 0.16.0 (GEM Layer 2026-11-13, drive properties; claude/drive-properties-design.md):
 //   Name         a field in the window's draft for files, folders and drives (saved with the footer, after the
 //                attributes and permissions, which apply to the old path): fsRename, or a drive's label
 //                (fsSetVolumeLabel). Checked as you type. 0.16.1: the folder shown too: the pane follows it
@@ -26,7 +26,7 @@
 //                up…, Optimize… / Defragment… for a hard disk) and a Hardware tab (device, bus, partition, serial,
 //                what its file system supports, BitLocker read-only): fsVolumeInfo.
 import { ref, reactive, computed, onMounted, onBeforeUnmount, inject } from 'vue'
-import type { WidgetSdk, FsPropertiesItem, MediaInfoItem, MediaProbe, FsHashRun, FsVolumeInfo, TabItem } from 'gexplorer/widgets'
+import type { WidgetSdk, FsPropertiesItem, MediaInfoItem, MediaProbe, FsHashRun, FsVolumeInfo, TabItem } from 'gem/widgets'
 import { usePermissionsDraft } from './permissionsDraft'
 import PermissionsTab from './PermissionsTab.vue'
 
@@ -42,7 +42,7 @@ const props = defineProps<{
   /** All the selected paths, when paths is a sample (Widget.vue resolves them). */
   more?: () => Promise<string[]>
   close: () => void
-  /** 0.12.1: GEM Shell's save footer (openWindow saveFooter): this window's one draft. Older GEM Shell: absent. */
+  /** 0.12.1: GEM Layer's save footer (openWindow saveFooter): this window's one draft. Older GEM Layer: absent. */
   setDraft?: (draft: { dirty: () => boolean; save: () => Promise<void>; discard: () => void } | null) => void
   /** 0.16.0: the window's title after a rename (Widget.vue: the window handle's setTitle). */
   retitle?: (title: string) => void
@@ -65,7 +65,7 @@ const single = computed(() => paths.value.length === 1 && props.count <= 1)
 const item = computed<FsPropertiesItem | null>(() => single.value ? items.value[0] ?? null : null)
 const isFile = computed(() => !!item.value && item.value.exists !== false && !item.value.isDir)
 
-// ── 0.16.0: a drive (GEM Shell 2026-11-13) ─────────────────────────────────────────
+// ── 0.16.0: a drive (GEM Layer 2026-11-13) ─────────────────────────────────────────
 /** A drive's root ("C:\", "\\server\share\"): the window shows the drive itself. */
 function isDriveRoot(p: string): boolean {
   return /^[A-Za-z]:[\\/]?$/.test(p) || /^\\\\[^\\/]+[\\/][^\\/]+[\\/]?$/.test(p)
@@ -76,7 +76,7 @@ const volumeError = ref<string | null>(null)
 
 async function loadVolume(): Promise<void> {
   if (!isDrive.value) return
-  if (!sdk.fsVolumeInfo) { volumeError.value = 'This GEM Shell can\'t describe drives yet.'; return }
+  if (!sdk.fsVolumeInfo) { volumeError.value = 'This GEM Layer can\'t describe drives yet.'; return }
   try {
     volume.value = await sdk.fsVolumeInfo(paths.value[0])
     volumeError.value = null
@@ -165,7 +165,7 @@ async function openTool(tool: 'cleanup' | 'optimize'): Promise<void> {
   finally { toolBusy.value = false }
 }
 
-// ── 0.16.0: the name, part of the window's draft (saved with GEM Shell's footer, like the attributes) ──────────
+// ── 0.16.0: the name, part of the window's draft (saved with GEM Layer's footer, like the attributes) ──────────
 const nameId = `ipw-name-${Math.random().toString(36).slice(2, 10)}`
 /** What the user typed; null: unchanged. */
 const nameDraft = ref<string | null>(null)
@@ -337,7 +337,7 @@ const otherAttrs = computed(() => {
   return words.filter(([on]) => on).map(([, w]) => w)
 })
 
-// 0.12.1: a draft. The boxes show the change; Save (GEM Shell's footer) applies what changed, in one call.
+// 0.12.1: a draft. The boxes show the change; Save (GEM Layer's footer) applies what changed, in one call.
 type AttrName = 'readOnly' | 'hidden'
 const pendingAttrs = reactive<Partial<Record<AttrName, boolean>>>({})
 const attrDirty = computed(() => Object.keys(pendingAttrs).length > 0)
@@ -351,7 +351,7 @@ function setAttr(name: AttrName, ev: Event): void {
   actionError.value = null
   if (value === !!item.value?.attributes?.[name]) delete pendingAttrs[name]
   else pendingAttrs[name] = value
-  if (!props.setDraft) void saveAttrs().catch(err => { actionError.value = err?.message ?? String(err) })   // older GEM Shell: no footer
+  if (!props.setDraft) void saveAttrs().catch(err => { actionError.value = err?.message ?? String(err) })   // older GEM Layer: no footer
 }
 
 function discardAttrs(): void {
@@ -359,7 +359,7 @@ function discardAttrs(): void {
   actionError.value = null
 }
 
-/** Applies the boxes changed; throws (GEM Shell's footer shows why) and keeps them when it fails. */
+/** Applies the boxes changed; throws (GEM Layer's footer shows why) and keeps them when it fails. */
 async function saveAttrs(): Promise<void> {
   const p = paths.value[0]
   if (!attrDirty.value || !p || !sdk.fsSetAttributes) return
@@ -380,7 +380,7 @@ const permsDraft = usePermissionsDraft(sdk, () => single.value ? paths.value[0] 
 const permsShown = computed(() => permsDraft.canRead.value && (!!permsDraft.perms.value || !!permsDraft.loadError.value))
 const oldPermsShown = computed(() => !permsDraft.canRead.value && !!item.value && !!(item.value.owner || item.value.access?.length || item.value.mode))
 
-// The window's one draft (GEM Shell's footer): the attribute boxes, then the permissions
+// The window's one draft (GEM Layer's footer): the attribute boxes, then the permissions
 // 0.16.0: and the name, saved last (the others apply to the old path)
 const dirty = () => attrDirty.value || permsDraft.dirty.value || nameDirty.value
 async function saveAll(): Promise<void> {
@@ -527,7 +527,7 @@ const tabs = computed<{ id: Tab; label: string }[]>(() => {
 })
 
 onMounted(async () => {
-  // 0.12.1: GEM Shell's footer saves / discards this window's changes (every tab's)
+  // 0.12.1: GEM Layer's footer saves / discards this window's changes (every tab's)
   props.setDraft?.({ dirty, save: saveAll, discard: discardAll })
   if (props.more && props.count > paths.value.length) {
     try {
@@ -555,7 +555,7 @@ onBeforeUnmount(() => {
 
     <!-- ── One item, in tabs (0.12.1) ────────────────────────────────────── -->
     <template v-else-if="item">
-      <!-- 0.16.9: GEM Shell's tab strip -->
+      <!-- 0.16.9: GEM Layer's tab strip -->
       <gem-tab-strip v-if="tabs.length > 1" class="ipw-tabs" :items="tabItems" :active-id="tab" variant="section"
                      activation="auto" label="Properties" @activate="(id: string) => tab = id as Tab" />
 
@@ -718,7 +718,7 @@ onBeforeUnmount(() => {
             </tr>
           </tbody>
         </table>
-        <p class="ipw-muted">Read-only here: this GEM Shell can't change them.</p>
+        <p class="ipw-muted">Read-only here: this GEM Layer can't change them.</p>
       </section>
 
       <section v-if="tab === 'checksums'">
@@ -774,7 +774,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* 0.19.1 (2026-12-13): the skin's colours (var(--my-…): the theme's in every theme; they were written for a dark one).
-   Its buttons, fields, checkboxes and tabs are GEM Shell's controls (gem-button, gem-field, gem-check, gem-tab); the
+   Its buttons, fields, checkboxes and tabs are GEM Layer's controls (gem-button, gem-field, gem-check, gem-tab); the
    headings and the name field are GEM Files' slots (Widget.vue's <style skin>). Here: the structure. */
 .ipw {
   display: flex; flex-direction: column; gap: 14px;
@@ -783,7 +783,7 @@ onBeforeUnmount(() => {
 }
 .ipw section { display: flex; flex-direction: column; gap: 6px; }
 /* 0.12.1: the tabs */
-.ipw-tabs { margin: -2px 0 -4px; }   /* 0.16.9: GEM Shell's tab strip (section look) */
+.ipw-tabs { margin: -2px 0 -4px; }   /* 0.16.9: GEM Layer's tab strip (section look) */
 .ipw h3 { margin: 0; font-size: 10px; }
 .ipw h4 { margin: 4px 0 0; font-size: 11px; }
 .ipw p { margin: 0; }

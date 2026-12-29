@@ -1,6 +1,6 @@
 // tools/appearance-css.mjs
 //
-// SIZES THAT FOLLOW APPEARANCE (2026-11-14, GEM Shell A3e). A PostCSS plugin the build runs on every style a widget
+// SIZES THAT FOLLOW APPEARANCE (2026-11-14, GEM Layer A3e). A PostCSS plugin the build runs on every style a widget
 // has (a .vue file's <style>, a .css file it imports): the author writes plain px, and the built CSS follows the user's
 // Appearance settings (Settings ▸ Appearance: Text size, on top of the OS text scale; Roundness).
 //
@@ -15,15 +15,15 @@
 //                                                  with the text (em in a container query: the container's text size;
 //                                                  @media is the window's size: left alone)
 //
-// Every px in those values, a clamp()'s limits and a var()'s fallback included. Nothing changes at 100 %: GEM Shell's
+// Every px in those values, a clamp()'s limits and a var()'s fallback included. Nothing changes at 100 %: GEM Layer's
 // --base-font-size is 12px and --base-radius 16px there. A line that really means px says so in a comment on that
 // line: /* px-ok */. 0 and percentages are left alone; so is everything else (padding, width, gap...).
 //
 // Sizes set from code (an inline :style, el.style.fontSize) are not CSS the build sees: use textPx(13) / radiusPx(6)
-// from 'gexplorer/widgets' there (npm run check:px lists them).
+// from 'gem/widgets' there (npm run check:px lists them).
 //
 // NEW (2026-12-18): pointers too, written as keywords, follow the theme's pointer set (adaptCursor, below).
-// GEM Shell has the same plugin for its own build and GEM Forge's (src/theme/appearanceCss.ts): KEEP THE TWO ALIKE.
+// GEM Layer has the same plugin for its own build and GEM Forge's (src/theme/appearanceCss.ts): KEEP THE TWO ALIKE.
 
 const PX = /(?<![\w.#-])(\d+(?:\.\d+)?)px\b/g
 
@@ -36,7 +36,7 @@ const isRadiusProp = (p) => /^border(-(top|bottom|start|end)-(left|right|start|e
 const customKind = (p) => /^--[\w-]*radius[\w-]*$/i.test(p) ? 'radius' : /^--[\w-]*font(-size)?[\w-]*$/i.test(p) ? 'text' : null
 
 const trim = (n) => String(Number(n))
-// With their 100 % values as fallbacks: a built widget looks right where GEM Shell's tokens aren't (its preview page)
+// With their 100 % values as fallbacks: a built widget looks right where GEM Layer's tokens aren't (its preview page)
 export const textPx = (n) => `calc(var(--base-font-size, 12px) * ${trim(n)} / 12)`
 export const radiusPx = (n) => `calc(var(--base-radius, 16px) * ${trim(n)} / 16)`
 
@@ -55,9 +55,9 @@ export function adaptValue(value, kind) {
     return out.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
 }
 
-// NEW (2026-12-18, A4; GEM Shell's claude/pointers-design.md): POINTERS THAT FOLLOW THE THEME'S SET. A cursor written as a
+// NEW (2026-12-18, A4; GEM Layer's claude/pointers-design.md): POINTERS THAT FOLLOW THE THEME'S SET. A cursor written as a
 // keyword goes through its role: cursor: pointer -> cursor: var(--gem-cursor-hand, pointer). The role's variable is set
-// only while a pointer set is used (GEM Shell's theme); otherwise the keyword: the system's own pointer, as before. The
+// only while a pointer set is used (GEM Layer's theme); otherwise the keyword: the system's own pointer, as before. The
 // roles are Windows' (Arrow, Hand, IBeam...), lower case, plus grab and grabbing. A cursor already written with a var()
 // or a url() is left alone; so is auto (the browser's choice between the arrow and the I-beam).
 const CURSOR_ROLES = {

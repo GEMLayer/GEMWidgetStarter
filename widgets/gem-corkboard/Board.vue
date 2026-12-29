@@ -1,11 +1,11 @@
 <!-- widgets/corkboard/Board.vue -->
 <!--
     THE BOARD (0.1.0): the stacks and pinned groups of a view (a board, or a group opened), a page at a time.
-      Drag a stack: the others make room as on a hub (GEM Shell's useGridArrange). Over the MIDDLE of
+      Drag a stack: the others make room as on a hub (GEM Layer's useGridArrange). Over the MIDDLE of
       another stack it piles onto it (on a group's pin: into the group); Shift swaps; Alt places it freely.
       Drag a stack's corner: it grows or shrinks (1 × 1 to a page, 0.2.5), pushing the others. Hold it at an edge or over a page dot
       to change page (the empty dot is a new page).
-      Double-click the cork: a note there. Right-click: GEM Shell's menu (menus.ts). Wheel / PageUp / PageDown: pages.
+      Double-click the cork: a note there. Right-click: GEM Layer's menu (menus.ts). Wheel / PageUp / PageDown: pages.
 -->
 <template>
     <div ref="boardEl" class="cb-board" :class="{ arranging }" tabindex="0" aria-label="Board"
@@ -87,7 +87,7 @@ import { ref, computed, inject, watch, onMounted, onBeforeUnmount } from 'vue'
 import { SHARED } from './shared'
 import { measure, placeNew, cellAt } from './layout'
 import { FLAG_NAMES, dueInfo, initials, noteLabel, progress, isText, textOf, rndTilt, clamp, CB_LOOK, DEF_SPAN, type Item, type Stack, type Group, type Note, type Photo } from './model'
-import { drawInk, observeSize, useGridArrange } from 'gexplorer/widgets'
+import { drawInk, observeSize, useGridArrange } from 'gem/widgets'
 import type { Directive } from 'vue'
 
 /** The ink drawn on a pinned picture (its print shows it). */
@@ -245,7 +245,7 @@ function onCtx(e: MouseEvent) {
 }
 
 // ── Dragging a stack or a group, resizing ───────────────────────────────────
-// 0.8.0: GEM Shell's useGridArrange: the pace, the motion and the landing place of Edit Layout; the others stay on their
+// 0.8.0: GEM Layer's useGridArrange: the pace, the motion and the landing place of Edit Layout; the others stay on their
 // page while there's room, and going to another one takes EDGE_MS (a bar fills on them). What is the board's own: the
 // spots it uses itself (`over`: pile, swap, free, the way out of a group, a page's dot) and turning pages at the edges.
 type Target = { mode: 'pile' | 'swap'; id: string } | { mode: 'free' | 'crumb' } | { mode: 'dot'; page: number }
@@ -277,7 +277,7 @@ const grid = useGridArrange<Target>({
     },
 })
 const dragged = computed(() => (grid.kind.value === 'move' ? grid.active.value : null))
-/** While arranging and a moment after: the cards' own move is GEM Shell's (corkboard.css: no left / top transition). */
+/** While arranging and a moment after: the cards' own move is GEM Layer's (corkboard.css: no left / top transition). */
 const arranging = ref(false)
 let arrangingT: ReturnType<typeof setTimeout> | undefined
 watch(grid.kind, kind => {
@@ -362,7 +362,7 @@ function finish(it: Item) { it.z = ++desk.d.value.z; it.tilt = rndTilt(); desk.s
 // ── 0.6.0: motion (the skin's: BoardApp.vue's <style skin>; here only which moment each card is in) ─────────
 // placed: it has just come onto this page of this view (pinned, made, brought back by Undo); settling: just dropped
 // after a drag; removing: being taken off (the store waits for it: desk.leaving); turn-next / turn-prev: the page
-// has just turned. Nothing of it changes where anything is; with "reduce motion" GEM Shell plays none of it.
+// has just turned. Nothing of it changes where anything is; with "reduce motion" GEM Layer plays none of it.
 const motion = ref(new Map<string, string>())
 function mark(id: string, state: string, ms: number) {
     const m = new Map(motion.value); m.set(id, state); motion.value = m
@@ -445,7 +445,7 @@ function remeasure() {
     desk.geo.value = measure(el.clientWidth, el.clientHeight, group.value ? 42 : 0, 30)
     geoKey.value++
 }
-// 2026-12-03: GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 2026-12-03: GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 onMounted(() => remeasure())
 observeSize(boardEl, () => { if (!grid.active.value) remeasure() })
 onBeforeUnmount(() => { stopEdge(); stopDot(); clearTimeout(arrangingT) })

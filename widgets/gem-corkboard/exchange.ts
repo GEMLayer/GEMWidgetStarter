@@ -5,7 +5,7 @@
 // kept in sync (Guillaume, 2026-11-02). Everything read from a file is checked: known fields only, text sanitized,
 // numbers bounded, pictures PNG / JPEG / WebP / GIF only (by their bytes).
 // 0.4.0: a file is an archive (zip.ts): corkboard.json (`corkboard: 2`) and the pictures as files (pictures/1.webp…),
-// each named in the JSON (`pic`). No data: address in a file: GEM Shell's page refuses fetching one (the "a connection
+// each named in the JSON (`pic`). No data: address in a file: GEM Layer's page refuses fetching one (the "a connection
 // from app/data" of the security log). The older formats (JSON text with base64 pictures, a copy pasted as text) are
 // no longer read: there were no users yet (Guillaume, 2026-11-21).
 // Also: what a new Corkboard starts with (the "Start here" stack).
@@ -317,7 +317,7 @@ export function seedDesk(d: DeskData): void {
 - Right-drag erases, or pick the eraser below
 - Hold Alt and drag to scribble anywhere on the page
 - Pen users: turn on Pen mode in the ⋯ menu
-- Every key and gesture is in GEM Shell's Keyboard shortcuts: star the ones you want on your cheat sheet`), { id: uid(), t: 'ink', lvl: 0, h: 300, ink: [] }, blk()])
+- Every key and gesture is in GEM Layer's Keyboard shortcuts: star the ones you want on your cheat sheet`), { id: uid(), t: 'ink', lvl: 0, h: 300, ink: [] }, blk()])
     s.active = s.notes[0]
 }
 

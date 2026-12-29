@@ -8,7 +8,7 @@ import type { Page } from '../core/pages'
 import type { Ref, Reactive } from 'vue'
 
 // 0.9.4: Latest (the channel's videos page) or Popular (YouTube's own list of the channel's most watched: the playlist
-// UULP + its id; rules 2026.11.25.3: channel-popular). 0.10.1: or Oldest (the channel's videos page, GEM Shell's reader
+// UULP + its id; rules 2026.11.25.3: channel-popular). 0.10.1: or Oldest (the channel's videos page, GEM Layer's reader
 // clicking its own Oldest first: a page choice, rules 2026.11.25.4). Kept for the session only (the memory keeps the latest).
 export type ChannelSort = 'latest' | 'popular' | 'oldest'
 export type OtherSort = Exclude<ChannelSort, 'latest'>
@@ -53,7 +53,7 @@ export function useChannelPage(d: ChannelPageDeps) {
   const sortKey = (sort: OtherSort, id: string) => `${sort}|${id}`
   const SORT_WORDS: Record<OtherSort, { title: string; failed: string }> = {
     popular: { title: 'Most watched', failed: 'YouTube didn’t give this channel’s most watched videos.' },
-    oldest: { title: 'Oldest first', failed: 'YouTube didn’t give this channel’s oldest videos (or this GEM Shell can’t choose an order on a page yet).' },
+    oldest: { title: 'Oldest first', failed: 'YouTube didn’t give this channel’s oldest videos (or this GEM Layer can’t choose an order on a page yet).' },
   }
   const popularList = (c: Channel) => (/^UC[\w-]{22}$/.test(c.id) ? `UULP${c.id.slice(2)}` : null)
   async function loadSorted(c: Channel, sort: OtherSort, level = 0) {
@@ -64,7 +64,7 @@ export function useChannelPage(d: ChannelPageDeps) {
     if (sort === 'popular' ? !list : !param) return
     sortedBusy.value = k
     try {
-      // the parts as they come (GEM Shell's streamed reads): the list grows while it's read
+      // the parts as they come (GEM Layer's streamed reads): the list grows while it's read
       const before = sorted.get(k) ?? []
       const acc: Video[] = []
       const onPart = (p: { items: Record<string, Array<Record<string, unknown>>> }) => {
@@ -84,8 +84,8 @@ export function useChannelPage(d: ChannelPageDeps) {
         else console.warn(`[GEM YT] ${c.name}: ${sort} videos not read (${r.reason})`, r.error ?? '')
         return
       }
-      // An older GEM Shell reads the page as it is (Latest): not Oldest
-      if (sort === 'oldest' && r.chosen !== 'oldest') { sortedFailed.add(k); console.warn(`[GEM YT] ${c.name}: this GEM Shell made no choice (page choices: a newer GEM Shell)`); return }
+      // An older GEM Layer reads the page as it is (Latest): not Oldest
+      if (sort === 'oldest' && r.chosen !== 'oldest') { sortedFailed.add(k); console.warn(`[GEM YT] ${c.name}: this GEM Layer made no choice (page choices: a newer GEM Layer)`); return }
       sortedFailed.delete(k)
       // YouTube's order; a list read further keeps the same first ones
       const seen = new Set<string>()

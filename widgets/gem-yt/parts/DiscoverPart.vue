@@ -4,7 +4,7 @@
 // its avatar and name, how often and when it came up, the videos it came up with (a click plays one), Open the channel
 // (its page, in Standard mode: follow it there) and Hide. The spacing is the hub grid's.
 import { inject, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { agoShort, compact } from '../core/items'
 import type { DiscoverCard } from './cards'
 import { hubGap } from './hubGrid'
@@ -25,7 +25,7 @@ function why(c: DiscoverCard, now: number): string {
   if (c.count > 0) parts.push(`Suggested by YouTube ${times(c.count)} · last ${agoShort(c.last, now)}`)
   return parts.join(' · ')
 }
-/** 0.13.3: Hide: at once for a channel only YouTube suggests; with featured ones, GEM Shell's menu (this one, or all a creator features) */
+/** 0.13.3: Hide: at once for a channel only YouTube suggests; with featured ones, GEM Layer's menu (this one, or all a creator features) */
 function hideMenu(e: MouseEvent, c: DiscoverCard) {
   const by = c.featuredBy ?? []
   const ui = (sdk as any)?.ui?.()
@@ -48,7 +48,7 @@ const GEM_UNDER = 10_000
 </script>
 
 <template>
-  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <!-- 0.30.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
   <div class="ytw">
   <div ref="viewEl" data-gem-skin="page" class="discover" :style="{ padding: `${gap}px` }">
     <div class="intro">
@@ -108,7 +108,7 @@ const GEM_UNDER = 10_000
 .ytw { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }   /* 0.30.1 */
 .ytw > .discover { flex: 1 1 auto; scrollbar-width: none; }
 .ytw > .discover::-webkit-scrollbar { display: none; }
-/* 0.26.0: the look is the skin's (page, card, avatar, tag-chip, video, mini-thumb); the buttons are GEM Shell's
+/* 0.26.0: the look is the skin's (page, card, avatar, tag-chip, video, mini-thumb); the buttons are GEM Layer's
    (Open the channel its primary one) */
 .discover { height: 100%; min-height: 0; overflow: auto; box-sizing: border-box; }
 .intro { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }

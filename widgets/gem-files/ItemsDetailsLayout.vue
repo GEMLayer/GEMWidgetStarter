@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import { iconFor, observeSize } from 'gexplorer/widgets'
-import type { ListingEntry, ListingSortKey, ListingSortDir } from 'gexplorer/widgets'
+import { iconFor, observeSize } from 'gem/widgets'
+import type { ListingEntry, ListingSortKey, ListingSortDir } from 'gem/widgets'
 import { COLUMN_LABELS, COMPACT_PX, DEFAULT_SHOWN, fitColumns, type DetailCol, type DetailWeights, type OptionalCol } from './detailColumns'
 
 /* -----------------------------------------------
@@ -23,9 +23,9 @@ const props = defineProps<{
   rowAt:            (index: number) => ListingEntry | undefined
   isSelected:       (index: number) => boolean
   iconKeyOf:        (entry: ListingEntry) => string
-  /** A folder shortcut that opens outside GEM Shell: badged. */
+  /** A folder shortcut that opens outside GEM Layer: badged. */
   opensElsewhere?: (entry: ListingEntry) => boolean
-  /** 0.8.9: a GEM Shell shortcut's folder count (2-4, side by side), else 0: badged with the number. */
+  /** 0.8.9: a GEM Layer shortcut's folder count (2-4, side by side), else 0: badged with the number. */
   paneCountOf?: (entry: ListingEntry) => number
   /** 0.8.6: on the clipboard as cut (shown faded until the clipboard changes). */
   isCut?: (entry: ListingEntry) => boolean
@@ -328,7 +328,7 @@ function onSurfaceClick(ev: MouseEvent)         { emit('surfaceClick', ev) }
 onMounted(() => {
   requestAnimationFrame(measure)
 })
-// 0.17.1 (2026-12-03): GEM Shell's observeSize (with the widget's box); was its own ResizeObserver, every frame of a drag
+// 0.17.1 (2026-12-03): GEM Layer's observeSize (with the widget's box); was its own ResizeObserver, every frame of a drag
 observeSize(detailsScrollEl, () => measure())
 observeSize(padEl, () => measure())
 watch(colW, (w) => { emit('weightsChanged', w) }, { deep: true })
@@ -415,8 +415,8 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
                 <span class="icon" data-gem-skin="icon">
                   <img v-if="iconIsImg(rowAt(i)!)" :src="iconSrc(rowAt(i)!)" alt="" />
                   <span v-else>{{ iconText(rowAt(i)!) }}</span>
-                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Shell">↗</span>
-                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
+                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Layer">↗</span>
+                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Layer`">{{ paneCountOf!(rowAt(i)!) }}</span>
                   <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
                 </span>
 
@@ -466,7 +466,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
         </div>
       </div>
     </div>
-    <!-- 0.23.0: GEM Shell's scroll handle over the rows' edge (their scrollbar hidden; the header's compensation, sbw,
+    <!-- 0.23.0: GEM Layer's scroll handle over the rows' edge (their scrollbar hidden; the header's compensation, sbw,
          is then 0) -->
     <gem-scroll-handle :view="detailsScrollEl" />
   </div>
@@ -601,7 +601,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   position: relative;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;         /* 0.23.0: GEM Shell's scroll handle instead (was scrollbar-gutter: stable) */
+  scrollbar-width: none;         /* 0.23.0: GEM Layer's scroll handle instead (was scrollbar-gutter: stable) */
   flex: 1;
   min-height: 0;
 }
@@ -624,7 +624,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   min-height: calc(var(--base-font-size) * 2.4);
   padding: var(--padY) var(--padX);
   box-sizing: border-box;
-  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Layer's cursor handle) */
   font-size: var(--local-font-md);
   text-align: var(--items-row-text-align, left);
 }
@@ -663,8 +663,8 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
   display: flex; align-items: center; justify-content: center; text-align: center;
 }
 
-/* A folder shortcut that opens outside GEM Shell (shortcuts:probe opensElsewhere, 2026-10-18) */
-/* 0.8.9: a GEM Shell shortcut's folder count (the ↗ badge's place and look, a number) */
+/* A folder shortcut that opens outside GEM Layer (shortcuts:probe opensElsewhere, 2026-10-18) */
+/* 0.8.9: a GEM Layer shortcut's folder count (the ↗ badge's place and look, a number) */
 .lnk-panes {
   min-width: 1.1em;
   text-align: center;
@@ -701,7 +701,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
 }
 
 /* 0.11.1: hidden files (and protected system files: hidden AND system), shown when the user shows them
-   (GEM Shell ▸ Files & drives): a badge on the icon's top-left corner and the name in italics. Not faded:
+   (GEM Layer ▸ Files & drives): a badge on the icon's top-left corner and the name in italics. Not faded:
    faded is cut (on the clipboard). */
 .hid-badge {
   position: absolute;

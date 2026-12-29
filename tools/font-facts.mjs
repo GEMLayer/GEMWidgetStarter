@@ -1,20 +1,20 @@
 // tools/font-facts.mjs
 //
-// NEW (2026-11-29, Session O, T3; GEM Shell's claude/skin-abilities-text-design.md 2): WHAT A FONT SAYS ABOUT ITSELF,
-// for a skin.css @font-face (tools/skin-css.mjs). The same reading as GEM Shell's Backend/Core/FontCheck.cs (keep them
+// NEW (2026-11-29, Session O, T3; GEM Layer's claude/skin-abilities-text-design.md 2): WHAT A FONT SAYS ABOUT ITSELF,
+// for a skin.css @font-face (tools/skin-css.mjs). The same reading as GEM Layer's Backend/Core/FontCheck.cs (keep them
 // alike): the format from the first four bytes (WOFF2, WOFF, TrueType, OpenType; a collection refused), only the
 // "name" table (family, copyright, licence description and address) and "OS/2" (the embedding permission fsType, the
-// weight, italic) read, every offset checked. A font whose author forbids embedding is refused, as GEM Shell refuses it.
+// weight, italic) read, every offset checked. A font whose author forbids embedding is refused, as GEM Layer refuses it.
 // Pure: node's zlib only (WOFF's zlib, WOFF2's Brotli).
 import zlib from 'node:zlib'
 
 const MAX_TABLES = 512
 
-/** A refusal: code as GEM Shell's (E_NOT_FONT, E_FONT_COLLECTION, E_FONT_RESTRICTED, E_TOO_LARGE). */
+/** A refusal: code as GEM Layer's (E_NOT_FONT, E_FONT_COLLECTION, E_FONT_RESTRICTED, E_TOO_LARGE). */
 export class FontError extends Error {
     constructor(code, message) { super(message); this.code = code }
 }
-const notFont = () => new FontError('E_NOT_FONT', "isn't a font GEM Shell can read (WOFF2, WOFF, TrueType or OpenType)")
+const notFont = () => new FontError('E_NOT_FONT', "isn't a font GEM Layer can read (WOFF2, WOFF, TrueType or OpenType)")
 const collection = () => new FontError('E_FONT_COLLECTION', 'is a font collection (several fonts in one file): use one font file')
 
 /**

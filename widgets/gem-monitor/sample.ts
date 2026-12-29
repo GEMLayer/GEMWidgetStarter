@@ -1,10 +1,10 @@
 ﻿// widgets/gem-monitor/sample.ts
 //
-// NEW (1.7.1, 2026-12-21; GEM Shell B13: previews are samples): SAMPLE READINGS for a preview (Add widget,
+// NEW (1.7.1, 2026-12-21; GEM Layer B13: previews are samples): SAMPLE READINGS for a preview (Add widget,
 // Appearance, the Skins page). A preview never reads the computer: sdk.monitor() is refused there, and asking the
 // Performance permission is a cost a preview never has. This stands in for it (the same WidgetMonitor), so every view
 // shows what it would: gentle waves around plausible values, a few programs, a GPU with its sensors.
-import type { WidgetMonitor, MonitorWatch, MonitorWatchOptions, MonitorSample, MonitorSet, MonitorInfo, MonitorProcess, MonitorTree } from 'gexplorer/widgets'
+import type { WidgetMonitor, MonitorWatch, MonitorWatchOptions, MonitorSample, MonitorSet, MonitorInfo, MonitorProcess, MonitorTree } from 'gem/widgets'
 
 const GB = 1024 ** 3
 const MB = 1024 ** 2
@@ -55,7 +55,7 @@ function sampleAt(sets: readonly MonitorSet[], pid: number | null): MonitorSampl
     if (has('temps')) s.temps = [{ id: 'sample-cpu', name: 'CPU', kind: 'cpu', celsius: Math.round(wave(t, 52, 61, 30)) }]
     const list = [
         proc(5120, 'browser.exe', t, [3, 12], 1900, 6),
-        proc(6204, 'GEMShell.exe', t, [1, 5], 700, 3),
+        proc(6204, 'GEMLayer.exe', t, [1, 5], 700, 3),
         proc(7310, 'music.exe', t, [0.5, 2], 240),
         proc(812, 'explorer.exe', t, [0, 1.5], 180),
     ]

@@ -18,7 +18,7 @@ const position = computed(() => replay(props.puzzle.fen, props.puzzle.solution.s
 const side = computed(() => turn(props.puzzle.fen))
 const solved = computed(() => props.progress >= props.puzzle.solution.length)
 // 0.27.0: the card glows a moment when the puzzle is just solved (the skin's chess-card:solved)
-// 0.28.0: the moment GEM Shell holds (the skin's chess-card:solved)
+// 0.28.0: the moment GEM Layer holds (the skin's chess-card:solved)
 const cardEl = ref<HTMLElement | null>(null)
 useMomentWhen(() => solved.value, 'solved', cardEl)
 const theme = computed(() => props.puzzle.themes

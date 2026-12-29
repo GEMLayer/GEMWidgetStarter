@@ -1,6 +1,6 @@
 // The funny pages (0.16.0, design batch B: "xkcd (JSON, CC BY-NC 2.5, credited)"). Today's strip, the newest xkcd,
 // and a classic from its archive picked from the date (the same one for every reader that day). Asked once a day and
-// kept (funnies-v1), so the page opens drawn; their pictures through GEM Shell's image cache like the stories'.
+// kept (funnies-v1), so the page opens drawn; their pictures through GEM Layer's image cache like the stories'.
 // xkcd's interactive strips (extra_parts: they need the site's own page) and a number that's missing (404 is a joke
 // there) are passed over for the next one.
 import type { NetworkTextFetch } from './feeds'

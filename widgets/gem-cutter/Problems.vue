@@ -6,7 +6,7 @@
 <!-- 0.2.10: Check all files (the toolbar; Checks ▾ chooses which) and its problems by file (All files). -->
 <!-- 0.2.12: Prettier among the checks; how many files / folders are left out of Check all. -->
 <!-- 0.2.13: a run's problems in a file edited since are hidden (a line says how many) until it runs again. -->
-<!-- 0.4.0: ESLint (the project's own, GEM Shell's Node tools): ◆ Lint (every file, saved), Lint on save, Set up ESLint
+<!-- 0.4.0: ESLint (the project's own, GEM Layer's Node tools): ◆ Lint (every file, saved), Lint on save, Set up ESLint
      when the project has none; its problems end with "· ESLint <rule>". -->
 <template>
     <div class="gcut-problems">
@@ -19,7 +19,7 @@
         <button type="button" class="gcut-ib" title="Which checks Check all files runs" @click="chooseChecks($event)">Checks ▾</button>
         <!-- 0.4.0: ESLint -->
         <button v-if="canLint" type="button" class="gcut-ib" :disabled="s.checked.running || s.eslint.state === 'running'"
-                v-gem-tooltip="{ content: 'Lint', detail: 'The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Shell asks you once.' }"
+                v-gem-tooltip="{ content: 'Lint', detail: 'The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Layer asks you once.' }"
                 @click="lintAll(project)">◆ Lint</button>
         <label v-if="canLint" class="gcut-ib gcut-plint" v-gem-tooltip="{ content: 'Lint on save', detail: 'ESLint checks each file you save (its problems in All files).' }">
             <input v-model="s.lintOnSave" type="checkbox"> on save
@@ -37,23 +37,23 @@
         <div v-if="!errs.length && !warns.length && !stale && !typed.length && !s.checked.files.length && !s.checked.running" class="gcut-empty">{{ s.build || s.lastOkAt ? 'No problems.' : 'Run the project to see its problems.' }}</div>
         <div v-for="(p, i) in errs" :key="'e' + i" class="gcut-prob" data-gem-skin="row" :class="'err'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">✘</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Shell asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
             <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
         </div>
         <div v-for="(p, i) in warns" :key="'w' + i" class="gcut-prob" data-gem-skin="row" :class="'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">▲</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Shell asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
             <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
         </div>
         <div v-if="stale" class="gcut-prob-head" title="Run (or save) to build again">{{ stale }} problem{{ stale === 1 ? '' : 's' }} from the last run hidden: {{ stale === 1 ? 'its file was' : 'their files were' }} edited since (Run or save to check again).</div>
         <p v-for="(n, i) in s.notes" :key="'n' + i" class="gcut-note">{{ n }}</p>
-        <div v-if="s.types === 'loading'" class="gcut-prob-head">TypeScript is loading (once per GEM Shell run)…</div>
+        <div v-if="s.types === 'loading'" class="gcut-prob-head">TypeScript is loading (once per GEM Layer run)…</div>
         <div v-if="s.typesNote" class="gcut-prob-head gcut-busy"><span class="gcut-spin" />{{ s.typesNote }}</div>
         <template v-if="typed.length">
             <div class="gcut-prob-head">As you type (TypeScript): {{ s.typeProblems.path }}</div>
         <div v-for="(p, i) in typed" :key="'t' + i" class="gcut-prob" data-gem-skin="row" :class="p.rule === 'error' ? 'err' : 'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">{{ p.rule === 'error' ? '✘' : '▲' }}</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Shell asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
             <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
         </div>
         </template>
@@ -63,7 +63,7 @@
                 <div class="gcut-pfile" :title="f.path">{{ f.path }} <span class="gcut-pcount">{{ f.items.length }}</span></div>
                 <div v-for="(p, i) in f.items" :key="f.path + i" class="gcut-prob" data-gem-skin="row" :class="p.rule === 'error' ? 'err' : 'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
                     <span class="gcut-pi">{{ p.rule === 'error' ? '✘' : '▲' }}</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ p.line }}:{{ p.column }}</span>
-                    <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Shell asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
+                    <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
                     <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
                 </div>
             </template>
@@ -75,13 +75,13 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue'
-import type { DevProblem, WidgetSdk } from 'gexplorer/widgets'
+import type { DevProblem, WidgetSdk } from 'gem/widgets'
 import { packageOf, type Project } from './project'
 import { CHECKS, checkAll, clearChecked, lintAll } from './checks'
 
 const props = defineProps<{ project: Project }>()
 const s = props.project.state
-// 0.4.0: ESLint can run (a GEM Shell with it, a project folder)
+// 0.4.0: ESLint can run (a GEM Layer with it, a project folder)
 const canLint = computed(() => !!props.project.dev?.lint && !!s.folder)
 // The file shown's, while it's still a file of the project
 // 0.2.13: the last build's problems, those in files edited since left out (counted)
@@ -96,7 +96,7 @@ function go(p: DevProblem) {
     if (p.file && props.project.file(p.file)) props.project.open(p.file, { line: p.line, column: p.column })
 }
 
-// 0.2.4: the npm package a problem asks for (only in a folder project, with a GEM Shell that has npm)
+// 0.2.4: the npm package a problem asks for (only in a folder project, with a GEM Layer that has npm)
 // 0.2.7: a build's problem is the last build's: its import must still be in the file (renamed since: no button)
 function pkgOf(p: DevProblem): string | null {
     if (!s.folder || !props.project.dev?.packages) return null

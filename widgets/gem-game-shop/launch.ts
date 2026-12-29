@@ -1,17 +1,17 @@
 // widgets/game-library/launch.ts
 //
 // Starting a game: its release's ways to start, best first (games.ts GameLaunch).
-//   link  GEM Shell's app links (sdk.appLinks().open(uri): GAME-LIBRARY-SHELL-ADDITIONS.md, part A). Not in GEM
+//   link  GEM Layer's app links (sdk.appLinks().open(uri): GAME-LIBRARY-SHELL-ADDITIONS.md, part A). Not in GEM
 //         Shell yet: the widget asks for it by name and goes on to the next way when it's missing.
 //   exe   sdk.openPath(path): the game's program, with this widget's Exec grant (the shell asks the user once).
 //   app   sdk.installedApps().launch(appId): a Microsoft Store app (Xbox games, 0.8.0), asked once per app.
 //   command  sdk.appLinks().launch(scheme, code) (0.16.0): a store's own program starts the game (Battle.net's
-//         launch code; GEM Shell's part G). Older GEM Shells: skipped, the next way is tried.
+//         launch code; GEM Layer's part G). Older GEM Layers: skipped, the next way is tried.
 // Both need the user's own click or key press in the widget (the shell's gesture rule): call play() straight from
 // the click handler, before any await.
 import type { GameLaunch, GameRelease } from './games.ts'
 
-/** The part of GEM Shell this needs (the SDK's openPath, and app links once they land). */
+/** The part of GEM Layer this needs (the SDK's openPath, and app links once they land). */
 export type LaunchPort = {
   openPath?: (path: string) => Promise<{ ok: boolean; reason?: string }>
   appLinks?: () => {
@@ -30,7 +30,7 @@ export type LaunchOutcome =
   | { ok: false; reason: 'no-way' | 'not-installed' | 'declined' | 'failed'; message: string }
 
 const REASONS: Record<string, string> = {
-  'no-gesture': 'GEM Shell only starts games right after a click or a key press in the Game Library.',
+  'no-gesture': 'GEM Layer only starts games right after a click or a key press in the Game Library.',
   'not-on-screen': 'The Game Library has to be on screen to start a game.',
   declined: 'Not allowed: you can change it in Settings ▸ Security ▸ Permissions.',
 }
@@ -58,7 +58,7 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
         if (r.reason === 'no-gesture' || r.reason === 'declined') return failure
       } else if (launch.kind === 'command') {
         const links = port.appLinks?.()
-        if (!links?.launch) continue   // an older GEM Shell: the game's program, next
+        if (!links?.launch) continue   // an older GEM Layer: the game's program, next
         const r = await links.launch(launch.scheme, launch.code)
         if (r.ok) return { ok: true, via: launch }
         console.warn(`[game-library] ${launch.scheme} launch ${launch.code}: not started (${r.reason ?? 'no reason'})`, r.error ?? '')
@@ -82,7 +82,7 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
         }
         if (r.reason === 'no-gesture' || r.reason === 'declined') return failure
       } else {
-        if (!port.openPath) { missing.push('GEM Shell'); continue }
+        if (!port.openPath) { missing.push('GEM Layer'); continue }
         const r = await port.openPath(launch.path)
         if (r.ok) return { ok: true, via: launch }
         failure = { ok: false, reason: 'failed', message: REASONS[r.reason ?? ''] ?? `${release.title} could not be started.` }
@@ -94,7 +94,7 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
   }
   if (failure) return failure
   if (missing.length) {
-    return { ok: false, reason: 'no-way', message: `Starting ${missing[0]} games needs GEM Shell's ${missing[0] === 'Xbox' ? 'installed apps' : 'app links'}, which aren't in this version of GEM Shell yet.` }
+    return { ok: false, reason: 'no-way', message: `Starting ${missing[0]} games needs GEM Layer's ${missing[0] === 'Xbox' ? 'installed apps' : 'app links'}, which aren't in this version of GEM Layer yet.` }
   }
   return { ok: false, reason: 'no-way', message: `${release.title} has no way to start.` }
 }

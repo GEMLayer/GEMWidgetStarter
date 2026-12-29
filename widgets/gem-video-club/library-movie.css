@@ -101,7 +101,7 @@
 .glu-store-preview-player video.ready { opacity:1; }
 .glu-store-preview-player>small { position:absolute; z-index:2; right:3px; bottom:3px; padding:2px 4px; color:#fff; background:#050708b8; font-size:clamp(5px,.6cqw,8px); line-height:1; text-shadow:0 1px 2px #000; }
 .glu-store-preview-player>i { position:absolute; z-index:3; right:0; bottom:0; left:0; height:2px; background:var(--store-accent); transform-origin:left; transition:transform 180ms linear; }
-/* Extras under the rating: a picture per extra, play on the picture, ⌖ shows the file in GExplorer.
+/* Extras under the rating: a picture per extra, play on the picture, ⌖ shows the file in GemLayer.
    The rating box stays at the top of its column (2026-10-27): 0, 1 or 2 chips below never move it. */
 .glu-store-extras-panel { display:flex; min-height:0; flex:0 1 auto; flex-direction:column; text-align:left; }
 .glu-store-extras-panel>header { display:flex; align-items:center; justify-content:space-between; padding:0 2px 7px; color:color-mix(in srgb,var(--store-text) 70%,transparent); font-size:8px; font-weight:750; letter-spacing:.13em; text-transform:uppercase; }
@@ -115,7 +115,7 @@
 .glu-store-extra-tiles::-webkit-scrollbar { display:none; }
 /* An extra: its name above, then a chip like the rating box whose face is a picture of the video,
    left as it is. Square while the column has room; name and chip shrink together to fit it. Two
-   see-through buttons cover the chip: play (top three quarters) and Find in GExplorer (bottom
+   see-through buttons cover the chip: play (top three quarters) and Find in GemLayer (bottom
    quarter). Only their icon and text are painted; hovering one lightens it a little. */
 .glu-store-extra { display:flex; min-height:0; flex:0 1 auto; flex-direction:column; gap:5px; }
 .glu-store-extra-caption { flex:0 0 auto; overflow:hidden; padding:0 2px; color:var(--store-text); font-size:10px; font-weight:700; line-height:1.25; text-overflow:ellipsis; white-space:nowrap; }

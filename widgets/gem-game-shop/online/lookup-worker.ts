@@ -1,8 +1,8 @@
 // widgets/game-library/online/lookup-worker.ts
 //
-// The look-up, off GEM Shell's page (0.25.0, 2026-12-06; GEM Shell's jobs in a worker). entry.ts declares it
+// The look-up, off GEM Layer's page (0.25.0, 2026-12-06; GEM Layer's jobs in a worker). entry.ts declares it
 // (`compute.lookup`, the job kind `lookup` with `worker: 'lookup'` and `scope: 'widget'`): one look-up for the whole
-// Game Shop, wherever it's placed, owned by its job. The job's card, its Stop and the end of the job are GEM Shell's;
+// Game Shop, wherever it's placed, owned by its job. The job's card, its Stop and the end of the job are GEM Layer's;
 // nothing else ends it under a run (they used to: a newer run's job ended by the older one's finally).
 //
 //   run(job)      looks up what's due for job.params (the games, the keys connected, the links); then, if asked meanwhile
@@ -11,9 +11,9 @@
 //   takeOver(p)   "Look up details again": the pass on stops after the games it's on, and a forced one follows
 //   patch(p)      the Game Shop's own changes while this runs: applied here and saved with ours (one writer at a time)
 //
-// It saves what it finds itself (the Game Shop's documents, through GEM Shell: store), as a patch every 1.5 s and when
+// It saves what it finds itself (the Game Shop's documents, through GEM Layer: store), as a patch every 1.5 s and when
 // stopped, and posts each game's details, its progress and its outcome to the copies on screen (LookUpMessage).
-import { net, store, type WorkerJob } from 'gexplorer/worker'
+import { net, store, type WorkerJob } from 'gem/worker'
 import { applyDetailsPatch, loadDetails, lookUpDetails, mergePatches, patchSize, saveDetailsPatch, type ConfigPort, type DetailsDoc, type DetailsPatch } from './details.ts'
 import type { FetchPort } from './paced.ts'
 import { lookUpTitle, type LookUpMessage, type LookUpParams } from './lookup-job.ts'

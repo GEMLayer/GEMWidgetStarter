@@ -1,14 +1,14 @@
 ﻿<!-- widgets/gem-cutter/Widget.vue -->
 <!--
-    GEM CUTTER 0.1c: write, run and try a widget in GEM Shell, on pages of tiles (layout.ts, TileGrid.vue).
+    GEM CUTTER 0.1c: write, run and try a widget in GEM Layer, on pages of tiles (layout.ts, TileGrid.vue).
     A project is a folder (Open a folder…: read, watched, saved there). New ▾ makes one from a template (templates.ts)
-    in an empty folder the user picks or makes. Widget ▾: Install / Update / Uninstall (GEM Shell asks each time).
-    A folder in GEM Shell's explorer ▸ Open in GEM Cutter (entry.ts actions: onWidgetAction).
+    in an empty folder the user picks or makes. Widget ▾: Install / Update / Uninstall (GEM Layer asks each time).
+    A folder in GEM Layer's explorer ▸ Open in GEM Cutter (entry.ts actions: onWidgetAction).
     A project in memory (a 0.1a/0.1b sample, restored) still has Save to a folder….
     Run builds it (sdk.dev().build) and runs it as dev-<project> (sdk.dev().run); live reload runs it again after
     each save and each change on disk (an AI writing the files).
     KEPT WHILE AWAY (the lifecycle): the project lives as long as this copy (a resource cell: a tab switch finds it as
-    it was, watch, runs and editor states included); its snapshot (a data cell) brings it back after GEM Shell put the
+    it was, watch, runs and editor states included); its snapshot (a data cell) brings it back after GEM Layer put the
     copy away. The pages are this copy's view (view.cutter).
     0.1d, THE PLAYGROUND (playground.ts): in the toolbar, GEM Cutter is a ⚒ button opening the playground's popover
     (PlayPopover.vue); in the sidebar, the playground in a column (Playground.vue); in a hub, the IDE, with the
@@ -62,14 +62,14 @@
 <script setup lang="ts">
 import './cutter.css'
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
-import type { DevPreviewHandle } from 'gexplorer/widgets'
+import type { DevPreviewHandle } from 'gem/widgets'
 import Playground from './Playground.vue'
 import PlayPopover from './PlayPopover.vue'
 import QuickOpen from './QuickOpen.vue'
 import { createPlayground, playStoreInit, isSfc, type Playground as PlaygroundApi, type PlayStore } from './playground'
-import type { WidgetSdk, WidgetPlacement } from 'gexplorer/widgets'
-// 0.7.1: where it is and its size are GEM Shell's context (useGemContext), not the placement prop
-import { useGemContext } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetPlacement } from 'gem/widgets'
+// 0.7.1: where it is and its size are GEM Layer's context (useGemContext), not the placement prop
+import { useGemContext } from 'gem/widgets'
 import { createProject, projectIdOf, type Project, type Session } from './project'
 import { TEMPLATES, templateFiles, type TemplateKind } from './templates'
 import TileGrid from './TileGrid.vue'
@@ -93,7 +93,7 @@ const project: Project = life
     : createProject(sdk)
 const kept = life?.persistReactive<{ session: Session | null }>('gcut-session', () => ({ session: null }))
 const s = project.state
-// Back after GEM Shell put this copy away (or restarted): the project from its snapshot
+// Back after GEM Layer put this copy away (or restarted): the project from its snapshot
 if (!s.id && kept?.session) void project.restore(kept.session)
 // The snapshot follows the project (a second after the last change: typing doesn't write it each key)
 let snapTimer = 0
@@ -136,7 +136,7 @@ provide('gfPreviewOpts', {
 })
 // Open as a project… (the IDE's Playground part): an empty folder, New project's empty widget with this try
 provide('gfPlayAsProject', async () => {
-    // 0.2.14: GEM Shell checks the folder is empty before it can be chosen (require; older GEM Shell: createAt says so)
+    // 0.2.14: GEM Layer checks the folder is empty before it can be chosen (require; older GEM Layer: createAt says so)
     const folder = await sdk.ui?.().pickFolder({ title: 'Your try as a project: an empty folder for it (its name is the project\'s)', access: 'write', acceptLabel: 'Make the project here', require: { empty: true } })
     if (!folder || !(await leaveProject())) return
     const name = folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'My widget'
@@ -150,7 +150,7 @@ provide('gfPlayAsProject', async () => {
 })
 
 // The toolbar: ⚒ opens the popover. A script runs in a 1 px preview out of sight (it remounts on each run); a Vue
-// file opens in a window (reopened by GEM Shell on each new run)
+// file opens in a window (reopened by GEM Layer on each new run)
 const tbBtn = ref<HTMLElement | null>(null)
 const tbHost = ref<HTMLElement | null>(null)
 const popOpen = ref(false)
@@ -193,11 +193,11 @@ function openFullPlay() {
         width: 960, height: 640, resizable: true, remember: 'cutter-playground',
         onClose: () => { fullWin = null },
     }) ?? null
-    if (!fullWin) play.project.log('warn', 'The window could not open (an older GEM Shell, or not right after your click).')
+    if (!fullWin) play.project.log('warn', 'The window could not open (an older GEM Layer, or not right after your click).')
 }
 provide('gfPlayExpand', openFullPlay)
 
-// ── Unsaved edits when GEM Shell closes (sdk.ui().setDraft: no save bar, only the close question) ────────────────
+// ── Unsaved edits when GEM Layer closes (sdk.ui().setDraft: no save bar, only the close question) ────────────────
 // Save and close: Save all (a sample has no folder yet: it stays open, the message says why); Close without saving:
 // the edits dropped; Keep for later: the snapshot (written now) brings them back next time.
 sdk.ui?.().setDraft?.({
@@ -277,7 +277,7 @@ async function partMenu() {
                 id: pid,
                 label: here ? `✓ ${partTitle(pid)}` : at ? `✓ ${partTitle(pid)} (on ${pageName(l, at.page)})` : PART_TITLES[k],
                 title: here ? 'On this page' : at ? 'On another page: pick it to move it here' : 'Not placed: pick it to add it here',
-                ...(k === 'terminal' && terminals && !terminals.length ? { disabled: true, title: sdk.parts ? 'No widget you have provides a terminal (GEM Console does)' : 'This GEM Shell can\'t show another widget\'s terminal' } : {}),
+                ...(k === 'terminal' && terminals && !terminals.length ? { disabled: true, title: sdk.parts ? 'No widget you have provides a terminal (GEM Console does)' : 'This GEM Layer can\'t show another widget\'s terminal' } : {}),
             }
         })
         if (MULTI.includes(k) && placed.has(k)) rows.push({ id: `new:${k}`, label: `＋ Another ${PART_TITLES[k].toLowerCase()}`, title: 'One more on this page, with its own placement', disabled: !newPartId(l, k) } as any)
@@ -335,16 +335,16 @@ async function newProject(kind: TemplateKind) {
     const folder = await sdk.ui?.().pickFolder({
         title: `${t.label.replace('…', '')}: an empty folder for it (New folder makes one; its name is the project's)`,
         access: 'write', acceptLabel: 'Make the project here',
-        require: { empty: true },   // 0.2.14: GEM Shell greys the button until the folder chosen is empty
+        require: { empty: true },   // 0.2.14: GEM Layer greys the button until the folder chosen is empty
     })
     if (!folder || !(await leaveProject())) return
     const name = folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || t.name
     const id = projectIdOf(name)
-    if (id === 'gem-cutter' || id === 'forge' || id.startsWith('dev-')) { project.say(`"${name}": pick another name (${id} is GEM Shell's).`, false); return }
+    if (id === 'gem-cutter' || id === 'forge' || id.startsWith('dev-')) { project.say(`"${name}": pick another name (${id} is GEM Layer's).`, false); return }
     if (await project.createAt(folder, templateFiles(kind, id, name))) project.say(`${name}: made from the ${kind === 'clock' ? 'clock sample' : 'empty widget'} (widget ${id}). AGENTS.md is the guide for your AI.`)
 }
 
-// Widget ▾: Install / Update / Uninstall (each asked by GEM Shell)
+// Widget ▾: Install / Update / Uninstall (each asked by GEM Layer)
 const widgetBtn = ref<HTMLElement | null>(null)
 async function widgetMenu() {
     if (!widgetBtn.value) return
@@ -355,19 +355,19 @@ async function widgetMenu() {
     const items = !w
         ? [{ id: 'none', label: 'entry.ts has no id: nothing to install', disabled: true }]
         : s.installed === 'builtin'
-            ? [{ id: 'none', label: `${w} comes with GEM Shell: change the id in entry.ts`, disabled: true }]
+            ? [{ id: 'none', label: `${w} comes with GEM Layer: change the id in entry.ts`, disabled: true }]
             : [
                 s.installed === 'yours'
-                    ? { id: 'install', label: `Update ${w}`, title: 'Installs this version in place of yours (GEM Shell asks first)' }
-                    : { id: 'install', label: `Install as ${w}`, title: 'Your widget, in Add widget (GEM Shell asks first)' },
-                { id: 'uninstall', label: `Uninstall ${w}`, disabled: s.installed !== 'yours', title: s.installed === 'yours' ? 'Removed from GEM Shell; the project folder stays' : 'Not installed' },
+                    ? { id: 'install', label: `Update ${w}`, title: 'Installs this version in place of yours (GEM Layer asks first)' }
+                    : { id: 'install', label: `Install as ${w}`, title: 'Your widget, in Add widget (GEM Layer asks first)' },
+                { id: 'uninstall', label: `Uninstall ${w}`, disabled: s.installed !== 'yours', title: s.installed === 'yours' ? 'Removed from GEM Layer; the project folder stays' : 'Not installed' },
             ]
     const id = await ui.menu(widgetBtn.value, items, { label: 'Widget' })
     if (id === 'install') await project.install()
     else if (id === 'uninstall') await project.uninstall()
 }
 
-// A folder in GEM Shell's explorer ▸ Open in GEM Cutter (entry.ts actions)
+// A folder in GEM Layer's explorer ▸ Open in GEM Cutter (entry.ts actions)
 async function onWidgetAction(msg: { payload?: { actionId?: string; args?: { paths?: string[] }; tokens?: { dir?: string } } }) {
     if (msg?.payload?.actionId !== 'open-project') return
     const folder = msg.payload.args?.paths?.[0] || msg.payload.tokens?.dir || ''
@@ -387,7 +387,7 @@ async function copy(what: 'files' | 'problems') {
 
 /** Keys (commands.ts): the project's, else the editor's. */
 function onCommand(id: string) {
-    // 0.2.10: F2 in the Explorer is Rename the file. GEM Shell gives F2 to Rename symbol too while not typing (F2 is
+    // 0.2.10: F2 in the Explorer is Rename the file. GEM Layer gives F2 to Rename symbol too while not typing (F2 is
     // a widget's key there, the shell's explorer's: not one of its own, so no claim needed or applied), and that
     // command comes first: from the Explorer, it's the file's rename.
     if (id === 'rename-symbol' && (document.activeElement as HTMLElement | null)?.closest?.('.gcut-explorer')) id = 'rename-file'
@@ -434,7 +434,7 @@ async function onMenuItem(m: { itemId?: string; ref?: string }) {
     if (m?.itemId === 'delete') return project.deletePaths(topLevel(selectionOr(ref)))
     // 0.2.12: Check, Format with Prettier, Leave out of / Include in Check all
     if (m?.itemId === 'check') { project.showPart('problems'); return checkPaths(project, topLevel(selectionOr(ref))) }
-    // 0.4.0: ESLint on these (the project's own; GEM Shell asks once to run the project's tools)
+    // 0.4.0: ESLint on these (the project's own; GEM Layer asks once to run the project's tools)
     if (m?.itemId === 'lint') { project.showPart('problems'); return checkPaths(project, topLevel(selectionOr(ref)), ['eslint']) }
     if (m?.itemId === 'format-prettier') return formatWithPrettier(topLevel(selectionOr(ref)))
     if (m?.itemId === 'skip-checks' || m?.itemId === 'unskip-checks') return setSkipped(project, topLevel(selectionOr(ref)), m.itemId === 'skip-checks')
@@ -463,7 +463,7 @@ async function formatWithPrettier(paths: string[]) {
     const failed: string[] = []
     for (const f of files) {
         const r = await pretty.format(f.path, f.text)
-        if (!r) { if (!pretty.available()) { project.say('Prettier needs GEM Shell 2026-11-08 or later.', false); return } continue }
+        if (!r) { if (!pretty.available()) { project.say('Prettier needs GEM Layer 2026-11-08 or later.', false); return } continue }
         if ('error' in r) { failed.push(f.path); project.log('warn', `${f.path}: not formatted by Prettier: ${r.error}${r.line ? ` (line ${r.line})` : ''}`); continue }
         if (r.text !== f.text) texts[f.path] = r.text
         prettierDone(project, f.path)
@@ -554,7 +554,7 @@ async function renameAsk(rel: string) {
 }
 defineExpose({ onCommand, onWidgetAction, onMenuItem })
 
-// Without the lifecycle (an older GEM Shell): the project ends with the view
+// Without the lifecycle (an older GEM Layer): the project ends with the view
 onBeforeUnmount(() => {
     window.clearTimeout(snapTimer)
     window.clearTimeout(playTimer)
@@ -568,8 +568,8 @@ onBeforeUnmount(() => {
 <style skin>
 /* 0.7.0 (2026-12-07; claude/shell-changes-2026-12-07-forge-070.md): GEM Cutter's look, its default skin, as it was. Its
    colours are the theme's (bars, tiles, lines, text, accent) and its own warm Run, the problems' red and yellow, the
-   watched folder's green. Its plain buttons, fields and checkboxes are GEM Shell's controls (pressed: aria-pressed).
-   The code editor keeps GEM Shell's code colours (Appearance ▸ Widgets ▸ Code). */
+   watched folder's green. Its plain buttons, fields and checkboxes are GEM Layer's controls (pressed: aria-pressed).
+   The code editor keeps GEM Layer's code colours (Appearance ▸ Widgets ▸ Code). */
 @colours cutter "GEM Cutter" {
     tile "Tiles": fill theme(bg);
     chrome "Bars": fill theme(surface2);

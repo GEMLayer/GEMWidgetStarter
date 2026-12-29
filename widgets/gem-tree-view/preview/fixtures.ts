@@ -1,4 +1,4 @@
-import type { ListingEntry, ListingListener, ListingSnapshot, ListingSource } from 'gexplorer/widgets'
+import type { ListingEntry, ListingListener, ListingSnapshot, ListingSource } from 'gem/widgets'
 import type { Root, RootSource } from '../tree'
 
 export const roots: Root[] = [

@@ -16,7 +16,7 @@ defineProps<{
   chessLoading: boolean
   chessError?: string
   errors: string[]
-  /** 0.10.0: GEM Shell can open the Bugle's settings page (settings().open, a proposal: older shells can't) */
+  /** 0.10.0: GEM Layer can open the Bugle's settings page (settings().open, a proposal: older shells can't) */
   canOpenSettings?: boolean
 }>()
 
@@ -62,7 +62,7 @@ function sourceSection(source: BugleSource): string {
             <template v-else-if="!chessEnabled">
               <p>This Sudoku is generated locally from today’s date, works offline, and has exactly one solution.</p>
               <p>Daily chess is an optional network feature: the day’s puzzle from Lichess.</p>
-              <!-- 0.10.0 (Guillaume: a link to those settings): turned on from here; the settings page too when GEM Shell can open it -->
+              <!-- 0.10.0 (Guillaume: a link to those settings): turned on from here; the settings page too when GEM Layer can open it -->
               <p class="chess-actions">
                 <button type="button" @click="emit('enableChess')">Turn on daily chess</button>
                 <button v-if="canOpenSettings" type="button" @click="emit('openSettings', 'dailyChess')">The Bugle’s settings</button>

@@ -1,7 +1,7 @@
 ﻿// widgets/gem-cutter/layout.ts
 //
 // GEM CUTTER 0.1b: PAGES OF TILES (the prototype's docking, as GEM Monitor's hub). The user makes pages (with an
-// optional name) and switches between them; a page is a grid of tiles arranged by GEM Shell, as a hub (useGridArrange,
+// optional name) and switches between them; a page is a grid of tiles arranged by GEM Layer, as a hub (useGridArrange,
 // TileGrid.vue; gridFirstFree for a new tile's spot). A tile holds one part, or several as tabs.
 //   On a tab (its ⋯ button or a right-click): Detach (its own tile), Attach to…, Move to page…, Close. ＋ Part: the
 //   parts; ✓ on this page, "✓ (on <page>)" elsewhere (picking it moves it here).
@@ -15,12 +15,12 @@
 //   - parts have ids: the kind ('code') or, for a part that can be there several times (Preview), kind:n
 //     ('preview:2'): a small preview on Code and a big one on its own page. Each preview keeps its options
 //     (previews[id]: its placement and the simulated sizes).
-import { gridSnapshot, gridFirstFree } from 'gexplorer/widgets'
-import type { GridRect, DevPreviewContext } from 'gexplorer/widgets'
+import { gridSnapshot, gridFirstFree } from 'gem/widgets'
+import type { GridRect, DevPreviewContext } from 'gem/widgets'
 
 // 'playground' (0.1d): the playground, full size (not in the usual layout: ＋ Part ▸ Playground); 'search' (0.1.11):
 // Find in files (Ctrl+Shift+F places it); 'packages' (0.2.0): npm packages (＋ Part ▸ Packages); 'terminal' (0.6.0):
-// a terminal another widget provides (GEM Console's: GEM Shell's 'shell.terminal' point, TerminalTile.vue)
+// a terminal another widget provides (GEM Console's: GEM Layer's 'shell.terminal' point, TerminalTile.vue)
 export type PartKind = 'explorer' | 'code' | 'preview' | 'problems' | 'output' | 'playground' | 'search' | 'packages' | 'terminal'
 export const PARTS: PartKind[] = ['explorer', 'code', 'preview', 'problems', 'output', 'terminal', 'search', 'packages', 'playground']
 export const PART_TITLES: Record<PartKind, string> = { explorer: 'Explorer', code: 'Code', preview: 'Preview', problems: 'Problems', output: 'Output', playground: 'Playground', search: 'Search', packages: 'Packages', terminal: 'Terminal' }

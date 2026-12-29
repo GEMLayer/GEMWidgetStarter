@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // GEM YT 1.0, part 1 (2026-11-24): the watch page in tiles. Drawn INSIDE the surface's element (our page shows wherever
-// YouTube's parts aren't: GEM Shell S2), over the whole view. Each tile: a head of ours (its tabs, ⟩ to fold a panel),
-// then its part: one of YouTube's (a region of the ONE page: placed by GEM Shell where this says, `regions`) or ours
-// (Channel). Placed with GEM Shell's gridPlace: a folded panel is a strip along its edge, the tiles beside it take its
+// YouTube's parts aren't: GEM Layer S2), over the whole view. Each tile: a head of ours (its tabs, ⟩ to fold a panel),
+// then its part: one of YouTube's (a region of the ONE page: placed by GEM Layer where this says, `regions`) or ours
+// (Channel). Placed with GEM Layer's gridPlace: a folded panel is a strip along its edge, the tiles beside it take its
 // room; a panel too narrow folds by itself (opening it takes its room back). Splitters between tiles move whole cells
 // (0.5.2: the hub grid's, in its steps); the layout is the copy's (update:layout). 0.5.2: a panel folds and opens with a
-// tab like GEM Shell's side panels' flaps (0.5.3: on its inner edge, toward the video, in the gap; the panel's own
+// tab like GEM Layer's side panels' flaps (0.5.3: on its inner edge, toward the video, in the gap; the panel's own
 // content starts after it); YouTube's own queue as a part (an empty queue: how to add one). 0.7.0 (part 3): the votes
 // in the Player's head (Return YouTube Dislike: likes, ~dislikes, the ratio; a click: its site, the credit); 💬 Comment
 // when the comments aren't shown (folded, another tab, too small): YouTube's comments placed over the video's lower
@@ -13,7 +13,7 @@
 // the widget's bottom; 💬 in the comments' own tile when it's open (too small: its bottom right; another tab: its head).
 // 0.28.0: the look is GEM YT's skin (the player's slots); a topic on the Channel part opens Creators on it.
 import { computed, inject, ref, watch } from 'vue'
-import { gridPlace, observeSize, type WidgetSdk } from 'gexplorer/widgets'
+import { gridPlace, observeSize, type WidgetSdk } from 'gem/widgets'
 import {
   PAGE_PARTS, PART_ICONS, PART_LABELS, attachPart, closePart, detachPart, moveSplitter, reopenPart, splittersOf, tileName, withTile,
   type PartId, type Splitter, type Tile, type WatchLayout,
@@ -26,7 +26,7 @@ import { likeShare, type Votes } from '../core/votes'
 import { hubGap } from './hubGrid'
 
 const props = defineProps<{
-  /** 0.14.0: picture in picture: on / off; null: this GEM Shell can't */
+  /** 0.14.0: picture in picture: on / off; null: this GEM Layer can't */
   pip?: boolean | null
   /** 0.19.0: the bar above folded (null / absent: no toggle) */
   barFolded?: boolean | null
@@ -74,7 +74,7 @@ const gap = hubGap(sdk, 4, 12, 8)
 
 const root = ref<HTMLElement | null>(null)
 const size = ref({ w: 0, h: 0 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(root, (_s, el) => { size.value = { w: (el as HTMLElement).clientWidth, h: (el as HTMLElement).clientHeight } })
 
 type Placed = { tile: Tile; x: number; y: number; w: number; h: number; state: 'full' | 'compact' | 'folded'; by?: 'user' | 'layout' }
@@ -107,7 +107,7 @@ const foldTabs = computed(() => placed.value.filter(p => p.tile.panel && (p.tile
 /** YouTube's queue shown only when there is one (an empty one: how to add one) */
 const queueEmpty = computed(() => !props.queue)
 
-/** YouTube's parts shown, where GEM Shell places them: the body under each open tile's head (too small: none). */
+/** YouTube's parts shown, where GEM Layer places them: the body under each open tile's head (too small: none). */
 const basePlace = computed(() => {
   const out: Record<string, { x: number; y: number; width: number; height: number }> = {}
   for (const p of placed.value) {
@@ -319,7 +319,7 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
           </template>
           <button v-if="p.tile.panel && p.tile.panel.edge !== 'left' && p.tile.panel.edge !== 'right'" class="fold" data-gem-skin="fold" v-gem-tooltip="`Fold ${stripLabel(p.tile)}`" @click="fold(p.tile)">{{ p.tile.panel.edge === 'top' ? '︿' : '﹀' }}</button>
         </div>
-        <!-- Our parts in their tile; YouTube's are placed there by GEM Shell (nothing of ours under them) -->
+        <!-- Our parts in their tile; YouTube's are placed there by GEM Layer (nothing of ours under them) -->
         <div v-if="!PAGE_PARTS.has(p.tile.active)" class="body" data-gem-skin="tile-body"
              :style="{ left: `${p.x}px`, top: `${p.y + HEAD}px`, width: `${p.w}px`, height: `${Math.max(0, p.h - HEAD)}px` }">
           <ChannelPart v-if="p.tile.active === 'channel'" :card="card" :playing="playing" :tags="tags" :now="now" :compact="p.state === 'compact'" :short="p.h - HEAD < 110" :tiny="p.h - HEAD < 64" :tall="p.h - HEAD >= 190" :encouraged="encouraged"
@@ -341,7 +341,7 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
             v-gem-tooltip="quick ? 'Close the comments' : { content: 'Write a comment', detail: 'YouTube’s comments over the bottom of the video, while you want them' }"
             :aria-label="quick ? 'Close the comments' : 'Comment'"
             @click="emit('quick', !quick)">{{ quickButton.icon ? (quick ? '✕' : '💬') : quick ? '✕ Comment' : '💬 Comment' }}</button>
-    <!-- 0.5.2: the panels' fold tabs (like GEM Shell's side panels' flaps) -->
+    <!-- 0.5.2: the panels' fold tabs (like GEM Layer's side panels' flaps) -->
     <button v-for="t in foldTabs" :key="`tab-${t.p.tile.id}`" class="fold-tab" data-gem-skin="fold-tab" :class="t.right ? 'right' : 'left'"
             :style="{ left: `${t.x}px`, top: `${t.y}px`, width: `${TAB_W}px`, height: `${t.h}px` }"
             v-gem-tooltip="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"

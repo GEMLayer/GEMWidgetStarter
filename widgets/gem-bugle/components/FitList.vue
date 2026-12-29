@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onUpdated, ref } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 
 // 0.5.2: a list that shows the items that fit whole and leaves the rest out (a story is never cut mid-line). It checks
-// its own box (GEM Shell's observeSize) and again when its items change. An item doesn't come back until there's room.
+// its own box (GEM Layer's observeSize) and again when its items change. An item doesn't come back until there's room.
 // 0.13.2: `tag` (ul, ol…) for a list that fits
 withDefaults(defineProps<{ tag?: string }>(), { tag: 'div' })
 const root = ref<HTMLElement | null>(null)

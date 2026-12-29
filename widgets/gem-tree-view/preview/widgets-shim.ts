@@ -1,7 +1,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 // Isolated-preview stand-in for the host's public composable. Production keeps
-// gexplorer/widgets external and receives the real implementation from GEM Shell.
+// gem/widgets external and receives the real implementation from GEM Layer.
 export function useScrollHints(options: {
   scrollEl: { value: HTMLElement | null }
   axis?: 'x' | 'y'

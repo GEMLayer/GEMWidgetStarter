@@ -20,7 +20,7 @@ test('the weather ear: its place, its sky, the day’s high and low, in the read
   assert.equal(degrees(null, 'C'), '—')
 })
 
-test('the place: the setting’s once found, else the city GEM Shell gave; asked again after 30 minutes', () => {
+test('the place: the setting’s once found, else the city GEM Layer gave; asked again after 30 minutes', () => {
   const located = { name: 'Laval', latitude: 45.6, longitude: -73.7 }
   const found = { name: 'Portland', region: 'Maine', latitude: 43.7, longitude: -70.3 }
   const doc: WeatherDoc = { version: 1, located, query: 'Portland, Maine', found, report: { place: 'Portland', fetchedAt: 1000, timezone: 'UTC', temperature: 0, code: 0, isDay: true, high: 0, low: 0 } }

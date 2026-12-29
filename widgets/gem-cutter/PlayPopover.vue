@@ -4,7 +4,7 @@
     two: Enter runs it (Shift+Enter: a new line); a single expression is printed. A Vue file (it starts with "<")
     opens in a 📌 window of its own; a script runs out of sight (Widget.vue). ⤢ Full playground (0.1.5): the whole
     playground in a GEM Cutter window (Playground.vue, as the IDE's part). Everything comes as props: a popover is drawn
-    by GEM Shell, outside GEM Cutter's box.
+    by GEM Layer, outside GEM Cutter's box.
 -->
 <template>
     <div class="gcut-pop gcut-play">

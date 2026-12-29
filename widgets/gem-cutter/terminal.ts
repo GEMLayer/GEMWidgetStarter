@@ -1,18 +1,18 @@
 ﻿// widgets/gem-cutter/terminal.ts
 //
 // GEM CUTTER 0.6.0: THE TERMINAL PART (roadmap group 3 F6c; claude/forge-dev-tools-design.md section 6). A terminal
-// another widget provides for GEM Shell's 'shell.terminal' point (GEM Console's), shown by GEM Shell over the Terminal
+// another widget provides for GEM Layer's 'shell.terminal' point (GEM Console's), shown by GEM Layer over the Terminal
 // tile (sdk.parts().mount). It is GEM Cutter's terminal: it runs as GEM Cutter (its Terminal permission, asked the
 // first time a console starts), and its consoles are GEM Cutter's and end with it.
 //   - Kept with the project (a resource cell): the tile coming and going (a tab switch) shows the same part again
-//     (GEM Shell keeps one per copy: the new mount joins it, then the old handle is let go).
+//     (GEM Layer keeps one per copy: the new mount joins it, then the old handle is let go).
 //   - The provider: the only one, else the one you picked (asked in the tile; remembered: config 'terminal').
 //   - It follows the project's folder (the workspace's, else the project's): cd when it changes.
 //   - npm's output (Packages: install, add, remove, a library's rebuild) also goes to its Tool output tab when
 //     "npm output here too" is ticked (remembered). Output and Packages keep theirs.
 // GEM Cutter never reads what the terminal shows (v1).
 import { reactive } from 'vue'
-import type { PartProvider, TerminalPartHandle, WidgetSdk } from 'gexplorer/widgets'
+import type { PartProvider, TerminalPartHandle, WidgetSdk } from 'gem/widgets'
 import type { Project } from './project'
 
 export const TERMINAL_POINT = 'shell.terminal'
@@ -45,7 +45,7 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
         void sdk.configWrite?.('terminal', { provider: st.provider, npmHere: st.npmHere })?.catch?.((err: unknown) => console.warn('[cutter] the terminal\'s settings not saved', err))
     }
 
-    /** The providers now (installed widgets providing 'shell.terminal'); [] on an older GEM Shell. */
+    /** The providers now (installed widgets providing 'shell.terminal'); [] on an older GEM Layer. */
     async function providers(): Promise<PartProvider[]> {
         const parts = sdk.parts?.()
         if (!parts) return []
@@ -57,7 +57,7 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
         const parts = sdk.parts?.()
         if (!parts) {
             st.state = 'no-api'
-            st.note = 'This GEM Shell can\'t show another widget\'s terminal (GEM Shell 2026-11-15 or later).'
+            st.note = 'This GEM Layer can\'t show another widget\'s terminal (GEM Layer 2026-11-15 or later).'
             return
         }
         if (!handle) st.state = 'loading'

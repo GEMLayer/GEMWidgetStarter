@@ -21,7 +21,7 @@ export type Edition = {
 /** `kept`: the source brought nothing new on purpose (its last stories stay; not a failure); `note` says why. */
 export type SourceOutcome = { source: BugleSource; error?: string; count?: number; kept?: boolean; note?: string }
 
-// 0.5.3: as long as GEM Shell's own limit for a web request (30 s), and one more try after a passing failure
+// 0.5.3: as long as GEM Layer's own limit for a web request (30 s), and one more try after a passing failure
 const FEED_TIME = 32_000
 const DESK_TIME = 40_000
 const RETRY_AFTER = 4_000

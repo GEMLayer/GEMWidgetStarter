@@ -19,36 +19,36 @@
 // stop the build, unless --ignore-type-errors (shown, then built). --all and --lib check every widget before building
 // any. watch checks once, at its start. A widget without a tsconfig.json is said and built.
 //
-// THE PACKAGING CHECK (2026-10-31, GEM Shell E5e, tools/review.mjs, README "Drawing outside your box"): every build and
-// watch first reads the widget's sources for what GEM Shell refuses or changes at run time; an error stops the build
+// THE PACKAGING CHECK (2026-10-31, GEM Layer E5e, tools/review.mjs, README "Drawing outside your box"): every build and
+// watch first reads the widget's sources for what GEM Layer refuses or changes at run time; an error stops the build
 // unless the widget allows that rule with a reason (widgets/<type>/review.allow.json) or the command line does for
 // that build (--allow <rule>). The findings: dist/reviews/<type>.json.
 //
-// SIZES (2026-11-14, GEM Shell A3e, tools/appearance-css.mjs, README "Text sizes and corners"): every style a widget has
+// SIZES (2026-11-14, GEM Layer A3e, tools/appearance-css.mjs, README "Text sizes and corners"): every style a widget has
 // goes through a PostCSS step: px text sizes and corners become sizes that follow the user's Appearance settings (Text
 // size, Roundness), the same at 100 %. Authors write plain px. Also in preview.
 //
-// SKINS (2026-11-26, GEM Shell Session K, W2; tools/skin-manifest.mjs, README "Skins"): the skin tags in the widget's
+// SKINS (2026-11-26, GEM Layer Session K, W2; tools/skin-manifest.mjs, README "Skins"): the skin tags in the widget's
 // templates (data-gem-skin, data-gem-skin-frame, data-gem-skin-variant...) are read on every build and written as the
-// first line of index.js, the manifest GEM Shell reads. A tag written wrong stops the build.
+// first line of index.js, the manifest GEM Layer reads. A tag written wrong stops the build.
 //
-// NEW (2026-11-29, GEM Shell Session N, DS3; tools/default-skin.mjs, tools/skin-css.mjs, README "Default skin"): A
+// NEW (2026-11-29, GEM Layer Session N, DS3; tools/default-skin.mjs, tools/skin-css.mjs, README "Default skin"): A
 // DEFAULT SKIN. widgets/<type>/skin.css (and the pictures it names, in skin-assets/ by convention) is compiled into
-// dist/runtime-widgets/<type>/default.gemskin beside index.js and installed with it: the skin GEM Shell shows when no
+// dist/runtime-widgets/<type>/default.gemskin beside index.js and installed with it: the skin GEM Layer shows when no
 // other is chosen. A mistake in it stops the build with its line. No skin.css: index.js alone, as before.
-// CHANGED (2026-11-30, GEM Shell Session O, R2; claude/widget-contract-refactor-design.md 3.4): THE LOOK LIVES IN THE
+// CHANGED (2026-11-30, GEM Layer Session O, R2; claude/widget-contract-refactor-design.md 3.4): THE LOOK LIVES IN THE
 // COMPONENTS: each .vue file's <style skin> block (tools/skin-blocks.mjs), taken out of the components; its @colours
 // are entry.ts's customize (given to it by the build), its @variant declarations the manifest's variants. skin.css and
 // entry.ts's customize are gone (the build says so).
 //
-// NEW (2026-12-01, GEM Shell Session O, P1; claude/plan-2026-12-01-proof-skins.md 3): SKIN FILES. Each
+// NEW (2026-12-01, GEM Layer Session O, P1; claude/plan-2026-12-01-proof-skins.md 3): SKIN FILES. Each
 // widgets/<type>/skins/<file>.skin.css (the <style skin> language; its first comment may say "Skin: <name>" and
 // "Author: <name>") is built into widgets/<type>/skins/<Name>.<type>.gemskin beside it, on every build: a skin to import
-// (GEM Shell's Skins page), written as CSS. It may play the default skin's keyframes. A mistake stops the build.
-// NEW (2026-12-13): A THEME'S SKINS. widgets/<type>/theme-skins/<id>.skin.css, the same language, is a skin a GEM Shell
+// (GEM Layer's Skins page), written as CSS. It may play the default skin's keyframes. A mistake stops the build.
+// NEW (2026-12-13): A THEME'S SKINS. widgets/<type>/theme-skins/<id>.skin.css, the same language, is a skin a GEM Layer
 // built-in theme ships (its id: the file's name): built into dist/theme-skins/<id>.gemskin, never beside its source nor
-// installed with the widget. It goes into GEM Shell's Defaults/themes/<theme>/skins/<id>.gemskin (copied by hand), and
-// GEM Shell installs it with that theme (Core/SkinLibrary.cs, "skins a built-in theme ships").
+// installed with the widget. It goes into GEM Layer's Defaults/themes/<theme>/skins/<id>.gemskin (copied by hand), and
+// GEM Layer installs it with that theme (Core/SkinLibrary.cs, "skins a built-in theme ships").
 //
 // SKIPPED (2026-11-14, widgets.skip.json): the widgets it lists (deprecated ones, test copies) are left out of --all
 // (build, typecheck) and of npm run check:px. Each can still be built by name.
@@ -57,22 +57,22 @@
 // imported as '@shared/<name>', bundled into each widget using it (written once, built into each).
 //
 // BUILD: widgets/<type>/entry.ts -> dist/runtime-widgets/<type>/index.js, ONE file: CSS injected
-// by the JS, assets and lazy imports inlined (GEM Shell's identity hash covers that file: a widget
-// is exactly what was approved). vue and gexplorer/widgets are not bundled: the shell provides
+// by the JS, assets and lazy imports inlined (GEM Layer's identity hash covers that file: a widget
+// is exactly what was approved). vue and gem/widgets are not bundled: the shell provides
 // them at run time (/runtime/vue.js).
 // NOTICES (2026-10-16, tools/notices.mjs): the built definition carries `notices`, the licence of
-// every npm package bundled into index.js (with its LICENSE / NOTICE text), for GEM Shell's About
+// every npm package bundled into index.js (with its LICENSE / NOTICE text), for GEM Layer's About
 // page; the entry's own `notices` (code copied in by hand) are kept first.
 //
-// INSTALL (unless --no-install): the bundle is copied to each of GEM Shell's runtime-widgets folders this machine lists
+// INSTALL (unless --no-install): the bundle is copied to each of GEM Layer's runtime-widgets folders this machine lists
 // (<folder>/<type>/ then holds exactly index.js), and each copy's SHA-256 is checked.
-// CHANGED (2026-11-29, Guillaume: every copy GEM Shell may read from, set in a file; a Debug run paired a new widget
+// CHANGED (2026-11-29, Guillaume: every copy GEM Layer may read from, set in a file; a Debug run paired a new widget
 // with its old skin manifest): a LIST, nothing guessed. Where (first found):
 //   1. the environment variable GEM_INSTALL_TO: the folders separated by the system's path separator (';' on Windows);
 //   2. widget.build.json (this machine's, not committed): { "installTo": ["<runtime-widgets folder>", ...] }
 //      (copy widget.build.example.json). Paths absolute, or relative to the starter.
 // Each must be a folder named runtime-widgets (else an error: nothing is written elsewhere). One that doesn't exist
-// yet (a bin\... output before its first build) is skipped, said in the log; none existing is an error. In GEM Shell's
+// yet (a bin\... output before its first build) is skipped, said in the log; none existing is an error. In GEM Layer's
 // checkout: UserInterface/public (what its Release build carries to the app), and for Debug runs the copies its
 // backend may read instead (UserInterface/dist, wwwroot, bin/<config>/.../wwwroot: Backend/Core/AppPaths.cs).
 import fs from 'node:fs'
@@ -172,13 +172,13 @@ function parseArgs(argv) {
 
 // ── NEW (2026-12-25, Guillaume: "if I forget one it reappears"): remove a widget's builds ─────────────────────────
 //
-// A build is copied to every installTo folder (widget.build.json), and GEM Shell's own builds copy
+// A build is copied to every installTo folder (widget.build.json), and GEM Layer's own builds copy
 // UserInterface/public on to dist and wwwroot: one copy left brings the others back. remove <type> lists, then (with
 // --yes) deletes its folder in each installTo folder that exists and the starter's dist/runtime-widgets/<type> and
 // dist/reviews/<type>.json. Only a folder holding a build (index.js, default.gemskin) is deleted: anything else in it
 // stops the removal of that one (said why). Left to you, and said: its source (widgets/<type>/: git rm -r), the signed
-// widget list (GEM Shell's Resources/widget-list.txt: a listed name stays GEM's until the list is signed again), and
-// what GEM Shell keeps about it in your profile (its settings and places: harmless, its places say it isn't there).
+// widget list (GEM Layer's Resources/widget-list.txt: a listed name stays GEM's until the list is signed again), and
+// what GEM Layer keeps about it in your profile (its settings and places: harmless, its places say it isn't there).
 function removeWidget(type, yes) {
     if (!TYPE.test(type)) fail(`"${type}" isn't a widget id (lowercase letters, digits and dashes).`)
     const BUILD_FILES = new Set(['index.js', DEFAULT_SKIN_FILE])
@@ -205,13 +205,13 @@ function removeWidget(type, yes) {
         for (const d of ok) fs.rmSync(d, { recursive: true, force: true })
         for (const f of files) fs.rmSync(f, { force: true })
         const back = ok.filter(d => fs.existsSync(d))
-        if (back.length) fail(`still there (in use? GEM Shell running?): ${back.join(', ')}`)
+        if (back.length) fail(`still there (in use? GEM Layer running?): ${back.join(', ')}`)
         log(`${type}: ${ok.length + files.length} removed.`)
     } else if (ok.length || files.length) log(`nothing removed yet: npm run remove -- ${type} --yes`)
     // What this tool doesn't touch
     if (fs.existsSync(path.join(WIDGETS, type))) log(`its source stays: widgets/${type}/ (git rm -r widgets/${type} to drop it).`)
-    log('if GEM Shell\'s signed widget list names it (Resources/widget-list.txt), sign the list again without it (tools/widget-list).')
-    log('GEM Shell\'s own builds copy UserInterface/public to dist and wwwroot: with it gone from public, it stays gone.')
+    log('if GEM Layer\'s signed widget list names it (Resources/widget-list.txt), sign the list again without it (tools/widget-list).')
+    log('GEM Layer\'s own builds copy UserInterface/public to dist and wwwroot: with it gone from public, it stays gone.')
     return refused.length ? 1 : 0
 }
 
@@ -288,7 +288,7 @@ function checkId(type, dir) {
         fail(`widgets/${type}/entry.ts declares id "${id}": a widget's folder is named after its id. Rename the folder or the id.`)
 }
 
-// ── Where GEM Shell is ─────────────────────────────────────────────────────
+// ── Where GEM Layer is ─────────────────────────────────────────────────────
 
 /** CHANGED (2026-11-29): the runtime-widgets folders to install into (the list, checked; those not there yet left out). */
 function installDirs() {
@@ -298,7 +298,7 @@ function installDirs() {
     else {
         from = 'widget.build.json'
         if (!fs.existsSync(CONFIG))
-            fail('nowhere to install the widget. Copy widget.build.example.json to widget.build.json and list GEM Shell\'s '
+            fail('nowhere to install the widget. Copy widget.build.example.json to widget.build.json and list GEM Layer\'s '
                 + 'runtime-widgets folders in installTo, or set GEM_INSTALL_TO, or build with --no-install.')
         let cfg
         try { cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8').replace(/^\uFEFF/, '')) }
@@ -325,7 +325,7 @@ function installDirs() {
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 
 /**
- * The output folder holds index.js (what GEM Shell's identity hash covers) and, CHANGED (2026-11-29, DS3), the widget's
+ * The output folder holds index.js (what GEM Layer's identity hash covers) and, CHANGED (2026-11-29, DS3), the widget's
  * default.gemskin when it has a skin.css: nothing else. { bundle, skin (its path, or null) }.
  */
 function checkOutput(type) {
@@ -354,7 +354,7 @@ function install(type, dirs) {
     log(`${type} installed (sha256 ${files[0].hash.slice(0, 12)}…${skin ? `, its default skin ${files[1].hash.slice(0, 12)}…` : ''}) in ${dirs.length} folder${dirs.length === 1 ? '' : 's'}: ${dirs.join(', ')}`)
 }
 
-/** NEW (DS3): the entry's displayName, for its default skin's name (GEM Shell names the card itself); null: the type. */
+/** NEW (DS3): the entry's displayName, for its default skin's name (GEM Layer names the card itself); null: the type. */
 function declaredName(dir) {
     const m = /\bdisplayName\s*:\s*['"`]([^'"`]+)['"`]/.exec(fs.readFileSync(path.join(dir, 'entry.ts'), 'utf8'))
     return m ? m[1] : null
@@ -371,7 +371,7 @@ async function dep(name) {
 }
 
 // ── Keys hint (2026-10-29) ─────────────────────────────────────────────────
-// GEM Shell hides shortcut combos from widget code (Ctrl / Alt / Meta + a key, F-keys, Delete / Insert
+// GEM Layer hides shortcut combos from widget code (Ctrl / Alt / Meta + a key, F-keys, Delete / Insert
 // outside a text field: the event reads as nothing). A widget's actions are commands (README, Keys).
 // A warning, not an error: a line testing a modifier together with a key that makes it a shortcut, in a
 // file that listens to keys. Fed to the official repo's review too.
@@ -391,7 +391,7 @@ function filesOf(dir) {
 }
 
 // ── Measuring hint (2026-12-03) ────────────────────────────────────────────────
-// A widget measures its elements with GEM Shell's observeSize ('gexplorer/widgets'): delivered with the widget's box,
+// A widget measures its elements with GEM Layer's observeSize ('gem/widgets'): delivered with the widget's box,
 // at the pace the page can take while it resizes, exact when it stops. Its own ResizeObserver reacts every frame of a
 // drag and makes the page lay out again (the sidebar's drag lagged). A warning, not an error (README, Measuring your
 // elements).
@@ -403,7 +403,7 @@ function checkSizes(type, dir) {
             if (/^\s*(\/\/|\*)/.test(line)) return
             if (/\bnew\s+ResizeObserver\b/.test(line)) {
                 log(`${type}: ${rel(file)}:${i + 1} makes its own ResizeObserver: measure with observeSize from `
-                    + "'gexplorer/widgets' instead (README, Measuring your elements).")
+                    + "'gem/widgets' instead (README, Measuring your elements).")
             }
         })
     }
@@ -415,7 +415,7 @@ function checkKeys(type, dir) {
         if (!KEY_LISTENER.test(text)) continue
         text.split(/\r?\n/).forEach((line, i) => {
             if (MODIFIER_READ.test(line) && SHORTCUT_KEY.test(line)) {
-                log(`${type}: ${rel(file)}:${i + 1} reads a shortcut key on a key event. GEM Shell hides those `
+                log(`${type}: ${rel(file)}:${i + 1} reads a shortcut key on a key event. GEM Layer hides those `
                     + 'from widgets: declare a command in entry.ts instead (README, Keys).')
             }
         })
@@ -431,7 +431,7 @@ function review(type, dir, allow) {
     if (r.blocking.length) {
         const rules = [...new Set(r.blocking.map(f => f.rule))]
         fail(`${type}: the packaging check found ${r.blocking.length} error${r.blocking.length === 1 ? '' : 's'} (${rules.join(', ')}): `
-            + `GEM Shell refuses these at run time. Change the code (README, "Drawing outside your box"), or, for a reviewed `
+            + `GEM Layer refuses these at run time. Change the code (README, "Drawing outside your box"), or, for a reviewed `
             + `case, allow the rule with its reason in widgets/${type}/review.allow.json `
             + `({ "allow": { "${rules[0]}": "why this widget needs it" } }), or for this build only: --allow ${rules[0]}.`)
     }
@@ -462,10 +462,10 @@ function skinWatch(dir) {
 }
 
 /**
- * NEW (2026-12-06, GEM Shell's sdk.workers(); README "Work off the page: workers"): `import code from './x.ts?gem-worker'`
+ * NEW (2026-12-06, GEM Layer's sdk.workers(); README "Work off the page: workers"): `import code from './x.ts?gem-worker'`
  * bundles the module on its own (esbuild: the packages it imports included) into a string the widget's index.js carries,
- * covered by its hash and its packaging check; entry.ts `compute: { name: code }`; GEM Shell runs it in a worker.
- * 'gexplorer/worker' is its runtime (net.fetch, through GEM Shell). Not 'gexplorer/widgets', 'vue' or the DOM: a worker
+ * covered by its hash and its packaging check; entry.ts `compute: { name: code }`; GEM Layer runs it in a worker.
+ * 'gem/worker' is its runtime (net.fetch, through GEM Layer). Not 'gem/widgets', 'vue' or the DOM: a worker
  * computes. The packages it carries are listed (credit them in entry.ts if the widget doesn't import them itself).
  */
 const WORKER_SUFFIX = '?gem-worker'
@@ -489,13 +489,13 @@ function gemWorkers({ who, warn }) {
                 result = await esbuild.build({
                     entryPoints: [file], bundle: true, format: 'iife', globalName: '__gemWorker', platform: 'browser',
                     target: 'es2020', write: false, minify: true, legalComments: 'none', metafile: true, logLevel: 'silent',
-                    alias: { 'gexplorer/worker': WORKER_RUNTIME },
+                    alias: { 'gem/worker': WORKER_RUNTIME },
                     external: [],
                     plugins: [{
                         name: 'gem-worker-imports',
                         setup(b) {
-                            b.onResolve({ filter: /^(vue|gexplorer\/widgets)$/ }, (args) => ({
-                                errors: [{ text: `a worker module can't import '${args.path}' (no DOM, no SDK in a worker: compute only; its network is 'gexplorer/worker')` }],
+                            b.onResolve({ filter: /^(vue|gem\/widgets)$/ }, (args) => ({
+                                errors: [{ text: `a worker module can't import '${args.path}' (no DOM, no SDK in a worker: compute only; its network is 'gem/worker')` }],
                             }))
                         },
                     }],
@@ -619,9 +619,9 @@ async function build(type, { watch = false, install: doInstall = true, sourcemap
             assetsInlineLimit: 100 * 1024 * 1024,
             lib: { entry: wrapperEntry(dir), formats: ['es'], fileName: () => 'index.js' },
             rollupOptions: {
-                external: ['vue', 'gexplorer/widgets'],
+                external: ['vue', 'gem/widgets'],
                 output: {
-                    paths: { vue: '/runtime/vue.js', 'gexplorer/widgets': '/runtime/vue.js' },
+                    paths: { vue: '/runtime/vue.js', 'gem/widgets': '/runtime/vue.js' },
                     inlineDynamicImports: true,
                 },
             },
@@ -636,7 +636,7 @@ async function preview(type, port, text) {
     const html = path.join(dir, 'preview', 'index.html')
     const shim = path.join(dir, 'preview', 'widgets-shim.ts')
     if (!fs.existsSync(html)) fail(`widgets/${type} has no preview (widgets/${type}/preview/index.html).`)
-    if (!fs.existsSync(shim)) fail(`widgets/${type}/preview/widgets-shim.ts is missing (what gexplorer/widgets is in the preview).`)
+    if (!fs.existsSync(shim)) fail(`widgets/${type}/preview/widgets-shim.ts is missing (what gem/widgets is in the preview).`)
     const { createServer } = await dep('vite')
     const vue = (await dep('@vitejs/plugin-vue')).default
     const server = await createServer({
@@ -645,7 +645,7 @@ async function preview(type, port, text) {
         clearScreen: false,
         // CHANGED (R2): the components' <style skin> blocks taken out, entry.ts given its colours
         plugins: [sharedLibraries({ root: ROOT, who: type, warn: (m) => log(`${type}: ${m}`) }), gemWorkers({ who: type, warn: (m) => log(`${type}: ${m}`) }), skinBlocks({ dir, root: ROOT, entry: path.join(dir, 'entry.ts') }), vue(), ...(text ? [previewText(text)] : [])],
-        resolve: { alias: { 'gexplorer/widgets': shim } },
+        resolve: { alias: { 'gem/widgets': shim } },
         css: { postcss: { plugins: [appearanceCss()] } },     // NEW (2026-11-14): as built
         // Vite otherwise discovers every preview HTML file below the repository root and scans
         // them all through this widget's SDK shim. A preview shim deliberately belongs to one
@@ -665,7 +665,7 @@ async function preview(type, port, text) {
 }
 
 /**
- * NEW (2026-11-14): --text <percent>: the preview page as at that Text size. GEM Shell's size tokens on the page, over
+ * NEW (2026-11-14): --text <percent>: the preview page as at that Text size. GEM Layer's size tokens on the page, over
  * the page's own (what the build made of the widget's px sizes follows them). window.__GEM_TEXT_SCALE__ for a preview's
  * main.ts that passes placement.size (textScale, fit: README "Choosing a layout at any text size").
  */

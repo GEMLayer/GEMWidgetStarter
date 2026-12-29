@@ -9,7 +9,8 @@
     "favorites-third",
     "items-test",
     "a1-test",
-    "crash-test"
+    "crash-test",
+    "viewport-test"
   ],
   "paused": [
     "gexchange"

@@ -2,12 +2,12 @@
 
 ## Two Claude accounts, one after the other
 
-Guillaume alternates two Claude accounts: a **widget**-focused one and a **main-app** one (GEM Shell, `PhotinoVue1`).
+Guillaume alternates two Claude accounts: a **widget**-focused one and a **main-app** one (GEM Layer, `PhotinoVue1`).
 Near release their roles overlap. They never run at the same time, but neither sees the other's conversation or its
 claude.ai project: **the repos are the shared memory.** Whatever the next session needs goes in a repo (`docs/`, a
 `CLAUDE.md`), not only in a project.
 
-- **Something for GEM Shell:** a widget's need goes in the shell repo's `docs/design/<widget>-shell-additions.md`, as
+- **Something for GEM Layer:** a widget's need goes in the shell repo's `docs/design/<widget>-shell-additions.md`, as
   the Console, Corkboard, Forge, Game Library and Monitor ones did.
 - **Docs moved on 2026-12-21:** the shell repo's `docs/claude/` is gone. Its files are now in `docs/changes/<yyyy-MM>/`,
   `docs/design/`, `docs/handoffs/`, `docs/architecture/` and `docs/archive/`; `docs/README.md` there is the index. The
@@ -17,7 +17,7 @@ claude.ai project: **the repos are the shared memory.** Whatever the next sessio
 
 ## Rules
 
-- GEM Shell's rules, which also bind its widgets: the shell repo's `CLAUDE.md` (no secrets in logs, previews are
+- GEM Layer's rules, which also bind its widgets: the shell repo's `CLAUDE.md` (no secrets in logs, previews are
   samples, improve the API rather than work around it).
 - Widget versions live in `entry.ts` (`version: 'x.y.z', // x.y.z (date): …`, newest first); bump on every change.
 - Line endings: CRLF; keep each file's own BOM or none.

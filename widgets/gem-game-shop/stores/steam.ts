@@ -6,7 +6,7 @@
 //   <Steam>\appcache\librarycache\<id>\...       the art Steam shows in its library, for every game the user owns:
 //                                                library_600x900.jpg (the box), library_hero.jpg, logo.png; some
 //                                                inside a hash-named subfolder, some games only library_capsule.jpg
-// Started with steam://rungameid/<id> (GEM Shell's app links: GAME-LIBRARY-SHELL-ADDITIONS.md, part A).
+// Started with steam://rungameid/<id> (GEM Layer's app links: GAME-LIBRARY-SHELL-ADDITIONS.md, part A).
 import { parseVdf, vdfGet, vdfNumber, vdfString, type VdfObject } from './vdf.ts'
 
 export const STEAM_DEFAULT_FOLDER = 'C:\\Program Files (x86)\\Steam'

@@ -2,7 +2,7 @@
 //
 // SHARED LIBRARIES (2026-10-31; README "Shared libraries"). Code a suite of widgets shares (components, CSS,
 // helpers, an animated logo...) lives ONCE in shared/<name>/ and is bundled into each widget that imports it:
-// change it once, rebuild its widgets (npm run build -- --lib <name>). GEM Shell's identity hash still covers
+// change it once, rebuild its widgets (npm run build -- --lib <name>). GEM Layer's identity hash still covers
 // exactly what runs (each widget is one file); a few KB repeat across bundles, which is fine.
 //
 //   shared/<name>/library.json   { "name": "<name>", "version": "1.2.0", "licence": "...",
@@ -14,7 +14,7 @@
 // The build checks:
 //   - a library imported has a valid library.json, named after its folder;
 //   - only the public face: '@shared/<name>/x' is refused (export it from index.ts);
-//   - a library imports only vue, gexplorer/widgets, npm packages, its own files and the libraries in its "uses"
+//   - a library imports only vue, gem/widgets, npm packages, its own files and the libraries in its "uses"
 //     (never a widget's files, never another library it doesn't declare); "uses" has no cycles;
 //   - a widget reaching into shared/ by a relative path ('../../shared/x/...'): a warning (use '@shared/x').
 // Each build lists the libraries it carried, with their versions.

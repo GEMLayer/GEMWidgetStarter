@@ -143,7 +143,7 @@ The catalog should merge Shell Hubs, drives, host special locations and installe
 
 ### Favorites change subscription
 
-**Needed for:** updating the root selector immediately when Favorites are added, removed, renamed, moved or reorganized anywhere else in GEM Shell.
+**Needed for:** updating the root selector immediately when Favorites are added, removed, renamed, moved or reorganized anywhere else in GEM Layer.
 
 The SDK can read Favorites, but it does not expose a host-owned reactive subscription. The existing Favorites widget broadcasts a convention through widget messaging after its own changes; that is not a complete notification contract for every Shell or widget source. The host should expose either a reactive Favorites source or an instance-bound change subscription. The tree can then reload `getGlobalFavorites()` after a notification.
 

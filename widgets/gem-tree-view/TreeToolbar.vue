@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { WidgetUi } from 'gexplorer/widgets'
+import type { WidgetUi } from 'gem/widgets'
 import TreePopover from './TreePopover.vue'
 import TreePanel from './TreePanel.vue'
 import { newState, type Root, type RootSource, type TreeMemory } from './tree'

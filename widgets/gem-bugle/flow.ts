@@ -1,7 +1,7 @@
 // 0.13.0 (Guillaume, 2026-12-06): laying content out over as many pages as it needs. A list of blocks (a heading, a row
 // of scores, a note) is drawn once, hidden, on a page the same size as the real ones; each block's height is read, and
 // the blocks are packed onto pages in order. Nothing here knows the Bugle: a block is a key and a few rules, so this
-// can move into GEM Shell's SDK when a second widget needs paged layout.
+// can move into GEM Layer's SDK when a second widget needs paged layout.
 //
 //   - A block with `group` belongs to a run (a league); the run's `header` block is never left alone at a page's foot
 //     (it goes with the block after it), and a page that carries a run on opens with the header again, `continued`.

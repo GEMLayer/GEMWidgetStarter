@@ -8,13 +8,13 @@
 // The top bar is the Video Club's (0.7.0): ▦ Genres (opens a rack, or scrolls to a shelf), ⇅ the order of the boxes,
 // ⚙ (library-ui LibraryMenu) with the look (Display) and the library (Library): the game folders, adding a game,
 // looking again, online details. The Game Shop is global (0.7.1, Guillaume): the stores and the game folders are
-// GEM Shell's settings (one set for every Game Shop: they're mostly fixed places); ⚙ shows the folders and points
+// GEM Layer's settings (one set for every Game Shop: they're mostly fixed places); ⚙ shows the folders and points
 // there. Per-Game Shop folders may come back with emulation (ROM folders).
 // Finding the games: scan.ts (the stores' own files, Read capability). Starting them: launch.ts (Steam and Epic
-// through GEM Shell's app links, GOG and your games from their exe). Details and art from the web (0.4.0, Network
+// through GEM Layer's app links, GOG and your games from their exe). Details and art from the web (0.4.0, Network
 // capability): online/details.ts (Steam's store, SteamGridDB with the user's key).
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
-import { useGemContext, type WidgetJob, type WidgetMenuItemMessage, type WidgetSdk, type WidgetWorker } from 'gexplorer/widgets'
+import { useGemContext, type WidgetJob, type WidgetMenuItemMessage, type WidgetSdk, type WidgetWorker } from 'gem/widgets'
 import { narrowClasses } from '../../shared/library-ui/narrow'
 import { boxDirectionOf, LibraryFloor, staffPicks, titleRange, yearRange, LibraryMenu, MediaShelf, moveBoxFocus, useBoxFlight, type LibraryShelf } from '@shared/library-ui'
 import GameDetail from './GameDetail.vue'
@@ -48,7 +48,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (e: 'event', value: { type: string; payload: unknown }): void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
-// GEM Shell's sweep (2026-12-05): the place and the narrow layouts from GEM Shell's context (were placement.context and
+// GEM Layer's sweep (2026-12-05): the place and the narrow layouts from GEM Layer's context (were placement.context and
 // container queries; library-ui's narrow.ts)
 const gem = useGemContext()
 const life = sdk?.lifecycle?.()
@@ -62,12 +62,12 @@ watch(() => art.remaining.value > 0, busy => {
     if (!busy) { stocking.value = false; return }
     stockingTimer = setTimeout(() => { stockingTimer = undefined; stocking.value = art.remaining.value > 0 }, 300)
 }, { immediate: true })
-// 0.24.0 (2026-12-04): the shop's look is a GEM Shell skin (the <style skin> block below, library-ui's, and
-// skins/*.skin.css): chosen on GEM Shell's Skins page and in Edit Layout, like any widget's. Its own skins (0.17.0 to
+// 0.24.0 (2026-12-04): the shop's look is a GEM Layer skin (the <style skin> block below, library-ui's, and
+// skins/*.skin.css): chosen on GEM Layer's Skins page and in Edit Layout, like any widget's. Its own skins (0.17.0 to
 // 0.23: the ⚙ menu's Display ▸ Store, 'game-library-skins') are gone.
 
 // ── What was found, and what the user keeps ──────────────────────────────────────────────────────────────────
-// 0.18.1: the cells below are transient (kept in memory across remounts, never written to disk when GEM Shell puts
+// 0.18.1: the cells below are transient (kept in memory across remounts, never written to disk when GEM Layer puts
 // the widget away): together they passed the 8 MB a widget may save for the next start (the details alone are
 // 1.5 MB, and they are on disk already, in the widget's own documents). After a restart: a fresh scan, the documents.
 const result = life?.persistRef<{ key: string; scan: ScanResult } | null>('game-library.scan', null, { transient: true }) ?? ref<{ key: string; scan: ScanResult } | null>(null)
@@ -79,9 +79,9 @@ let scanRevision = 0
 /** A lifecycle cell kept across remounts, never written to disk (0.18.1) */
 const cell = <T,>(key: string, initial: T) => life?.persistRef<T>(key, initial, { transient: true }) ?? ref(initial) as Ref<T>
 
-// ── The game folders (0.7.1: GEM Shell's settings again, one list for every Game Shop) ───────────────────────
+// ── The game folders (0.7.1: GEM Layer's settings again, one list for every Game Shop) ───────────────────────
 const stringList = (v: unknown): string[] | null => (Array.isArray(v) ? v.filter((f): f is string => typeof f === 'string' && !!f.trim()) : null)
-/** The folders on GEM Shell's settings page: every Game Shop's. */
+/** The folders on GEM Layer's settings page: every Game Shop's. */
 const sharedFolders = computed(() => stringList(settings?.values?.gameFolders) ?? [])
 /**
  * Folders added in this Game Shop with 0.7.0 (when each had its own) and not in the settings: still searched, shown in
@@ -117,7 +117,7 @@ async function refreshOwned(force = false): Promise<string> {
     if (!ownedOn.value || !sdk?.networkFetch || !sdk.secrets) return ''
     const run = ++ownedRun
     let keySet: boolean
-    // CHANGED (0.30.0, W4): GEM Layer's key serves it when yours isn't set (GEM Shell relays the request through GEM
+    // CHANGED (0.30.0, W4): GEM Layer's key serves it when yours isn't set (GEM Layer relays the request through GEM
     // Layer's API: provided); yours, when set, is used instead
     try {
         const st = await sdk.secrets().status(STEAM_API_SECRET, { hosts: [...STEAM_API_HOSTS] })
@@ -188,7 +188,7 @@ const scanKey = computed(() => JSON.stringify(scanSettings.value))
 /**
  * 0.26.0: <fn> of the scan's worker (scan-worker.ts), opened for this call and ended after (0.27.0: the Steam account;
  * the scan itself is a job). null when it can't run
- * there (a GEM Shell without workers or their `files`, both workers busy, over GEM Shell's 60 s a call): the page does
+ * there (a GEM Layer without workers or their `files`, both workers busy, over GEM Layer's 60 s a call): the page does
  * it, as before. The scan's own misses (a folder not found) are its warnings, never a rejection.
  */
 async function offPage<T>(fn: 'steamId', ...args: unknown[]): Promise<{ value: T } | null> {
@@ -221,7 +221,7 @@ function takePartial(revision: number, partial: ScanPartial, progress: ScanProgr
 
 /**
  * 0.27.0: follows the scan job: its partials onto the shelves, its result returned; null when it ended without one
- * (Stop, GEM Shell closing, a crash: what was found so far stays). The listener isn't tied to this copy's mount: the
+ * (Stop, GEM Layer closing, a crash: what was found so far stays). The listener isn't tied to this copy's mount: the
  * job's messages still fill the lifecycle's cells while the Game Shop is off screen.
  */
 function followScan(job: WidgetJob, revision: number): Promise<ScanResult | null> {
@@ -239,7 +239,7 @@ function followScan(job: WidgetJob, revision: number): Promise<ScanResult | null
 
 /**
  * 0.27.0 (2026-12-07, Guillaume: every ongoing operation one click away; show what's found as it comes): the scan as a
- * job (scan-job.ts) in its worker; a newer scan ends the one running. null when GEM Shell has no jobs in a worker.
+ * job (scan-job.ts) in its worker; a newer scan ends the one running. null when GEM Layer has no jobs in a worker.
  */
 async function scanByJob(revision: number, key: string, begin: ScanBegin): Promise<{ scan: ScanResult | null } | null> {
     const jobs = sdk?.jobs?.()
@@ -258,7 +258,7 @@ async function scanByJob(revision: number, key: string, begin: ScanBegin): Promi
     return { scan: await following }
 }
 
-/** Windows' installed programs (0.8.0): GEM Shell asks the user once; without it, those stores are skipped */
+/** Windows' installed programs (0.8.0): GEM Layer asks the user once; without it, those stores are skipped */
 async function installedPrograms(): Promise<AppsAnswer> {
     const installed = sdk?.installedApps?.()
     if (!installed) return null
@@ -270,11 +270,11 @@ async function installedPrograms(): Promise<AppsAnswer> {
 
 /**
  * Looks for the games. CHANGED (0.27.0): in the scan's job (its worker; a card while off screen), the shelves filled
- * after each store; on the page where GEM Shell can't (the shelves filled the same way). <follow>: a scan job still
+ * after each store; on the page where GEM Layer can't (the shelves filled the same way). <follow>: a scan job still
  * running (started before this copy was mounted) is followed instead of starting over.
  */
 async function rescan(follow = false) {
-    if (!sdk?.openListing || !sdk.fsReadText) { scanError.value = 'GEM Shell gave this widget no file reading.'; return }
+    if (!sdk?.openListing || !sdk.fsReadText) { scanError.value = 'GEM Layer gave this widget no file reading.'; return }
     const revision = ++scanRevision
     scanning.value = true
     scanError.value = ''
@@ -284,7 +284,7 @@ async function rescan(follow = false) {
             const key = scanJobKey.value
             const scan = await followScan(running, revision)
             if (revision !== scanRevision) return
-            // Its settings were changed meanwhile (on GEM Shell's settings page): once more with the new ones
+            // Its settings were changed meanwhile (on GEM Layer's settings page): once more with the new ones
             if (scan && key === scanKey.value) { result.value = { key, scan }; return }
             scanning.value = false
             return rescan()
@@ -313,9 +313,9 @@ async function rescan(follow = false) {
 
 // ── Online details (0.4.0) ───────────────────────────────────────────────────────────────────────────────────
 // 0.14.0: the look-up runs as a background job (entry.ts `jobs.lookup`): it goes on when the Game Shop leaves the
-// screen, its card in GEM Shell's operations tray (LookUpCard.vue), whose Stop ends it. What it changes lives in the
+// screen, its card in GEM Layer's operations tray (LookUpCard.vue), whose Stop ends it. What it changes lives in the
 // lifecycle's cells (the same ones once the Game Shop is back, and the card's).
-// Transient (0.18.1): a run doesn't outlive GEM Shell (a "looking up" saved for the next start would block every new one)
+// Transient (0.18.1): a run doesn't outlive GEM Layer (a "looking up" saved for the next start would block every new one)
 // (0.27.0: defined with the scan's cells, above)
 const details = cell<DetailsDoc>(DETAILS_CELL, { version: 1, games: {} })
 const detailsLoaded = cell(DETAILS_LOADED_CELL, false)
@@ -366,13 +366,13 @@ function tookDetails(id: string, d: GameDetails) {
     runner.savedFrom = { ...from, games: { ...from.games, [id]: d } }
 }
 
-/** 0.11.0: the user's Twitch app for IGDB is saved (GEM Shell part C2). */
+/** 0.11.0: the user's Twitch app for IGDB is saved (GEM Layer part C2). */
 const igdbConnected = ref(false)
 async function refreshIgdb() {
     try { igdbConnected.value = !!(await sdk?.secrets?.().status(IGDB_SECRET))?.set } catch { igdbConnected.value = false }
 }
 
-/** Whether the SteamGridDB key is saved; null when GEM Shell couldn't say. */
+/** Whether the SteamGridDB key is saved; null when GEM Layer couldn't say. */
 async function refreshSgdb(): Promise<boolean | null> {
     try {
         const set = !!(await sdk?.secrets?.().status(SGDB_SECRET))?.set
@@ -385,7 +385,7 @@ async function refreshSgdb(): Promise<boolean | null> {
 }
 
 /**
- * 0.9.0: the key was set or forgotten since the last look (here, or on GEM Shell's settings page with no Game Shop
+ * 0.9.0: the key was set or forgotten since the last look (here, or on GEM Layer's settings page with no Game Shop
  * open): forgotten, SteamGridDB's pictures go; set, the games it was asked for without one are due again. Returns
  * how many games lost pictures (null: nothing changed).
  */
@@ -425,7 +425,7 @@ async function lookUp(force = false) {
     try { job = jobs.ensure(LOOKUP_JOB, { title: 'Game details', params }) } catch (e) { console.warn('[game-library] no background job for the look-up', e); return }
     if (!job.worker) {
         job.end()
-        onlineNote.value = 'Online details need a newer GEM Shell (one that runs work off its page).'
+        onlineNote.value = 'Online details need a newer GEM Layer (one that runs work off its page).'
         return
     }
     follow()
@@ -482,22 +482,22 @@ function stopLookUp() {
 function lookUpNow(): string {
     const say = (text: string) => { snack(text); return text }
     if (!online.value) return say('Turn on "Look up details online" first (the Game Shop\'s settings).')
-    if (!sdk?.networkFetch) return say('GEM Shell gave this widget no network access.')
+    if (!sdk?.networkFetch) return say('GEM Layer gave this widget no network access.')
     const count = result.value?.scan.games.length ?? 0
     if (!count) return say('No games to look up yet.')
     void lookUp(true)
     return say(`Looking up ${count} ${count === 1 ? 'game' : 'games'} again (about ${Math.max(1, Math.round(count * 2 * 1.8 / 60))} min)…`)
 }
 
-/** The Game Shop is on screen (GEM Shell's key box opens only for a widget the user can see). */
+/** The Game Shop is on screen (GEM Layer's key box opens only for a widget the user can see). */
 function onScreen(): boolean {
     const el = root.value
     return !!el && el.isConnected && el.getClientRects().length > 0 && document.visibilityState !== 'hidden'
 }
 
-/** The user's free SteamGridDB key, typed into GEM Shell's own box (the widget never sees it). */
+/** The user's free SteamGridDB key, typed into GEM Layer's own box (the widget never sees it). */
 async function connectSgdb() {
-    if (!sdk?.secrets) { snack("GEM Shell can't keep a key for this widget."); return }
+    if (!sdk?.secrets) { snack("GEM Layer can't keep a key for this widget."); return }
     if (!onScreen()) { snack('Open the Game Shop, then right-click it ▸ Connect SteamGridDB… (the key box opens over the Game Shop).'); return }
     try {
         const { saved } = await sdk.secrets().prompt({ name: SGDB_SECRET, label: 'SteamGridDB API key (steamgriddb.com ▸ Preferences ▸ API)', hosts: [...SGDB_HOSTS] })
@@ -512,7 +512,7 @@ async function connectSgdb() {
     }
 }
 
-/** 0.9.0: the key was saved or forgotten on GEM Shell's settings page (its secret field). */
+/** 0.9.0: the key was saved or forgotten on GEM Layer's settings page (its secret field). */
 async function sgdbKeyChanged() {
     const keySet = await refreshSgdb()
     if (keySet === null) return
@@ -605,7 +605,7 @@ function wantPickCovers(ids: string[]) {
     art.want(ids.map((id): ArtJob => ({ key: `pick:${id}`, sources: [igdbImage(id, 'cover_big')], size: 'pick' })))
 }
 async function searchForLink(query: string, platform: number): Promise<IgdbGame[]> {
-    if (!sdk?.networkFetch) throw new Error('GEM Shell gave this widget no network access.')
+    if (!sdk?.networkFetch) throw new Error('GEM Layer gave this widget no network access.')
     return searchIgdb(igdbSession(sdk as unknown as FetchPort), query, platform, 16)
 }
 /** The game's details asked again now (after a link is made or taken off), as the look-up would. */
@@ -840,7 +840,7 @@ function showLaunch(game: GameItem) {
     launchTimer = setTimeout(() => { launchingId.value = null }, LAUNCH_SHOWN_MS)
 }
 
-/** Called straight from the click (GEM Shell's gesture rule): nothing awaited before the launch. */
+/** Called straight from the click (GEM Layer's gesture rule): nothing awaited before the launch. */
 function play(game: GameItem, release: GameRelease | undefined = playableRelease(game)) {
     if (!release) {
         const owned = installableRelease(game)
@@ -984,7 +984,7 @@ function back() {
 const offs: Array<(() => void) | undefined> = []
 onMounted(async () => {
     offs.push(
-        // 0.9.0: they also run when asked on GEM Shell's settings page with no Game Shop open (whenClosed 'queue'),
+        // 0.9.0: they also run when asked on GEM Layer's settings page with no Game Shop open (whenClosed 'queue'),
         // and say what they did there ({ message }).
         settings?.onAction('rescan', async () => {
             await rescan()
@@ -1103,7 +1103,7 @@ const foundText = computed(() => {
                 </li>
               </ul>
               <p v-else class="glu-menu-empty">No folders of yours. Steam, Epic and GOG Galaxy's usual folders are searched anyway.</p>
-              <p class="glu-menu-status">Every Game Shop shares these. Add or remove them on the Game Shop's page in GEM Shell's settings (the widget's menu ▸ Configure).</p>
+              <p class="glu-menu-status">Every Game Shop shares these. Add or remove them on the Game Shop's page in GEM Layer's settings (the widget's menu ▸ Configure).</p>
               <p v-if="warnings.length" class="glu-menu-note" v-gem-tooltip="warnings.join('\n')">{{ warnings.length }} {{ warnings.length === 1 ? 'warning' : 'warnings' }}: {{ warnings[0] }}</p>
               <button class="glu-menu-add" type="button" :disabled="!sdk?.ui" @click="close(); addGame()"><span aria-hidden="true">＋</span>Add a game (an exe or a shortcut)</button>
               <button class="glu-menu-quiet" type="button" :disabled="scanning" @click="rescan()"><span aria-hidden="true">↻</span>{{ scanning ? 'Looking…' : 'Look for games again' }}</button>
@@ -1111,12 +1111,12 @@ const foundText = computed(() => {
 
               <div class="glu-menu-heading ruled"><p class="glu-menu-label">Online details</p><small>{{ !online ? 'off' : lookingUp ? '…' : '✓' }}</small></div>
               <p class="glu-menu-status">
-                <template v-if="!online">Turned off in GEM Shell's settings (the Game Shop's page).</template>
+                <template v-if="!online">Turned off in GEM Layer's settings (the Game Shop's page).</template>
                 <template v-else-if="lookingUp && lookUpProgress">Looking up <b>{{ lookUpProgress.done }} of {{ lookUpProgress.total }}</b> games…</template>
                 <template v-else>Descriptions, genres, reviews and screenshots from Steam's store.</template>
               </p>
               <p class="glu-menu-status">{{ sgdbConnected ? 'SteamGridDB is connected: covers for the games without art.' : 'Covers for the games without art (Epic, GOG, yours) come from SteamGridDB, with a free key.' }}</p>
-              <p class="glu-menu-status">{{ igdbConnected ? 'IGDB is connected: ratings, and the details of the games Steam doesn\'t sell.' : 'IGDB adds ratings, and the details of the games Steam doesn\'t sell: give it a free Twitch app on the Game Shop\'s page in GEM Shell\'s settings.' }}</p>
+              <p class="glu-menu-status">{{ igdbConnected ? 'IGDB is connected: ratings, and the details of the games Steam doesn\'t sell.' : 'IGDB adds ratings, and the details of the games Steam doesn\'t sell: give it a free Twitch app on the Game Shop\'s page in GEM Layer\'s settings.' }}</p>
               <div class="glu-menu-actions">
                 <button type="button" :disabled="!online || !sdk?.secrets" @click="close(); connectSgdb()">{{ sgdbConnected ? 'Replace key' : 'Connect SteamGridDB' }}</button>
                 <button v-if="sgdbConnected" type="button" @click="forgetSgdb()">Forget key</button>
@@ -1124,9 +1124,9 @@ const foundText = computed(() => {
               </div>
               <p v-if="onlineNote" class="glu-menu-note">{{ onlineNote }}</p>
               <p v-if="online" class="glu-menu-status">
-                <template v-if="!ownedOn">The Steam games you haven't installed are hidden (GEM Shell's settings).</template>
+                <template v-if="!ownedOn">The Steam games you haven't installed are hidden (GEM Layer's settings).</template>
                 <template v-else-if="steamKeySet && ownedDoc.games.length">Steam: <b>{{ ownedDoc.games.length }}</b> games you own<template v-if="result?.scan.notInstalled">, {{ result.scan.notInstalled }} not installed (shrink-wrapped)</template>.<template v-if="steamKeyProvided"> Read with GEM Layer's key.</template></template>
-                <template v-else-if="!steamKeySet">The Steam games you own but haven't installed, with your play time: add your Steam Web API key on the Game Shop's page in GEM Shell's settings.</template>
+                <template v-else-if="!steamKeySet">The Steam games you own but haven't installed, with your play time: add your Steam Web API key on the Game Shop's page in GEM Layer's settings.</template>
               </p>
               <p v-if="online && ownedOn && ownedNote" class="glu-menu-note">{{ ownedNote }}</p>
             </template>
@@ -1202,7 +1202,7 @@ const foundText = computed(() => {
         </MediaShelf>
       </template>
     </main>
-    <!-- 0.28.0: GEM Shell's scroll handle over the shop's right edge (its thin scrollbar gone) -->
+    <!-- 0.28.0: GEM Layer's scroll handle over the shop's right edge (its thin scrollbar gone) -->
     <gem-scroll-handle :view="browse" />
 
     <GameDetail

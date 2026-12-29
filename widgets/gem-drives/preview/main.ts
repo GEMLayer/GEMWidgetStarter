@@ -73,7 +73,7 @@ createApp({
     updated(el, binding) { el.title = tooltipText(binding.value) },
   })
   .provide('widgetSdk', sdk)
-  // 0.10.0: GEM Shell's context, as WidgetHost gives it (?color=off: the variant "Bar colours" One colour)
+  // 0.10.0: GEM Layer's context, as WidgetHost gives it (?color=off: the variant "Bar colours" One colour)
   .provide('gemContext', readonly({
     size: width < 240 || height < 240 ? 's' : width >= 360 && height >= 360 ? 'l' : 'm',
     shape: width / height >= 7 / 5 ? 'wide' : width / height <= 5 / 7 ? 'tall' : 'square',

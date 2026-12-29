@@ -57,7 +57,7 @@ watch(platform, () => { void find() })
 const year = (g: IgdbGame) => (g.released ? new Date(g.released).getUTCFullYear() : undefined)
 const platforms = (g: IgdbGame) => g.platforms.map(platformLabel).filter(Boolean).slice(0, 3).join(', ')
 const status = computed(() => {
-  if (!props.connected) return "IGDB isn't connected: add your Twitch app on the Game Shop's page in GEM Shell's settings."
+  if (!props.connected) return "IGDB isn't connected: add your Twitch app on the Game Shop's page in GEM Layer's settings."
   if (state.value === 'searching') return 'Looking on IGDB…'
   if (state.value === 'error') return `IGDB didn't answer: ${message.value}`
   if (state.value === 'done' && !results.value.length) return 'Nothing found: try fewer words, or another platform.'

@@ -1,6 +1,6 @@
 // widgets/game-library/scan-worker.ts
 //
-// The scan, off GEM Shell's page (0.26.0, 2026-12-06; GEM Shell's workers with `files`). entry.ts declares it
+// The scan, off GEM Layer's page (0.26.0, 2026-12-06; GEM Layer's workers with `files`). entry.ts declares it
 // (`compute.scan`); Widget.vue opens it for a scan and ends it after (sdk.workers().open('scan')).
 // CHANGED (0.27.0, 2026-12-07): the scan is a job (scan-job.ts, entry.ts `jobs.scan` with `worker: 'scan'`): run(job)
 // waits for the Game Shop's `begin` (the settings and the installed programs), then scans, posting what's found after
@@ -8,19 +8,19 @@
 //
 //   run(job)                  the scan job: after begin(), scanGames with a partial after each store; ends with 'done'
 //   begin(what)               the job's settings and installed programs (ScanBegin), handed over by the Game Shop
-//   scan(settings, apps)      every store's games (scan.ts's scanGames): the folders read through GEM Shell's `files`
+//   scan(settings, apps)      every store's games (scan.ts's scanGames): the folders read through GEM Layer's `files`
 //                             (the Game Shop's own Read capability, its consent and audit), the manifests, Epic's catalog
 //                             cache and CurseForge's instances parsed here; Windows' installed programs come from the
-//                             page (asked once, as before: they want GEM Shell's prompt)
+//                             page (asked once, as before: they want GEM Layer's prompt)
 //   steamId(settings)         the Steam account signed in on this computer (scan.ts's findSteamId)
-import { files, type WorkerJob } from 'gexplorer/worker'
+import { files, type WorkerJob } from 'gem/worker'
 import { findSteamId, SCAN_STAGES, scanGames, type AppsPort, type FilePort, type ScanResult, type ScanSettings } from './scan.ts'
 import { scanTitle, type ScanBegin, type ScanMessage } from './scan-job.ts'
 
 /** What the page asked of Windows' installed programs: AppsPort.list()'s answer, or none (null). */
 export type AppsAnswer = Awaited<ReturnType<AppsPort['list']>> | null
 
-/** FilePort over GEM Shell's `files` (scan.ts's filePortFor, from a worker). */
+/** FilePort over GEM Layer's `files` (scan.ts's filePortFor, from a worker). */
 export const filesPort: FilePort = {
   async list(path) {
     return (await files.list(path)).map(r => ({ name: r.Name, path: r.FullPath, dir: r.Kind === 'dir' }))

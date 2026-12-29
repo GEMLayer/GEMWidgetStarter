@@ -1,4 +1,4 @@
-/* widgets/treeview/tree.css: Tree View's structure. 0.7.0 (2026-12-04; GEM Shell's claude/treeview-conversion-design.md):
+/* widgets/treeview/tree.css: Tree View's structure. 0.7.0 (2026-12-04; GEM Layer's claude/treeview-conversion-design.md):
    its look is its skin's (Widget.vue's <style skin>: the panel, its buttons, the rows, the columns, the narrow level, the
    roots list, the toolbar); the colours here are the skin's (var(--my-…)), the theme's in every theme (they were written
    for a dark one). */

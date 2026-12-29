@@ -3,7 +3,7 @@
    <style skin>: @colours monitor, graphs, gauge; slot rules); the names below (--gm-*) read them, with the old values
    as fallbacks (the recording's card in the operations tray is outside its skin). */
 .gm-widget, .gm-detail {
-    /* 1.4.0 (2026-12-02, GEM Shell's conversion standard): its colours are read as --my-* directly (the --gm-* copies
+    /* 1.4.0 (2026-12-02, GEM Layer's conversion standard): its colours are read as --my-* directly (the --gm-* copies
        are gone); two derived ones stay: the secondary text and the cards' fill */
     --gm-muted: color-mix(in oklab, var(--my-text) 60%, transparent);
     --gm-card: color-mix(in oklab, var(--my-card) 80%, transparent);
@@ -29,7 +29,7 @@
 }   /* 1.2.0: its fill, edge, corners and states: the skin's tool-button */
 .gm-tb-item { display: inline-flex; align-items: center; gap: 4px; }
 /* 1.0.4: narrow in the toolbar: the button stays inside its box, and below 90 px only the gauge (and a recording) shows
-   (1.4.3: tb-tiny from GEM Shell's context, ctx.box at 100 % text; was a container query) */
+   (1.4.3: tb-tiny from GEM Layer's context, ctx.box at 100 % text; was a container query) */
 .gm-widget.p-toolbar { min-width: 0; overflow: hidden; }
 .p-toolbar .gm-toolbtn { max-width: 100%; overflow: hidden; }
 .p-toolbar.tb-tiny .gm-tb-item, .p-toolbar.tb-tiny .gm-tb-cores { display: none; }
@@ -50,7 +50,7 @@
 .gm-detail { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }   /* 1.2.0: its fill: the skin's panel */
 .gm-detail.m-popover { width: min(620px, calc(100vw - 32px)); height: min(600px, calc(100vh - 120px)); border-radius: 8px; }
 .gm-bar { display: flex; align-items: center; gap: 4px; height: 32px; padding: 0 6px; flex: none; }   /* 1.2.0: its line: the skin's bar */
-/* 1.0.3: the tabs are GEM Shell's tab strip (header look), in the monitor's colours */
+/* 1.0.3: the tabs are GEM Layer's tab strip (header look), in the monitor's colours */
 .gm-tabs {
     flex: 0 1 auto; min-width: 0; align-self: stretch;
     --tab-header-fg: var(--gm-muted); --tab-header-hover-fg: var(--my-text);
@@ -86,11 +86,11 @@
 .gm-bar-mini > span { display: block; height: 100%; background: var(--my-disks); }
 .gm-foot { font-size: 11px; margin: 2px 2px 0; grid-column: 1 / -1; }
 .gm-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 16px; text-align: center; }
-.gm-btn { padding: 6px 14px; cursor: pointer; font: inherit; }   /* 1.4.0: GEM Shell's button (untagged) */
+.gm-btn { padding: 6px 14px; cursor: pointer; font: inherit; }   /* 1.4.0: GEM Layer's button (untagged) */
 
 /* ── tables ── */
 .gm-filter { display: flex; align-items: center; gap: 8px; }
-.gm-input { flex: 1; min-width: 0; padding: 4px 8px; font: inherit; }   /* 1.4.0: GEM Shell's field (untagged) */
+.gm-input { flex: 1; min-width: 0; padding: 4px 8px; font: inherit; }   /* 1.4.0: GEM Layer's field (untagged) */
 .gm-table { width: 100%; border-collapse: collapse; font-size: 11px; }
 .gm-table th { position: sticky; top: -8px; text-align: left; padding: 4px 6px; cursor: pointer; user-select: none; white-space: nowrap; }   /* 1.4.0: its look, the sorted one's too: the skin's table-head */
 .gm-table td { padding: 3px 6px; border-bottom: 1px solid color-mix(in oklab, var(--my-text) 5%, transparent); white-space: nowrap; }
@@ -194,7 +194,7 @@
 .gm-imenu-hint { color: var(--gm-muted); font-size: 11px; }
 .gm-imenu-sep { height: 1px; margin: 3px 6px; background: var(--my-edge); }
 
-/* the recording's card (the operations tray). 1.4.0: drawn outside GEM Monitor's skin (no --my-* there): GEM Shell's
+/* the recording's card (the operations tray). 1.4.0: drawn outside GEM Monitor's skin (no --my-* there): GEM Layer's
    own colours */
 .gm-card-rec { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; color: var(--fg); --gm-mono: var(--gem-font-mono, "Cascadia Mono", Consolas, monospace); }
 .gm-card-rec .gm-rec-dot { background: var(--danger); }

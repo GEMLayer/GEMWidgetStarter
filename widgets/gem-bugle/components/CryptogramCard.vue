@@ -13,7 +13,7 @@ const puzzle = computed(() => dailyCryptogram(props.dateKey))
 const today = computed<CryptogramDay>(() => (props.day.date === props.dateKey ? props.day : { date: props.dateKey, guesses: {}, hints: [] }))
 const done = computed(() => solved(puzzle.value, today.value.guesses))
 // 0.27.0: the card glows a moment when the saying is just decoded (the skin's cryptogram:solved)
-// 0.28.0: the moment GEM Shell holds (the skin's cryptogram:solved)
+// 0.28.0: the moment GEM Layer holds (the skin's cryptogram:solved)
 const cardEl = ref<HTMLElement | null>(null)
 useMomentWhen(() => done.value, 'solved', cardEl)
 /** The code's letters in reading order, once each. */

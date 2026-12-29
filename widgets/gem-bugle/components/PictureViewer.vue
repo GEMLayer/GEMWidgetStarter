@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { PictureOf } from '../images'
 
 // 0.18.0 (Guillaume: "if we click on an image, it goes fullscreen so we can look at it better"): a picture large, in
-// GEM Shell's popover in the middle of the window over a dimmed page (ui().openPopover, placement 'center': Esc or a
+// GEM Layer's popover in the middle of the window over a dimmed page (ui().openPopover, placement 'center': Esc or a
 // click outside closes it). It shows the copy already on the page at once, then a larger one from the image cache.
 // A click toggles fitted / actual size (scrolled when larger than the window).
 // 0.25.5 (Guillaume): in the skin's look, not the theme's: the dialog wears the slots viewer and viewer-title

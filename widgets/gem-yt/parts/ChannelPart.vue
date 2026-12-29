@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// GEM YT 1.0, part 1 (2026-11-24): Channel, a GEM part of the watch page. The creator of the video playing (GEM Shell
+// GEM YT 1.0, part 1 (2026-11-24): Channel, a GEM part of the watch page. The creator of the video playing (GEM Layer
 // S3: the page's "now" fields), as GEM YT knows it: its banner, avatar, subscribers, latest upload and rhythm (the
 // 12-week bars, Overdue / Quiet), its topics and your tags (＋ to tag it). A channel you don't follow: its name, and
 // a way to its page. Compact (a narrow panel): the avatar and the name, the bars, the tags. 0.7.0: short (a low tile,
@@ -7,7 +7,7 @@
 // 0.11.1: tiny (about one row high, under ~64 px): the avatar as tall as the tile allows, and the name; nothing else.
 // 0.28.0: a topic opens Creators on it, as on a Creators tile.
 import { inject, onBeforeUnmount, ref, watch } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { agoShort, compact as compactNum } from '../core/items'
 import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
@@ -27,7 +27,7 @@ const props = defineProps<{
   tall?: boolean
   /** 0.11.1: about one row high (under ~64 px): the avatar and the name only */
   tiny?: boolean
-  /** 0.8.0: the creator is encouraged (GEM Shell's switch: its ads play); null: not known here (no surface, older shell) */
+  /** 0.8.0: the creator is encouraged (GEM Layer's switch: its ads play); null: not known here (no surface, older shell) */
   encouraged?: boolean | null
 }>()
 const emit = defineEmits<{ open: [id: string]; openHandle: [handle: string]; toggleTag: [tagId: string, channelId: string]; newTag: [channelId: string]; showTag: [tagId: string]; showTopic: [term: string]; encourage: [at: HTMLElement] }>()
@@ -53,7 +53,7 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
 </script>
 
 <template>
-  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <!-- 0.30.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
   <div class="ytw">
   <div ref="viewEl" class="channel" :class="{ compact, short: short || tiny, tall, tiny }">
     <template v-if="card">
@@ -99,7 +99,7 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
 .ytw > .channel { flex: 1 1 auto; scrollbar-width: none; }
 .ytw > .channel::-webkit-scrollbar { display: none; }
 /* 0.28.0: the look is the skin's (banner, flag, avatar, channel-name, tag-chip, topic-chip, add-chip, encourage and
-   on; Open its page is GEM Shell's button); here the layout, the type, and the 12 weeks' bars and the quiet lines on
+   on; Open its page is GEM Layer's button); here the layout, the type, and the 12 weeks' bars and the quiet lines on
    the skin's colours (they were drawn for a dark page: white chips, a grey avatar) */
 .channel { display: flex; flex-direction: column; gap: 8px; height: 100%; min-height: 0; overflow: auto; color: var(--my-text); }
 .banner { position: relative; flex: 0 0 64px; min-height: 48px; background-position: center; background-size: cover; background-repeat: no-repeat; }
@@ -120,7 +120,7 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
 .chip { max-width: 100%; overflow: hidden; margin: 0; padding: 1px 8px; border: 1px solid #00000000; color: inherit; background: none;
   font-size: 10px; line-height: 16px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; appearance: none; }
 .chip.add { padding: 1px 7px; }
-/* 0.8.0: Encourage (0.8.1: at once, GEM Shell's snackbar says so with Undo) */
+/* 0.8.0: Encourage (0.8.1: at once, GEM Layer's snackbar says so with Undo) */
 .chip.enc.on { font-weight: 700; }
 .stranger { display: grid; gap: 6px; justify-items: start; }
 .stranger .name { cursor: default; }

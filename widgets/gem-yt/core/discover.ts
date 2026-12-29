@@ -181,7 +181,7 @@ export function noteSuggested(doc: Discover, list: Video[], followed: (v: Video)
     const v0 = vs[0]
     const known = doc.channels[key]
     const fresh: SuggestedVideo[] = vs.map(v => ({ id: v.id, title: v.title, ...(v.thumbnail ? { thumbnail: v.thumbnail } : {}) }))
-    // A read that brings nothing new for it (GEM Shell's kept copy of the same page) doesn't count it again
+    // A read that brings nothing new for it (GEM Layer's kept copy of the same page) doesn't count it again
     const isNew = !known || fresh.some(f => !known.videos.some(k => k.id === f.id))
     if (!isNew) continue
     changed = true

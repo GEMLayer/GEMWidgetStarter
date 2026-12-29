@@ -1,4 +1,4 @@
-import type { ListingSource } from 'gexplorer/widgets'
+import type { ListingSource } from 'gem/widgets'
 
 export type Root = {
   id: string

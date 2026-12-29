@@ -2,7 +2,7 @@
 // (https://returnyoutubedislikeapi.com/votes?videoId=…; credit: returnyoutubedislike.com). Its dislikes are ESTIMATES
 // (archived counts, then extrapolated from its extension's users), so they're shown with "~". Its terms: 100 requests
 // a minute and 10,000 a day per client; we ask once per video played, keep the answer for the day, and back off on 429.
-// Fetched by GEM Shell (sdk.networkFetch: the Network permission, asked once).
+// Fetched by GEM Layer (sdk.networkFetch: the Network permission, asked once).
 
 export type Votes = { likes: number; dislikes: number; at: number }
 export type VotesFetch = (url: string) => Promise<{ json: () => Promise<any> }>

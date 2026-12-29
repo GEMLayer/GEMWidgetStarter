@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { iconFor } from 'gexplorer/widgets'
-import type { ListingEntry } from 'gexplorer/widgets'
+import { iconFor } from 'gem/widgets'
+import type { ListingEntry } from 'gem/widgets'
 import { sizedIconKey } from './iconSizes'
 
 /* -----------------------------------------------
@@ -25,9 +25,9 @@ const props = defineProps<{
   rowAt: (index: number) => ListingEntry | undefined
   isSelected: (index: number) => boolean
   iconKeyOf: (entry: ListingEntry) => string
-  /** A folder shortcut that opens outside GEM Shell: badged. */
+  /** A folder shortcut that opens outside GEM Layer: badged. */
   opensElsewhere?: (entry: ListingEntry) => boolean
-  /** 0.8.9: a GEM Shell shortcut's folder count (2-4, side by side), else 0: badged with the number. */
+  /** 0.8.9: a GEM Layer shortcut's folder count (2-4, side by side), else 0: badged with the number. */
   paneCountOf?: (entry: ListingEntry) => number
   /** 0.8.6: on the clipboard as cut (shown faded until the clipboard changes). */
   isCut?: (entry: ListingEntry) => boolean
@@ -60,7 +60,7 @@ const emit = defineEmits<{
   (e: 'rowMove', payload: { x: number; y: number }): void
   (e: 'rowUp', payload: { index: number }): void
   (e: 'dblclick', payload: { index: number }): void
-  /** A thumbnail's image failed to load (GEM Shell's cache let it go): made again. */
+  /** A thumbnail's image failed to load (GEM Layer's cache let it go): made again. */
   (e: 'thumbError', entry: ListingEntry): void
 }>()
 
@@ -177,8 +177,8 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
             />
             <img v-else-if="iconIsImg(rowAt(i)!)" class="sys" :src="iconOf(rowAt(i)!)" alt="" />
             <span v-else class="sys">{{ iconOf(rowAt(i)!) }}</span>
-            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Shell">↗</span>
-            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Shell`">{{ paneCountOf!(rowAt(i)!) }}</span>
+            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Layer">↗</span>
+            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Layer`">{{ paneCountOf!(rowAt(i)!) }}</span>
             <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
           </div>
           <!-- data-rename-row: the rename box covers the name, not the whole cell (2026-10-27) -->
@@ -244,8 +244,8 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   line-height: 1;
 }
 
-/* A folder shortcut that opens outside GEM Shell (shortcuts:probe opensElsewhere, 2026-10-18) */
-/* 0.8.9: a GEM Shell shortcut's folder count (the ↗ badge's place and look, a number) */
+/* A folder shortcut that opens outside GEM Layer (shortcuts:probe opensElsewhere, 2026-10-18) */
+/* 0.8.9: a GEM Layer shortcut's folder count (the ↗ badge's place and look, a number) */
 .lnk-panes {
   min-width: 1.1em;
   text-align: center;
@@ -304,7 +304,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
   font-size: var(--local-font-sm, 12px);
   line-height: 1.3;
   text-align: center;
-  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Shell's cursor handle) */
+  cursor: var(--gem-cursor-item, default);   /* 0.16.4: the arrow on what you select (GEM Layer's cursor handle) */
 }
 .row:focus,
 .row:focus-visible {
@@ -326,7 +326,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
 }
 
 /* 0.11.1: hidden files (and protected system files: hidden AND system), shown when the user shows them
-   (GEM Shell ▸ Files & drives): a badge on the icon's top-left corner and the name in italics. Not faded:
+   (GEM Layer ▸ Files & drives): a badge on the icon's top-left corner and the name in italics. Not faded:
    faded is cut (on the clipboard). */
 .hid-badge {
   position: absolute;

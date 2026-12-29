@@ -1,4 +1,4 @@
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 
 export const MEDIA_SOURCES_STORE = 'media-sources'
 

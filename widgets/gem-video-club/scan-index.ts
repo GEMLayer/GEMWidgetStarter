@@ -3,14 +3,14 @@
 // NEW (0.25.0, 2026-12-23, Guillaume: "the whole library is rescanned every time... ideally we'd keep a diff track and
 // only rescan what's necessary"): the last scan, kept in the Video Club's documents ('scan-index', per owner): the
 // folders it listed with their modified dates, and the videos it found. At the next start the shelves come from it at
-// once; then the folders' dates are read in one call (GEM Shell's fsDates) and only the folders whose date changed are
+// once; then the folders' dates are read in one call (GEM Layer's fsDates) and only the folders whose date changed are
 // listed again, with any new folders under them (scanner.ts, its `seed`). Unchanged folders keep their videos and their
 // media details.
 //
 // A folder's date changes when an entry is added, removed or renamed in it, not when a file inside is overwritten in
 // place, and some network drives don't keep it: a full scan still runs once a day (FULL_SCAN_MS), and ⚙ ▸ Scan again
 // is always a full one.
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { MediaProbe, ScannedVideo } from './scanner'
 
 export const SCAN_INDEX_STORE = 'scan-index'
@@ -19,7 +19,7 @@ export const FULL_SCAN_MS = 24 * 60 * 60 * 1000
 
 /** A folder the scan listed. modifiedAt: its date read just before it was listed; null: list it again next time. */
 export type IndexedFolder = { path: string; modifiedAt: number | null; sourceRoot: string; depth: number }
-/** What GEM Shell's fsDates says of a folder (exists null: it couldn't tell) */
+/** What GEM Layer's fsDates says of a folder (exists null: it couldn't tell) */
 export type FolderDate = { path: string; exists: boolean | null; isDir?: boolean; modified: number | null }
 
 export type ScanIndex = {

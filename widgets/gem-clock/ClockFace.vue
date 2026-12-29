@@ -1,15 +1,15 @@
 <script setup lang="ts">
-// CHANGED (0.12.0, 2026-11-29; GEM Shell's claude/clock-adaptation-design.md): TWO FACES, the skin picks. Both are
-// drawn, as one skin variant (face: digital | analog): GEM Shell shows the one the worn skin chooses (digital, written
+// CHANGED (0.12.0, 2026-11-29; GEM Layer's claude/clock-adaptation-design.md): TWO FACES, the skin picks. Both are
+// drawn, as one skin variant (face: digital | analog): GEM Layer shows the one the worn skin chooses (digital, written
 // first, when none does), so this file never knows which. Their colours are Clock's customize values (--my-*: entry.ts),
 // their pictures skin slots (the dial, the hands, the pin, the digital panel). The renderers' own designs (nixie,
-// matrix, flap) are gone: they come back as skins (GEM Shell's skins, second pass).
+// matrix, flap) are gone: they come back as skins (GEM Layer's skins, second pass).
 // The parent's attributes (a class: compact-timer-face, stopwatch-face) go on both faces.
-// CHANGED (0.15.0, 2026-11-30; GEM Shell's claude/widget-contract-refactor-design.md): the face the skin chose is the
-// one rendered (v-if on the context's variant: GEM Shell's single source of truth); the other isn't in the DOM. Its
+// CHANGED (0.15.0, 2026-11-30; GEM Layer's claude/widget-contract-refactor-design.md): the face the skin chose is the
+// one rendered (v-if on the context's variant: GEM Layer's single source of truth); the other isn't in the DOM. Its
 // look, its colours and the variant's declaration: the <style skin> block below.
 import { computed } from 'vue'
-import { useGemContext } from 'gexplorer/widgets'
+import { useGemContext } from 'gem/widgets'
 
 defineOptions({ inheritAttrs: false })
 const ctx = useGemContext()

@@ -1,6 +1,6 @@
 // usePlayerState.ts - Core player state and audio rack integration
 import { ref, computed, onMounted, inject } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 export type Track = {
     id: string
     name: string

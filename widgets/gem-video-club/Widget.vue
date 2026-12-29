@@ -7,7 +7,7 @@
 // user's edits), useTmdbMatching (optional TMDB metadata), usePreviewMedia (scene stills and the
 // preview stream), useWatchProgress (Resume, Continue watching, watched marks).
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useGemContext, type MediaImage, type VideoHandle, type WidgetMenuItemMessage, type WidgetSdk } from 'gexplorer/widgets'
+import { useGemContext, type MediaImage, type VideoHandle, type WidgetMenuItemMessage, type WidgetSdk } from 'gem/widgets'
 import { narrowClasses } from '../../shared/library-ui/narrow'
 import type { MovieItem } from './movie-types'
 import LibraryDetail from './LibraryDetail.vue'
@@ -43,7 +43,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (e:'event', value:{ type:string; payload:unknown }):void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
-// GEM Shell's sweep (2026-12-05): the place and the narrow layouts from GEM Shell's context (were placement.context and
+// GEM Layer's sweep (2026-12-05): the place and the narrow layouts from GEM Layer's context (were placement.context and
 // container queries; library-ui's narrow.ts)
 const gem = useGemContext()
 
@@ -107,7 +107,7 @@ const backgroundMode = computed<BackgroundMode>(() => {
 /** The sound goes on while the library is off screen. */
 const keepPlaying = computed(() => backgroundMode.value !== 'off')
 /**
- * GEM Shell's video rack (sdk.video()): the movie plays in a <video> the shell owns, parked (still
+ * GEM Layer's video rack (sdk.video()): the movie plays in a <video> the shell owns, parked (still
  * playing) while the library is off screen. Older shells: `background`'s muted twin.
  */
 const parked = useParkedPlayback(ctx, notePosition, () => backgroundMode.value)
@@ -264,8 +264,8 @@ async function jumpToGenre() {
   browse.value?.querySelector<HTMLElement>(`[data-shelf-id="${genreJump.value}"]`)?.scrollIntoView({ behavior:'smooth', block:'start' })
 }
 
-// 0.18.0 (2026-12-04): the store's look is a GEM Shell skin (the <style skin> block below, library-ui's, and
-// skins/*.skin.css): chosen on GEM Shell's Skins page and in Edit Layout, like any widget's. The Video Club's own skins
+// 0.18.0 (2026-12-04): the store's look is a GEM Layer skin (the <style skin> block below, library-ui's, and
+// skins/*.skin.css): chosen on GEM Layer's Skins page and in Edit Layout, like any widget's. The Video Club's own skins
 // (0.13.0 to 0.17: ⚙ ▸ Display ▸ Store, 'media-library-skins', a copy's view.skin) are gone.
 
 function setDisplayMode(mode: DisplayMode) {
@@ -318,12 +318,12 @@ function directoryOf(path: string): string {
   return index > 0 ? path.slice(0, index) : path
 }
 
-// The file itself, selected in a GExplorer pane (sdk.reveal: a click here is the user's own gesture).
+// The file itself, selected in a GemLayer pane (sdk.reveal: a click here is the user's own gesture).
 function showMediaFile(item: MovieItem) {
   if (item.path) void sdk?.reveal?.(item.path)
 }
 
-/** GEM Shell lists the programs that open a file (sdk.ui().openWith, 2026-10-26): the button says "Open with…". */
+/** GEM Layer lists the programs that open a file (sdk.ui().openWith, 2026-10-26): the button says "Open with…". */
 const uiOpenWith = typeof sdk?.ui?.().openWith === 'function'
 
 /** The file in another app: the shell's Open with list under the button, else (older shells) the default app. */
@@ -387,7 +387,7 @@ const playAnyway = new Set<string>()
 const PROBE_TIMEOUT_MS = 8000
 
 /**
- * Asks GEM Shell how the file can play here (sdk.mediaProbe): when its picture or sound can't be
+ * Asks GEM Layer how the file can play here (sdk.mediaProbe): when its picture or sound can't be
  * decoded on this machine, offers the system's player instead. True: go on with the embedded player.
  */
 async function checkPlayable(item: MovieItem): Promise<boolean> {
@@ -402,7 +402,7 @@ async function checkPlayable(item: MovieItem): Promise<boolean> {
   if (!probe) return true
   trace('play: probe', { verdict:probe.verdict, conversion:probe.conversion, decode:probe.decode, container:probe.container, video:probe.video?.codec, audio:probe.audio[0]?.codec })
   if (probe.verdict === 'direct') return true
-  // Played through GEM Shell's video rack, the shell converts it while it plays (and says so itself)
+  // Played through GEM Layer's video rack, the shell converts it while it plays (and says so itself)
   if (probe.conversion && parked.available) return true
   const ui = sdk.ui?.()
   if (!ui) return true
@@ -412,7 +412,7 @@ async function checkPlayable(item: MovieItem): Promise<boolean> {
     title:pictureLost ? `${item.title} can't play here` : `${item.title} may not play fully here`,
     message:probe.reasons.join(' ') || 'The embedded player can\'t decode this file.',
     detail:pictureLost
-      ? 'Your default video player (PotPlayer, VLC...) can play it. GEM Shell will soon convert such videos itself.'
+      ? 'Your default video player (PotPlayer, VLC...) can play it. GEM Layer will soon convert such videos itself.'
       : probe.verdict === 'audio'
         ? 'The picture plays without its sound here. Your default video player can play both.'
         : 'Your default video player can play it.',
@@ -443,7 +443,7 @@ async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: n
   }
   if (!options.checked) {
     const revisionBefore = ++playRevision
-    // The check can take a few seconds (GEM Shell reads the file the first time): said, so nothing looks frozen
+    // The check can take a few seconds (GEM Layer reads the file the first time): said, so nothing looks frozen
     preparingTitle.value = item.title
     try {
       if (!await checkPlayable(item) || revisionBefore !== playRevision) return
@@ -452,7 +452,7 @@ async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: n
     }
   }
   const revision = ++playRevision
-  trace('play: asking GEM Shell for a stream', { title:item.title, path:item.path, startAt:options.startAt })
+  trace('play: asking GEM Layer for a stream', { title:item.title, path:item.path, startAt:options.startAt })
   player.value?.handle?.element.pause()
   player.value = null
   playerLoading.value = true
@@ -461,7 +461,7 @@ async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: n
   try {
     const stream = await Promise.race([
       sdk.mintStreamHttp(item.path, videoMime(item.mimeType ?? '')),
-      new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error('GEM Shell did not prepare the stream in time.')), PLAY_START_TIMEOUT_MS) }),
+      new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error('GEM Layer did not prepare the stream in time.')), PLAY_START_TIMEOUT_MS) }),
     ])
     if (revision !== playRevision) return   // closed (or another title started) meanwhile
     trace('play: stream ready', { mimeType:stream.mimeType })
@@ -572,7 +572,7 @@ async function scanAndMatch() {
 }
 
 /** NEW (0.25.1): what a scan without TMDB gives, after one that found new videos (until "Don't show again") */
-const TMDB_NUDGE = "New videos are on the shelves, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Shell guides you through the free setup."
+const TMDB_NUDGE = "New videos are on the shelves, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Layer guides you through the free setup."
 async function nudgeTmdb() {
   const ui = sdk?.ui?.()
   if (tmdb.secret.value.set || !sdk?.secrets || !scan.added.value || !ui?.snackOnce) return
@@ -681,7 +681,7 @@ function onCommand(id: string) {
 }
 
 // ── Other widgets' menus: "Play in GEM Video Club" (entry.ts actions, 2026-10-26) ─────────────
-// GEM Shell shows it on a video file in the GExplorer (and any widget showing files), also while the
+// GEM Layer shows it on a video file in the GemLayer (and any widget showing files), also while the
 // Video Club is off screen but placed somewhere: the shell brings it back, then delivers this.
 
 const sameFile = (a: string, b: string) => a.replace(/\//g, '\\').toLowerCase() === b.replace(/\//g, '\\').toLowerCase()
@@ -865,7 +865,7 @@ onBeforeUnmount(() => {
         @menu="onCaseMenu"
       />
     </main>
-    <!-- 0.22.0: GEM Shell's scroll handle over the club's right edge (its thin scrollbar gone) -->
+    <!-- 0.22.0: GEM Layer's scroll handle over the club's right edge (its thin scrollbar gone) -->
     <gem-scroll-handle :view="browse" />
 
     <LibraryDetail
@@ -899,7 +899,7 @@ onBeforeUnmount(() => {
     />
 
     <div v-if="preparingTitle && !playerLoading" class="media-library-preparing" role="status" aria-live="polite">
-      <span aria-hidden="true">◌</span><strong>Opening {{ preparingTitle }}…</strong><small>GEM Shell is checking the file.</small>
+      <span aria-hidden="true">◌</span><strong>Opening {{ preparingTitle }}…</strong><small>GEM Layer is checking the file.</small>
     </div>
 
     <PlayerOverlay

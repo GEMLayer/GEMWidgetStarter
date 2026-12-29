@@ -3,7 +3,7 @@
     THE PAD (0.5.0, claude/plan-2026-11-22-corkboard-pad.md): a small notepad, the Corkboard's layout for the sidebar and
     the toolbar. Write a page, then Send to… (Corkboards ▸ boards ▸ stacks, or a new stack): it is torn off and lands as
     a note in that stack. Open… shows any note of any board here, live: the board and the pad hold the same desk
-    (GEM Shell's live document, sdk.instanceData), so an edit on either is on the other at once. The page not sent yet, the last place sent to and the
+    (GEM Layer's live document, sdk.instanceData), so an edit on either is on the other at once. The page not sent yet, the last place sent to and the
     note opened are this copy's (its view), kept after a restart.
 -->
 <template>
@@ -21,7 +21,7 @@
         <div class="cb-pad-sheet" :class="opened ? 'c-' + opened.color : 'c-sun'">
             <div class="cb-pad-holes" aria-hidden="true"></div>
             <div ref="pageEl" class="cb-page cb-pad-page" @focusout="onPageFocusOut"></div>
-            <!-- 0.7.1: GEM Shell's scroll handle over the page's right edge (its scrollbar gone) -->
+            <!-- 0.7.1: GEM Layer's scroll handle over the page's right edge (its scrollbar gone) -->
             <gem-scroll-handle :view="pageEl" />
         </div>
         <div v-if="!opened" class="cb-pad-foot">
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 import { ref, shallowRef, computed, inject, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import type { WidgetSdk, WidgetMenuEntry } from 'gexplorer/widgets'
+import type { WidgetSdk, WidgetMenuEntry } from 'gem/widgets'
 import { NoteEditor } from './editor'
 import { createDesk } from './store'
 import { TYPING_COMMANDS } from './commands'
@@ -154,7 +154,7 @@ defineExpose({ command })
 props.register?.({ command })
 
 // ── The Corkboards, their boards, their stacks (menus loaded level by level) ──
-/** A copy's desk (another Corkboard's: GEM Shell's live document, the same its board edits), null when it has none. */
+/** A copy's desk (another Corkboard's: GEM Layer's live document, the same its board edits), null when it has none. */
 async function hold(copyId: string): Promise<Desk | null> {
     const desk = createDesk(sdk, copyId)
     await desk.load({ create: false })
@@ -172,7 +172,7 @@ function stacksOf(desk: Desk, boardId: string) {
     const groupName = (id: string | null) => (id && d.groups.find(g => g.id === id)?.name) || ''
     return d.stacks.filter(s => s.board === boardId).map(s => ({ s, group: groupName(s.group ?? null) }))
 }
-/** CHANGED (0.5.0): the Corkboards placed now that have boards (GEM Shell's list of this widget's copies). */
+/** CHANGED (0.5.0): the Corkboards placed now that have boards (GEM Layer's list of this widget's copies). */
 type CopyRow = { copyId: string; label: string; boards: { id: string; title: string }[] }
 async function corkboards(): Promise<CopyRow[]> {
     const data = sdk.instanceData!()
@@ -312,7 +312,7 @@ async function openNote(copyId: string, noteId: string, where?: string, quiet = 
         return
     }
     const board = d.boards.find(b => b.id === s.board)?.title || 'Untitled board'
-    // the board edited it (GEM Shell's live document: the same data): drawn again now, or once the caret leaves it
+    // the board edited it (GEM Layer's live document: the same data): drawn again now, or once the caret leaves it
     const off = desk.onNoteEdited((id, source) => {
         if (source === PAD_TAG || (id && id !== noteId)) return
         if (!desk.d.value.notes[noteId]) { closeOpened(); say('The note was deleted on its board.'); return }

@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import './monitor.css'
 import { computed, inject } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { peekLive } from './live'
 import { clock } from './store'
 

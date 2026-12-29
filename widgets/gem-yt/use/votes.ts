@@ -13,7 +13,7 @@ export function useVotes(o: { sdk: any; on: () => boolean; videoId: () => string
     const v = await store.get(id)
     if (o.videoId() === id && o.on() && o.tilesShown.value) votes.value = v
   }, { immediate: true })
-  /** The credit Return YouTube Dislike asks for: its site (GEM Shell asks before opening it) */
+  /** The credit Return YouTube Dislike asks for: its site (GEM Layer asks before opening it) */
   function openVotesCredit() { void o.sdk?.openUrl?.(VOTES_CREDIT, { title: 'Return YouTube Dislike' }) }
 
   const quickComment = ref(false)

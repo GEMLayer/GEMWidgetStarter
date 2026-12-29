@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Preview-only overlay. Production must use the future host-owned popover API.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useScrollHints } from 'gexplorer/widgets'
+import { useScrollHints } from 'gem/widgets'
 import TreePanel from '../TreePanel.vue'
 import type { Root, RootSource, TreeMemory } from '../tree'
 const props = defineProps<{ roots: Root[]; source: RootSource; memory: TreeMemory }>()

@@ -2,8 +2,8 @@
 import { ref, watch, nextTick, computed } from 'vue'
 import type { RibbonLook, RibbonPicture, Saved } from '../core/pages'
 import { sizeFor } from '../core/watchLayout'
-import { observeSize } from 'gexplorer/widgets'
-import type { WidgetSdk, GemContext } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
+import type { WidgetSdk, GemContext } from 'gem/widgets'
 import type { Channel } from '../core/items'
 import type { LayoutSize } from '../core/watchLayout'
 import type { Ledger } from '../core/memory'
@@ -38,8 +38,8 @@ export function useRibbon(d: RibbonDeps) {
   const rootEl = ref<HTMLElement | null>(null)
   const rootH = ref(1000)
   const rootW = ref(0)
-  // 2026-12-03: GEM Shell's observeSize (with the widget's box, at the pace the page can take while it resizes); was its
-  // own ResizeObserver. The layout for the widget's size changes when a resize ends (GEM Shell's settled box), not mid-drag.
+  // 2026-12-03: GEM Layer's observeSize (with the widget's box, at the pace the page can take while it resizes); was its
+  // own ResizeObserver. The layout for the widget's size changes when a resize ends (GEM Layer's settled box), not mid-drag.
   function fitSizeLayout() {
     const el = rootEl.value
     // 0.11.0: the layout for the widget's size (not before it's measured)
@@ -50,7 +50,7 @@ export function useRibbon(d: RibbonDeps) {
   observeSize(rootEl, (_s, el) => {
     rootH.value = (el as HTMLElement).clientHeight
     rootW.value = (el as HTMLElement).clientWidth
-    if (!d.gemCtx.settled.width) fitSizeLayout()        // outside GEM Shell (a preview): at once
+    if (!d.gemCtx.settled.width) fitSizeLayout()        // outside GEM Layer (a preview): at once
   })
   watch(() => [d.gemCtx.settled.width, d.gemCtx.settled.height], () => nextTick(fitSizeLayout))
   const ribbonShown = computed(() => ribbonLook.value !== 'off' && rootH.value >= 420)
@@ -66,7 +66,7 @@ export function useRibbon(d: RibbonDeps) {
     const id = ribbonChannel.value && has(ribbonChannel.value) ? ribbonChannel.value : d.channels.value.find(c => has(c.id))?.id
     return id ? { id, name: d.channels.value.find(c => c.id === id)?.name, banner: d.ledger.value.channels[id]!.banner! } : null
   })
-  /** The banner, made wide for the ribbon (only once GEM Shell read it this session); meanwhile the tiles' size */
+  /** The banner, made wide for the ribbon (only once GEM Layer read it this session); meanwhile the tiles' size */
   const ribbonBanner = ref<string | undefined>()
   watch(() => (ribbonShown.value && ribbonLook.value === 'banner' ? ribbonOwner.value?.banner : undefined), async src => {
     ribbonBanner.value = undefined
@@ -85,10 +85,10 @@ export function useRibbon(d: RibbonDeps) {
     ribbonLook.value = look
     d.save({ ribbon: look })
   }
-  /** Your picture: the file dialog, then GEM Shell makes it ribbon-sized and keeps it (the old one deleted) */
+  /** Your picture: the file dialog, then GEM Layer makes it ribbon-sized and keeps it (the old one deleted) */
   async function chooseRibbonPicture() {
     const ui = (d.sdk as any)?.ui?.()
-    if (!ui?.openFiles || !d.sdk?.mediaImageCreate) { d.snack('This GEM Shell can’t make pictures for GEM YT (it needs the Media permission).'); return }
+    if (!ui?.openFiles || !d.sdk?.mediaImageCreate) { d.snack('This GEM Layer can’t make pictures for GEM YT (it needs the Media permission).'); return }
     const paths: string[] | null = await ui.openFiles({ title: 'A picture for the ribbon', filters: [{ label: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff'] }] })
     if (!paths?.length) return
     try {
@@ -99,7 +99,7 @@ export function useRibbon(d: RibbonDeps) {
       d.save({ ribbon: 'picture', ribbonPicture: ribbonPicture.value })
       if (old && old.assetId !== img.assetId) void d.sdk.mediaImageDelete?.(old.assetId).catch(() => { })
     } catch (e: any) {
-      d.snack(e?.code === 'E_FORMAT' || e?.code === 'E_NOT_IMAGE' ? 'GEM Shell can’t read that picture (JPEG, PNG, GIF, BMP or TIFF).' : `The picture wasn’t made (${e?.code ?? e?.message ?? e}).`)
+      d.snack(e?.code === 'E_FORMAT' || e?.code === 'E_NOT_IMAGE' ? 'GEM Layer can’t read that picture (JPEG, PNG, GIF, BMP or TIFF).' : `The picture wasn’t made (${e?.code ?? e?.message ?? e}).`)
     }
   }
   function ribbonMenu(ev: MouseEvent) {

@@ -12,7 +12,7 @@ export type GogGame = {
   installDir: string
   /** The primary play task's exe, full path. */
   exe: string
-  /** Its arguments, as written in the file (passed on once GEM Shell can start a program with arguments). */
+  /** Its arguments, as written in the file (passed on once GEM Layer can start a program with arguments). */
   args: string
 }
 

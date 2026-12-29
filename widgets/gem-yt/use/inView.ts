@@ -15,10 +15,10 @@ export interface InViewDeps {
 
 export function useInView(d: InViewDeps) {
   // 200+ subscriptions: reading every channel (8 s each) would take half an hour and most of the day's 300 reads. Only
-  // the ones Creators shows are read (onCreatorsRange), one at a time as GEM Shell paces them.
+  // the ones Creators shows are read (onCreatorsRange), one at a time as GEM Layer paces them.
   let wanted: string[] = []
   let readsRunning = false
-  /** ⟳: each channel read again (not from GEM Shell's cache) the first time it's seen after. */
+  /** ⟳: each channel read again (not from GEM Layer's cache) the first time it's seen after. */
   let refreshing = false
   const refreshed = new Set<string>()
 
@@ -39,7 +39,7 @@ export function useInView(d: InViewDeps) {
     } finally { readsRunning = false }
   }
 
-  /** The channel list without GEM Shell's menu (an older shell): a channel chosen opens its videos. */
+  /** The channel list without GEM Layer's menu (an older shell): a channel chosen opens its videos. */
   function jump(ev: Event) {
     const select = ev.target as HTMLSelectElement
     const id = select.value

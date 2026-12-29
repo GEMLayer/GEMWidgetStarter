@@ -1,6 +1,6 @@
 // widgets/media-library/useTmdbMatching.ts
 //
-// Optional TMDB metadata: the token (kept by GEM Shell as a protected secret: this widget only
+// Optional TMDB metadata: the token (kept by GEM Layer as a protected secret: this widget only
 // names it), matching the whole library or one title, and the matched records kept by media path
 // in the 'tmdb-metadata' document so later scans restore them without a request.
 // 0.12.0: a run is a background job (entry.ts `jobs.tmdb`, its card TmdbCard.vue): it goes on while the Video Club is
@@ -12,7 +12,7 @@
 // follows it (TmdbMessage): shows each batch and imports its artwork. This copy's own changes to the document (a scan's
 // file notes, one title matched by hand) are written as patches: to the worker while it runs, else straight here.
 import { onBeforeUnmount, ref, type Ref } from 'vue'
-import type { WidgetJob, WidgetSecrets } from 'gexplorer/widgets'
+import type { WidgetJob, WidgetSecrets } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import { errorText, type LibraryContext } from './context'
 import type { Covers } from './useCovers'
@@ -56,7 +56,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   const secret = ref<SecretStatus>({ set:false })
   const secretBusy = ref(false)
   const queryBusy = ref(false)
-  // Transient (0.14.1): a run doesn't outlive GEM Shell (a "matching" saved for the next start would block every new one)
+  // Transient (0.14.1): a run doesn't outlive GEM Layer (a "matching" saved for the next start would block every new one)
   const cell = <T,>(key: string, initial: T): Ref<T> => ctx.life?.persistRef<T>(key, initial, { transient: true }) ?? ref(initial) as Ref<T>
   const state = cell<TmdbState>(TMDB_STATE_CELL, 'idle')
   const progress = cell<TmdbProgress | null>(TMDB_PROGRESS_CELL, null)
@@ -271,7 +271,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     if (!job.worker) {
       job.end()
       state.value = 'error'
-      message.value = 'TMDB matching needs a newer GEM Shell (one that runs work off its page).'
+      message.value = 'TMDB matching needs a newer GEM Layer (one that runs work off its page).'
       return false
     }
     message.value = ''
@@ -360,7 +360,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     secretBusy.value = true
     message.value = ''
     try {
-      // CHANGED (0.23.0): with GEM Shell's "Don't have one?" help (GEM Shell 2026-12-23; older shells ignore it): TMDB's
+      // CHANGED (0.23.0): with GEM Layer's "Don't have one?" help (GEM Layer 2026-12-23; older shells ignore it): TMDB's
       // API page opens in a GEM Navigator window, and the box comes back when it closes, for the token to be pasted
       const result = await sdk.secrets().prompt({
         name:TMDB_SECRET_NAME, label:'TMDB API Read Access Token', hosts:[...TMDB_SECRET_HOSTS],
@@ -378,7 +378,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
       if (result.saved) {
         await refreshSecret()
         state.value = 'idle'
-        message.value = 'TMDB token saved securely by GEM Shell.'
+        message.value = 'TMDB token saved securely by GEM Layer.'
       }
     } catch (error) {
       state.value = 'error'

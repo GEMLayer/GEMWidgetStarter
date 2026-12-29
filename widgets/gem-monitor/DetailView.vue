@@ -1,7 +1,7 @@
 ﻿<!-- widgets/monitor/DetailView.vue -->
 <!--
     The detail view: Overview (CPU with its cores, memory, GPU, disks, network), Processes (with the Processes
-    permission), and GEM Shell's own use. Shown in the toolbar's popover (📌 pins it as a window), in its pinned window,
+    permission), and GEM Layer's own use. Shown in the toolbar's popover (📌 pins it as a window), in its pinned window,
     and as the panel of the grid and the sidebar. Each tab needs only its own sets (store.need): the backend reads
     what is on screen, nothing else.
     For benchmarking: a program in Processes can be followed (◎, or right-click): its own tab then shows it with the
@@ -11,7 +11,7 @@
 <template>
     <div class="gm-detail" :class="['m-' + mode, { narrow }]" ref="rootEl" data-gem-skin="panel">
         <div class="gm-bar" data-gem-skin="bar">
-            <!-- 1.0.3: GEM Shell's tab strip -->
+            <!-- 1.0.3: GEM Layer's tab strip -->
             <gem-tab-strip class="gm-tabs" :items="tabItems" :active-id="tab" variant="header" overflow="scroll"
                            activation="auto" label="Details" @activate="(id: string) => tab = id as TabId" />
             <span class="gm-spacer"></span>
@@ -40,7 +40,7 @@
         </div>
 
         <div v-if="store.st.state !== 'ready'" class="gm-empty">
-            <p v-if="store.st.state === 'no-api'">This version of GEM Shell can't read the computer's resources yet.</p>
+            <p v-if="store.st.state === 'no-api'">This version of GEM Layer can't read the computer's resources yet.</p>
             <p v-else-if="store.st.state === 'unavailable'">{{ store.st.reason || 'Not available on this system yet.' }}</p>
             <template v-else-if="store.st.state === 'declined'">
                 <p>GEM Monitor needs your permission to see this computer's resources.</p>
@@ -207,10 +207,10 @@
             <p class="gm-foot gm-dim">Drag across a graph to measure a stretch. ⏺ records a run with this program in it.</p>
         </Pages>
 
-        <!-- ── GEM Shell's own use ── -->
+        <!-- ── GEM Layer's own use ── -->
         <Pages v-else :key="'self'" class="gm-self" :tick="tick" label="Pages" :keep="`${mode}:self`">
             <section class="gm-card" data-gem-skin="card">
-                <Gauge :value="s?.self?.cpu ?? 0" label="GEM Shell" :text="`${(s?.self?.cpu ?? 0).toFixed(1)}%`" :size="gaugeSize" />
+                <Gauge :value="s?.self?.cpu ?? 0" label="GEM Layer" :text="`${(s?.self?.cpu ?? 0).toFixed(1)}%`" :size="gaugeSize" />
                 <div class="gm-card-side">
                     <div class="gm-title">{{ bytes(s?.self?.priv) }} of memory, in {{ s?.self?.count ?? 0 }} processes</div>
                     <KvPaged :rows="selfRows" :tick="tick" />
@@ -231,7 +231,7 @@
                     </tr>
                 </tbody>
             </table>
-            <p class="gm-foot gm-dim">GEM Shell itself and the processes it started (its web view runs in processes of its own). I/O counts every
+            <p class="gm-foot gm-dim">GEM Layer itself and the processes it started (its web view runs in processes of its own). I/O counts every
                 read and write, files and also the pipes between those processes: not only the disk.</p>
         </Pages>
 
@@ -241,8 +241,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, onBeforeUnmount } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
-import type { WidgetSdk, MonitorSet, MonitorProcess, TabItem } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
+import type { WidgetSdk, MonitorSet, MonitorProcess, TabItem } from 'gem/widgets'
 import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
@@ -280,7 +280,7 @@ const rootEl = ref<HTMLElement | null>(null)
 const moreBtn = ref<HTMLElement | null>(null)
 const recBtn = ref<HTMLElement | null>(null)
 /** Its menus, drawn inside its own box: the shell's ui.menu needs a fresh press in the widget, which a toolbar popover
- *  left open a while no longer counts as (GEM Shell's popover rule). */
+ *  left open a while no longer counts as (GEM Layer's popover rule). */
 const imenu = useInlineMenu(() => rootEl.value)
 const width = ref(600)
 
@@ -291,7 +291,7 @@ const TABS = computed<Array<{ id: TabId; label: string; title?: string }>>(() =>
     { id: 'overview', label: 'Overview', title: 'Temperatures show where the system or the graphics driver reports them (a processor\'s often isn\'t without administrator rights). Frame rates aren\'t shown' },
     { id: 'processes', label: 'Processes' },
     ...(store.st.follow ? [{ id: 'follow' as const, label: `◎ ${store.st.follow.name.replace(/\.exe$/i, '')}`, title: `Following ${store.st.follow.name}` }] : []),
-    { id: 'self', label: 'GEM Shell' },
+    { id: 'self', label: 'GEM Layer' },
 ])
 const tabItems = computed<TabItem[]>(() => TABS.value.map(t => ({ id: t.id, title: t.label, tip: t.title })))
 // CHANGED (1.6.0): the tab, the processes' sort, filter, freeze and page are kept across a tab switch (keep.ts)
@@ -493,7 +493,7 @@ function measureProcs() {
     const n = Math.max(3, Math.floor(room / rh))
     if (n !== perPage.value) perPage.value = n
 }
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(procBody, () => measureProcs())
 let procWheelAt = 0
 function procWheel(e: WheelEvent) {

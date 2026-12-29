@@ -1,6 +1,6 @@
-# GEM Shell widget starter
+# GEM Layer widget starter
 
-Widgets for GEM Shell (GExplorer), built against the public widget SDK (`gexplorer/widgets`,
+Widgets for GEM Layer (GemLayer), built against the public widget SDK (`gem/widgets`,
 typed in `types/widgets-sdk.d.ts`).
 
 ## Licence
@@ -27,33 +27,47 @@ dist/runtime-widgets/  build output (not committed)
 ```
 
 A widget's folder name is its type and must be the `id` in its `entry.ts`: the build stops
-otherwise, and GEM Shell refuses a bundle whose id differs from its folder.
+otherwise, and GEM Layer refuses a bundle whose id differs from its folder.
 
 ## Setup (once per machine)
 
-1. Node 20 or later (the tests need 22.6 or later), then `npm install`.
-2. Tell the build where to install: copy `widget.build.example.json` to `widget.build.json`
-   (not committed) and list in `installTo` every `runtime-widgets` folder of GEM Shell's checkout
-   it may read widgets from: `UserInterface/public` (what its Release build carries to the app),
-   and for Debug runs `UserInterface/dist`, `wwwroot` and `bin/<config>/.../wwwroot`. A folder not
-   there yet is skipped. The environment variable `GEM_INSTALL_TO` (folders separated by `;` on
-   Windows) overrides it.
+Node 20 or later (the tests need 22.6 or later), then `npm install`. That's all you need with GEM Layer installed:
+everything a widget's build uses is in this repo (the SDK's types, the skin compiler and its limits).
+
+### With GEM Layer installed (the usual way)
+
+1. Build without installing: `npm run build -- my-widget --no-install`. The bundle is
+   `dist/runtime-widgets/my-widget/index.js` (its folder's name is the widget's type).
+2. In GEM Layer: **Add widget ▸ Install a widget from a file…**, and pick that `index.js`. It's marked
+   **yours**; GEM Layer asks before it uses your files, the network or anything else, as for any widget.
+3. After a change, build again and install it again the same way. **Uninstall** is in the same place.
+
+For a quick look without GEM Layer, `npm run preview -- my-widget` shows it with sample data in a browser.
+
+### With GEM Layer built from source
+
+`npm run build` and `npm run watch` can copy each build straight into your checkout: copy
+`widget.build.example.json` to `widget.build.json` (not committed) and list in `installTo` every
+`runtime-widgets` folder it may read widgets from: `UserInterface/public` (what its Release build carries to the
+app), and for Debug runs `UserInterface/dist`, `wwwroot` and `bin/<config>/.../wwwroot`. A folder not there yet is
+skipped. The environment variable `GEM_INSTALL_TO` (folders separated by `;` on Windows) overrides it. Without
+either, build with `--no-install`.
 
 ## Commands
 
 ```powershell
-npm run build -- media-library                 # build and install in GEM Shell
-npm run build -- media-library --no-install    # build only: dist/runtime-widgets/media-library/
+npm run build -- media-library --no-install    # build only: dist/runtime-widgets/media-library/ (then Install a widget from a file…)
+npm run build -- media-library                 # build and install into a GEM Layer built from source (installTo)
 npm run build -- --all                         # every widget (but widgets.skip.json's)
 npm run build -- media-library --ignore-type-errors   # built even with type errors (shown first)
-npm run watch -- media-library                 # rebuild and install on every save
+npm run watch -- media-library                 # rebuild and install on every save (installTo)
 npm run preview -- media-library               # sample-data preview (prints its address)
 npm run test -- media-library
 npm run typecheck -- media-library
 npm run typecheck -- --all                     # every widget; the errors in dist/typecheck/report.txt
 npm run check:px                               # text sizes / corners set from code (see "Text sizes and corners")
 npm run remove -- crash-test                   # what removing its builds would delete (every installTo folder, dist/)
-npm run remove -- crash-test --yes             # remove them (its source and GEM Shell's signed list: said, not touched)
+npm run remove -- crash-test --yes             # remove them (its source and GEM Layer's signed list: said, not touched)
 ```
 
 **Every build type-checks first** (since 2026-12-26), as `npm run typecheck` does: type errors are shown and stop
@@ -65,10 +79,10 @@ building any; `watch` checks once, when it starts. A widget without a `tsconfig.
 
 With pnpm: `pnpm build media-library`, and so on.
 
-`build` makes one file, `index.js`: CSS, images and lazy imports are inlined (GEM Shell's identity
-hash covers that file). `vue` and `gexplorer/widgets` are not bundled; the shell provides them.
+`build` makes one file, `index.js`: CSS, images and lazy imports are inlined (GEM Layer's identity
+hash covers that file). `vue` and `gem/widgets` are not bundled; the shell provides them.
 Installing copies it to `<folder>/<type>/` for each folder of `installTo` and checks each copy's SHA-256.
-Then build GEM Shell in Release: it ships everything in `public/runtime-widgets`.
+Then build GEM Layer in Release: it ships everything in `public/runtime-widgets`.
 
 ## Adding a widget
 
@@ -76,9 +90,9 @@ Create `widgets/<type>/entry.ts` with `id: '<type>'` (lowercase letters, digits 
 copy a `tsconfig.json` from another widget. `npm run build -- <type>` finds it. A whole small widget to start
 from (entry.ts, a component, its look): [Writing a widget's look](#writing-a-widgets-look).
 
-## Your widget's icon (GEM Shell 2026-12-11)
+## Your widget's icon (GEM Layer 2026-12-11)
 
-Your widget ships its own icon. GEM Shell shows it in the widget list, Settings and GEM Dock, and knows no widget's icon of
+Your widget ships its own icon. GEM Layer shows it in the widget list, Settings and GEM Dock, and knows no widget's icon of
 its own.
 
 ```ts
@@ -87,12 +101,12 @@ export default { id: 'my-widget', icon, /* … */ }
 ```
 
 - **Two tones, in the theme's colours (the standard).** Draw a 24 × 24 SVG in `currentColor`. Put the part in the second
-  tone in a top-level group `<g data-gem-tone="accent">…</g>`. GEM Shell draws the shapes in the theme's text colour and its
+  tone in a top-level group `<g data-gem-tone="accent">…</g>`. GEM Layer draws the shapes in the theme's text colour and its
   accent colour, so your icon matches every theme and skin, and the widgets' icons look like one set. Only the shapes
   count (a mask), not the colours in the file; `<mask>`, `<clipPath>` and `<defs>` are fine. Opened on its own, the file
-  shows both tones in whatever colour `color` is. GEM Shell's own widgets' `icon.svg` are examples (a 1.7 stroke, round
+  shows both tones in whatever colour `color` is. GEM Layer's own widgets' `icon.svg` are examples (a 1.7 stroke, round
   caps and joins, the accent on one meaningful part).
-- **Its colours as an app (optional, 2026-12-13).** Where GEM Shell shows app icons in colour (the GEM Dock), a two-tone
+- **Its colours as an app (optional, 2026-12-13).** Where GEM Layer shows app icons in colour (the GEM Dock), a two-tone
   icon sits on a tile. Give its colours on the SVG's root: `data-gem-tile="#5ac8fa #0a7aff"` (one colour, or two from
   top to bottom), `data-gem-main="#ffffff"` and `data-gem-accent="#ffe08a"` (`#rrggbb` only). Everywhere else it keeps the
   theme's tones. Without them, the dock shows the theme's tones on a plain tile.
@@ -101,7 +115,7 @@ export default { id: 'my-widget', icon, /* … */ }
 - **A glyph** (`icon: '🧭'`, one or two characters) is a quick start; an emoji keeps its own colours too.
 - **At most 64 KB.** An SVG's scripts, `<foreignObject>`, event attributes and outside references are taken out (only its
   shapes are used anyway).
-- **Icon names** (`icon: 'terminal'`) are no longer read; with no icon, GEM Shell shows your name's first letter on a tile
+- **Icon names** (`icon: 'terminal'`) are no longer read; with no icon, GEM Layer shows your name's first letter on a tile
   in the accent colour.
 
 ## Places
@@ -109,26 +123,26 @@ export default { id: 'my-widget', icon, /* … */ }
 Where a widget can be placed comes from its `entry.ts` `contexts`: `grid` (a hub's grid), `sidebar`,
 `toolbar`. Declare only the places your widget works in; it is offered for those only.
 
-- **A file explorer declares `role: 'explorer'` (2026-10-31)** in its `entry.ts` (the GExplorer does). One
-  installed explorer is GEM Shell's **default**: folder tabs, the file dialog and every "open a folder" use
+- **A file explorer declares `role: 'explorer'` (2026-10-31)** in its `entry.ts` (the GemLayer does). One
+  installed explorer is GEM Layer's **default**: folder tabs, the file dialog and every "open a folder" use
   it. Another one runs only where the user places it, a hub's grid, with a small `*` saying it isn't the
   default. Each explorer keeps its own menu layout and per-folder views (for now).
 - **A navigable widget declares `role: 'navigable'` (2026-11-06)**: a folder of its own the user drives like a pane's
   (a console). Below, "A navigable widget".
-- **The file explorer is a pane (2026-10-29).** Whichever widget is GEM Shell's explorer (today the
+- **The file explorer is a pane (2026-10-29).** Whichever widget is GEM Layer's explorer (today the
   GEM Files, `gem-files`; the goal is that a better one can replace it) works in panes only: a folder tab, a
   hub's grid, the file dialog. Its navigation (its own Back / Forward / Up, the path bar, other widgets
-  opening a folder in "the focused pane") and its focus (its keys, the pane GEM Shell aims at) are a
+  opening a folder in "the focused pane") and its focus (its keys, the pane GEM Layer aims at) are a
   pane's. The shell never offers it for the sidebar or the toolbar, whatever its `contexts` say, and
   shows a notice instead of running it if one was placed there before. An explorer replacing the
-  GExplorer gets the same rule: build it for panes.
+  GemLayer gets the same rule: build it for panes.
 - **Your size (2026-10-31).** `props.placement.size.width` / `.height` are your box in CSS pixels, in every
   place, updated as the user resizes you (in a hub's grid and folder panes, `cols` / `rows` too). Lay yourself
   out from them instead of guessing the row height. They are information, not a control: the user sizes widgets
   by dragging in Edit Layout, and a widget never offers pixel fields for its own size.
 - **Where `sdk.navigate` opens (2026-11-05).** The shell decides, from the user's setting (Settings ▸ Navigation)
   and the click itself, as browsers do: **Ctrl+click** or **middle-click** a new tab in the background,
-  **Ctrl+Shift+click** a new tab switched to, **Shift+click** a split beside the pane (GEM Shell 2026-12-09; was the whole tab). The shell reads the modifiers and the
+  **Ctrl+Shift+click** a new tab switched to, **Shift+click** a split beside the pane (GEM Layer 2026-12-09; was the whole tab). The shell reads the modifiers and the
   button from the user's own press in your widget: you don't pass them, and you can't fake them. Two things are
   yours: call `sdk.navigate` from a click **and from an `auxclick` with `button === 1`** (the browser never sends a
   middle-click as `click`), and stop the middle button's autoscroll on what navigates (`@mousedown.middle.prevent`):
@@ -140,7 +154,7 @@ Where a widget can be placed comes from its `entry.ts` `contexts`: `grid` (a hub
 
 ## A path field
 
-`<gem-path-input>` (GEM Shell, 2026-10-29) is the shell's path field: a text field with the path bar's predictions.
+`<gem-path-input>` (GEM Layer, 2026-10-29) is the shell's path field: a text field with the path bar's predictions.
 Use it wherever your widget asks for a path; it needs no import.
 
 ```vue
@@ -162,12 +176,12 @@ Use it wherever your widget asks for a path; it needs no import.
 
 ## Lists and grids, in rows or in columns
 
-The list kit (GEM Shell, 2026-10-30) handles both flows: **rows** (left to right, then down; scrolls vertically)
+The list kit (GEM Layer, 2026-10-30) handles both flows: **rows** (left to right, then down; scrolls vertically)
 and **columns** (top to bottom, then right; scrolls sideways). One `ListFlow` drives the three parts, so they
 always agree:
 
 ```ts
-import { createListFlow, lanesFor, useVirtualFlow, createVirtualGeometry, createListSelection } from 'gexplorer/widgets'
+import { createListFlow, lanesFor, useVirtualFlow, createVirtualGeometry, createListSelection } from 'gem/widgets'
 
 const lanes = ref(1)   // declared first: the flow reads it right away
 const flow = createListFlow({ order: () => arrange.value, lanes: () => lanes.value })   // 'rows' | 'columns'
@@ -197,7 +211,7 @@ const geo = createVirtualGeometry({ vlist: v.lines, scrollEl, flow, count: () =>
 
 ## Arranging a grid
 
-Items on a grid of cells that people move and resize (GEM Shell, 2026-12-16). `useGridArrange` is Edit Layout's own
+Items on a grid of cells that people move and resize (GEM Layer, 2026-12-16). `useGridArrange` is Edit Layout's own
 gesture: the item follows the pointer, a dashed outline shows where it lands, the others wait until it rests over a
 spot, lean, then slide out of the way. Esc cancels; the user's motion setting is followed.
 
@@ -209,7 +223,7 @@ spot, lean, then slide out of the way. Esc cancels; the user's motion setting is
 </div>
 ```
 ```ts
-import { useGridArrange } from 'gexplorer/widgets'
+import { useGridArrange } from 'gem/widgets'
 
 const grid = useGridArrange({
     el,                                              // display: grid, the items its children
@@ -225,7 +239,7 @@ const grid = useGridArrange({
   - `'swap'`: the two trade places (closest when the sizes don't fit);
   - `'stay'`: nobody moves, an item only goes where there's room;
   - **your own rule**, `q => Map | null`: it gets every item's place, the one arranged and where it would go, and
-    answers with those that move (`null`: not there). GEM Shell still does the gesture and the motion.
+    answers with those that move (`null`: not there). GEM Layer still does the gesture and the motion.
 - `limits(id)`: the smallest and largest size, in cells. `rows()`: the rows that show, filled before the grid scrolls.
   `enabled()`: only while arranging.
 - **`onCommit`** comes once, at the drop, with every item's place: update your items in it, not later.
@@ -236,16 +250,16 @@ const grid = useGridArrange({
   item, a page's dot): nobody makes room there, `grid.target` holds your answer, and the drop calls
   `onDrop(target, id, e)`. Turning your page during a drag is fine: the item goes on over the new one.
 - **Items you place yourself** (`left` / `top`, no `display: grid`): give the cell's `width`, `left`, `top` and draw
-  each item at `grid.rect(id)`. No transition on them while `grid.active.value`: GEM Shell moves them.
+  each item at `grid.rect(id)`. No transition on them while `grid.active.value`: GEM Layer moves them.
 - `grid.move(e, id, { colSpan, rowSpan, col, row })` takes an item that isn't on the grid. `grid.resize(…, size)` lets
   you work out the size (an item keeping its shape).
 - Keep `cell` still during a drag: work a fitted row height out from your saved items, not from `grid.rowCount`.
-- **The look** is GEM Shell's; change it with plain CSS on `.gem-grid-held`, `.gem-grid-about` and
+- **The look** is GEM Layer's; change it with plain CSS on `.gem-grid-held`, `.gem-grid-about` and
   `.gem-grid-landing`.
 - A press that moves less than 4 px stays a click.
 - All by hand: `gridDrag`, `gridResize` and `gridFirstFree` are the maths alone.
 
-## A layout per size (GEM Shell 2026-12-22)
+## A layout per size (GEM Layer 2026-12-22)
 
 Your grid gets as many columns as your width allows, and one layout can't be right at 4 columns and at 12: stretched,
 a wide place shows the same few items, only larger. Keep a layout per **band** of columns instead, each arranged on its
@@ -258,7 +272,7 @@ own:
 | `wide` | 9 and more |
 
 ```ts
-import { gridBandLayout, gridBandSave, type GridBandLayouts } from 'gexplorer/widgets'
+import { gridBandLayout, gridBandSave, type GridBandLayouts } from 'gem/widgets'
 
 // a page holds { layouts: GridBandLayouts<Tile> }; ship your own default per band
 const shown = computed(() => gridBandLayout(page.value.layouts, columns.value))   // { band, from, own, items }
@@ -273,7 +287,7 @@ GEM Monitor 1.9.0 is the example (`widgets/gem-monitor/TilesView.vue`).
 
 ## A slider
 
-`<gem-slider>` (GEM Shell, 2026-12-02) is GEM Shell's slider: a value between `min` and `max`, dragged, clicked or moved
+`<gem-slider>` (GEM Layer, 2026-12-02) is GEM Layer's slider: a value between `min` and `max`, dragged, clicked or moved
 with the keyboard. It needs no import.
 
 ```vue
@@ -284,7 +298,7 @@ with the keyboard. It needs no import.
   `step` (none: a hundredth of the range for keys, any value for a drag), `vertical` (the bottom is `min`), `disabled`.
 - Accessible: a `role="slider"` with its value (`value-text`: in words), arrows a step, Page Up / Page Down a tenth,
   Home / End the ends. Give it an `aria-label`.
-- **Its look is a skin's**, as GEM Shell's other controls: using it adds four slots to your skin, `gem-slider` (the
+- **Its look is a skin's**, as GEM Layer's other controls: using it adds four slots to your skin, `gem-slider` (the
   whole: its focus ring, disabled), `gem-slider-track`, `gem-slider-fill` (from `min` to the value) and
   `gem-slider-knob`. The three parts are hovered and pressed with the slider (Pressed: while dragging):
   ```css
@@ -295,7 +309,7 @@ with the keyboard. It needs no import.
 
 ## A colour
 
-`<gem-color-picker>` (GEM Shell, 2026-12-17) is a swatch that opens GEM Shell's colour picker, the one Appearance uses. Use
+`<gem-color-picker>` (GEM Layer, 2026-12-17) is a swatch that opens GEM Layer's colour picker, the one Appearance uses. Use
 it instead of `<input type="color">`. It needs no import.
 
 ```vue
@@ -319,8 +333,8 @@ it instead of `<input type="color">`. It needs no import.
 
 ## Tabs
 
-GEM Shell's tab strip (GEM Shell 2026-11-16), the one its main tabs, a stack's header, the sidebar's tabs and its
-own pages use, is yours too: `<gem-tab-strip>` draws it, `useTabStrip` (from `gexplorer/widgets`) is its behaviour
+GEM Layer's tab strip (GEM Layer 2026-11-16), the one its main tabs, a stack's header, the sidebar's tabs and its
+own pages use, is yours too: `<gem-tab-strip>` draws it, `useTabStrip` (from `gem/widgets`) is its behaviour
 alone, to draw your own tabs.
 
 ```vue
@@ -328,12 +342,12 @@ alone, to draw your own tabs.
 ```
 
 ```ts
-import type { TabItem } from 'gexplorer/widgets'
+import type { TabItem } from 'gem/widgets'
 const tabs = computed<TabItem[]>(() => sessions.value.map(s => ({ id: s.id, title: s.name, badge: s.busy ? 'busy' : null })))
 ```
 
 - **Looks:** `variant="section"` (default: a panel's sections, the current tab raised and joined to what's under it),
-  `"document"` (documents you open and close, as GEM Shell's main tabs), `"header"` (thin, a header bar's).
+  `"document"` (documents you open and close, as GEM Layer's main tabs), `"header"` (thin, a header bar's).
 - **Close:** `closable` gives each tab a ✕ (on hover) and middle-click: `@close(id)`. An item's `closable: false`
   keeps it (a pinned tab). After a close with the pointer, the other tabs keep their widths so the next ✕ is under
   the cursor; they fit again once the pointer has been out of the strip a moment.
@@ -356,7 +370,7 @@ const tabs = computed<TabItem[]>(() => sessions.value.map(s => ({ id: s.id, titl
 
 ## Menus that hit several things
 
-A right-click can be about several things at once (GEM Shell, 2026-12-10): a pin lying on a route, a linked picture.
+A right-click can be about several things at once (GEM Layer, 2026-12-10): a pin lying on a route, a linked picture.
 Declare the contexts that may show together with `combines: true`, and a "nothing else" one with `alone: true`:
 
 ```ts
@@ -376,7 +390,7 @@ together") and previews any combination.
 
 ## Drawing on pictures (the ink kit)
 
-GEM Shell's picture editor and the Corkboard draw with the same kit (GEM Shell, 2026-11-05), from `gexplorer/widgets`:
+GEM Layer's picture editor and the Corkboard draw with the same kit (GEM Layer, 2026-11-05), from `gem/widgets`:
 `beginInk`, `drawInk`, `undoInk`, `flattenInk`, `inkPathD` and their types.
 
 - **Your surface:** an `<svg>` over the picture with a `viewBox`. Strokes are kept in its units: give it a fixed width
@@ -394,40 +408,40 @@ GEM Shell's picture editor and the Corkboard draw with the same kit (GEM Shell, 
 
 ## A picture editor (`role: 'picture-editor'`)
 
-GEM Shell's picture editor is a widget (GEM Shell 2026-11-05; the official one: `widgets/picture-editor`). A widget
+GEM Layer's picture editor is a widget (GEM Layer 2026-11-05; the official one: `widgets/picture-editor`). A widget
 declaring `role: 'picture-editor'` in its `entry.ts` can be it: "Edit picture" (the file menu, on a PNG, JPEG, BMP or
 WebP) hands it **one picture** and opens it in **a window of its own**. It never shows in the sidebar or the toolbar.
 
-**In a hub's grid too** (GEM Shell 2026-12-07): declare `contexts: { window: {}, grid: { … } }` and GEM Shell offers it
+**In a hub's grid too** (GEM Layer 2026-12-07): declare `contexts: { window: {}, grid: { … } }` and GEM Layer offers it
 for a hub. There it opens its own pictures: `ui.openFiles({ access: 'write' })`, a picture dropped on it (`drop.zones`,
 `resolveDropRefs`), or **Edit picture ▸ On the <hub>**: when a copy is on screen, Edit picture asks where (the copy,
 or a window of its own), and the copy hears the file with `sdk.onHandOff(fn)` (the window's `opened`, the same
 grant). Keep its picture and edits in `sdk.instanceData()` (Reopen after a restart: reading the file again may ask for
-its folder), its changes with `ui.setDraft` (GEM Shell's close question).
+its folder), its changes with `ui.setDraft` (GEM Layer's close question).
 
 - **The window context.** `props.placement.context` is `'window'`, and `sdk.window()` is your window (null anywhere
   else): `opened` (`{ kind: 'file', path, name, needsElevation }`), `restored`, `setTitle`, `setDraft`, `keep`, `close`.
-  GEM Shell draws the frame (your name, then your title; Fold, Maximize, Close); you draw inside it.
+  GEM Layer draws the frame (your name, then your title; Fold, Maximize, Close); you draw inside it.
 - **The picture handed to you** is yours to read and write, **that file only** (not its folder, not a file beside it),
-  while GEM Shell runs. Read it with `sdk.fsReadBytes(opened.path, { type: 'image/png' })` and show
-  `URL.createObjectURL(blob)` (GEM Shell's pages show `blob:` pictures, not the loopback stream's; a `blob:` picture
+  while GEM Layer runs. Read it with `sdk.fsReadBytes(opened.path, { type: 'image/png' })` and show
+  `URL.createObjectURL(blob)` (GEM Layer's pages show `blob:` pictures, not the loopback stream's; a `blob:` picture
   keeps your canvas readable). Write it back with `sdk.fsWriteBytes(path, blob, { overwrite:
   true })`. A copy goes through `ui().saveFile` (the user's pick is the grant for the new file).
 - **Your changes:** `setDraft({ dirty, save, discard })`. Closing with changes asks the user Save / Discard / Stay;
-  Ctrl+S saves (GEM Shell's key: don't declare it); GEM Shell's close question counts them. `save` throws to keep them.
-- **After a restart:** `keep(data)` (plain JSON, 2 MB) while changes aren't saved. GEM Shell offers "Unsaved edit of
+  Ctrl+S saves (GEM Layer's key: don't declare it); GEM Layer's close question counts them. `save` throws to keep them.
+- **After a restart:** `keep(data)` (plain JSON, 2 MB) while changes aren't saved. GEM Layer offers "Unsaved edit of
   <title> — Resume / Discard" at the next start; Resume opens your window again with `restored`. `keep(null)` when
-  nothing is left to keep. While something is kept, closing GEM Shell offers **Keep for later** beside Save and
+  nothing is left to keep. While something is kept, closing GEM Layer offers **Keep for later** beside Save and
   Discard: your changes stay as they are for the next start.
 - **The clipboard:** `sdk.clipboardSetImage(pngBlob)` (Clipboard cap), right after the user's click or key in your
   widget only. `clipboardSetImage(png, { text })`: the picture and its text as one entry; `clipboardSetText(text)`.
-- **Screenshots:** with "Edit" on GEM Shell's screenshot card, `opened.kind` is `'screenshot'`: GEM Shell's private
+- **Screenshots:** with "Edit" on GEM Layer's screenshot card, `opened.kind` is `'screenshot'`: GEM Layer's private
   copy of the clipboard's picture, deleted when your window closes. There is no original to save over: offer Save as
   (`ui().saveFile`, `startIn: opened.saveIn`, `suggestedName: opened.name`).
 
 ## Text in a picture
 
-`sdk.text()` (GEM Shell 2026-11-05) reads the text in your own pixels, on this computer (Windows' own recognition;
+`sdk.text()` (GEM Layer 2026-11-05) reads the text in your own pixels, on this computer (Windows' own recognition;
 nothing leaves the computer). No capability to declare.
 
 ```ts
@@ -438,7 +452,7 @@ const r = await sdk.text!().recognize(pngBlob)   // { language, text, lines: [{ 
   `preferred()`), else their Windows languages. A language not in Windows: `E_NO_LANGUAGE` (the user adds it in
   Settings ▸ Time & language ▸ Language).
 - **Errors** (`e.code`): `E_UNAVAILABLE`, `E_NO_LANGUAGE`, `E_BAD_PICTURE`, `E_TOO_LARGE` (32 MB), `E_TIMEOUT`,
-  `E_FAILED`. One recognition at a time for all of GEM Shell: the next waits its turn.
+  `E_FAILED`. One recognition at a time for all of GEM Layer: the next waits its turn.
 - **Zones over a picture:** the ink kit's `beginInkZone` (drag a rectangle; a right-press on one removes it),
   `drawInkZones` (outlines numbered in reading order, never in the pixels) and `readInkText(img, strokes, look,
   { units, zones, read: png => sdk.text!().recognize(png) })`: the text zone by zone, joined by blank lines (no zone:
@@ -447,7 +461,7 @@ const r = await sdk.text!().recognize(pngBlob)   // { language, text, lines: [{ 
 
 ## The user's city
 
-Declare `{ cap: 'Geolocation', reason: '…' }` (GEM Shell, 2026-10-30) and call `sdk.geolocate()` from a click or a
+Declare `{ cap: 'Geolocation', reason: '…' }` (GEM Layer, 2026-10-30) and call `sdk.geolocate()` from a click or a
 key press in your widget:
 
 ```ts
@@ -458,16 +472,16 @@ try {
 }
 ```
 
-- You get a **city** and **the city's coordinates**, never the computer's position (GEM Shell finds the nearest
+- You get a **city** and **the city's coordinates**, never the computer's position (GEM Layer finds the nearest
   town offline; GeoNames data, CC BY 4.0).
 - Only right after the user's own click or key press in your widget (`no-gesture` otherwise, in the security log):
   don't call it on mount or on a timer. Keep the city you got, and offer "Detect again".
 - The user is asked first (the shell's consent dialog); errors carry a `code`: `no-gesture`, `declined`, `os-off`,
   `unavailable`, `timeout`, `error`.
 
-## Signing in to a site (`signIns`, GEM Shell 2026-12-07)
+## Signing in to a site (`signIns`, GEM Layer 2026-12-07)
 
-"Sign in with Lichess": the user signs in **on the site, in their own browser**, and GEM Shell keeps the key the site
+"Sign in with Lichess": the user signs in **on the site, in their own browser**, and GEM Layer keeps the key the site
 gives. Your widget never sees it: you name it in your requests, as any secret.
 
 ```ts
@@ -493,19 +507,19 @@ const me = await sdk.networkFetch!('https://lichess.org/api/account', { headers:
 await sdk.secrets!().delete('lichess')          // sign out (revoked at the site when declared)
 ```
 
-- **How:** OAuth 2.0's authorization code flow with PKCE, as desktop apps do it (RFC 8252). GEM Shell's box asks
+- **How:** OAuth 2.0's authorization code flow with PKCE, as desktop apps do it (RFC 8252). GEM Layer's box asks
   first ("… would like to sign in to Lichess, to play your games"), then the system browser opens at the site; the site
-  sends the browser back to GEM Shell, which trades the code for the token. 5 minutes, one at a time.
+  sends the browser back to GEM Layer, which trades the code for the token. 5 minutes, one at a time.
 - **Declared, never made up at run time:** the addresses are https on your `hosts`; the token goes to those hosts only.
 - **One sign-in for every copy of your widget**, like secrets. The user sees it in Settings ▸ Privacy, and can sign
   out there.
-- **Refresh tokens:** when the site gives them, GEM Shell refreshes the token before it expires. Otherwise a request
+- **Refresh tokens:** when the site gives them, GEM Layer refreshes the token before it expires. Otherwise a request
   after the expiry is refused (`E_SECRET_TOKEN`): offer to sign in again. A 401 from the site: the user revoked it.
 - `sdk.secrets().status(name)`: `{ set, kind: 'oauth', scopes, expiresAt? }`.
 
 ## The installed programs (`Apps`)
 
-Declare `Apps` (GEM Shell, 2026-11-01) to read the list of programs installed on this computer, and to start a
+Declare `Apps` (GEM Layer, 2026-11-01) to read the list of programs installed on this computer, and to start a
 Microsoft Store app (an Xbox game):
 
 ```ts
@@ -519,7 +533,7 @@ await sdk.installedApps!().launch('Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecra
 ```
 
 - **The list** is what Windows' "Installed apps" page shows for desktop programs (the uninstall entries), with
-  system components and updates left out. GEM Shell keeps it for 2 minutes; `{ refresh: true }` reads it again.
+  system components and updates left out. GEM Layer keeps it for 2 minutes; `{ refresh: true }` reads it again.
 - **It gives no file access.** To read a program's folder, ask for Read as for any other folder.
 - **Store apps aren't listed yet.** Find the ones you know (an Xbox game's `MicrosoftGame.config` names its package
   and its app), compute the package family name, and call `launch('<family name>!<app id>')`.
@@ -530,7 +544,7 @@ await sdk.installedApps!().launch('Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecra
 
 ## A navigable widget (`role: 'navigable'`)
 
-GEM Shell 2026-11-06. A widget with a folder of its own that isn't a file explorer (a console's working folder)
+GEM Layer 2026-11-06. A widget with a folder of its own that isn't a file explorer (a console's working folder)
 declares `role: 'navigable'`. Placed in a hub's grid, it is a **pane**:
 - a click focuses it, with the focus ring;
 - the path bar shows its folder and moves it, and so do the pane's Back / Forward / Up, Favorites, Quick Links, and
@@ -572,7 +586,7 @@ function onFolderChanged(folder: string) { cwd.value = folder; void sdk.navigate
 
 ## The computer's resources (`Performance`, `Processes`)
 
-GEM Shell 2026-11-06 (`MONITOR-SHELL-ADDITIONS.md`). Read-only numbers, asked the first time (no click needed):
+GEM Layer 2026-11-06 (`MONITOR-SHELL-ADDITIONS.md`). Read-only numbers, asked the first time (no click needed):
 
 ```ts
 capabilities: [
@@ -592,7 +606,7 @@ if (r?.ok) onBeforeUnmount(() => r.watch.stop())
 
 - **Sets:** `cpu` (total, kernel, per core), `memory` (in use, committed, cache, pools, counts), `disks` (per physical
   disk: read / write bytes per second, active %, queue), `network` (per adapter: bytes per second, link speed), `gpu`
-  (per GPU: load per engine kind, the busiest as `total`, dedicated / shared memory), `self` (GEM Shell's own use: its
+  (per GPU: load per engine kind, the busiest as `total`, dedicated / shared memory), `self` (GEM Layer's own use: its
   process and the ones it started, its web view's), `processes` (the busiest 1 024, with Processes).
 - **Following a process:** `pid` (with Processes): it and the ones it started, summed, with each part (`follow`);
   `{ pid, gone: true }` once it ended.
@@ -606,7 +620,7 @@ if (r?.ok) onBeforeUnmount(() => r.watch.stop())
 
 ## Notifications (`Notifications`)
 
-GEM Shell 2026-12-20. The computer's own notifications (Windows' toasts; the desktop's on Linux with the port), in its
+GEM Layer 2026-12-20. The computer's own notifications (Windows' toasts; the desktop's on Linux with the port), in its
 look, with your widget's name on them. Asked the first time (no click needed):
 
 ```ts
@@ -620,10 +634,10 @@ await n?.show({
   title: 'Dentist at 14:00',
   body: 'In 15 minutes',
   buttons: [{ id: 'directions', label: 'Directions' }],
-  snooze: true,                                 // "Snooze 5 min": GEM Shell shows it again itself
+  snooze: true,                                 // "Snooze 5 min": GEM Layer shows it again itself
   reminder: true,                               // stays on screen until answered
 })
-// Later, shown even while GEM Shell is closed (the system starts it for a moment):
+// Later, shown even while GEM Layer is closed (the system starts it for a moment):
 await n?.show({ id: 'dentist-2026-12-21', title: 'Dentist at 14:00', at: new Date('2026-12-21T13:45'), sound: 'alarm' })
 await n?.cancel('dentist-2026-12-21')          // or cancelAll()
 const stop = n?.onAction(a => {                 // a click ('open') or your button's id
@@ -632,20 +646,20 @@ const stop = n?.onAction(a => {                 // a click ('open') or your butt
 onBeforeUnmount(() => stop?.())
 ```
 
-- **Clicks and buttons** bring GEM Shell forward and come to the copy that showed it (else another copy of yours, else
+- **Clicks and buttons** bring GEM Layer forward and come to the copy that showed it (else another copy of yours, else
   the next one to mount). Snooze and the OS's own Dismiss need nothing of yours.
 - **Sound:** `'alarm'` stays on screen and rings until answered (Windows' alarm sound; on Linux it rings once, where
   the desktop plays sounds). `'none'` is silent. Keep alarms for what mustn't be missed, and let the user choose.
 - **Data only:** a title, a body, up to 3 buttons. No HTML, no pictures yet.
-- **Later (`at`):** kept by GEM Shell and shown at its time, running or closed. If the computer was off or asleep then:
+- **Later (`at`):** kept by GEM Layer and shown at its time, running or closed. If the computer was off or asleep then:
   shown when it's back, with "Missed at 13:45" (`late: 'skip'`: dropped once more than an hour late). It never wakes the
-  computer. A click on it after a close starts GEM Shell, and your widget gets the action once it mounts.
+  computer. A click on it after a close starts GEM Layer, and your widget gets the action once it mounts.
 - **Limits:** 64 per widget (waiting or shown), a year ahead at most; a shown one lives 7 days, or until it's answered.
   Taking the permission back drops yours.
 
 ## A console (`Terminal`)
 
-Declare `Terminal` (GEM Shell, 2026-11-06) to run console sessions: Command Prompt, PowerShell, Git Bash, WSL. It's the
+Declare `Terminal` (GEM Layer, 2026-11-06) to run console sessions: Command Prompt, PowerShell, Git Bash, WSL. It's the
 strongest permission there is (a console runs any command as the user): the question says so and asks once more
 before Allow.
 
@@ -666,21 +680,21 @@ if (r.ok) {
 await r.session.cd('D:\Projects')                // the ONLY way to move it (the path bar, a favorite, a menu item)
 ```
 
-- **Moving to a folder:** `session.cd(path)`. GEM Shell quotes the folder for that shell and types the line only while
+- **Moving to a folder:** `session.cd(path)`. GEM Layer quotes the folder for that shell and types the line only while
   the session waits at its prompt (`busy` otherwise: try again after the next prompt). Never `write()` a path: a folder
   named `x$(…)` would run code.
 - **Where the shell is:** the output carries `OSC 133;A` (the prompt starts) and `OSC 9;9;"<folder>"`, and they are
-  genuine: GEM Shell drops every other folder or prompt mark a program could print, and OSC 52 (clipboard). With
+  genuine: GEM Layer drops every other folder or prompt mark a program could print, and OSC 52 (clipboard). With
   xterm.js: `term.parser.registerOscHandler(9, …)` and `(133, …)`.
 - **Keys:** inside the `captureKeys` element, while the user put the focus there and a session is live, every key
-  reaches you (Ctrl / Alt combos, Esc) and no command runs, except the actions GEM Shell keeps on the user's keys:
+  reaches you (Ctrl / Alt combos, Esc) and no command runs, except the actions GEM Layer keeps on the user's keys:
   leave the pane, focus the next / previous pane, the cheat sheet. `keyboard.claims` takes such a key for you (the
   user is told once); claims that would leave no key to leave or move the focus are cut.
 - **Copy:** `sdk.clipboardSetText` on a gesture. **Paste:** the browser's paste event reaches the focused console.
   **Links** in the output: `sdk.openUrl` on the user's click only.
 - **Hidden:** sessions keep running. `sessions()` lists this copy's live ones after a remount; `session.replay()`
   gives the last 256 K characters to draw again. While one runs something, the tray shows a card with Stop.
-- **Ends:** `kill()`, the widget removed, the permission taken back (at once), GEM Shell closing (everything the
+- **Ends:** `kill()`, the widget removed, the permission taken back (at once), GEM Layer closing (everything the
   console started goes too). 16 consoles per copy, 32 in all. Linux: `unavailable` for now.
 - **Where it starts (2026-11-06):** `open({ shell, cols, rows })` without `cwd` (or `''`) starts in the user's home folder.
 - **A console in a popover (2026-11-06):** `ui.openPopover({ anchor, component, console: true })` (Terminal only,
@@ -691,7 +705,7 @@ await r.session.cd('D:\Projects')                // the ONLY way to move it (the
 
 ## An app's links (steam://, uplay://…)
 
-Declare `AppLinks` with the links your widget opens (GEM Shell, 2026-11-01), then call `sdk.appLinks().open()` from a
+Declare `AppLinks` with the links your widget opens (GEM Layer, 2026-11-01), then call `sdk.appLinks().open()` from a
 click or a key press:
 
 ```ts
@@ -710,18 +724,18 @@ if (!r.ok && r.reason === 'not-registered') { /* Steam isn't installed */ }
 const hasEpic = await sdk.appLinks!().available('com.epicgames.launcher')   // no prompt, nothing opened
 ```
 
-- **Only the templates you declare** (GEM Shell 2026-11-03). A link must match one of its scheme's `templates` whole
+- **Only the templates you declare** (GEM Layer 2026-11-03). A link must match one of its scheme's `templates` whole
   (`not-declared` otherwise): literal text, and `{id}` for one id (1 to 128 of `A-Z a-z 0-9 . _ : -` or `%3A`, an
   encoded `:`; no other `%`, no `/ ? & # = +`). Nothing can be added after the id: `steam://rungameid/620//-novid` (launch arguments) doesn't match
-  `steam://rungameid/{id}`. At most 8 per scheme. GEM Shell's backend checks it too, against the templates the user
+  `steam://rungameid/{id}`. At most 8 per scheme. GEM Layer's backend checks it too, against the templates the user
   approved. The old `prefixes` still load, each read as `<prefix>{id}`, with a console warning.
-- **Asked once per scheme and set of templates.** The first link of a scheme opens GEM Shell's consent dialog, naming
+- **Asked once per scheme and set of templates.** The first link of a scheme opens GEM Layer's consent dialog, naming
   the app and listing the kinds of links ("Let Game Shop open Steam links: steam://rungameid/…, steam://store/…?").
   A new version declaring other templates asks again. The user sees and removes it in Settings ▸ Security ▸
   Permissions.
 - **Only right after the user's own click or key press in your widget** (`no-gesture` otherwise, in the security log).
 - **Never these:** `http(s)` (`openUrl`, which asks every time), `file`, `javascript`, `data`, `shell`, `search-ms`,
-  the `ms-…` handlers (`ms-msdt`, `ms-settings`, Office…), GEM Shell's own. A declaration naming one is left out.
+  the `ms-…` handlers (`ms-msdt`, `ms-settings`, Office…), GEM Layer's own. A declaration naming one is left out.
 - **The app must be installed:** `not-registered` when no app opens the scheme (Windows' registered URL
   protocols). On Linux every link is `not-registered` for now.
 - Results: `{ ok: true }` or `{ ok: false, reason: 'no-gesture' | 'not-declared' | 'declined' | 'not-registered' |
@@ -729,9 +743,9 @@ const hasEpic = await sdk.appLinks!().available('com.epicgames.launcher')   // n
 
 ## A web page in your widget (`Web`)
 
-Show a site's pages as the site serves them, in a frame of your widget (GEM Shell 2026-11-12): articles, a
-dashboard, a sign-in. The page runs in its own browser view, kept by GEM Shell over an element of yours; it can't
-reach GEM Shell, your widget's code or the user's files, and your widget can't read it.
+Show a site's pages as the site serves them, in a frame of your widget (GEM Layer 2026-11-12): articles, a
+dashboard, a sign-in. The page runs in its own browser view, kept by GEM Layer over an element of yours; it can't
+reach GEM Layer, your widget's code or the user's files, and your widget can't read it.
 
 ```ts
 capabilities: [
@@ -750,11 +764,11 @@ else {
   const off = s.onNavigate(url => { address.value = url })   // your surface's own address, after every page change
   await s.load('https://www.lemonde.fr/international/')       // one of your domains only
   s.back(); s.forward(); s.reload()
-  // later: off(); s.dispose()   (GEM Shell disposes it with your widget too)
+  // later: off(); s.dispose()   (GEM Layer disposes it with your widget too)
 }
 // A site the user picked (userAdded), from their click or key press:
 const r = await web.addDomain('lefigaro.fr')   // { ok, domain } | { ok: false, reason }
-// The site a page belongs to (GEM Shell 2026-12-06), as GEM Shell asks about it:
+// The site a page belongs to (GEM Layer 2026-12-06), as GEM Layer asks about it:
 web.siteOf?.('https://news.bbc.co.uk/sport')   // 'bbc.co.uk' (null: an IP, a local name, a public suffix alone)
 ```
 
@@ -763,35 +777,35 @@ web.siteOf?.('https://news.bbc.co.uk/sport')   // 'bbc.co.uk' (null: an IP, a lo
   domain the user adds is asked by `addDomain`, only right after their own click or key press in your widget
   (`no-gesture` otherwise, in the security log). The user sees and removes them in Settings ▸ Security ▸ Permissions.
 - **Never these domains:** IP addresses, `localhost`, local-network names (`.local`, `.lan`, `.home.arpa`, a single
-  name…) and public suffixes alone (`co.uk`, `github.io`…: GEM Shell carries the Public Suffix List). Nothing on the
+  name…) and public suffixes alone (`co.uk`, `github.io`…: GEM Layer carries the Public Suffix List). Nothing on the
   user's computer or local network loads in a surface, even from an allowed page. Write domains without scheme, port or path (`lemonde.fr`, not
   `https://lemonde.fr/`); `www.` isn't needed (subdomains are covered).
-- **A site is its registrable domain** (GEM Shell 2026-12-06): a page the user opens on `news.bbc.co.uk` is asked as
+- **A site is its registrable domain** (GEM Layer 2026-12-06): a page the user opens on `news.bbc.co.uk` is asked as
   `bbc.co.uk`, and `addDomain('news.bbc.co.uk')` asks for `bbc.co.uk` (the answer's `domain`). `web.siteOf(url)` names
   it the same way, so ask it rather than cutting the host yourself.
 - **The page stays on your domains.** When it goes elsewhere (a partner's link, a sign-in at accounts.google.com),
-  GEM Shell's bar asks the user above the page: "This page went to <site>" · Continue here (☐ Remember for this
+  GEM Layer's bar asks the user above the page: "This page went to <site>" · Continue here (☐ Remember for this
   widget) · Open in browser. Your widget can't answer it, and `load()` can't go to a site the user only continued to.
   Links opening a new window ask "Open … in your browser?". Downloads are refused (for now).
 - **Its own profile:** cookies and sign-ins in your surfaces are your widget's, kept across restarts, never another
   widget's.
 - **The element is yours, the page isn't.** Give `frameEl` a size (the page covers it); don't put your own content
   over it (it would freeze the page: see below). Your widget never receives the page's content, events or title.
-- **GEM Shell's UI over a page:** menus, popovers, dialogs, the operations tray (and Edit Layout) can't draw over a
-  native view, so while one is over your frame GEM Shell shows a picture of the page instead and the live page comes
+- **GEM Layer's UI over a page:** menus, popovers, dialogs, the operations tray (and Edit Layout) can't draw over a
+  native view, so while one is over your frame GEM Layer shows a picture of the page instead and the live page comes
   back after. Your own overlays (a popover over the frame) do the same. Tooltips may be drawn behind it.
-- **Keys:** while the page has focus, its keys are the page's (Ctrl+F, F5, Ctrl+C…), except GEM Shell's own shortcuts
+- **Keys:** while the page has focus, its keys are the page's (Ctrl+F, F5, Ctrl+C…), except GEM Layer's own shortcuts
   (the key mapper's, with Ctrl or Alt), which still work.
 - **Out of view** (another hub, a hidden stack member): suspended at once, closed after 10 minutes and reopened at its
   last address when it shows again: sign-ins stay, the page's state (a half-typed form) may not.
-- **Ads and trackers are blocked** (GEM Shell 2026-11-22, see below).
-- **The right-click menu** (GEM Shell 2026-12-10): GEM Shell's page menu, the one its browser uses, with what fits a
+- **Ads and trackers are blocked** (GEM Layer 2026-11-22, see below).
+- **The right-click menu** (GEM Layer 2026-12-10): GEM Layer's page menu, the one its browser uses, with what fits a
   widget's page: in a text field the editing items; on a link Open in a new tab, Open in a split, Open in your browser,
   Copy link address; on an image, on selected text, their items; elsewhere Copy page address and Open in your browser.
   The user arranges it in the context menu editor ("Web pages"). A page that is your own interface (a game, a map):
   `surface(el, { url, pageMenu: false })`, no menu.
-- **The user's own items there** (GEM Shell 2026-12-10) can use the page's values: `{url}` (the page), `{link}`,
-  `{image}` (http(s) addresses only, re-written by GEM Shell), and `{title}`, `{selection}`, `{linkText}` (text from
+- **The user's own items there** (GEM Layer 2026-12-10) can use the page's values: `{url}` (the page), `{link}`,
+  `{image}` (http(s) addresses only, re-written by GEM Layer), and `{title}`, `{selection}`, `{linkText}` (text from
   the page: anything a site wrote: no line breaks, 2,000 characters at most, quoted for each shell). An "Open" step
   using them opens web addresses only; an item whose value isn't in that right-click isn't shown. Ready-made ones in
   the item picker:
@@ -807,17 +821,17 @@ web.siteOf?.('https://news.bbc.co.uk/sport')   // 'bbc.co.uk' (null: an IP, a lo
 - Results: a surface, or `{ ok: false, reason: 'not-allowed' | 'no-gesture' | 'declined' | 'bad-argument' | 'failed',
   error? }`. `widgets/web-test/` is a small example.
 
-### Ad blocking in your surfaces (GEM Shell 2026-11-22)
+### Ad blocking in your surfaces (GEM Layer 2026-11-22)
 
-GEM Shell blocks ads and trackers in every surface (Brave's engine, EasyList and uBlock Origin's lists). The user
-turns it off for everything or for a site in Settings ▸ Ad blocking, and for one copy of your widget from GEM Shell's
+GEM Layer blocks ads and trackers in every surface (Brave's engine, EasyList and uBlock Origin's lists). The user
+turns it off for everything or for a site in Settings ▸ Ad blocking, and for one copy of your widget from GEM Layer's
 menu, which you open. Your widget can't turn it off itself, and reads nothing of the page: only the counts.
 
 ```ts
 // A shield in your toolbar (outside the frame: nothing of yours over the page)
 const shield = ref({ page: s.blocked ?? 0, on: s.blocking ?? false })
 const off = s.onBlocked?.(b => { shield.value = { page: b.page, on: b.blocking } })
-// Its click: GEM Shell's menu (this widget ☑, this site for every widget ☑, Ad blocking settings…)
+// Its click: GEM Layer's menu (this widget ☑, this site for every widget ☑, Ad blocking settings…)
 async function onShieldClick(ev: MouseEvent) {
   const r = await s.showBlocking?.(ev.currentTarget as HTMLElement)   // right after the click: no-gesture otherwise
 }
@@ -825,34 +839,34 @@ async function onShieldClick(ev: MouseEvent) {
 
 - `blocked` counts this page (from 0 at each new page); `blocking` is false when the user turned it off anywhere
   (Settings, the site, this copy) or the engine isn't there. Updates come at most every 0.4 s.
-- **Per copy:** two copies of your widget have their own switch (GEM Shell keeps it by the copy's data key: a moved copy keeps it).
+- **Per copy:** two copies of your widget have their own switch (GEM Layer keeps it by the copy's data key: a moved copy keeps it).
 - **A page that breaks** (a video that won't play, a missing button): tell the user they can turn blocking off for
   your widget or the site from your shield. Don't work around the blocking in your widget.
-- Older GEM Shells: these are absent (`s.blocked === undefined`); hide your shield then.
+- Older GEM Layers: these are absent (`s.blocked === undefined`); hide your shield then.
 
-### Fullscreen and sound (GEM Shell 2026-11-22)
+### Fullscreen and sound (GEM Layer 2026-11-22)
 
-- **Fullscreen** is the page's own (a video's fullscreen button): GEM Shell places the page over its whole window and
-  the window over its monitor. Esc, the page's button, or a GEM Shell dialog opening brings it back. Nothing to do in
+- **Fullscreen** is the page's own (a video's fullscreen button): GEM Layer places the page over its whole window and
+  the window over its monitor. Esc, the page's button, or a GEM Layer dialog opening brings it back. Nothing to do in
   your widget.
-- **Sound:** a page playing sound **keeps running when your widget is out of view** (another tab, GEM Shell
-  minimized): music and videos go on. Once it stops, GEM Shell puts it to sleep as usual. `s.playing`, `s.muted`,
+- **Sound:** a page playing sound **keeps running when your widget is out of view** (another tab, GEM Layer
+  minimized): music and videos go on. Once it stops, GEM Layer puts it to sleep as usual. `s.playing`, `s.muted`,
   `s.onAudio(cb)` and `s.mute(true | false)` let you show and switch it (a 🔊 in your toolbar).
 
-### Desktop or mobile sites (GEM Shell 2026-11-22)
+### Desktop or mobile sites (GEM Layer 2026-11-22)
 
 A surface asks sites for their desktop or their mobile version (like a phone would: YouTube then serves
-m.youtube.com). By default (`'auto'`) GEM Shell picks by the surface's width: mobile below 560 px, desktop above
+m.youtube.com). By default (`'auto'`) GEM Layer picks by the surface's width: mobile below 560 px, desktop above
 720 px, unchanged in between, and only once a resize has settled. Choose it yourself with
 `web.surface(el, { url, version: 'desktop' | 'mobile' | 'auto' })` or later `s.setVersion(mode)` (a setting of yours,
 say). `s.version` is the one asked now. A change loads the page again; a video playing goes on where it was. The site
 decides what it serves: a site without a mobile version just shows its page.
 
-### Page data: your sites' own data, read with your rules (`PageData`, GEM Shell 2026-11-22)
+### Page data: your sites' own data, read with your rules (`PageData`, GEM Layer 2026-11-22)
 
-Many sites keep their page's data in a global (YouTube: `ytInitialData`). GEM Shell can read it for you, **signed in
+Many sites keep their page's data in a global (YouTube: `ytInitialData`). GEM Layer can read it for you, **signed in
 as your widget is**, and hand you clean items (channels, videos...) instead of the page. You bring the **rules**, a
-plain JSON file: which pages, where their data is, which items to collect and where each field is. GEM Shell keeps no
+plain JSON file: which pages, where their data is, which items to collect and where each field is. GEM Layer keeps no
 site's rules of its own, and its rules engine runs nothing of yours: paths, conditions, iterators and a fixed set of
 transforms only (`text`, `count`, `duration`, `relativeDate`, `bestImage`... see GEM YT's `rules/youtube.json`).
 
@@ -865,10 +879,10 @@ capabilities: [
 ]
 ```
 
-- **Each rules file is one site** (`site`), 8 at most. Its `domains` must be among your Web domains: GEM Shell reads
+- **Each rules file is one site** (`site`), 8 at most. Its `domains` must be among your Web domains: GEM Layer reads
   only pages your surfaces may show, in your widget's own browser profile.
 - **Never read:** sign-in and account pages; any key naming a password, a token, a key, a cookie or a session id (a
-  rule naming one is refused; GEM Shell drops them from the page's data before it leaves the page); anything but plain
+  rule naming one is refused; GEM Layer drops them from the page's data before it leaves the page); anything but plain
   data (no page fields, nothing typed in them).
 - **What you get:** text, numbers, true / false and short lists of those.
 - **Reading:**
@@ -881,8 +895,8 @@ capabilities: [
 
   `yt.pages()` lists your rules' pages (labels, parameters, what each collects).
 - **Pictures:** your page can't load the site's images. `await yt.image(item.thumbnail, { width: 320, height: 180 })`
-  gives `{ ok, url }`, a local address for `<img>` (GEM Shell's image cache, your room, kept for next time). Only
-  addresses GEM Shell gave you in an item (`not-from-page` otherwise); no Network permission needed. WebP and AVIF
+  gives `{ ok, url }`, a local address for `<img>` (GEM Layer's image cache, your room, kept for next time). Only
+  addresses GEM Layer gave you in an item (`not-from-page` otherwise); no Network permission needed. WebP and AVIF
   pictures (YouTube's thumbnails) are converted like any image ("Image storage").
 - **Cache and pace** (your user's account must look like a person browsing): a page stays fresh for its `fresh` minutes
   (in your rules, 1 to 1440; default 30), for every copy of your widget; `{ fresh: true }` reads again unless the last
@@ -892,25 +906,25 @@ capabilities: [
   subscriptions"), each item kind's `label` ("channels") and its field names. The grant covers what the file reads:
   its pages (addresses, parameters), its kinds of items and their field names. A new version reading other ones is
   asked again; one that only fixes **how** they're read (the site moved something) is not.
-- **Trying a fix without a rebuild:** put your edited file at `<GEM Shell's local data>\adapters\rules\<site>.json`;
-  GEM Shell uses it while it reads the same pages, items and fields as yours (it says so in the console otherwise).
+- **Trying a fix without a rebuild:** put your edited file at `<GEM Layer's local data>\adapters\rules\<site>.json`;
+  GEM Layer uses it while it reads the same pages, items and fields as yours (it says so in the console otherwise).
 - Rules are part of your widget's code: reviewed with it, open like it.
 
-## A browser for GEM Navigator (`role: 'browser'`, GEM Shell 2026-12-08)
+## A browser for GEM Navigator (`role: 'browser'`, GEM Layer 2026-12-08)
 
 GEM Navigator is what a layout holds where it shows places (a folder tab's panes, a hub's explorers): one pane, two
 halves. The **explorer** (`role: 'explorer'`) draws its folders, the **browser** (`role: 'browser'`) its web addresses.
-GEM Web (`widgets/web/`) is GEM Shell's own browser; one browser is GEM Shell's (Settings ▸ Web; a second one installed
-is asked about once). A browser goes in a **hub's grid** too (GEM Shell 2026-12-19), never the sidebar or the toolbar:
+GEM Web (`widgets/web/`) is GEM Layer's own browser; one browser is GEM Layer's (Settings ▸ Web; a second one installed
+is asked about once). A browser goes in a **hub's grid** too (GEM Layer 2026-12-19), never the sidebar or the toolbar:
 there it's a GEM Navigator pane starting on a page (declare `startsAt: { label: 'Start page', kind: 'page' }` so GEM
-Shell asks for it), and a folder the user opens there shows in GEM Shell's explorer, the same pane. The path bar, the
-tabs, Back / Forward / Up and the site button (the connection, signing out of a site) are GEM Shell's.
+Shell asks for it), and a folder the user opens there shows in GEM Layer's explorer, the same pane. The path bar, the
+tabs, Back / Forward / Up and the site button (the connection, signing out of a site) are GEM Layer's.
 
 What a browser does:
 
 - **Shows the pane's address** in a browsing surface: `sdk.web()` is given to a browser without declaring `Web`, and
   `surface(el, { url, browse: true })` shows any public site (never this computer or the local network) with the
-  browser's own sign-ins. Its title, icon and connection reach GEM Shell's path bar and tab by themselves.
+  browser's own sign-ins. Its title, icon and connection reach GEM Layer's path bar and tab by themselves.
 - **Exposes `applyExternalCwd(locator, { step })`** (`WidgetNavigableExpose`): `step` says how the pane got there
   (`'go'`, `'back'`, `'forward'`). For Back / Forward, step the page's own history when its neighbouring entry is that
   address (`s.back()` / `s.forward()`: its scroll, forms and state kept), else `s.load(locator)`. Its own report
@@ -921,13 +935,13 @@ What a browser does:
   - the same entry with another address: `sdk.navigate(url, { replace: true })`: a redirect, the site's own,
     a desktop / mobile switch: **never a step** (a switch between versions is never history);
   - the index moved to an entry seen before: `sdk.navigate(url, { step: 'back' | 'forward' })`: the mouse's own
-    buttons and a site's Back go back inside the page; GEM Shell then steps the pane's history too.
+    buttons and a site's Back go back inside the page; GEM Layer then steps the pane's history too.
   - a new entry the **page** went to by itself (`h.byPage` with a new `h.navSeq`: a redirect by script, not a click):
-    `sdk.navigate(url, { leftByItself: true })` (GEM Shell 2026-12-10). The page before sent you on by itself: GEM
+    `sdk.navigate(url, { leftByItself: true })` (GEM Layer 2026-12-10). The page before sent you on by itself: GEM
     Shell's Back skips it from then on, as Chrome does, so Back gets out of a page that redirects every time (the
     history lists, right-click on ◀, still show it).
 - **Shows "couldn't open"** from `s.onLoaded` (`{ ok, error, status }`; `OperationCanceled`: another page took its
-  place). The page is a native window over your widget: hide the surface's element (GEM Shell suspends it) to show your
+  place). The page is a native window over your widget: hide the surface's element (GEM Layer suspends it) to show your
   own message in its place.
 
 ```ts
@@ -969,11 +983,11 @@ const narrow = computed(() => vp.width < 900)
     on the other screen.
   - `s.elsewhere` (this view waits), `s.onElsewhere(({ elsewhere, screen }) => …)` (to dim your own page controls), and
     `s.viewHere()` after the user's click in your widget (your own "Watch here" button; GEM's card does the same).
-  - Older GEM Shells: absent (`s.elsewhere === undefined`), a page per screen.
+  - Older GEM Layers: absent (`s.elsewhere === undefined`), a page per screen.
 
 ## Your size in a hub
 
-Give your limits in **pixels** (GEM Shell 2026-11-06): what your content needs, and what it can use.
+Give your limits in **pixels** (GEM Layer 2026-11-06): what your content needs, and what it can use.
 
 ```ts
 contexts: {
@@ -995,7 +1009,7 @@ contexts: {
 - Your real box: `useGemContext().box` (px at 100 % text; [Writing a widget's look](#writing-a-widgets-look)), and
   `placement.size` (`width / height`, `cols / rows`).
 
-## The wallpaper's blur (`blursWallpaper`, GEM Shell 2026-12-19)
+## The wallpaper's blur (`blursWallpaper`, GEM Layer 2026-12-19)
 
 A theme can blur a hub's wallpaper **only while a widget that asks for it has focus** (Appearance ▸ Wallpaper ▸ Blur).
 Ask for it if your content reads better on a calm background, like a file list or a web page:
@@ -1012,7 +1026,7 @@ export default {
 - Left out (most widgets): your focus never blurs the wallpaper, and clicking you ends a blur another widget started.
 - A theme whose blur is **Always** blurs whatever you declare.
 
-## Your start place (`startsAt`, GEM Shell 2026-12-19)
+## Your start place (`startsAt`, GEM Layer 2026-12-19)
 
 A widget that opens a place (a folder, like a file list or a console) can have a **start place** in a hub:
 
@@ -1024,21 +1038,21 @@ export default {
 }
 ```
 
-- When the user places you in a hub, GEM Shell asks for it, filled in with the folder they were in (Browse… to pick
+- When the user places you in a hub, GEM Layer asks for it, filled in with the folder they were in (Browse… to pick
   another). Later: **⋮ ▸ Start place…** in Edit Layout.
 - It's your config's `data.rpath`. Open it when you mount, and watch it: it changes when the user picks another one.
-- The hub opens you there when it loads and **each time GEM Shell starts**: the last folder isn't remembered. While
-  GEM Shell runs, you stay where the user browses.
+- The hub opens you there when it loads and **each time GEM Layer starts**: the last folder isn't remembered. While
+  GEM Layer runs, you stay where the user browses.
 - A start folder that's gone (deleted, an unplugged drive): you're sent to the nearest folder above it that's there,
   else the system drive. The start place itself is kept for when it's back.
-- `kind` (GEM Shell 2026-12-19): `'folder'` (the default) asks for a folder only. `'page'` is for a browser placed on
-  its own: GEM Shell asks for a web address, or leaves it empty for the user's search engine's page (stored as
+- `kind` (GEM Layer 2026-12-19): `'folder'` (the default) asks for a folder only. `'page'` is for a browser placed on
+  its own: GEM Layer asks for a web address, or leaves it empty for the user's search engine's page (stored as
   `gem:search-page`, it follows Settings ▸ Web when the engine changes; your pane receives the page's own address).
 
 ## Several permissions in one question
 
-Mark the permissions your widget always needs with `together: true` (GEM Shell 2026-11-06): the first time it needs
-one of them, GEM Shell asks for all of them in **one question** instead of one question each.
+Mark the permissions your widget always needs with `together: true` (GEM Layer 2026-11-06): the first time it needs
+one of them, GEM Layer asks for all of them in **one question** instead of one question each.
 
 ```ts
 capabilities: [
@@ -1081,12 +1095,12 @@ const live = life.persistRef('live', () => markRaw(createStore(sdk)),   // resou
 ```
 
 Anything else in a data cell is left out when the widget is put away, and the user sees "*Your widget*: part of its
-state can't be kept, so it will start without it." GEM Shell warns in the console as soon as such a cell is created
+state can't be kept, so it will start without it." GEM Layer warns in the console as soon as such a cell is created
 (`[lifecycle] the cell "…" holds …`), with the fix. Example: `widgets/monitor/live.ts`.
 
-## Work off the page: workers (GEM Shell 2026-12-06)
+## Work off the page: workers (GEM Layer 2026-12-06)
 
-Your code runs on GEM Shell's page, the one thread every widget and the shell's own UI share: a search, a parse or a
+Your code runs on GEM Layer's page, the one thread every widget and the shell's own UI share: a search, a parse or a
 match that takes seconds freezes everything for those seconds, even in a job (awaiting doesn't help). Put that work in
 a **worker module** and run it with `sdk.workers()`: it computes in a Web Worker while the page stays responsive.
 
@@ -1105,29 +1119,29 @@ const uci = await w.call<string | null>('bestMove', fen, 3)
 onBeforeUnmount(() => w.terminate())                   // (also ended when your instance is removed)
 ```
 
-- **What a worker can do:** compute, and answer its widget. No DOM, no SDK, no storage: GEM Shell removes `fetch`,
+- **What a worker can do:** compute, and answer its widget. No DOM, no SDK, no storage: GEM Layer removes `fetch`,
   `XMLHttpRequest`, `WebSocket`, `importScripts`, IndexedDB, Cache Storage… before your code runs, and its CSP allows
-  no connection. Importing `vue` or `gexplorer/widgets` in a worker module stops the build.
-- **Network:** `import { net } from 'gexplorer/worker'`; `await net.fetch(url, options)` has `sdk.networkFetch`'s
-  shape and goes through GEM Shell as your widget's own request (your `Network` capability: its consent, `{ secret }`
+  no connection. Importing `vue` or `gem/widgets` in a worker module stops the build.
+- **Network:** `import { net } from 'gem/worker'`; `await net.fetch(url, options)` has `sdk.networkFetch`'s
+  shape and goes through GEM Layer as your widget's own request (your `Network` capability: its consent, `{ secret }`
   headers, the backend's checks). Without the capability it rejects with `E_NO_NETWORK`.
 - **Calls:** arguments and results are copied (structured clone: plain data, arrays, Maps, typed arrays; no
   functions). A throw rejects the call with its message and `code`. A call that takes over **60 s** ends the worker
   (`E_TIMEOUT`, every waiting call rejects): open it again to go on.
 - **Your bundle:** the worker's code is inside `index.js`, so it is covered by your widget's identity and its
   packaging check; the build says how big it is and which packages it carries (credit them if only the worker uses
-  them). Without a GEM Shell that has workers (the preview, an older shell), `sdk.workers` is absent: keep a path
+  them). Without a GEM Layer that has workers (the preview, an older shell), `sdk.workers` is absent: keep a path
   that runs on the page, or a message. Example: `widgets/gem-bugle/chess-worker.ts`.
 
 ### Jobs in a worker
 
 A job (`sdk.jobs()`) is how long work lives (past your widget's unmounting, with a card, Stop and recovery); a worker
 is where it runs. A job kind can have both: declare `worker` and its work runs in that module's `run(job)`, off the
-page, while everything a job has stays GEM Shell's.
+page, while everything a job has stays GEM Layer's.
 
 ```ts
 // scan-worker.ts
-import { net, type WorkerJob } from 'gexplorer/worker'
+import { net, type WorkerJob } from 'gem/worker'
 export async function run(job: WorkerJob<{ folder: string }, { done: number }>) {
     let done = job.state?.done ?? 0                      // resumed after a crash: where it got to
     for (const title of titles.slice(done)) {
@@ -1151,16 +1165,16 @@ sdk.jobs!().whenPending('scan', p => p.resume())         // resumed with its sav
 
 - `job` in the worker: `params`, `state`, `title`, `stopped` / `onStop`, `paused` / `pausable(fn)`, `checkpoint`,
   `update({ title })`, `progress(done, total, label?)`, `attention(on)`, `post(message)`, `end()`.
-- What ends the job (its card's Stop, `end()`, your widget removed, GEM Shell closing) stops the worker: `job.stopped`
-  turns true, and the worker is ended 2 s later. GEM Shell closing doesn't, unless you ask (`blocksClose`, below).
+- What ends the job (its card's Stop, `end()`, your widget removed, GEM Layer closing) stops the worker: `job.stopped`
+  turns true, and the worker is ended 2 s later. GEM Layer closing doesn't, unless you ask (`blocksClose`, below).
 - `job.hold(worker)` keeps one of your `sdk.workers()` running until a job ends (instead of ending it on unmount).
-- **Your documents:** `import { store } from 'gexplorer/worker'`; `store.read(name)` / `store.write(name, data)` are
+- **Your documents:** `import { store } from 'gem/worker'`; `store.read(name)` / `store.write(name, data)` are
   your `sdk.configRead` / `configWrite`. A job's worker saves what it found even with no copy of your widget on
   screen. Have one writer at a time: while the job runs, send your widget's own changes to it
   (`job.worker.call('patch', …)`) instead of writing the same document beside it.
-- **The user's files** (GEM Shell 2026-12-06): `import { files } from 'gexplorer/worker'`; `files.list(path, { exts })`
+- **The user's files** (GEM Layer 2026-12-06): `import { files } from 'gem/worker'`; `files.list(path, { exts })`
   (a folder's entries, read whole), `files.readText(path)`, `files.stat(path)`, `files.expand('%PROGRAMDATA%\\Epic')`,
-  `files.mediaInfo(paths)` and `files.dates(paths)` (GEM Shell 2026-12-23) are your widget's own `openListing`,
+  `files.mediaInfo(paths)` and `files.dates(paths)` (GEM Layer 2026-12-23) are your widget's own `openListing`,
   `fsReadText`, `fsValidate`, `expandPath`, `mediaInfo` and `fsDates`: what your widget may read (its Read
   capability; Media for `mediaInfo`), nothing more. A scan of the folders the user picked runs whole in the worker
   (and with `files.dates`, a second scan lists only the folders whose date changed: GEM Video Club's scan-index.ts).
@@ -1168,22 +1182,22 @@ sdk.jobs!().whenPending('scan', p => p.resume())         // resumed with its sav
 - **One per widget** (`jobs: { scan: { …, scope: 'widget' } }`): one running job of the kind for every copy of your
   widget (placed in two hub tabs, a grid and a sidebar): `ensure()` and `current()` from any copy find it. Right for
   work on documents every copy shares (a library's details). Default `'owner'`: one per copy.
-- **Hold GEM Shell's close** (GEM Shell 2026-12-12): `jobs: { scan: { …, worker: 'scan', blocksClose: true } }`. While
-  the job runs, closing GEM Shell asks about it, as it does for file copies and downloads: **Keep running in the
-  background** (the window hides, the job goes on at full speed in its worker, GEM Shell exits when it's done and
+- **Hold GEM Layer's close** (GEM Layer 2026-12-12): `jobs: { scan: { …, worker: 'scan', blocksClose: true } }`. While
+  the job runs, closing GEM Layer asks about it, as it does for file copies and downloads: **Keep running in the
+  background** (the window hides, the job goes on at full speed in its worker, GEM Layer exits when it's done and
   says how it went) or **Stop and close**. Windows' shutdown is held up meanwhile, with its title as the reason. For
   long work the user expects to finish (a big scan, an export), not for something that never ends. Only for a kind
   with `worker` (one without is refused with a warning: code on the page slows down while the window is hidden). One
   such job per widget at a time. Stopped by the close, a kind with `recovery` comes back after a smooth restart or the
   end of the session, as after a crash.
-- **Draw attention to the tray** (GEM Shell 2026-12-12): `ensure('scan', { title, announce: true })` makes the
+- **Draw attention to the tray** (GEM Layer 2026-12-12): `ensure('scan', { title, announce: true })` makes the
   operations tray's flap grow and flash a moment as the job starts; `job.announce()` does it later (a result worth a
   look). At most once every 30 s and 5 times in 10 min per widget (beyond that it does nothing and returns `false`).
   It's a nudge; for a job that needs the user, `job.attention(true)`.
 
 ## Settings
 
-Declare fields in `entry.ts` (GEM Shell, 2026-10-30): GEM Shell draws them on your widget's page in Settings (its
+Declare fields in `entry.ts` (GEM Layer, 2026-10-30): GEM Layer draws them on your widget's page in Settings (its
 Settings tab), checks and saves what the user picks, and gives it to you. One set of values for every copy of your
 widget; per-copy choices stay in your own UI.
 
@@ -1207,12 +1221,12 @@ const off = settings?.onAction('rebuild', async () => { /* the page's button */ 
 ```
 
 - Types: `toggle`, `choice` (radios up to 4, a list beyond), `provider` (a dynamic list from an extension point), `number` (`slider` with min and max), `text`, `path`
-  (GEM Shell's path field), `color` (`#rrggbb`), `list` (of text or paths: add, remove, reorder), `keyValue`, and
+  (GEM Layer's path field), `color` (`#rrggbb`), `list` (of text or paths: add, remove, reorder), `keyValue`, and
   `action` (a button running your handler; enabled while a copy of your widget is open).
 - `showWhen: { key, equals | in | truthy }` shows a field only when another fits. `hint` explains it.
-- A field GEM Shell can't use is left out with a console error naming it. Values are checked against your
+- A field GEM Layer can't use is left out with a console error naming it. Values are checked against your
   declaration: what doesn't fit is replaced by the default. Each field has Reset; the page has Reset all.
-- You never draw on the Settings page: it is GEM Shell's, so people can trust it.
+- You never draw on the Settings page: it is GEM Layer's, so people can trust it.
 - The user's changes are a draft until they press Save (2026-10-30): `onChange` fires once per Save (`key` is the
   field when one changed, `null` when several did). Action buttons run at once.
 - **From your own UI** (a menu, a "Turn it on" button): `settings.set(key, value)` changes one (2026-11-22), and
@@ -1221,9 +1235,9 @@ const off = settings?.onAction('rebuild', async () => { /* the page's button */ 
 
 ## The OS (`sdk.platform()`)
 
-GEM Shell 2026-11-06. `sdk.platform?.()` is `'win32'`, `'darwin'` or `'linux'`: the OS GEM Shell's backend runs on, the
-value GEM Shell's own OS switches use. No capability. Don't read `navigator.userAgent` or `navigator.platform` for it:
-GEM Shell's web view doesn't say Windows reliably (GEM Console offered Linux shells on Windows that way).
+GEM Layer 2026-11-06. `sdk.platform?.()` is `'win32'`, `'darwin'` or `'linux'`: the OS GEM Layer's backend runs on, the
+value GEM Layer's own OS switches use. No capability. Don't read `navigator.userAgent` or `navigator.platform` for it:
+GEM Layer's web view doesn't say Windows reliably (GEM Console offered Linux shells on Windows that way).
 
 ```ts
 const onWindows = (sdk.platform?.() ?? 'win32') === 'win32'
@@ -1231,7 +1245,7 @@ const onWindows = (sdk.platform?.() ?? 'win32') === 'win32'
 
 ## Cursors
 
-GEM Shell 2026-11-13; CHANGED 2026-12-18 (pointer sets). **Write plain keywords** (`cursor: pointer`, `cursor: grab`):
+GEM Layer 2026-11-13; CHANGED 2026-12-18 (pointer sets). **Write plain keywords** (`cursor: pointer`, `cursor: grab`):
 the build turns each into its role (`var(--gem-cursor-hand, pointer)`), so your widget follows the pointer set the user
 chose (a theme's, Appearance ▸ Pointers) and shows the system's own pointer otherwise. The roles are Windows': arrow
 (`default`), hand (`pointer`), ibeam (`text`), wait, appstarting (`progress`), no (`not-allowed`), help, crosshair,
@@ -1256,7 +1270,7 @@ Not the browser's habits: buttons and menu entries keep the arrow (as the OS), n
 
 ## Text sizes and corners
 
-GEM Shell 2026-11-14. Write sizes in plain px, at the size you want them at 100 %: the build makes them follow the
+GEM Layer 2026-11-14. Write sizes in plain px, at the size you want them at 100 %: the build makes them follow the
 user's Appearance settings (Settings ▸ Appearance: Text size, on top of the OS's text scale; Roundness). Nothing to
 do, nothing changes at 100 %.
 
@@ -1285,11 +1299,11 @@ comment on its line (`font-size: 9px; /* px-ok: the ruler's ticks */`). Sizes fr
 
 **Sizes set from code** aren't seen by the build: a template's `style="font-size: 13px"`, a `:style` binding, an
 element's `style.fontSize`, a CodeMirror theme. Move them to CSS, or use `textPx(13)` / `radiusPx(6)` from
-`gexplorer/widgets` (they return the same `calc()`; GEM Shell 2026-11-14). `npm run check:px` lists the ones left
+`gem/widgets` (they return the same `calc()`; GEM Layer 2026-11-14). `npm run check:px` lists the ones left
 (`--code-only`: only those).
 
 ```ts
-import { textPx } from 'gexplorer/widgets'
+import { textPx } from 'gem/widgets'
 EditorView.theme({ '&': { fontSize: textPx(13) } })
 ```
 
@@ -1301,13 +1315,13 @@ follow by itself: at 200 % the text outgrows it. Use `--gem-px`, one px at 100 %
 .list { grid-template-columns: calc(var(--gem-px, 1px) * 36) 1fr calc(var(--gem-px, 1px) * 70); }
 ```
 
-(`1px`: the fallback where GEM Shell's tokens aren't, your preview page.) Or `min-height` and padding, which grow
+(`1px`: the fallback where GEM Layer's tokens aren't, your preview page.) Or `min-height` and padding, which grow
 by themselves; or `textPx(28)` from code (a virtual list's row height). Try your widget at 200 % text before you
-ship it: `npm run preview -- <widget> --text 200`, or Settings ▸ Appearance in GEM Shell.
+ship it: `npm run preview -- <widget> --text 200`, or Settings ▸ Appearance in GEM Layer.
 
-**Choosing a layout at any text size** (GEM Shell 2026-11-14). A widget that picks a layout by its size ("below 260px,
+**Choosing a layout at any text size** (GEM Layer 2026-11-14). A widget that picks a layout by its size ("below 260px,
 the narrow one") designed those numbers at 100 %. At 200 % text a 400px box holds what a 200px one held: it should
-pick the narrow layout. Compare GEM Shell's `placement.size.fit` instead of the raw size: the box "as at 100 %".
+pick the narrow layout. Compare GEM Layer's `placement.size.fit` instead of the raw size: the box "as at 100 %".
 
 ```ts
 const w = computed(() => props.placement.size.fit?.width ?? props.placement.size.width ?? 0)
@@ -1320,16 +1334,16 @@ size, so the breakpoint moves with it (give the box `container-type: inline-size
 A preview's `main.ts` passing `placement.size` can read `window.__GEM_TEXT_SCALE__` (set by `--text`; else 1).
 
 **Buttons and fields take your text.** A browser gives `<button>`, `<input>`, `<select>` and `<textarea>` a font of
-their own (13.33px, whatever is around them). In GEM Shell (2026-11-14) they take the text size and font around them
+their own (13.33px, whatever is around them). In GEM Layer (2026-11-14) they take the text size and font around them
 in your widget, its popovers and its job card; your own `font-size` / `font-family` on them still wins.
 
 **Never style `:root`, `html` or `body`.** The build doesn't scope them: a widget's `:root { --btn-h: 32px }`
-changes every button of GEM Shell while the widget is loaded. Put your variables on your own root element.
+changes every button of GEM Layer while the widget is loaded. Put your variables on your own root element.
 `npm run check:px` lists such rules (a `preview/` page is its own page: there they're fine).
 
 ## Colours and fonts
 
-GEM Shell 2026-11-14. Three layers, each over the one before: GEM Shell's theme → your widget's own design (what
+GEM Layer 2026-11-14. Three layers, each over the one before: GEM Layer's theme → your widget's own design (what
 you write stays yours) → later, the user's choices for one widget (set on your widget's host element).
 
 To look native and follow the user's theme, use these public variables (with a fallback for your preview page):
@@ -1347,7 +1361,7 @@ To look native and follow the user's theme, use these public variables (with a f
 | `--gem-widget-bg`, `--gem-widget-backdrop` | your widget's own background and its backdrop filter (the surface and none today; transparent / glass once hubs get wallpapers) |
 | `--gem-px` | one px at 100 % Text size (above) |
 | `--gem-widget-bg-opacity` | 0..1: how opaque a background of your own should be (below) |
-| `--gem-pane-overlay-start` | the room the pane's floating Back / Forward / Up take at the start of your top row (0 when they aren't floating there): `padding-left: max(4px, var(--gem-pane-overlay-start, 0px))` (GEM Shell 2026-11-16) |
+| `--gem-pane-overlay-start` | the room the pane's floating Back / Forward / Up take at the start of your top row (0 when they aren't floating there): `padding-left: max(4px, var(--gem-pane-overlay-start, 0px))` (GEM Layer 2026-11-16) |
 
 ```css
 .card { background: var(--gem-widget-bg, #2a2a2a); color: var(--gem-fg, #eaeaea);
@@ -1358,7 +1372,7 @@ To look native and follow the user's theme, use these public variables (with a f
 A widget with a design of its own keeps it: hard-coded colours and its own fonts are fine (a handwriting font on a
 corkboard). Set `font-family` on your elements; the host's `--gem-font` is only the default.
 
-**A background of your own fades with the user's choice** (GEM Shell 2026-11-14). Settings ▸ Hubs & grid ▸ "Widget
+**A background of your own fades with the user's choice** (GEM Layer 2026-11-14). Settings ▸ Hubs & grid ▸ "Widget
 backgrounds" (now Appearance ▸ General ▸ Hubs & grid), and per hub in Edit Layout ("Backgrounds"), set
 `--gem-widget-bg-opacity` (1 opaque, 0 none: the wallpaper shows through). Fade only the surface you draw behind your content, never what must stay readable
 (notes, a newspaper page):
@@ -1371,8 +1385,8 @@ backgrounds" (now Appearance ▸ General ▸ Hubs & grid), and per hub in Edit L
 
 ## Writing a widget's look
 
-GEM Shell 2026-11-30 (the widget contract: GEM Shell's `claude/widget-contract-refactor-design.md`). A widget is a
-plain Vue component. GEM Shell tells it where it is (`useGemContext()`), and its look sits in its own `.vue` files,
+GEM Layer 2026-11-30 (the widget contract: GEM Layer's `claude/widget-contract-refactor-design.md`). A widget is a
+plain Vue component. GEM Layer tells it where it is (`useGemContext()`), and its look sits in its own `.vue` files,
 in a `<style skin>` block beside `<style scoped>`. That block is the widget's **default skin**: what it wears when the
 user chooses no skin, and what every other skin is drawn over. There is no `skin.css` and no `customize` in
 `entry.ts` any more (a widget that still has them stops the build and says where they go).
@@ -1393,7 +1407,7 @@ export default {
 ```vue
 <!-- widgets/gauge/Widget.vue -->
 <script setup lang="ts">
-import { useGemContext } from 'gexplorer/widgets'
+import { useGemContext } from 'gem/widgets'
 const ctx = useGemContext()
 const value = 72
 </script>
@@ -1436,7 +1450,7 @@ caption { color: theme(muted); letter-spacing: 1px; text-transform: uppercase; }
 ### Where you are: `useGemContext()`
 
 ```ts
-import { useGemContext } from 'gexplorer/widgets'
+import { useGemContext } from 'gem/widgets'
 const ctx = useGemContext()
 // ctx.size     's' | 'm' | 'l'        your size class (below)
 // ctx.shape    'wide' | 'tall' | 'square'   wide from 7:5, tall from 5:7
@@ -1446,12 +1460,12 @@ const ctx = useGemContext()
 // ctx.settled  { width, height }        the same, as of the last resize's end (for your layout switches)
 ```
 
-- **GEM Shell is the one source of truth.** It's reactive (a resize, a skin change, the Skins page's stage update it),
+- **GEM Layer is the one source of truth.** It's reactive (a resize, a skin change, the Skins page's stage update it),
   and the same values are on your host for CSS and skins: `[data-gem-size="s"]`, `[data-gem-shape="wide"]`,
   `[data-gem-context="toolbar"]`, `[data-gem-variant-style="ring"]`. Read the context rather than measuring yourself,
   and don't write `data-gem-size` on your own elements.
 - **`sizes`** in `entry.ts` (optional; px at 100 % text): S when either side is below `s.below`, L when both reach
-  `l.from`, else M. Leave a class out for GEM Shell's (S under 240 px on a side, L from 360 px on both).
+  `l.from`, else M. Leave a class out for GEM Layer's (S under 240 px on a side, L from 360 px on both).
 - **Your other decisions stay your own code** on `ctx.box` (the Clock's calendar page from 150 x 72, Drives' card
   densities). They are behaviour, not size classes.
 - **`ctx.shape`** replaces container queries on your own container for the big layout choices (face beside the
@@ -1460,7 +1474,7 @@ const ctx = useGemContext()
 ### Measuring your elements: `observeSize()`
 
 ```ts
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 const listEl = ref<HTMLElement | null>(null)
 observeSize(listEl, (size, el) => { columns.value = Math.floor(size.width / 120) })
 ```
@@ -1478,7 +1492,7 @@ observeSize(listEl, (size, el) => { columns.value = Math.floor(size.width / 120)
   switch happens once, when the user lets go. For your own layout switches (thresholds of your own), read
   **`ctx.settled`**: the box as of the last resize's end. Fine sizing (columns, a canvas) follows `observeSize`.
 - The build warns about a `new ResizeObserver` in your widget.
-- GEM Shell's own parts measure this way too: the virtual lists, `<gem-scroll-area>`, tab strips, marquees.
+- GEM Layer's own parts measure this way too: the virtual lists, `<gem-scroll-area>`, tab strips, marquees.
 
 ### Variants: choices rendered with `v-if`
 
@@ -1489,7 +1503,7 @@ observeSize(listEl, (size, el) => { columns.value = Math.floor(size.width / 120)
 
 - **Declare it** in a `<style skin>` block: `@variant face "Face": digital "Digital", analog "Analog";` (2-8 options;
   labels in quotes; the first is the default, shown when no skin chooses).
-- **Render only the chosen option.** GEM Shell hides nothing: the option not chosen isn't in the page, so what's shared
+- **Render only the chosen option.** GEM Layer hides nothing: the option not chosen isn't in the page, so what's shared
   (a date) is written once.
 - **The build reads which slots sit under which option** from `v-if` / `v-else-if` on `<x>.variant.<name> ===
   '<option>'` (or `!==`), and from a `v-else` after one. The Skins page greys a slot whose option isn't on the stage
@@ -1508,7 +1522,7 @@ colours, borders, text looks.
 | `data-gem-skin-size="<min>-<max>"` | the size it shows at, in CSS px (or `"<max>"`; none: 16-512). A skin's picture is kept at twice max, and refused under min |
 | `data-gem-skin-slice="<n>"` or `"<t> <r> <b> <l>"` | a frame's default slice, in your own picture's pixels |
 | `data-gem-skin-label="<text>"` | its name on the Skins page (none: its name in words, "hand-hour" → "Hand hour"). Better: once, in `@slot` (below) |
-| `data-gem-control="<kind>"` | one of **GEM Shell's controls**: `button`, `button-primary`, `field`, `select`, `check`, `switch`, `tab`, `link` (`<gem-slider>` and `<gem-color-picker>` bring their own). All your elements of one kind are one slot, `gem-<kind>`, drawn in GEM Shell's own look first. Not with `data-gem-skin` on the same element |
+| `data-gem-control="<kind>"` | one of **GEM Layer's controls**: `button`, `button-primary`, `field`, `select`, `check`, `switch`, `tab`, `link` (`<gem-slider>` and `<gem-color-picker>` bring their own). All your elements of one kind are one slot, `gem-<kind>`, drawn in GEM Layer's own look first. Not with `data-gem-skin` on the same element |
 | `data-gem-skin-kind="<kind>"` | on `data-gem-skin`: your own slot, edited like that control (and given its states) |
 | `data-gem-skin-layer="<name>"` | an **empty element you place for art** (`aria-hidden="true"`, nothing inside): never takes the pointer, its opacity down to 0 %. 16 a widget |
 | `data-gem-skin-decor` | on `data-gem-skin`: a non-interactive slot (a ghost digit): its opacity may go to 0 % |
@@ -1516,17 +1530,17 @@ colours, borders, text looks.
 | `data-gem-part="<group>"` | the elements of a colour group, for ☰ ▸ Customize a part… (or `at()` on the group) |
 | `:data-gem-key="<id>"` | (2026-12-02) **who an element is**, from your data (as Vue's `:key`, usually beside it): a skin's `:arrived`, `:leaving` and `-gem-glide` follow it (below, Motion). It counts for the slots at or inside it |
 
-- **Your plain controls are GEM Shell's, untagged** (2026-12-02). In a widget with a look (a `<style skin>` block), a
+- **Your plain controls are GEM Layer's, untagged** (2026-12-02). In a widget with a look (a `<style skin>` block), a
   plain `<button>`, text field (`<input>` of a text-like type, `<textarea>`), `<select>`, checkbox or radio, and an
-  element with `role="switch"` or `role="tab"` is GEM Shell's control of that kind: drawn in its look, `gem-<kind>` on
+  element with `role="switch"` or `role="tab"` is GEM Layer's control of that kind: drawn in its look, `gem-<kind>` on
   the Skins page, with a focus ring. Tag only the exceptions: `data-gem-skin="<name>"` makes it your own slot,
   `data-gem-control="button-primary"` (or `"link"`) the other kinds. A bound `:type` or `:role` isn't read (tag it).
-  GEM Shell also draws a focus ring on whatever a user acts on in your widget: a skin's `:focus` changes it.
+  GEM Layer also draws a focus ring on whatever a user acts on in your widget: a skin's `:focus` changes it.
 - **An area with its own controls**, `@slot <area> "<Label>" controls(own);` (2026-12-02): the untagged controls inside
-  that slot's elements are the area's, not GEM Shell's: slots named `<area>-button`, `<area>-field`, `<area>-select`,
+  that slot's elements are the area's, not GEM Layer's: slots named `<area>-button`, `<area>-field`, `<area>-select`,
   `<area>-check`, `<area>-switch`, `<area>-tab` (the build makes them; your skin rules name them: `calendar-button {
-  ... }`). A control tagged `data-gem-control` inside it is GEM Shell's still. Areas don't nest.
-- **Names**: `[a-z][a-z0-9-]`, 40 characters at most; 64 slots and 16 variants a widget. `gem-` is GEM Shell's.
+  ... }`). A control tagged `data-gem-control` inside it is GEM Layer's still. Areas don't nest.
+- **Names**: `[a-z][a-z0-9-]`, 40 characters at most; 64 slots and 16 variants a widget. `gem-` is GEM Layer's.
 - **A sub-slot, `<slot>.<name>`** (2026-12-01): one element of a slot with a look of its own, `data-gem-skin="icon-button.record"`.
   It is its parent's look with its own changes on top, state by state and field by field, so a skin's change to
   `icon-button` reaches every record button except where `icon-button.record` says otherwise. It takes its parent's
@@ -1549,7 +1563,7 @@ colours, borders, text looks.
 
 One block per `.vue` file at most, plain (no `scoped`, `module` or `lang`). The build collects every file's block
 into your default skin (`default.gemskin`, beside `index.js`), and takes the blocks out of the components: they are
-GEM Shell's to draw, not the browser's. A block starts a line (`<style skin>` at the start of a line), as Vue's blocks
+GEM Layer's to draw, not the browser's. A block starts a line (`<style skin>` at the start of a line), as Vue's blocks
 are written.
 
 **What goes where, one rule:** what a skin may change (paint, borders, shadows, effects, text looks, decorations)
@@ -1557,8 +1571,8 @@ goes in the skin block; layout, sizes and text sizes go in your scoped CSS (Appe
 always reach them). The skin block's selectors are **your slot names**, not your classes.
 
 **If the skin can't say something, ask for it.** Don't keep paint in your scoped CSS, or a second element, to get
-around the skin language: tell GEM Shell's maintainers what you couldn't say. The language grows from those requests
-(sub-slots, `@slot`, your own colours, tints and pairs all came from converting GEM Shell's own widgets).
+around the skin language: tell GEM Layer's maintainers what you couldn't say. The language grows from those requests
+(sub-slots, `@slot`, your own colours, tints and pairs all came from converting GEM Layer's own widgets).
 
 #### Your slots, declared once: `@slot`
 
@@ -1580,7 +1594,7 @@ slots (a card holding several) keep `data-gem-skin-states` on themselves.
 **One binding per state.** The state an element is in is `:data-gem-state`, nothing else: your scoped CSS reads
 `[data-gem-state~="open"]`, not a second `:class="{ open }"`.
 
-#### Your windows' title bar: `@window` (GEM Shell 2026-12-24)
+#### Your windows' title bar: `@window` (GEM Layer 2026-12-24)
 
 ```css
 @window {
@@ -1592,7 +1606,7 @@ slots (a card holding several) keep `data-gem-skin-states` on themselves.
 }
 ```
 
-GEM Shell draws the title bar of every window your widget opens (`ui.openWindow`, `ui.popOut`): your skin only gives
+GEM Layer draws the title bar of every window your widget opens (`ui.openWindow`, `ui.popOut`): your skin only gives
 it values, so your name, the stripe and Close are always there. Colours: `#rrggbb`, `#rgb` or the theme's
 (`theme(surface2 | bg | accent | fg | muted)`); a title or name colour that doesn't read on the bar (4.5:1) is left out
 where it's drawn. Also `font-family` (`theme(font)`, `theme(font-mono)` or a family your `@font-face` names),
@@ -1606,7 +1620,7 @@ windows); a user's skin changes it value by value (the skin editor's Window, aft
 @family gem-store;
 ```
 
-Widgets in one **skin family** wear each other's skins: on GEM Shell's Skins page, a skin made for one member shows
+Widgets in one **skin family** wear each other's skins: on GEM Layer's Skins page, a skin made for one member shows
 under "From the <widget>" on the others' pages, and they wear it as it is, its slots matched by name (a slot one of
 them hasn't: nothing). Changed and saved on another member's page, it becomes a skin of that widget's (still in the
 family). Each widget keeps its own default skin. One family a widget; name it once (a shared library's block names it
@@ -1633,7 +1647,7 @@ and styles, not its look (GEM YT uses library-ui's lists that way).
 }
 ```
 
-- Each colour is `var(--my-<name>)` everywhere in your widget (scoped CSS and skin rules). GEM Shell always sets it on
+- Each colour is `var(--my-<name>)` everywhere in your widget (scoped CSS and skin rules). GEM Layer always sets it on
   your host: no fallback needed. `--my-` is reserved for this.
 - **The designed value**: a palette key, `theme(surface2)` (`bg`, `surface1`-`surface3`, `sunken`, `fg`, `muted`,
   `border`, `accent`, `onAccent`, `danger`, `success`, `warning`, `info`, `cat1`-`cat6`), or a `--gem-` variable
@@ -1645,8 +1659,8 @@ and styles, not its look (GEM YT uses library-ui's lists that way).
   Customize (neither the user nor a theme sets it); a skin restyles the elements, each keeps its own colour.
 - **The kind** joins the readability check (Appearance's Fix, Surprise me): `fill` (may be a gradient: use it as a
   `background`), `control`, `decor`; none: text, the strictest. **`on(<colour>)`** is what it's read on.
-- **Corners**: `corners "Corners": ratio of(radius) 0.875;` is a ratio of GEM Shell's radius (Roundness): 0 square, 1
-  GEM Shell's own, up to 4. GEM Shell gives it as a length: `border-radius: var(--my-corners)`.
+- **Corners**: `corners "Corners": ratio of(radius) 0.875;` is a ratio of GEM Layer's radius (Roundness): 0 square, 1
+  GEM Layer's own, up to 4. GEM Layer gives it as a length: `border-radius: var(--my-corners)`.
 - **`at()`**: the group's elements (Customize a part… finds them), as `data-gem-part="<group>"` does.
 - **`glass`**: the group's elements can turn to glass over a wallpaper when the theme makes widgets glass (tinted with
   `--gem-surface`); `glass(<colour>)` tints it with that colour. A skin or the user can keep it solid (Skins page ▸
@@ -1719,7 +1733,7 @@ panel { border-image: url(skin-assets/panel.png) 25% fill / 8px; }   /* a frame 
   (a confetti carpet: `radial-gradient(circle at 12px 14px, #e8475a 0 2px, transparent 3px) 0 0 / 46px 30px`; a
   checkered floor: `conic-gradient(#86827a 25%, #59564f 0 50%, #86827a 0 75%, #59564f 0) 0 0 / 56px 28px`). Without
   it, a layer covers the slot.
-- **Lengths are px at 100 %**: GEM Shell scales them with Appearance.
+- **Lengths are px at 100 %**: GEM Layer scales them with Appearance.
 - **Pictures**: png or jpg, files of your widget's folder (`skin-assets/` by convention), 32 MB at most with fonts.
 - **Not yet**: the `background` shorthand. (Motion, turns and transitions per property: below.)
 
@@ -1746,13 +1760,13 @@ digit::before {                          /* a decoration: a box with a slot's lo
     z-index: -1;                         /* behind the slot's content */
 }
 panel::after { content: "GEM"; width: 60px; height: 12px; -gem-anchor: bottom; -gem-offset: 0 -4px; }
-gem-button { border-radius: 2px; text-transform: uppercase; }   /* GEM Shell's controls */
+gem-button { border-radius: 2px; text-transform: uppercase; }   /* GEM Layer's controls */
 gem-field::placeholder { color: theme(muted); }
 ```
 
 - **Text, per state**: `color`, `font-family`, `font-weight` (100-900), `font-style`, `letter-spacing` (-2 to 12 px),
   `text-transform`, `font-variant-caps`, `font-variant-numeric`, `text-decoration` (`underline`, `line-through`, both,
-  or `none`; GEM Shell 2026-12-07: line-through), `-webkit-text-stroke` (0-2 px),
+  or `none`; GEM Layer 2026-12-07: line-through), `-webkit-text-stroke` (0-2 px),
   `text-shadow`, `caret-color`, `::placeholder { color }`, `-gem-condense` (50-100 %), `-gem-text-size` (70-150 %).
 - **Reuse the theme's fonts for most text**; a skin's own font is for what is its character (a nixie digit).
 - **`font-size`, `font` and `line-height` stay yours.** `-gem-text-size` works where your CSS lets it: multiply your
@@ -1760,18 +1774,18 @@ gem-field::placeholder { color: theme(muted); }
 - **Decorations** (`::before`, `::after`): their place (`top`, `right`, `bottom`, `left`, `inset`, `width`, `height`,
   or `-gem-anchor` with a size and `-gem-offset`), `rotate`, `z-index`, `content` (40 characters, or `""`), and a
   slot's look. A skin's replaces your own `::before` / `::after` on that slot whole.
-- **Lengths that follow the text** (GEM Shell 2026-12-01): a decoration's place may be in `em`, the text's size where
+- **Lengths that follow the text** (GEM Layer 2026-12-01): a decoration's place may be in `em`, the text's size where
   it's drawn (`top: -0.12em`, `width: 0.07em`, `-gem-offset: 0 -0.22em`): a tube drawn around a digit grows with the
   digit, where px would stay put. `text-align` (left, center, right) aligns a slot's or a decoration's text.
 - **A cell's width**: `min-width` (px or em) gives a slot a least width, in the normal state, `:selected`, `:checked`
   or one of your states (`digit-cell { min-width: 0.78em; text-align: center; }` `digit-cell:colon { min-width: 0.42em; }`).
   It counts where the slot is a box: make an inline one `display: inline-block` in your CSS (it looks the same).
-- **Controls** (`gem-<kind>`): GEM Shell's look first; your `gem-button` rule replaces GEM Shell's button whole (write
+- **Controls** (`gem-<kind>`): GEM Layer's look first; your `gem-button` rule replaces GEM Layer's button whole (write
   what you keep too).
 - **Fonts need a licence**: `-gem-license` (with `-gem-license-url`, `-gem-copyright`), else what the font declares
   (SIL OFL, Apache 2.0, Ubuntu, CC0, MIT recognised), else a text beside it (`<name>.LICENSE.txt`, `LICENSE.txt`,
   `OFL.txt`). A font that forbids embedding stops the build.
-- **A family's faces** (GEM Shell 2026-12-07): several `@font-face` with the same `font-family`, told apart by
+- **A family's faces** (GEM Layer 2026-12-07): several `@font-face` with the same `font-family`, told apart by
   `font-style` (an italic) or `font-weight`, are one family: `font-family: "Newsreader"` on a slot gives its text the
   roman and its italics the italic face. Each face counts in the 4 fonts.
 
@@ -1801,17 +1815,17 @@ label:paused { display: none; }                 /* hidden in that state */
 
 - **Your states**: declared on a slot with `@slot … states(…)`, or with `data-gem-skin-states` (written as is) on
   an element around slots. `:data-gem-state` (bound) holds the ones it's in now, separated by spaces ("rain night":
-  two at once). 16 an element (was 8), 24 a widget (16 until GEM Shell 2026-12-07), never a built-in state's name. A label names it on the Skins page.
+  two at once). 16 an element (was 8), 24 a widget (16 until GEM Layer 2026-12-07), never a built-in state's name. A label names it on the Skins page.
 - **The order** (later wins): Normal, `:selected`, `:checked`, your states, `:hover`, `:active`, `:focus-visible`,
   `:disabled`.
 - **`display: none`** hides a slot, **`display: revert`** shows it again: in Normal, `:selected`, `:checked` and your
   own states, on a slot a user doesn't act on.
 - **`@size s|m|l`** and **`@context sidebar|toolbar|window`** hold slot rules, `:root` colours and `@variant`
-  choices for that size or place (a place's win over a size's). The size is GEM Shell's `ctx.size`, from your
+  choices for that size or place (a place's win over a size's). The size is GEM Layer's `ctx.size`, from your
   `sizes`. There, `panel::after { content: none; }` takes the skin's decoration away for that size or place (a label
   that would cover the time in a toolbar row).
 
-#### Motion (GEM Shell 2026-11-30)
+#### Motion (GEM Layer 2026-11-30)
 
 ```css
 @keyframes flicker {
@@ -1835,22 +1849,22 @@ digit:changed::before {                                            /* the old va
 
 - **`@keyframes`** (16 a skin, 8 frames each: `from`, `to`, `<n>%`): a frame animates `opacity`, `filter` (brightness, blur;
   2026-12-07: sepia, grayscale, contrast, saturate), `translate`, `rotate`, `scale`, `background-color`,
-  `background-position`, `border-color`, `box-shadow`, `color`, `text-shadow`, `letter-spacing`. GEM Shell renames them per skin and widget: names never meet another skin's.
+  `background-position`, `border-color`, `box-shadow`, `color`, `text-shadow`, `letter-spacing`. GEM Layer renames them per skin and widget: names never meet another skin's.
 - **`animation`** in any slot's or decoration's rule, any state: `<name> <duration> [<easing>] [<delay>] [<count> |
   infinite] [<direction>] [<fill>]`, 2 a rule. In the normal state it plays when the element appears (or loops); in a
   state, while the state lasts. Easings: `ease`, `ease-in`, `ease-out`, `ease-in-out`, `linear`, `steps(<n>)`,
   `cubic-bezier(…)`.
 - **`:changed`**, a moment: when what a slot shows changes (its text, or `:data-gem-value="…"` when it isn't text),
-  GEM Shell plays its `:changed` rule once (restarting it if the value changes again). The slot itself takes an
+  GEM Layer plays its `:changed` rule once (restarting it if the value changes again). The slot itself takes an
   `animation` only, never infinite; its decorations are drawn in full, and `content: was` shows the value before.
   `-gem-clip: top | bottom | left | right` keeps half of a decoration: one covering the slot lines up with the slot's
   own text. Slots inside a changed slot can use `:changed` too. **Your widget writes nothing for it**: it shows its
   values; the skin animates their changes.
-- **`:arrived` and `:leaving`** (2026-12-02), moments too: GEM Shell plays `:arrived` when an element appears whose
+- **`:arrived` and `:leaving`** (2026-12-02), moments too: GEM Layer plays `:arrived` when an element appears whose
   **key** your copy hasn't shown before (an item added), and `:leaving` when a keyed element goes (an item removed). The
   key is the nearest `:data-gem-key` at or above the slot: put it once on the row, beside Vue's `:key`, and every slot
   inside it arrives and leaves with it. Never on the first draw (the first keys a copy shows), nor when the same keys
-  come back (a re-render, a variant, another place). A leaving element is a **copy** GEM Shell leaves where it stood
+  come back (a re-render, a variant, another place). A leaving element is a **copy** GEM Layer leaves where it stood
   (not clickable, a second at most) while your data is already gone: your widget waits for nothing. As `:changed`: an
   `animation` on the slot (never infinite), decorations in full; they may fade to and from 0 %.
 - **`-gem-glide: <ms> [<easing>] | none`** (2026-12-02), the slot's own: when items are added, removed or reordered,
@@ -1868,9 +1882,9 @@ star:arrived { animation: pop 280ms ease-out; }
   <button data-gem-skin="pill"><span data-gem-skin="star">★</span>{{ f.label }}</button>
 </li>
 ```
-- **Moments you raise: `ui.moment(name, at)`** (GEM Shell 2026-12-07). Some moments only your data knows: a puzzle
+- **Moments you raise: `ui.moment(name, at)`** (GEM Layer 2026-12-07). Some moments only your data knows: a puzzle
   just solved, the stories a refresh just brought (not those a page turn shows for the first time, which `:arrived`
-  can't tell apart). Say what happened, and GEM Shell holds that state on the elements a moment; the skin decides what
+  can't tell apart). Say what happened, and GEM Layer holds that state on the elements a moment; the skin decides what
   shows, as for any state. Your widget names no look, no animation and no length.
   - **`<name>` is one of your states**: declare it in a `@slot` as any other (`states(solved "Just solved")`). The build
     checks it, it counts among your states, and the Skins page lists it. An undeclared name is refused (a warning).
@@ -1891,7 +1905,7 @@ const ui = sdk.ui()
 watch(solved, (now, before) => { if (now && before === false && gridEl.value) ui.moment('solved', gridEl.value) })
 async function refreshed(fresh: string[]) { await nextTick(); ui.moment('inked', { keys: fresh }) }
 ```
-- **Values your widget exposes** (2026-12-02): declare them once in a `<style skin>` block, hand them to GEM Shell
+- **Values your widget exposes** (2026-12-02): declare them once in a `<style skin>` block, hand them to GEM Layer
   with one binding, and a skin plugs them in.
 
 ```css
@@ -1922,18 +1936,18 @@ knob { rotate: from(volume, -135deg, 135deg); }
   skin's turn adds to it (the Clock's hands keep turning).
 - **Ranges:** a slot a user acts on keeps its states' ranges (move ±8 px, scale 95-105 %, opacity 30 % up), frames
   included; a decoration, a layer or a decor slot moves ±64 px, scales 50-150 % and fades to 0 %.
-- **Quiet:** a hidden view runs none. **GEM Shell's Motion setting** (Settings ▸ Motion, 2026-12-13) governs them:
+- **Quiet:** a hidden view runs none. **GEM Layer's Motion setting** (Settings ▸ Motion, 2026-12-13) governs them:
   Reduced keeps a skin's fades and colour changes and drops what moves (move, scale, turn, a picture sliding, glides);
   None ends every animation and transition at once. Your own CSS follows it through `@media (prefers-reduced-motion)`
-  (GEM Shell starts WebView2 with the setting), and code reads `sdk.prefs().motion`.
+  (GEM Layer starts WebView2 with the setting), and code reads `sdk.prefs().motion`.
 - **Your widget never depends on motion:** it must be right with no animation at all.
 
 #### Mistakes, limits, watch mode
 
 - **A mistake stops the build** with its file and line (`widgets/clock/ClockFace.vue:71: …`): an unknown slot,
   colour, group, variant or option, a property a skin doesn't read, a value out of range, a colour declared twice.
-- **The limits are GEM Shell's**, in `tools/skin-limits.json` (a copy of GEM Shell's
-  `GExplorer/Defaults/skin-limits.json`: bring it over with the typings). Borders 0-8 px, corners 0-256 px or 0-50 %,
+- **The limits are GEM Layer's**, in `tools/skin-limits.json`: this repo ships them, updated with the SDK's types
+  when GEM Layer's change (a copy of its `Defaults/skin-limits.json`). Borders 0-8 px, corners 0-256 px or 0-50 %,
   4 shadows, 4 layers, move ±8 px, blur 0-8 px, transition 0-400 ms, brightness 50-150 %, opacity 30-100 %, scale
   95-105 %, outline 1-4 px (offset -16 to 8), glow 1-16 px, gradients of 2-8 stops, a layer's tile 1-1024 px; sepia and
   grayscale 0-100 %, contrast 50-150 %, saturate 0-200 %.
@@ -1975,7 +1989,7 @@ The theme's glass, for a surface of your own that isn't a colour group:
 
 ## Code colours (`--gem-code-*`)
 
-GEM Shell 2026-11-18. A code editor or highlighted code should use the theme's code colours (Appearance ▸ Widgets ▸
+GEM Layer 2026-11-18. A code editor or highlighted code should use the theme's code colours (Appearance ▸ Widgets ▸
 Code), so every token stays readable in every theme, light ones included. Each one is checked on `--gem-code-bg`.
 
 | Variable | For |
@@ -1993,7 +2007,7 @@ Code), so every token stays readable in every theme, light ones included. Each o
 
 ## Your widget in Appearance's preview
 
-GEM Shell 2026-11-18. Appearance's stage shows a **real copy** of your widget, with real data, at each size, while the
+GEM Layer 2026-11-18. Appearance's stage shows a **real copy** of your widget, with real data, at each size, while the
 user changes its colours.
 
 - **`sdk.inPreview()` is true there.** Show sample content if you'd have nothing to show, such as a player's example
@@ -2006,7 +2020,7 @@ user changes its colours.
   opening D:\").
 - **Explorers and `instance: 'global'` widgets aren't previewed.**
 
-## GEM Shell's file preferences
+## GEM Layer's file preferences
 
 Hidden and protected files are the user's choice for every widget alike (Settings ▸ Files & drives, 2026-10-31),
 not each widget's. Read them with `sdk.prefs()` (read-only, reactive) and pass them to your listings:
@@ -2021,11 +2035,11 @@ const filter = computed(() => ({
 watch(filter, () => reopen())   // the user changed them: list again
 ```
 
-GEM Shell lists them on your widget's page ("Set by GEM Shell") when your widget follows them.
+GEM Layer lists them on your widget's page ("Set by GEM Layer") when your widget follows them.
 
 ## Image storage
 
-**Formats:** GEM Shell reads JPEG, PNG, GIF, BMP and TIFF, and also **WebP, AVIF and HEIF** (GEM Shell 2026-11-22: it
+**Formats:** GEM Layer reads JPEG, PNG, GIF, BMP and TIFF, and also **WebP, AVIF and HEIF** (GEM Layer 2026-11-22: it
 decodes those in a separate worker process, so a crafted file can't harm it). Whatever comes in, you get a **JPEG or
 PNG** back (`format`), re-encoded with nothing of the original file carried over. So **serve JPEG when you can choose**
 (your own server, an API's size option): it's read directly, nothing to convert. SVG is never read (it can hold scripts).
@@ -2052,7 +2066,7 @@ URL to stop working, and make the image again.
 ### A picture's focus (cropping around faces)
 
 A picture shown cropped (`object-fit: cover`) is cut at its centre by default, and a face near an edge is lost. Ask
-GEM Shell for the picture's **focus** and keep it in view (GEM Shell 2026-12-07):
+GEM Layer for the picture's **focus** and keep it in view (GEM Layer 2026-12-07):
 
 ```ts
 const image = await sdk.mediaImageCreate!({ type: 'url', url }, { width: 640, focus: true })
@@ -2069,7 +2083,7 @@ const image = await sdk.mediaImageCreate!({ type: 'url', url }, { width: 640, fo
 - Looked at once and kept with the image: a cached image asked again answers at once. Absent when the picture
   couldn't be read, and on older shells (the centre then, as before).
 - Ask for the **whole** picture (one side, or `fit: 'contain'`) and let your page crop it: with `fit: 'cover'` and both
-  sides, GEM Shell has already cut it at the centre.
+  sides, GEM Layer has already cut it at the centre.
 
 ## Shared libraries (a suite of widgets)
 
@@ -2097,11 +2111,11 @@ import { MediaShelf, LibraryCase } from '@shared/library-ui'
 ```
 
 - Import the library by name (`@shared/<name>`), never a file inside it: export what you need from its `index.ts`.
-- A library imports `vue`, `gexplorer/widgets`, npm packages, its own files, and the libraries listed in its
+- A library imports `vue`, `gem/widgets`, npm packages, its own files, and the libraries listed in its
   `uses`. Never a widget's files. The build refuses the rest, and loops between libraries.
 - Each build says what it carried (`media-library carries library-ui 1.0.0`). Bump `version` when you change a
   library, so you can tell which build has which.
-- Every widget stays **one file**, and GEM Shell's identity hash covers it: a library changes nothing about
+- Every widget stays **one file**, and GEM Layer's identity hash covers it: a library changes nothing about
   approval, and a change to it reaches a widget only when that widget is rebuilt (and updated). A few KB repeat
   across bundles; that's expected.
 - Prefix a library's CSS classes (`.lib-library-ui-…`, or the suite's own prefix): its styles then never clash with a
@@ -2129,7 +2143,7 @@ What a widget does with keys (the key mapper, 2026-10-24):
   `types/widgets-sdk.d.ts`), and expose `onCommand(id)` from `Widget.vue`
   (`defineExpose({ onCommand })`). The host calls it when one of the keys is pressed while your
   widget has the user's focus (they clicked in it, or Tabbed into it). The user sees every command,
-  with its description, in GEM Shell's Keyboard shortcuts page and can change its keys: write the
+  with its description, in GEM Layer's Keyboard shortcuts page and can change its keys: write the
   description for them, plainly.
 - **Under the mouse:** `when: 'hovered'` on a command also runs it for your widget while it is under the
   mouse, without the focus (for parts a click opens instead of focusing, as Favorites' pills: F2 renames
@@ -2139,7 +2153,7 @@ What a widget does with keys (the key mapper, 2026-10-24):
 - **Mouse gestures are listed too (2026-11-02).** What your widget does with the mouse (Alt-drag to draw,
   a right-drag to erase) isn't a command, but the user should find it where the keys are. Declare it:
   `gestures: [{ id, name, description, input: 'Alt+Drag' }]` (`WidgetGestureDecl`). It shows in Keyboard
-  shortcuts and the cheat sheet with a mouse mark, and can be starred. It isn't rebindable and GEM Shell
+  shortcuts and the cheat sheet with a mouse mark, and can be starred. It isn't rebindable and GEM Layer
   never runs it: your code reads the pointer, whose modifiers stay real.
 - **Buttons show their keys.** A button that does what a command does: `v-gem-command="'play-pause'"`
   (no `@click`). A click runs `onCommand('play-pause')`, as the key does, and the tooltip shows the
@@ -2164,9 +2178,9 @@ What a widget does with keys (the key mapper, 2026-10-24):
   that has the focus, typing in a field. Listen to them on your own elements, not the whole
   document: on `document` they would take keys from every other widget and the shell.
 
-### Press and hold (`ui.hold`, GEM Shell 2026-12-11)
+### Press and hold (`ui.hold`, GEM Layer 2026-12-11)
 
-GEM Shell has one press-and-hold: the primary button down for `ui.holdMs` (300 ms) without moving more than 6 px. Its
+GEM Layer has one press-and-hold: the primary button down for `ui.holdMs` (300 ms) without moving more than 6 px. Its
 dock and its ◀ / ▶ history lists use it; use `ui.hold` for yours, so a hold feels the same everywhere:
 
 ```ts
@@ -2177,11 +2191,11 @@ const hold = ui.hold?.((e) => startMoving(e))   // e: the pointerdown that start
 `consumed()` is true once, for the click that ends a hold (so the hold doesn't also open). A drag can start from the
 pointerdown's coordinates (a sortable's `startDrag(i, e)`).
 
-## Work in a dialog: asking before it's lost (GEM Shell 2026-11-16)
+## Work in a dialog: asking before it's lost (GEM Layer 2026-11-16)
 
-Every GEM Shell dialog that holds work (Power Rename's rules, a menu item being built, launch profiles) asks the
+Every GEM Layer dialog that holds work (Power Rename's rules, a menu item being built, launch profiles) asks the
 same question before that work would be dropped by Cancel, ✕, Escape or a click beside it: **Keep editing /
-Discard**, plus **Save** where saving from there is safe. Closing GEM Shell lists those dialogs with the pages'
+Discard**, plus **Save** where saving from there is safe. Closing GEM Layer lists those dialogs with the pages'
 unsaved changes. Your message boxes get the same with `unsaved`:
 
 ```ts
@@ -2194,25 +2208,25 @@ await sdk.ui!().messageBox({
 ```
 
 - `dirty(values)`: true while there is work; `values` are the content items' values as they are now. Read refs or
-  `values` so it's reactive (GEM Shell watches it to know, when it closes, that something would be lost).
+  `values` so it's reactive (GEM Layer watches it to know, when it closes, that something would be lost).
 - `save` (optional): the id or label of your button that saves. The question presses it (its `onClick` runs; a
   `{ failed }` keeps the box). Leave it out when saving does something the user should click for themselves
   (renaming, deleting, sending): the question then offers Keep editing / Discard only.
 - Use it where losing the work would hurt, not for a one-field prompt.
 
-## Drawing outside your box (GEM Shell 2026-10-31)
+## Drawing outside your box (GEM Layer 2026-10-31)
 
-A widget draws **inside its own box**. Anything outside it goes through GEM Shell, which frames it
+A widget draws **inside its own box**. Anything outside it goes through GEM Layer, which frames it
 and names your widget: `sdk.ui().menu(...)` (a menu of choices), `sdk.ui().openPopover(...)` (your
 own component in a panel the shell places and keeps on screen), message boxes.
 
-What GEM Shell does at run time:
+What GEM Layer does at run time:
 - **Your box contains you.** Nothing you render paints outside it; `position: fixed` inside it is
   relative to your box, not the window.
 - **Your overlay layer** (`inject('widgetOverlay')`, where a `<Teleport>` of yours lands) draws under
   every shell dialog and is clipped to your box plus 24 px (never over the title bar): what you put
   there paints and takes clicks there only. A `<Teleport>` of yours lands there whatever its `to`
-  says, unless `to` is an element of your own (your box, a GEM Shell slot inside it like the pane
+  says, unless `to` is an element of your own (your box, a GEM Layer slot inside it like the pane
   header, your layer, your popovers). In your popover's content (`openPopover`) it stays where it
   is, in the popover, unless it targets one of those.
 - **Refused** (nothing happens, a line in the security log and a notice naming your widget): your
@@ -2224,7 +2238,7 @@ What GEM Shell does at run time:
   widget or a shell field.
 - Not a wall: widgets share one page. The official repo's review reads the code for the rest.
 
-**Menus that open menus** (GEM Shell 2026-10-31). `openPopover` with an anchor inside one of your
+**Menus that open menus** (GEM Layer 2026-10-31). `openPopover` with an anchor inside one of your
 open popovers (a row of a menu you opened) opens a **child level** next to it: the parent stays, a
 new child of the same parent replaces the previous one, closing a level closes those under it, a
 click in any level counts as inside the chain, Esc closes the deepest (8 levels at most). Drag and
@@ -2244,21 +2258,21 @@ has been off it, its children and its parent for a moment; opening it again on i
 **Your look.** `openPopover({ ..., style })` restyles the frame: `background`, `color`,
 `borderColor` (CSS colours or theme variables), `borderWidth` (0–3), `radius` (0–16), `shadow`
 (`'none' | 'small' | 'normal' | 'large'`), `padding` (0–16). Size, position, stacking and the close
-rules stay GEM Shell's; a `'center'` panel keeps GEM Shell's frame and title (your widget's name).
+rules stay GEM Layer's; a `'center'` panel keeps GEM Layer's frame and title (your widget's name).
 
-**Your skin on the frame** (GEM Shell 2026-12-07). A popover's content already wears your skin and colours; a
+**Your skin on the frame** (GEM Layer 2026-12-07). A popover's content already wears your skin and colours; a
 `'center'` dialog now wears them whole (its frame and title bar too). Name slots of your own skin for the frame to
 wear: `skin: { frame, title }` (`frame`: the dialog, or the popover beside its anchor, over `style`; `title`: the
 `'center'` title bar, your widget's name in its colour). Declare them with `@slot` like any other: the build counts a
 slot named there as tagged, in a component or in a `.ts` file (a composable opening it). Write the names as is (string
-literals), as in a template. GEM Shell's ✕ stays its own.
+literals), as in a template. GEM Layer's ✕ stays its own.
 
 ```ts
 ui.openPopover({ anchor, component: PictureViewer, placement: 'center', skin: { frame: 'viewer', title: 'viewer-title' } })
 ```
 
 **Drag ghosts.** A drag that leaves your box can't show your own ghost element (clipped, or refused
-in `<body>`). Ask GEM Shell for one at the start of the drag, while the user holds the button they
+in `<body>`). Ask GEM Layer for one at the start of the drag, while the user holds the button they
 pressed in your widget:
 
 ```ts
@@ -2268,14 +2282,14 @@ const ghost = ui.dragGhost?.({ label: fav.label, icon: '★', offset: { x: 12, y
 ```
 
 Text only (label and sub-label 80 characters, icon 4); `style` takes colours and a radius. It is
-hidden while GEM Shell asks the user something. While the button stays held, your widget's gesture
+hidden while GEM Layer asks the user something. While the button stays held, your widget's gesture
 lasts (a menu you open by hovering a folder during a long drag is allowed).
 
-**Windows** (GEM Shell 2026-11-05). Something the user keeps open while working elsewhere (details of a
-file, a small tool) goes in a window GEM Shell frames: its header is GEM Shell's ("<your widget's name> —
+**Windows** (GEM Layer 2026-11-05). Something the user keeps open while working elsewhere (details of a
+file, a small tool) goes in a window GEM Layer frames: its header is GEM Layer's ("<your widget's name> —
 title"), the drag handle, with **Fold** (into the operations tray: a card with Show and Close) and **Close**.
 It stays until closed, your instance removed, or Escape in it; several at once (8 per instance); kept on
-screen and under GEM Shell's dialogs. Open one as a popover: right after the user's own click or key in
+screen and under GEM Layer's dialogs. Open one as a popover: right after the user's own click or key in
 your widget, while on screen.
 
 ```ts
@@ -2288,26 +2302,26 @@ default: `resizable: true` (a corner grip) and `remember: '<key>'` (its place, a
 kept across restarts). The component gets `props.close()` and `inject('widgetSdk')`; a click in it counts
 as your widget's own gesture (it may `sdk.reveal`, open a menu...).
 
-**A card of yours while it's folded** (GEM Shell 2026-12-24). `card: MyCard` shows your component in the window's card
-in the operations tray while the window is folded, under GEM Shell's title, Show and Close: 72 px high at most, in
+**A card of yours while it's folded** (GEM Layer 2026-12-24). `card: MyCard` shows your component in the window's card
+in the operations tray while the window is folded, under GEM Layer's title, Show and Close: 72 px high at most, in
 your skin's colours, with the window's props, `props.show()` (back from the tray) and `inject('widgetSdk')`. GEM Deck's
 shows the music live with its buttons (`widgets/gem-deck/DeckCard.vue`).
 
-**Your widget itself in a window: `ui.popOut`** (GEM Shell 2026-12-24). Declare `contexts: { window: { layouts: [...],
+**Your widget itself in a window: `ui.popOut`** (GEM Layer 2026-12-24). Declare `contexts: { window: { layouts: [...],
 card?: MyCard } }` in entry.ts and `ui.popOut?.({ width, height, title? })` (right after the user's click, while on
 screen) moves this placed copy into a window of its own: the same copy, its state, jobs and music go on, drawn in the
 window context (`useGemContext().place === 'window'`). Its place shows that it's in its window (Show it, Bring back:
-GEM Shell's); closing the window puts it back. Its place and size are remembered; it isn't kept across a restart (it
+GEM Layer's); closing the window puts it back. Its place and size are remembered; it isn't kept across a restart (it
 starts in its place). Refused (false) for a global widget, one following a pane, or without `contexts.window`. GEM
 Deck's ⧉ is the example.
 
-**A new copy in a window: `ui.onOpenInWindow`** (GEM Shell 2026-12-24). A sidebar widget declaring `contexts.window`
-gets GEM Shell's **Open in a window** on its header's menu: a NEW copy in a window of its own (two copies; the window's
+**A new copy in a window: `ui.onOpenInWindow`** (GEM Layer 2026-12-24). A sidebar widget declaring `contexts.window`
+gets GEM Layer's **Open in a window** on its header's menu: a NEW copy in a window of its own (two copies; the window's
 goes when it closes). `ui.onOpenInWindow?.(fn, { label?, width?, height? })` names the item ("Play in a window") and
 hands the new copy fn's result (plain data, 16 KB), read there as `sdk.window().relay`. GEM Deck's is the example: its
 queue and place go to the window, the sidebar deck empties and stops.
 
-**Saving what a window edits.** `saveFooter: true` puts GEM Shell's Discard / Save footer at the bottom,
+**Saving what a window edits.** `saveFooter: true` puts GEM Layer's Discard / Save footer at the bottom,
 always (greyed while nothing changed), for the whole window: register one draft covering everything your
 window edits, every tab, and nothing changes before Save:
 
@@ -2318,11 +2332,11 @@ onBeforeUnmount(() => props.setDraft?.(null))
 ```
 
 `save` throws to keep the changes (the footer shows its message). Closing the window with changes asks
-Save / Discard / Stay; Ctrl+S saves the window that has the focus; GEM Shell's own close question lists it.
+Save / Discard / Stay; Ctrl+S saves the window that has the focus; GEM Layer's own close question lists it.
 
-**Properties, for file explorers** (GEM Shell 2026-11-05). Any widget shows the Properties of files with
+**Properties, for file explorers** (GEM Layer 2026-11-05). Any widget shows the Properties of files with
 `ui.showProperties?.(paths, { count?, folder? })` (right after the user's click or key in it): a file explorer
-draws them. GEM Shell's Properties entries (in your file menu, and in other widgets' file menus) go the same
+draws them. GEM Layer's Properties entries (in your file menu, and in other widgets' file menus) go the same
 way. The explorer draws the window: register
 with `ui.onPropertiesRequest?.(req => ...)` (explorers only: `role: 'explorer'`), and unsubscribe on
 unmount. `req`: `{ paths, count, folder, from? }` (a sample of paths when many: `count` says how many;
@@ -2330,18 +2344,18 @@ unmount. `req`: `{ paths, count, folder, from? }` (a sample of paths when many: 
 `openWindow` works right away. The data, read as your widget: `sdk.fsProperties(paths)` (Metadata),
 `sdk.mediaInfo(paths)` (Media: now also bitrates, frame rate, codec, channels, camera, exposure...),
 `sdk.fsHash(path, { onProgress })` → `{ result, cancel() }` (Read), `sdk.fsSetAttributes(path,
-{ readOnly?, hidden? })` (Write). A folder's size isn't read yet: it comes with GEM Shell's indexer. The
-GExplorer's window (`widgets/items/PropertiesWindow.vue`, Alt+Enter) is the example.
+{ readOnly?, hidden? })` (Write). A folder's size isn't read yet: it comes with GEM Layer's indexer. The
+GemLayer's window (`widgets/items/PropertiesWindow.vue`, Alt+Enter) is the example.
 
-**The music as numbers, for visualizations** (GEM Shell 2026-12-24, Media). `sdk.mediaVisual()` → `{ read(),
+**The music as numbers, for visualizations** (GEM Layer 2026-12-24, Media). `sdk.mediaVisual()` → `{ read(),
 close() }`: call `read()` each frame (`requestAnimationFrame`) for `{ bands, wave, level, bass, mid, treble, beat,
 bpm, t, playing }` (64 bands 0-1, 256 waveform samples -1..1, `beat` 1 on a beat falling to 0 over 200 ms, `bpm` 0
 while unsure). Only your own widget type's music: another widget's, or nothing playing, reads as silence
 (`playing: false`). You never get the sound itself. `close()` when your view goes (it's closed with your widget
-too); once every reader is closed, GEM Shell stops listening.
-`sdk.mediaVisualization(canvas, viz)` (2026-12-24): GEM Shell draws a visualization on your `<canvas>` from the same
+too); once every reader is closed, GEM Layer stops listening.
+`sdk.mediaVisualization(canvas, viz)` (2026-12-24): GEM Layer draws a visualization on your `<canvas>` from the same
 music: one of GEM Layer's (`'bars'`, `'scope'`, `'rings'`, `'tunnel'`, `'cover-glow'`) or your own `.gemviz` object
-(layers, a trail, and numbers that follow the music, such as `"0.25 + beat * 0.05"`: GEM Shell's
+(layers, a trail, and numbers that follow the music, such as `"0.25 + beat * 0.05"`: GEM Layer's
 `docs/design/design-2026-12-24-visualizations.md` and `src/viz/gemviz.ts` list it all). A file that doesn't pass the
 check comes back as `{ error, errors }`. GEM limits flashing to 3 a second and follows reduce motion; `setTrack({ title,
 artist, pos, len, cover })` feeds its text layers and cover; `stop()` when your view goes. GEM Deck 1.8.0 is the
@@ -2357,29 +2371,29 @@ for all of GEM, never saved; the handle's `on` says whether it's still there. GE
 `'mine:<id>'`). Read it again each time you show a choice: the user adds and removes theirs. GEM Deck 1.13.0's
 visualizer lists every look in its right-click menu.
 
-**Permissions** (GEM Shell 2026-11-05). The same words on Windows and Linux: No access, Read, Read & run,
+**Permissions** (GEM Layer 2026-11-05). The same words on Windows and Linux: No access, Read, Read & run,
 Read & write, Full control (`special`: a mix none of them says, sent back as it is). Reading needs Metadata:
 `sdk.fsPermissions(path)` → `{ owner, group, entries, inherits, yourAccess, unixMode, features }` (`entries`:
 `{ who, level, deny, inherited, appliesTo, rights, inheritanceFlags, propagationFlags }`; `features` says what
 this drive can do: `supported`, `addPrincipals`, `deny`, `inheritance`, `changeOwner`, `search`, `unixBits`).
 Changing them needs the **Permissions** capability (declare it with a reason; the user grants it per item or
 folder, never "This file" only): `sdk.fsSetPermissions(path, { entries?, ownerId?, inherit?, unixMode? })`.
-`entries` are the item's EXPLICIT rows as wanted (they replace them; inherited rows are its folder's). GEM Shell
+`entries` are the item's EXPLICIT rows as wanted (they replace them; inherited rows are its folder's). GEM Layer
 itself asks before a risky change (your own access going down, Everyone getting write, inheritance off) and
 offers "Retry as administrator": `E_CANCELLED` means the user kept them. People and groups:
 `sdk.searchPrincipals(query, forPath)` → `{ items, directoryUnreachable }` (an empty query lists the built-in
 ones; a domain that doesn't answer in time is said, not waited for) and `sdk.resolvePrincipal(name, forPath)`
-for a typed `DOMAIN\name`. Ask GEM Shell's risk question when the user MAKES a choice:
+for a typed `DOMAIN\name`. Ask GEM Layer's risk question when the user MAKES a choice:
 `sdk.confirmPermissionChange(path, wholeDraftChange)` → `false` means "Keep them as they are": undo that last
 choice only (accepted risks aren't asked again at Save). A refused owner fails with `E_INVALID_OWNER` and
 `err.part === 'owner'` (nothing is written). Windows ADDS UP allowed rights (the folder's, the groups', the
 item's): an allowed row at `none` takes nothing away; to mean "No access" there, write a denied row at `full`
-(GExplorer does, and says so). Simpler (GEM Shell H4c-6): the model's `people` gives one line per person (their real
+(GemLayer does, and says so). Simpler (GEM Layer H4c-6): the model's `people` gives one line per person (their real
 access, `fromFolder`, `setHere`, `lowered`), and a change's `people: [{ principalId, level | null }]` sets their real
-access: GEM Shell writes the rows it takes (lowering below the folder's denies the difference; `null` puts them back
+access: GEM Layer writes the rows it takes (lowering below the folder's denies the difference; `null` puts them back
 to the folder's); `ownerChoices` lists who may own the item without administrator
 rights (others: tag them "needs admin": Save offers "Retry as administrator"). Linux shows three rows (owner, group,
-everyone else) and the mode: UNTESTED until GEM Shell's Linux port. GExplorer's Permissions tab (`PermissionsTab.vue`, `permissionsDraft.ts`,
+everyone else) and the mode: UNTESTED until GEM Layer's Linux port. GemLayer's Permissions tab (`PermissionsTab.vue`, `permissionsDraft.ts`,
 `PrincipalPicker.vue`) is the example: a draft saved by the window's footer with the rest.
 
 **The packaging check.** Every `npm run build` / `watch` first reads your widget's sources and
@@ -2401,7 +2415,7 @@ An **error stops the build**. Change the code, or, for a case you can explain (t
 reads it), allow the rule in `widgets/<type>/review.allow.json`:
 
 ```json
-{ "allow": { "page-keys": "Queue keys after a click in the player (GEM Shell scopes them to it)." } }
+{ "allow": { "page-keys": "Queue keys after a click in the player (GEM Layer scopes them to it)." } }
 ```
 
 (a reason of at least 15 characters per rule), or for one build only: `npm run build -- <type>
@@ -2412,7 +2426,7 @@ not read.
 
 ## Credits and licences
 
-GEM Shell's About page (Settings → About GEM Shell → Widgets) lists every widget with what its
+GEM Layer's About page (Settings → About GEM Layer → Widgets) lists every widget with what its
 `entry.ts` declares: `license` (the widget's own, an SPDX id), `about` (Markdown) and `credits`
 (`{ name, text?, url?, logo? }`: data sources, services, artwork; `text` is Markdown). The types
 and limits are `WidgetCreditsDeclaration` in `types/widgets-sdk.d.ts`. The build adds `notices`

@@ -35,14 +35,14 @@
 
 <script setup lang="ts">
 import { inject, nextTick, onMounted, ref, watch } from 'vue'
-import type { WidgetSdk, DevProblem } from 'gexplorer/widgets'
+import type { WidgetSdk, DevProblem } from 'gem/widgets'
 import CodeEditor from './CodeEditor.vue'
 import PreviewPart from './PreviewPart.vue'
 import { PLAY_CAPS, SNIPPETS, type Playground } from './playground'
 import type { Project } from './project'
 
 // project: given by the IDE's grid to every part (this one uses the playground's own project)
-// close: given by GEM Shell when it is the content of a window (sdk.ui().openWindow)
+// close: given by GEM Layer when it is the content of a window (sdk.ui().openWindow)
 const props = withDefaults(defineProps<{ play?: Playground; size?: 'side' | 'full'; project?: Project; close?: () => void }>(), { size: 'full' })
 // Open as a project… (the IDE: Widget.vue provides it)
 const asProject = inject<(() => void) | null>('gfPlayAsProject', null)
@@ -71,7 +71,7 @@ const capsBtn = ref<HTMLElement | null>(null)
 async function capsMenu() {
     if (!capsBtn.value) return
     const id = await sdk.ui?.().menu(capsBtn.value, PLAY_CAPS.map(c => ({
-        id: c, label: `${play.store.caps.includes(c) ? '✓' : '  '} ${c}`, title: 'Declared on the next run; GEM Shell asks you at its first use',
+        id: c, label: `${play.store.caps.includes(c) ? '✓' : '  '} ${c}`, title: 'Declared on the next run; GEM Layer asks you at its first use',
     })), { label: 'Allowed' })
     if (id) play.toggleCap(id)
 }

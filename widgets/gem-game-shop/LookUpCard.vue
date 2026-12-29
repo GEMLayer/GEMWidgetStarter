@@ -1,5 +1,5 @@
 <!--
-  The look-up's card in GEM Shell's operations tray (entry.ts `jobs.lookup`, 0.14.0), shown while the Game Shop is off
+  The look-up's card in GEM Layer's operations tray (entry.ts `jobs.lookup`, 0.14.0), shown while the Game Shop is off
   screen and still looking up its games' details. The host frames it (title, Open, Stop: Stop ends the job, and the
   look-up stops after the games it's on).
   CHANGED (0.25.0): the look-up runs in its job's worker, one for the whole Game Shop: the card follows its progress
@@ -7,7 +7,7 @@
 -->
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import { LOOKUP_JOB, LOOKUP_PROGRESS_CELL, timeLeft, type LookUpMessage, type LookUpProgress } from './online/lookup-job'
 
 const sdk = inject<WidgetSdk>('widgetSdk')

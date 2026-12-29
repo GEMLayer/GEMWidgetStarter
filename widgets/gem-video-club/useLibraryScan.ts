@@ -6,14 +6,14 @@
 // CHANGED (0.21.0, 2026-12-07, Guillaume): the scan is a job in its worker (scan-job.ts, scan-worker.ts), its card in
 // the operations tray while the Video Club is off screen; the shelves fill with what's found as it comes (a first scan:
 // a rescan keeps the shelves it has); a scan still running when the Video Club comes back is followed, one that ended
-// meanwhile taken from its cell. On the page as before where GEM Shell has no jobs in a worker.
+// meanwhile taken from its cell. On the page as before where GEM Layer has no jobs in a worker.
 // CHANGED (0.25.0, 2026-12-23, Guillaume: "only rescan what's necessary on going back to the Video Club"): the last
 // scan is kept in the 'scan-index' document (scan-index.ts). On mount the shelves come at once (this session's last
 // scan, else the saved one), then the folders' dates are read in one call: nothing changed, nothing more (no strip;
 // "Checking the media folders" only past QUIET_MS); else only the changed folders are listed, with any new folder
 // under them. A full scan once a day (FULL_SCAN_MS), and ⚙ ▸ Scan again. Adding or removing a source lists only it.
 import { onBeforeUnmount, ref, type Ref } from 'vue'
-import type { WidgetJob } from 'gexplorer/widgets'
+import type { WidgetJob } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import { copyItems, errorText, type LibraryContext } from './context'
 import { bundleMovieExtras, createScannedLibrary, flattenLibraryExtras } from './media'
@@ -110,7 +110,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
 
   /**
    * 0.21.0: follows the scan job: its progress and what it finds into the lifecycle's cells (and onto the shelves when
-   * <showing>), its result into the `ended` cell and returned; null when it ended without one (Stop, GEM Shell closing,
+   * <showing>), its result into the `ended` cell and returned; null when it ended without one (Stop, GEM Layer closing,
    * a crash). Not tied to this mount: off screen the cells still fill, and the next mount takes the result.
    */
   function followScan(job: WidgetJob, revision: number, key: string, showing: boolean): Promise<ScanResult | null> {
@@ -133,7 +133,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
     })
   }
 
-  /** 0.21.0: the scan as a job (a newer one ends the one running); null when GEM Shell has no jobs in a worker */
+  /** 0.21.0: the scan as a job (a newer one ends the one running); null when GEM Layer has no jobs in a worker */
   async function scanByJob(revision: number, key: string, previous: ScannedVideo[], seed?: ScanSeed): Promise<{ result: ScanResult | null } | null> {
     const jobs = sdk?.jobs?.()
     if (!jobs) return null
@@ -312,7 +312,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
         if (shown) restoreCached(cached, revision)
         const saved = indexFor(index, sources.value)
         if (!shown && saved?.videos.length) showIndex(saved, revision, key)
-        // No saved scan yet (this session scanned with an older version) or GEM Shell can't date folders: as before
+        // No saved scan yet (this session scanned with an older version) or GEM Layer can't date folders: as before
         if (shown && (!saved || !sdk.fsDates)) return true
         if (saved && sdk.fsDates && !needsFullScan(saved, Date.now())) {
           const plan = await checkIndex(saved, revision)
@@ -337,7 +337,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   }
 
   /**
-   * The folders listed (0.25.0: those of <seed> only, else all of them), as a job when GEM Shell can. <previous>: the
+   * The folders listed (0.25.0: those of <seed> only, else all of them), as a job when GEM Layer can. <previous>: the
    * videos already on the shelves (they stay up while a big library is read again; their media details kept).
    */
   async function scanFolders(revision: number, key: string, previous: ScannedVideo[], seed?: ScanSeed): Promise<boolean> {

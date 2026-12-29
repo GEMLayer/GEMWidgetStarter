@@ -18,7 +18,7 @@
 // arrows cross cells at their edges and step out of the table above and below.
 import { type Note, type Block, type TextBlock, type TableBlock, type Stroke, type BlockType, blk, isText, hasInk, newTable, uid, textOf, cleanHtml, prefixRule, parseLine, esc, checklistRun } from './model'
 import { tableHTML, addRow, addCol, delRow, delCol, moveRow, rowEmpty, parseTSV, fillFrom, colsOf } from './table'
-import { beginInk, drawInk, type InkUndo, type InkGesture } from 'gexplorer/widgets'
+import { beginInk, drawInk, type InkUndo, type InkGesture } from 'gem/widgets'
 import { CB_LOOK, type InkTool } from './model'
 
 const BUL = ['•', '◦', '▪']
@@ -40,7 +40,7 @@ export type EditorHost = {
     moved(): void
     /**
      * NEW (0.1.1): the key is one of the Corkboard's commands now (the user's keys): the editor leaves it to the key
-     * mapper. Plain keys (Down, Enter, Tab...) reach GEM Shell's dispatcher after the widget's own listeners: the
+     * mapper. Plain keys (Down, Enter, Tab...) reach GEM Layer's dispatcher after the widget's own listeners: the
      * editor handling one first (Down moving to the next line) kept a command bound to it from running.
      */
     isCommandKey(e: KeyboardEvent): boolean

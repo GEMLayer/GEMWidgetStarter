@@ -1,7 +1,7 @@
 // shared/library-ui/boxNav.ts
 //
 // Moving along the shelves with the arrow keys (3.4.0, 2026-11-02): the widgets declare four commands in entry.ts
-// (`box-left`, `box-right`, `box-up`, `box-down`, keys Left / Right / Up / Down: GEM Shell's key mapper, so the user
+// (`box-left`, `box-right`, `box-up`, `box-down`, keys Left / Right / Up / Down: GEM Layer's key mapper, so the user
 // sees and changes them in Settings ▸ Keyboard shortcuts) and call moveBoxFocus() from their onCommand. The box the
 // focus moves to is the one pulled out (a focused box lifts, outlined: library-ui's :focus-visible look); Enter or
 // Space opens it (it's a button). In the showroom the racks are what the focus moves between.

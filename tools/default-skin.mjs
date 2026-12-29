@@ -1,31 +1,31 @@
 // tools/default-skin.mjs
 //
-// NEW (2026-11-29, GEM Shell Session N, DS3; claude/default-skin-design.md 6): A WIDGET'S DEFAULT SKIN, BUILT. When a
+// NEW (2026-11-29, GEM Layer Session N, DS3; claude/default-skin-design.md 6): A WIDGET'S DEFAULT SKIN, BUILT. When a
 // widget has widgets/<type>/skin.css, the build compiles it (tools/skin-css.mjs) against the widget's skin manifest and
 // its customize values (entry.ts), and writes dist/runtime-widgets/<type>/default.gemskin beside index.js: the skin GEM
 // Shell shows when no other is chosen (Backend/Core/SkinLibrary.cs installs it as an imported skin). Outside the
-// widget's identity hash (a skin is data: GEM Shell rebuilds its CSS).
+// widget's identity hash (a skin is data: GEM Layer rebuilds its CSS).
 //
-//   default.gemskin   a zip: skin.json (the GEM Shell skin header, id "default", version 1, the widget's name) and
+//   default.gemskin   a zip: skin.json (the GEM Layer skin header, id "default", version 1, the widget's name) and
 //                     assets/<sha256>.<png|jpg>, the pictures skin.css names (url(...), relative to the widget's folder:
 //                     skin-assets/ by convention; never outside it). Written the same way every time (entries in
 //                     order, stored, fixed times): the same source gives the same file.
 //
-// A picture is png or jpg (GEM Shell re-encodes it on install), 32 MB at most in all. No skin.css: no file (the widget
+// A picture is png or jpg (GEM Layer re-encodes it on install), 32 MB at most in all. No skin.css: no file (the widget
 // works as before).
 //
-// CHANGED (2026-11-29, Session N, B3): the ranges a skin may use are GEM Shell's, in tools/skin-limits.json (a copy of
-// GEM Shell's GExplorer/Defaults/skin-limits.json, brought over with the typings: README, "Default skin").
+// CHANGED (2026-11-29, Session N, B3): the ranges a skin may use are GEM Layer's, in tools/skin-limits.json (a copy of
+// GEM Layer's GemLayer/Defaults/skin-limits.json, brought over with the typings: README, "Default skin").
 //
-// NEW (2026-11-29, GEM Shell Session O, T3; claude/skin-abilities-text-design.md 2): A SKIN'S FONTS. skin.css's
+// NEW (2026-11-29, GEM Layer Session O, T3; claude/skin-abilities-text-design.md 2): A SKIN'S FONTS. skin.css's
 // @font-face names a font file of the widget's folder (skin-assets/ by convention): WOFF2, WOFF, TrueType or OpenType,
-// read by tools/font-facts.mjs as GEM Shell reads it (a font whose author forbids embedding stops the build), 2 MB each,
+// read by tools/font-facts.mjs as GEM Layer reads it (a font whose author forbids embedding stops the build), 2 MB each,
 // 4 at most, counted in the 32 MB. Its licence: -gem-license in the @font-face, else what the font declares (an open
 // licence recognised by name or address), else a licence text beside it (<name>.LICENSE.txt, LICENSE.txt or OFL.txt
-// in its folder). None: the build stops (a skin passes its fonts' licences on; GEM Shell shows them with the skin).
+// in its folder). None: the build stops (a skin passes its fonts' licences on; GEM Layer shows them with the skin).
 // Packed as assets/<sha256>.<woff2|woff|ttf|otf>.
 //
-// CHANGED (2026-11-30, GEM Shell Session O, R2; claude/widget-contract-refactor-design.md 3.4): THE LOOK LIVES IN THE
+// CHANGED (2026-11-30, GEM Layer Session O, R2; claude/widget-contract-refactor-design.md 3.4): THE LOOK LIVES IN THE
 // COMPONENTS. The default skin is compiled from the widget's <style skin> blocks (tools/skin-blocks.mjs), each against
 // the manifest and the colours they declare, and put together: a slot, a colour or a variant's choice written in two
 // components stops the build (write each once). skin.css is gone (a widget that still has one is told to move it).
@@ -39,11 +39,11 @@ import { fontFacts, knownLicense, FontError } from './font-facts.mjs'   // NEW (
 
 export const SKIN_LIMITS_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'skin-limits.json')
 let limitsRead = null
-/** GEM Shell's skin limits (tools/skin-limits.json), read once. */
+/** GEM Layer's skin limits (tools/skin-limits.json), read once. */
 function skinLimits() {
     if (limitsRead) return limitsRead
     try { limitsRead = JSON.parse(fs.readFileSync(SKIN_LIMITS_FILE, 'utf8').replace(/^\uFEFF/, '')) }
-    catch (e) { throw new DefaultSkinError(`tools/skin-limits.json: not read (${e.code === 'ENOENT' ? 'missing: copy it from GEM Shell\'s GExplorer/Defaults/' : e.message}).`) }
+    catch (e) { throw new DefaultSkinError(`tools/skin-limits.json: not read (${e.code === 'ENOENT' ? 'missing: it ships with this repo, restore it with git (git checkout tools/skin-limits.json)' : e.message}).`) }
     return limitsRead
 }
 
@@ -70,7 +70,7 @@ export function buildSkinFile({ dir, type, file, manifest, customize, defaultKey
     // NEW (2026-12-07; claude/skin-gaps-batch-design.md 5): "@base default;" builds the skin over the widget's default
     // skin (<baseBlocks>, its <style skin> blocks): theirs first, then the file's rules, merged field by field per state
     // (as CSS: a later rule changes what it sets), the default's fonts, pictures and keyframes included. The result is a
-    // whole skin: GEM Shell draws it as any other. The line is blanked (the file's line numbers kept).
+    // whole skin: GEM Layer draws it as any other. The line is blanked (the file's line numbers kept).
     const based = /^\s*@base\s+default\s*;/m.exec(content)
     if (based) {
         if (!baseBlocks.length) throw new DefaultSkinError(`${path.relative(root, file)}: @base default: the widget has no <style skin> block to build over.`)
@@ -116,7 +116,7 @@ export function buildDefaultSkin({ dir, type, name, manifest, customize, blocks,
         return ref
     }
 
-    // NEW (T3): a font of the widget's folder, as GEM Shell reads it, and what it says of its licence
+    // NEW (T3): a font of the widget's folder, as GEM Layer reads it, and what it says of its licence
     const fontFileIn = (base) => (url) => {   // CHANGED (2026-12-03): of the block's folder
         if (/^[a-z]+:/i.test(url) || url.startsWith('/') || url.startsWith('\\')) throw new Error(`url(${url}): a font is a file of the widget's folder (skin-assets/…).`)
         const file = path.resolve(base, url)

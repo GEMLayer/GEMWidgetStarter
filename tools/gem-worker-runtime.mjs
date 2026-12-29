@@ -1,12 +1,12 @@
-// 'gexplorer/worker': what a widget's worker module may import (tools/widget.mjs, gem-worker; README "Work off the
-// page: workers"). NEW (2026-12-06, GEM Shell's sdk.workers()).
+// 'gem/worker': what a widget's worker module may import (tools/widget.mjs, gem-worker; README "Work off the
+// page: workers"). NEW (2026-12-06, GEM Layer's sdk.workers()).
 //
-// A worker runs in GEM Shell's compute worker (src/widgets/compute.worker.ts), which hands the module `gem`: the one
-// way out. net.fetch has sdk.networkFetch's shape and goes through GEM Shell (the widget's Network capability: its
+// A worker runs in GEM Layer's compute worker (src/widgets/compute.worker.ts), which hands the module `gem`: the one
+// way out. net.fetch has sdk.networkFetch's shape and goes through GEM Layer (the widget's Network capability: its
 // consent, secrets, the backend's checks); the worker's own fetch, XMLHttpRequest, WebSocket... are removed.
 /* global gem */
 /**
- * NEW (2026-12-06): your widget's own documents (sdk.configRead / configWrite), through GEM Shell: a job's worker
+ * NEW (2026-12-06): your widget's own documents (sdk.configRead / configWrite), through GEM Layer: a job's worker
  * saves what it found with no copy of your widget on screen.
  */
 export const store = Object.freeze({
@@ -17,7 +17,7 @@ export const store = Object.freeze({
 
 /**
  * NEW (2026-12-06): your widget's own reading of the user's files (its Read capability; Media for mediaInfo), through
- * GEM Shell: list(path, { exts, showHidden, consent }), readText(path, { maxBytes }), stat(path), expand(text),
+ * GEM Layer: list(path, { exts, showHidden, consent }), readText(path, { maxBytes }), stat(path), expand(text),
  * mediaInfo(paths), dates(paths) (NEW 2026-12-23: folders' dates, sdk.fsDates).
  */
 export const files = Object.freeze({

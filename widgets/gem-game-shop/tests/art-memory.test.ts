@@ -5,7 +5,7 @@ import { matchingSource, normalizeArt, sourceHash, trim, withChanges, type Saved
 const URL = '/wasset/' + 'a'.repeat(32) + '.jpg'
 const pic = (from: string, at = 1): SavedPicture => ({ url: URL, from: sourceHash(from), width: 600, height: 900, at })
 
-test('normalizeArt keeps only well-formed pictures of GEM Shell addresses', () => {
+test('normalizeArt keeps only well-formed pictures of GEM Layer addresses', () => {
   const doc = normalizeArt({
     pictures: {
       'box:steam:620': pic('C:/x/620.jpg'),

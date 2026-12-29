@@ -13,7 +13,7 @@ class FakeVideo extends EventTarget {
   fire(name: string) { this.dispatchEvent(new Event(name)) }
 }
 
-/** A stand-in for GEM Shell's video rack (sdk.video()) and jobs (sdk.jobs()). */
+/** A stand-in for GEM Layer's video rack (sdk.video()) and jobs (sdk.jobs()). */
 function setup() {
   const cells = new Map<string, { value:unknown }>()
   const jobs: Array<{ kind:string; ended:boolean; held:unknown; title:string }> = []

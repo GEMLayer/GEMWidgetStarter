@@ -1,9 +1,9 @@
 import Widget from './Widget.vue'
 import youtube from './rules/youtube.json'
-import icon from './icon.svg?inline'   // NEW (2026-12-11): its icon (GEM Shell's two-tone set: claude/widget-icons-design.md)
+import icon from './icon.svg?inline'   // NEW (2026-12-11): its icon (GEM Layer's two-tone set: claude/widget-icons-design.md)
 
-// GEM YT (2026-11-22): YouTube in GEM Shell. 0.1: Standard mode (the real youtube.com in a web surface). 0.2: GEM YT
-// mode, your channels from YouTube's own pages read by GEM Shell with rules/youtube.json (sdk.pageData): 1.0 (0.10.0)
+// GEM YT (2026-11-22): YouTube in GEM Layer. 0.1: Standard mode (the real youtube.com in a web surface). 0.2: GEM YT
+// mode, your channels from YouTube's own pages read by GEM Layer with rules/youtube.json (sdk.pageData): 1.0 (0.10.0)
 // its pages (Feed, Creators, Discover, a channel's page, the watch page in tiles); the racks of 0.2 to 0.3 are gone.
 // The plans: claude/plan-2026-11-23-youtube-adblock.md (7, 7c), plan-2026-11-23-gem-yt-1-0.md. History: CHANGELOG.md.
 export default {
@@ -16,7 +16,7 @@ export default {
   Component: Widget,
   about: `# GEM YT
 
-YouTube in GEM Shell. Sign in once and every copy is signed in; ads and trackers are blocked by GEM Shell (the 🛡 in
+YouTube in GEM Layer. Sign in once and every copy is signed in; ads and trackers are blocked by GEM Layer (the 🛡 in
 the bar: turn it off for this widget or for YouTube); a video's fullscreen fills your screen, and the sound goes on
 when the widget is out of view.
 
@@ -24,7 +24,7 @@ when the widget is out of view.
 may like without them); **Creators** shows every channel you follow as a tile (its banner, posting rhythm, topics, and
 your tags: ＋ to tag it; Show filters them, 💛 Encouraged included); **Discover**, the channels YouTube keeps
 suggesting that you don't follow. A channel opens on its own page (Latest | Popular, More videos); a video plays in
-tiles (the video, Up next, comments, its channel). GEM Shell reads your YouTube pages for it (it asks you once) and
+tiles (the video, Up next, comments, its channel). GEM Layer reads your YouTube pages for it (it asks you once) and
 keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube) is YouTube's own site: narrow, its mobile site; wide, the desktop one (Settings: always one or the other).`,
 
   contexts: {
@@ -41,8 +41,8 @@ keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube
 
   defaults: { data: {}, view: {} },
 
-  // 0.15.0: the video you're watching outlives GEM YT's tab (GEM Shell's jobs hold its page: Settings, When GEM YT is hidden)
-  // watching: the page held while a video plays; scan: GEM Shell reading your channels once (sdk.pageData().scan)
+  // 0.15.0: the video you're watching outlives GEM YT's tab (GEM Layer's jobs hold its page: Settings, When GEM YT is hidden)
+  // watching: the page held while a video plays; scan: GEM Layer reading your channels once (sdk.pageData().scan)
   jobs: { watching: {}, scan: {} },
 
   settings: {
@@ -64,7 +64,7 @@ keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube
           { value: 'video', label: 'Keep playing in the operations tray (the video in its card)' },
           { value: 'pause', label: 'Pause' },
         ],
-        hint: 'While a video is open, GEM Shell keeps its page when you go to another tab: its card in the operations tray says what it is (Open brings GEM YT back where you were, Stop closes it). Picture in picture always keeps playing.',
+        hint: 'While a video is open, GEM Layer keeps its page when you go to another tab: its card in the operations tray says what it is (Open brings GEM YT back where you were, Stop closes it). Picture in picture always keeps playing.',
       },
       {
         key: 'quietAfter', type: 'choice', label: 'A channel has gone quiet after', default: '6',
@@ -85,12 +85,12 @@ keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube
 
   capabilities: [
     { cap: 'Web', reason: 'Shows YouTube, and Google’s page to sign in.', domains: ['youtube.com', 'google.com'], userAdded: false },
-    // 0.1.1 (GEM Shell 2026-11-22, page adapters 8c1): the rules GEM Shell reads YouTube's pages with for GEM YT mode
+    // 0.1.1 (GEM Layer 2026-11-22, page adapters 8c1): the rules GEM Layer reads YouTube's pages with for GEM YT mode
     // (rules/youtube.json: your subscriptions, their latest videos, a channel's videos, your home page). Asked once GEM YT mode uses them.
     { cap: 'PageData', reason: 'Shows your subscriptions, their videos and your feeds in GEM YT mode.', rules: [youtube] },
     // 0.7.0: dislikes from Return YouTube Dislike (returnyoutubedislikeapi.com); asked the first time a video plays in tiles
     { cap: 'Network', reason: 'Shows a video’s dislikes (an estimate) from Return YouTube Dislike, while Show dislikes is on.' },
-    // 0.7.0: your own picture in the header ribbon (made ribbon-sized and kept by GEM Shell)
+    // 0.7.0: your own picture in the header ribbon (made ribbon-sized and kept by GEM Layer)
     { cap: 'Media', reason: 'Puts a picture you choose in the header ribbon.' },
   ],
 }

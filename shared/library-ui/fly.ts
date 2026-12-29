@@ -6,7 +6,7 @@
 // the widget's surface (`host`, the gem-library-surface element: a containing block, its styles and skin apply), over
 // everything, and removed when it lands; the real elements are hidden meanwhile (`hide`) so nothing shows twice.
 // Nothing happens with "reduce motion" (the promise resolves at once).
-// 4.1.0 (2026-12-04; GEM Shell's claude/libraries-conversion-design.md 2.C): a PULL AND TURN. Taking a box, the copy
+// 4.1.0 (2026-12-04; GEM Layer's claude/libraries-conversion-design.md 2.C): a PULL AND TURN. Taking a box, the copy
 // first comes out of the shelf toward you (in depth: perspective and translateZ, never upward), then turns from its
 // shelf angle to face-on as it travels and grows to the open case; putting it away plays it backwards (it travels back
 // turned, then slides into its slot). The shelf angle is the box's --glu-case-turn (deg; none: 0).

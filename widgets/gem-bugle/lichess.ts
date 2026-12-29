@@ -2,7 +2,7 @@
 //
 // NEW (0.23.0, 2026-12-07; claude/gem-bugle-features-design.md E2, Guillaume: the Bugle keeps CORRESPONDENCE, live
 // games belong to a dedicated chess widget, which would one day PROVIDE Lichess to the Bugle and hold the one sign-in):
-// the reader's correspondence games on Lichess, as a column. Through GEM Shell's sign-in (entry.ts signIns.lichess,
+// the reader's correspondence games on Lichess, as a column. Through GEM Layer's sign-in (entry.ts signIns.lichess,
 // scope board:play): the token is named in the requests ({ secret: 'lichess' }), never seen.
 //
 //   GET  /api/account/playing                     the ongoing games (the position, whose move, the time left)
@@ -40,7 +40,7 @@ export type LichessGame = {
 
 export type LichessDoc = { version: 1; fetchedAt: number; account?: string; games: LichessGame[] }
 
-/** The ask's headers: Lichess's JSON, the reader's token (GEM Shell fills it in, for lichess.org only) */
+/** The ask's headers: Lichess's JSON, the reader's token (GEM Layer fills it in, for lichess.org only) */
 export const AUTH = { Accept: 'application/json', Authorization: { secret: LICHESS, format: 'Bearer {}' } } as const
 
 const rec = (v: unknown): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, any> : {})

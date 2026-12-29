@@ -4,7 +4,7 @@
 // Weather widget exists"): the front page's ears, the two small boxes beside the nameplate.
 //   Left, the weather: the place's temperature and sky now, and the day's high and low, from Open-Meteo (no key; the
 //   Weather widget's source). The place is a setting (geocoded once, by Open-Meteo's own search), else the reader's
-//   city asked of GEM Shell with a click on the ear (sdk.geolocate: Geolocation, after the reader's click, with consent).
+//   city asked of GEM Layer with a click on the ear (sdk.geolocate: Geolocation, after the reader's click, with consent).
 //   Right, the sports: from the scores the Bugle already keeps (no request of its own): the reader's teams first (a
 //   game on now, tonight's, last night's result), else a game on now or last night's first result.
 import type { NetworkTextFetch } from './feeds'
@@ -24,7 +24,7 @@ export type EarReport = {
   high: number | null
   low: number | null
 }
-/** Kept in config `weather-v1`: the city GEM Shell gave, the setting's place once found, the last report */
+/** Kept in config `weather-v1`: the city GEM Layer gave, the setting's place once found, the last report */
 export type WeatherDoc = {
   version: 1
   located?: EarPlace
@@ -113,7 +113,7 @@ export function weatherEar(report: (EarReport & { place: string }) | undefined, 
   }
 }
 
-/** The place the ear shows: the setting's (once found) first, else the city GEM Shell gave */
+/** The place the ear shows: the setting's (once found) first, else the city GEM Layer gave */
 export function earPlace(doc: WeatherDoc | undefined, setting: string): EarPlace | undefined {
   if (setting.trim()) return doc?.query === setting.trim() && doc.found ? doc.found : undefined
   return doc?.located

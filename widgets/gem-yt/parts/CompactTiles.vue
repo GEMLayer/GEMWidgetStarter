@@ -9,7 +9,7 @@
 // goes there). 0.20.0: the height, the tab and ⤢ kept per copy (Widget.vue saves them: `saved` in, `save` out).
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import type { CompactSaved } from './compactState'
 import ListTabs from './ListTabs.vue'
 import { listPart, type ListTab } from './listTabs'
@@ -21,7 +21,7 @@ const props = defineProps<{
   nowState?: string
   /** YouTube's queue ("3 / 12"), or null when there's none */
   queue?: string | null
-  /** picture in picture: on / off; null: this GEM Shell can't */
+  /** picture in picture: on / off; null: this GEM Layer can't */
   pip?: boolean | null
   /** 0.17.1: YouTube's player has a next video */
   canNext?: boolean
@@ -45,7 +45,7 @@ const SNAP = 12
 
 const root = ref<HTMLElement | null>(null)
 const size = ref({ w: 0, h: 0 })
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(root, (_s, el) => { size.value = { w: (el as HTMLElement).clientWidth, h: (el as HTMLElement).clientHeight } })
 
 // 0.21.0: and Description (YouTube's description: the channel, Subscribe, likes), as in the hub's tiles
@@ -150,7 +150,7 @@ function gripKey(e: KeyboardEvent) {
 <template>
   <div ref="root" class="tiles" data-gem-skin="watch">
     <div class="head" :style="{ height: `${HEAD}px` }">
-      <!-- the title is in GEM Shell's header ("GEM YT · <title>"); here the play state, ▶ while ⤢ hides the video -->
+      <!-- the title is in GEM Layer's header ("GEM YT · <title>"); here the play state, ▶ while ⤢ hides the video -->
       <span class="state" v-gem-tooltip="nowWhat || nowLine">{{ full ? '▶ ' : '' }}{{ nowState }}</span>
       <span class="spacer"></span>
       <button v-if="canNext" class="btn" data-gem-skin="head-button" v-gem-tooltip="{ content: 'Next video', detail: 'What YouTube plays next (your queue first)' }" @click="emit('next')">⏭</button>

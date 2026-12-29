@@ -12,7 +12,7 @@
 // 4.5.0 (Guillaume: the angle from the skin): the box is a skin slot (case-box, decor: hovered with its button), its turn
 // on the shelf the skin's (Motion ▸ Turn ▸ Swing; the default skin's 14°, LibraryFloor's block), face-on when pointed at
 // or in the widget's state `out` (selected, or focused from the keyboard). The staff pick is a slot too (case-pick):
-// a skin restyles or hides it. Both drawn by GEM Shell's skin; the slide toward you (translateZ) stays the case's own.
+// a skin restyles or hides it. Both drawn by GEM Layer's skin; the slide toward you (translateZ) stays the case's own.
 import { computed, ref } from 'vue'
 import ArtworkFrame from './ArtworkFrame.vue'
 import { formatYear, type LibraryCaseVariant, type LibraryItem } from './types'

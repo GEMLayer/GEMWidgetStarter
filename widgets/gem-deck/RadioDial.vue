@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // widgets/gem-deck/RadioDial.vue
 //
-// NEW (1.6.1, 2026-12-03; GEM Shell's claude/cassette-deck-design.md 4): the small layout's radio (the skin's variant
+// NEW (1.6.1, 2026-12-03; GEM Layer's claude/cassette-deck-design.md 4): the small layout's radio (the skin's variant
 // small "radio"): an old set's band dial, its needle at how far the track has played. A seek bar for the keyboard and
 // screen readers, as the timeline (useSeek.ts). What a skin draws:
 //   radio-dial                  the glass (its states: dragging)
 //   radio-band.top / .middle / .bottom   three printed bands (empty: a skin prints them with its decorations' text)
 //   radio-needle                the needle (its place: the widget's)
 import { ref } from 'vue'
-import type { TooltipOptions } from 'gexplorer/widgets'
+import type { TooltipOptions } from 'gem/widgets'
 import { useSeek } from './useSeek'
 
 const props = defineProps<{ currentTime: number; duration: number; disabled: boolean; tooltip?: TooltipOptions | string }>()

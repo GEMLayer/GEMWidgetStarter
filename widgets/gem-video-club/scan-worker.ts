@@ -1,17 +1,17 @@
 // widgets/media-library/scan-worker.ts
 //
-// The media folders' scan, off GEM Shell's page (0.20.0, 2026-12-06; GEM Shell's workers with `files`).
+// The media folders' scan, off GEM Layer's page (0.20.0, 2026-12-06; GEM Layer's workers with `files`).
 // CHANGED (0.21.0, 2026-12-07): the scan is a job (scan-job.ts; entry.ts `jobs.scan` with `worker: 'scan'`), its card in
 // the operations tray while the Video Club is off screen:
 //
-//   run(job)       waits for the Video Club's begin(), then scans (scanner.ts's createVideoScan over GEM Shell's
+//   run(job)       waits for the Video Club's begin(), then scans (scanner.ts's createVideoScan over GEM Layer's
 //                  `files`: the Video Club's own Read capability, a denied folder asking as on the page; with
 //                  <details>, its Media capability), a step a second: each step posts its progress and the videos it
 //                  found (ScanMessage 'step'); 'done' with the result. Stop: it ends after the step it's on.
 //   begin(what)    the folders, the previous scan's videos (their details kept when unchanged) and <details> (ScanBegin)
 //                  CHANGED (0.25.0): and its <seed>: only the folders whose date changed are listed (scan-index.ts);
-//                  the folders are dated with GEM Shell's files.dates just before they're listed, for the next scan
-import { files, type WorkerJob } from 'gexplorer/worker'
+//                  the folders are dated with GEM Layer's files.dates just before they're listed, for the next scan
+import { files, type WorkerJob } from 'gem/worker'
 import { createVideoScan, LISTED_EXTENSIONS, type FolderPort, type MediaProbe } from './scanner.ts'
 import { scanLine, type ScanBegin, type ScanMessage } from './scan-job.ts'
 
@@ -20,12 +20,12 @@ const STEP_MS = 1000
 /** begin() comes right after the job starts: given up after this long */
 const BEGIN_WAIT_MS = 30_000
 
-/** FolderPort over GEM Shell's `files` (scanner.ts's sdkFolderPort, from a worker). */
+/** FolderPort over GEM Layer's `files` (scanner.ts's sdkFolderPort, from a worker). */
 export function filesFolderPort(details: boolean): FolderPort {
   return {
     list: path => files.list(path, { exts:LISTED_EXTENSIONS, showHidden:false, consent:true }),
     ...(details ? { mediaInfo:(paths: string[]) => files.mediaInfo(paths) as Promise<MediaProbe[]> } : {}),
-    // 0.25.0: folders' dates (an older GEM Shell has none: the call fails, the folders are listed again next time)
+    // 0.25.0: folders' dates (an older GEM Layer has none: the call fails, the folders are listed again next time)
     dates:paths => files.dates(paths),
   }
 }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, onMounted, onBeforeUnmount, ref, watch } from "vue";
-import { useGemContext, useScrollHints } from "gexplorer/widgets";
-import type { WidgetSdk } from "gexplorer/widgets";
+import { useGemContext, useScrollHints } from "gem/widgets";
+import type { WidgetSdk } from "gem/widgets";
 import WeatherIcon from "./WeatherIcon.vue";
 import WeatherSetup from "./WeatherSetup.vue";
 import {
@@ -21,7 +21,7 @@ const props = defineProps<{
   sourceId?: string;
   config?: WeatherConfig;
   theme?: Record<string, string>;
-  placement?: unknown;   // 2.2.0: GEM Shell still passes it; Weather reads its context (ctx) instead
+  placement?: unknown;   // 2.2.0: GEM Layer still passes it; Weather reads its context (ctx) instead
 }>();
 const emit = defineEmits<{
   (e: "event", value: { type: "update:config"; payload: WeatherConfig }): void;
@@ -30,7 +30,7 @@ const sdk = inject<WidgetSdk>("widgetSdk");
 const ui = sdk?.ui?.();
 const lifecycle = sdk?.lifecycle?.();
 /**
- * 1.5.0 (2026-10-30): settings for every Weather widget, set on its page in GEM Shell's control panel (entry.ts
+ * 1.5.0 (2026-10-30): settings for every Weather widget, set on its page in GEM Layer's control panel (entry.ts
  * `settings`, sdk.settings()): units, coloured icons, the backdrop, how often it refreshes, and "Refresh now".
  * Without them (an older shell), the placement's view config as before.
  */
@@ -53,7 +53,7 @@ const loading = ref(false),
 const activeView = ref<"current" | "forecast">("current");
 const forecastScroller = ref<HTMLElement | null>(null);
 /*
- * 2.2.0 (2026-12-02): where Weather is and its layout, from GEM Shell's context (its single source of truth: the box
+ * 2.2.0 (2026-12-02): where Weather is and its layout, from GEM Layer's context (its single source of truth: the box
  * "as at 100 %" text, so a large text size picks a smaller box's layout). No measuring of its own any more: the host's
  * box doesn't change with what Weather draws, so the old hysteresis isn't needed either.
  * - The strip (1.3.0): one grid row high, or the toolbar. Its size class S (entry.ts sizes: under 132 px high). One
@@ -337,7 +337,7 @@ function searchPlaces(text: string): Promise<WeatherLocation[]> {
 }
 
 /**
- * 1.4.0: "Detect my location": the user's city from GEM Shell (sdk.geolocate, the Geolocation capability), with the
+ * 1.4.0: "Detect my location": the user's city from GEM Layer (sdk.geolocate, the Geolocation capability), with the
  * city's coordinates. Only offered when the shell has it; called from the button's click (the shell requires one).
  */
 const detectPlace = sdk?.geolocate
@@ -886,7 +886,7 @@ onBeforeUnmount(() => {
 @slot strip-button "Strip buttons";
 @slot strip-day "Strip days";
 @slot alert "Out of date (!)";
-@slot now-part "Temperature beside the Clock";   /* 2.2.1: NowPart's tile, its own (a part's look: not a GEM Shell button) */
+@slot now-part "Temperature beside the Clock";   /* 2.2.1: NowPart's tile, its own (a part's look: not a GEM Layer button) */
 @slot sky "Sky";
 @slot sky-fx "Sun, rain and snow";
 @slot sky-flash "Lightning";

@@ -3,7 +3,7 @@
 // switch, the list's tabs) and a body: GEM YT moves its page over the body (surface.moveTo) and places YouTube's own
 // player or list there (page regions). Not watching a video: the whole page, to pick one.
 import { computed, onBeforeUnmount, ref } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 import ListTabs from './ListTabs.vue'
 import type { ListTab } from './listTabs'
 
@@ -20,7 +20,7 @@ const props = defineProps<{
 }>()
 
 const HEAD = 30
-/** 0.18.1: GEM Shell's popovers are 640 px at most, their 1 px border included: a pixel more scrolled sideways */
+/** 0.18.1: GEM Layer's popovers are 640 px at most, their 1 px border included: a pixel more scrolled sideways */
 const MAX = 636
 const size = computed(() => {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
@@ -32,7 +32,7 @@ const size = computed(() => {
 })
 
 const body = ref<HTMLElement | null>(null)
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(body, (_s, el) => { const e = el as HTMLElement; props.onBody(e, e.clientWidth, e.clientHeight) })
 onBeforeUnmount(() => { props.onBody(null, 0, 0) })
 </script>

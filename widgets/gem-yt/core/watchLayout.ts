@@ -1,6 +1,6 @@
 // GEM YT 1.0, part 1 (2026-11-24): the watch page's tiles. Where each tile is, in cells of a grid that fills the view
 // (CHANGED 0.5.2: the hub grid's own columns and rows, so a splitter moves in the steps widgets move in on a hub;
-// gridPlace turns cells into px: GEM Shell's grid, collapsible panels), which parts it holds (tabs), which one is shown,
+// gridPlace turns cells into px: GEM Layer's grid, collapsible panels), which parts it holds (tabs), which one is shown,
 // and which tiles are panels (they fold to a strip along their edge). Kept per copy (its state), with the grid it was
 // made on (another grid: scaled to it). Pure.
 //
@@ -13,7 +13,7 @@ export const DEFAULT_GRID = { cols: 12, rows: 8 }
 const MIN_SPAN = 1
 
 export type PartId = 'player' | 'upNext' | 'queue' | 'comments' | 'description' | 'channel'
-/** YouTube's own parts: placed by GEM Shell (rules: "regions"). 0.5.2: its own queue too. */
+/** YouTube's own parts: placed by GEM Layer (rules: "regions"). 0.5.2: its own queue too. */
 export const PAGE_PARTS: ReadonlySet<PartId> = new Set<PartId>(['player', 'upNext', 'queue', 'comments', 'description'])
 export const PART_LABELS: Record<PartId, string> = {
   player: 'Player', upNext: 'Up next', queue: 'Queue', comments: 'Comments', description: 'Description', channel: 'Channel',

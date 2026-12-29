@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // GEM YT 0.18.0 (2026-11-26, plan-2026-11-25-gem-yt-compact.md, step 4): GEM YT in the toolbar, a 36 px strip. The page
 // plays out of view (a 1 px holder: its sound keeps it running); ▣ and ☰ open a panel under the strip with the video or
-// the list (ToolbarPanel.vue: the page moved over it, GEM Shell's surface.moveTo).
+// the list (ToolbarPanel.vue: the page moved over it, GEM Layer's surface.moveTo).
 const props = defineProps<{
   title: string
   avatar?: string
@@ -10,7 +10,7 @@ const props = defineProps<{
   playing: boolean
   muted: boolean
   canNext: boolean
-  /** play / pause and mute work in this GEM Shell */
+  /** play / pause and mute work in this GEM Layer */
   canMedia: boolean
   /** the panel that's open, if any */
   panel: 'video' | 'list' | null
@@ -27,7 +27,7 @@ function expand(view: 'video' | 'list', e: MouseEvent) { emit('expand', view, e.
 <template>
   <div class="tb-strip">
     <span class="avatar" data-gem-skin="avatar"><img v-if="avatar" :src="avatar" alt="" draggable="false" /><template v-else>{{ initial }}</template></span>
-    <!-- 0.21.0: GEM Shell's marquee: a long title scrolls -->
+    <!-- 0.21.0: GEM Layer's marquee: a long title scrolls -->
     <gem-marquee class="title" :text="props.title" :tip="true" />
     <button class="btn" data-gem-skin="toolbar-button" :disabled="!watching || !canMedia" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="emit('toggle')">{{ playing ? '⏸' : '▶' }}</button>
     <button class="btn" data-gem-skin="toolbar-button" :disabled="!canNext" v-gem-tooltip="{ content: 'Next video', detail: 'What YouTube plays next (your queue first)' }" @click="emit('next')">⏭</button>
@@ -42,7 +42,7 @@ function expand(view: 'video' | 'list', e: MouseEvent) { emit('expand', view, e.
 </template>
 
 <style scoped>
-/* 0.28.0: the look is the skin's (avatar, toolbar-button and on); here the layout. The strip sits on GEM Shell's
+/* 0.28.0: the look is the skin's (avatar, toolbar-button and on); here the layout. The strip sits on GEM Layer's
    toolbar, not on GEM YT's page: its text is the theme's (a skin's page colours could be dark on a light toolbar) */
 .tb-strip { display: flex; align-items: center; gap: 3px; height: 100%; min-width: 0; padding: 0 4px; color: var(--gem-fg, #e9eaee); }
 .avatar { flex: 0 0 auto; display: grid; place-items: center; width: 24px; height: 24px; overflow: hidden; font-size: 11px; font-weight: 700; }

@@ -2,16 +2,16 @@
 //
 // THE CORKBOARD'S DATA (0.1.0, 2026-11-02): boards of stacks of notes, groups held by a pin, flags, due dates.
 // Pure: no DOM but the HTML helpers at the bottom (which need a document), no SDK. One document per copy of the
-// widget (0.5.0: GEM Shell's copy data, document 'desk': store.ts). Pictures are GEM Shell image assets (a note keeps the asset id and url);
+// widget (0.5.0: GEM Layer's copy data, document 'desk': store.ts). Pictures are GEM Layer image assets (a note keeps the asset id and url);
 // an export inlines them as data so a copy pasted into another Corkboard is a standalone duplicate.
-import type { GridRect, InkLook } from 'gexplorer/widgets'
+import type { GridRect, InkLook } from 'gem/widgets'
 
 // ── Types ───────────────────────────────────────────────────────────────────
 
 export type BlockType = 'p' | 'b' | 'c' | 'n' | 'h'
 export type InkColor = 'k' | 'b' | 'r' | 'hl'
 /** A stroke: points [x, y, pressure] in the surface's own units; p: drawn with a pen (width follows pressure).
- *  0.2.5: exactly the ink kit's freehand InkLine (gexplorer/widgets), which draws it. */
+ *  0.2.5: exactly the ink kit's freehand InkLine (gem/widgets), which draws it. */
 export type Stroke = { c: InkColor; w: number; pts: [number, number, number][]; p?: 1 }
 /** The pen chosen: a colour, or the eraser. */
 export type InkTool = InkColor | 'erase'
@@ -20,7 +20,7 @@ export const CB_LOOK: InkLook = { color: (c: string) => `var(--cb-ink-${c})` }
 
 // round (2026-11-21): a checkbox drawn round, typed "( ) " or "(x) " ("[ ]" is hard to type for most people)
 export type TextBlock = { id: string; t: BlockType; lvl: number; checked?: boolean; round?: boolean; html: string }
-/** A pasted picture (a GEM Shell image asset) and the ink drawn on it (1000 units wide). */
+/** A pasted picture (a GEM Layer image asset) and the ink drawn on it (1000 units wide). */
 export type PictureBlock = { id: string; t: 'img'; lvl: number; asset: string; url: string; w: number; h: number; ink: Stroke[] }
 /** A blank drawing area, 1000 units wide and h high. */
 export type SketchBlock = { id: string; t: 'ink'; lvl: number; h: number; ink: Stroke[] }
@@ -55,7 +55,7 @@ export type Stack = {
 export type Group = { id: string; kind: 'group'; board: string; name: string; pin: PinColor; due: string | null; place: Place; tilt: number; z: number; cols: number }
 export type Board = { id: string; title: string; surface: Surface; cols: number }
 /**
- * NEW (0.2.0): a picture pinned on the board (a photo, a blueprint, a reference): a GEM Shell image asset, the ink
+ * NEW (0.2.0): a picture pinned on the board (a photo, a blueprint, a reference): a GEM Layer image asset, the ink
  * drawn on it (1000 units wide), a caption. On the grid like a stack (resizable), opened large to view and draw.
  */
 export type Photo = {

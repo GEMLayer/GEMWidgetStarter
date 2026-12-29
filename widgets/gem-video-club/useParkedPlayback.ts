@@ -1,7 +1,7 @@
 // widgets/media-library/useParkedPlayback.ts
 //
-// Playback through the shell's video rack (sdk.video(), GEM Shell 2026-10-25): the movie plays
-// in a <video> GEM Shell owns, shown in the player with <gem-video-surface>. With "Keep playing
+// Playback through the shell's video rack (sdk.video(), GEM Layer 2026-10-25): the movie plays
+// in a <video> GEM Layer owns, shown in the player with <gem-video-surface>. With "Keep playing
 // when hidden" on, a background job (entry.ts `jobs.background`, AudioCard.vue) holds it: when
 // the widget leaves the screen the shell parks the same element and it plays on (sound only:
 // its picture stops decoding while parked), and the widget back on screen shows the same
@@ -14,9 +14,9 @@
 // picture keeps decoding while the card is on screen: close to picture-in-picture, inside the shell).
 // Real picture-in-picture (the player's own button, or the card's ⧉) also holds the video while its
 // window is open, whatever the choice: it is the user asking to keep watching.
-// URLs are compared through element.src, not its attribute: when GEM Shell converts a stream while it
+// URLs are compared through element.src, not its attribute: when GEM Layer converts a stream while it
 // plays (phases 3-4), the element's real source is internal and `src` still answers the widget's URL.
-import type { VideoHandle, VideoReleaseReason } from 'gexplorer/widgets'
+import type { VideoHandle, VideoReleaseReason } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import type { LibraryContext } from './context'
 
@@ -94,7 +94,7 @@ export function useParkedPlayback(
 
   /** The shell let the video go (closed here, made room for another, the widget left unheld). */
   function released(handle: VideoHandle, reason: VideoReleaseReason) {
-    trace('video: released by GEM Shell', { reason })
+    trace('video: released by GEM Layer', { reason })
     if (current?.handle === handle) { current.stop(); current = null }
     hiddenWatchers.get(handle)?.()
     hiddenWatchers.delete(handle)
@@ -180,7 +180,7 @@ export function useParkedPlayback(
     if (current?.handle !== handle) watchShown(handle)
     session.value = { item:sessionItem(item), url, positionMs:0, durationMs:0, playing:true, held:false }
     syncJob()
-    trace('video: playing through GEM Shell', { held:session.value?.held, canPauseDecoding:video.canPauseDecoding() })
+    trace('video: playing through GEM Layer', { held:session.value?.held, canPauseDecoding:video.canPauseDecoding() })
     return handle
   }
 

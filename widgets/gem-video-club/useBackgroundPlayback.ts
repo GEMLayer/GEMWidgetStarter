@@ -2,7 +2,7 @@
 //
 // A movie outlives the widget leaving the screen (another tab, the sidebar folded), without a
 // seam in its sound. While the player shows a movie, a shell audio element (sdk.audio(): it lives
-// in GEM Shell, not in the widget) plays the same stream MUTED, following the <video> (play,
+// in GEM Layer, not in the widget) plays the same stream MUTED, following the <video> (play,
 // pause, seeks, speed; its drift corrected by nudging its speed). A background job (entry.ts
 // `jobs.background`, AudioCard.vue in the operations tray) holds it.
 //   - Leaving the screen (handOff): the <video> goes, the element is unmuted: it is already
@@ -10,7 +10,7 @@
 //   - Back on screen (takeBack, then follow with the new <video>): the video starts muted at the
 //     element's time, catches up, and takes the sound back (the element is muted again).
 // With "Keep playing when hidden" off, nothing follows: the player reopens paused where it was.
-import type { AudioHandle } from 'gexplorer/widgets'
+import type { AudioHandle } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import type { LibraryContext } from './context'
 

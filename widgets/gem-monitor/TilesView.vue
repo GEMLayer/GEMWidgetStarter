@@ -1,6 +1,6 @@
 ﻿<!-- widgets/monitor/TilesView.vue -->
 <!--
-    The grid's tiles: one gauge, graph or list each, on a grid of cells arranged by GEM Shell, as a hub (useGridArrange).
+    The grid's tiles: one gauge, graph or list each, on a grid of cells arranged by GEM Layer, as a hub (useGridArrange).
     ✎ arranges them: drag a tile to move it (the others make room), its corner to resize it, × to remove it, ＋ to add one (✓ the kinds already on the page: picking one removes it).
     Pages: several layouts, switched with the radio pills at the bottom (a colour, a name if you give one); while
     arranging, ＋ adds a page, the current one is renamed, recoloured or removed there.
@@ -39,7 +39,7 @@
                 <button v-if="arranging" ref="addBtn" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Tiles on this page'" aria-label="Tiles on this page" @click="addTile">＋</button>
                 <button type="button" class="gm-ib" data-gem-skin="icon-button" :data-gem-state="arranging ? 'on' : undefined" v-gem-tooltip="arranging ? 'Done' : 'Arrange the tiles and pages'"
                         :aria-label="arranging ? 'Done' : 'Arrange the tiles'" @click="arranging = !arranging">{{ arranging ? '✓' : '✎' }}</button>
-                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gem-tooltip="'Details (tabs: overview, processes, GEM Shell)'"
+                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gem-tooltip="'Details (tabs: overview, processes, GEM Layer)'"
                         aria-label="Details" @click="arranging = false; emit('details')">☰</button>
             </span>
         </div>
@@ -90,9 +90,9 @@
                         </li>
                     </ol>
                 </template>
-                <!-- GEM Shell's processes (itself, its web view's) -->
+                <!-- GEM Layer's processes (itself, its web view's) -->
                 <template v-else-if="t.kind === 'gem'">
-                    <div class="gm-tile-head"><span>GEM Shell's processes</span><b>{{ s?.self?.count ?? 0 }}</b></div>
+                    <div class="gm-tile-head"><span>GEM Layer's processes</span><b>{{ s?.self?.count ?? 0 }}</b></div>
                     <ol class="gm-top">
                         <li v-for="p in gemProcs(t.rect)" :key="p.pid" v-gem-tooltip="`${p.name} (pid ${p.pid})`">
                             <span class="gm-top-name">{{ p.name }}</span><b>{{ p.cpu.toFixed(1) }}%</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
@@ -118,8 +118,8 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, onBeforeUnmount } from 'vue'
-import { gridSnapshot, gridFirstFree, useGridArrange, observeSize, gridBandOf, gridBandLayout, gridBandSave } from 'gexplorer/widgets'
-import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits, GridBand, GridBandLayouts } from 'gexplorer/widgets'
+import { gridSnapshot, gridFirstFree, useGridArrange, observeSize, gridBandOf, gridBandLayout, gridBandSave } from 'gem/widgets'
+import type { WidgetSdk, MonitorSet, GridRect, GridSizeLimits, GridBand, GridBandLayouts } from 'gem/widgets'
 import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
@@ -133,7 +133,7 @@ export type TileKind = 'cpu' | 'cpu-graph' | 'cores' | 'ram' | 'ram-graph' | 'gp
     // NEW (1.6.0): temperatures
     | 'cpu-temp' | 'gpu-temp' | 'temp-graph'
 export type Tile = { id: string; kind: TileKind; rect: GridRect }
-/** CHANGED (1.9.0): a layout per size band (GEM Shell's gridBandLayout: narrow up to 4 columns, medium to 8, wide). */
+/** CHANGED (1.9.0): a layout per size band (GEM Layer's gridBandLayout: narrow up to 4 columns, medium to 8, wide). */
 export type TilePage = { id: string; name: string; color: number; layouts: GridBandLayouts<Tile> }
 export type TileLayout = { pages: TilePage[]; page: string }
 
@@ -147,7 +147,7 @@ const props = defineProps<{
     onSave?: (layout: TileLayout) => void
     /** This copy's recorder: its clock in the bar while it records. */
     recorder?: Recorder
-    /** 1.0.2 (2026-11-14): GEM Shell's text scale (placement.size.textScale; 2 at 200 % Text size). */
+    /** 1.0.2 (2026-11-14): GEM Layer's text scale (placement.size.textScale; 2 at 200 % Text size). */
     textScale?: number
 }>()
 const emit = defineEmits<{ (e: 'details'): void }>()
@@ -172,17 +172,17 @@ const KINDS: TileKind[] = ['cpu', 'cpu-graph', 'cores', 'ram', 'ram-graph', 'gpu
 const TITLES: Record<TileKind, string> = {
     cpu: 'CPU gauge', 'cpu-graph': 'CPU graph', cores: 'Cores', ram: 'Memory gauge', 'ram-graph': 'Memory graph', gpu: 'GPU gauge',
     'gpu-graph': 'GPU graph', disk: 'Disks graph', net: 'Network graph', top: 'Busiest programs',
-    self: 'GEM Shell gauge', 'self-graph': 'GEM Shell CPU graph', 'self-mem': 'GEM Shell memory graph', gem: 'GEM Shell\'s processes',
+    self: 'GEM Layer gauge', 'self-graph': 'GEM Layer CPU graph', 'self-mem': 'GEM Layer memory graph', gem: 'GEM Layer\'s processes',
     follow: 'Followed program gauge', 'follow-graph': 'Followed program graph',
     'cpu-temp': 'CPU temperature gauge', 'gpu-temp': 'GPU temperature gauge', 'temp-graph': 'Temperatures graph',
 }
 const GRAPH_TITLE: Partial<Record<TileKind, string>> = {
-    'cpu-graph': 'CPU', 'ram-graph': 'Memory', 'gpu-graph': 'GPU', disk: 'Disks', net: 'Network', 'self-graph': 'GEM Shell CPU', 'self-mem': 'GEM Shell memory',
+    'cpu-graph': 'CPU', 'ram-graph': 'Memory', 'gpu-graph': 'GPU', disk: 'Disks', net: 'Network', 'self-graph': 'GEM Layer CPU', 'self-mem': 'GEM Layer memory',
     'follow-graph': 'Followed', 'temp-graph': 'Temperatures',
 }
 const GRAPHS: TileKind[] = ['cpu-graph', 'ram-graph', 'gpu-graph', 'disk', 'net', 'self-graph', 'self-mem', 'follow-graph', 'temp-graph']
 const isGraph = (k: TileKind) => GRAPHS.includes(k)
-const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: 'CPU', ram: 'Memory', gpu: 'GPU', self: 'GEM Shell', follow: 'Followed', 'cpu-temp': 'CPU temp', 'gpu-temp': 'GPU temp' }
+const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: 'CPU', ram: 'Memory', gpu: 'GPU', self: 'GEM Layer', follow: 'Followed', 'cpu-temp': 'CPU temp', 'gpu-temp': 'GPU temp' }
 const SETS: Record<TileKind, MonitorSet[]> = {
     cpu: ['cpu'], 'cpu-graph': ['cpu'], cores: ['cpu'], ram: ['memory'], 'ram-graph': ['memory'], gpu: ['gpu'], 'gpu-graph': ['gpu'],
     disk: ['disks'], net: ['network'], self: ['self'], 'self-graph': ['self'], 'self-mem': ['self'], gem: ['self'], top: ['processes'],
@@ -251,7 +251,7 @@ const usualOverview = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL), medi
 const usualGem = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL_GEM), medium: fresh(USUAL_GEM_M), wide: fresh(USUAL_GEM_W) })
 const usualPages = (): TilePage[] => [
     { id: newId(), name: 'Overview', color: 0, layouts: usualOverview() },
-    { id: newId(), name: 'GEM Shell', color: 1, layouts: usualGem() },
+    { id: newId(), name: 'GEM Layer', color: 1, layouts: usualGem() },
 ]
 
 /** The same kinds at the same places (ids aside). */
@@ -311,7 +311,7 @@ function clean(list: unknown): Tile[] {
 /**
  * 1.8.0 (2026-12-22, Guillaume: "the monitor doesn't use the full hub width"): WIDER than the page was arranged for (its
  * tiles reach fewer columns than there are), the page is stretched across them all: each tile's edges mapped to the new
- * columns (start × k, end × k, rounded: as GEM Shell's hub rescale), so tiles that touched still touch and none overlaps.
+ * columns (start × k, end × k, rounded: as GEM Layer's hub rescale), so tiles that touched still touch and none overlaps.
  * Was: the usual 4 columns stayed on the left of a 11-column hub. What's saved stays as arranged (fit runs on display).
  */
 function widen(list: Tile[], c: number): Tile[] {
@@ -330,7 +330,7 @@ function widen(list: Tile[], c: number): Tile[] {
  * CHANGED (1.2.1, 2026-12-01): narrower than the layout was arranged for (fewer columns than it uses), a tile past the
  * edge first shrinks where it is, when it keeps its usual width (a graph or a list: 2 columns; NEW_COLS); else it
  * moves down. Then each tile stretches right into the free cells beside it, so no row is left half empty (was: the
- * GEM Shell page at 3 columns showed its gauge alone, then the graph, then two lists side by side with a hole).
+ * GEM Layer page at 3 columns showed its gauge alone, then the graph, then two lists side by side with a hole).
  */
 function fit(list: Tile[], c: number): Tile[] {
     const kept: Tile[] = []
@@ -363,7 +363,7 @@ const pageId = ref<string>(props.page ?? '')
 watch(() => props.pages, p => { if (!grid.active.value && p) pages.value = cleanPages(p, undefined) })
 watch(() => props.page, p => { if (p) pageId.value = p })
 const current = computed<TilePage>(() => pages.value.find(p => p.id === pageId.value) ?? pages.value[0])
-// 1.9.0: the band's layout (GEM Shell's gridBandLayout): its own, else the nearest band's (fitted below)
+// 1.9.0: the band's layout (GEM Layer's gridBandLayout): its own, else the nearest band's (fitted below)
 const shown = computed(() => gridBandLayout(current.value.layouts, cols.value))
 const committed = computed<Tile[]>(() => shown.value.items)
 /** A page's tiles at this width (its band's, else the nearest). */
@@ -372,7 +372,7 @@ const showPages = computed(() => arranging.value || pages.value.length > 1)
 /** The name being typed: its own state (a :value binding was reset by each sample's re-render while typing). */
 const nameDraft = ref('')
 watch(() => current.value.id + '\u0000' + current.value.name, () => { nameDraft.value = current.value.name }, { immediate: true })
-// 1.5.0: GEM Shell's useGridArrange: the pace, the motion and the landing place of Edit Layout
+// 1.5.0: GEM Layer's useGridArrange: the pace, the motion and the landing place of Edit Layout
 const gridEl = ref<HTMLElement | null>(null)
 const fitted = computed<Tile[]>(() => fit(committed.value, cols.value))
 const grid = useGridArrange({
@@ -540,7 +540,7 @@ function graph(k: TileKind): [number[], number[] | undefined] {
 }
 function graphMax(k: TileKind): number | undefined {
     if (k === 'cpu-graph' || k === 'ram-graph' || k === 'gpu-graph' || k === 'temp-graph') return 100
-    // GEM Shell's memory barely moves: headroom, so the line isn't pinned to the top
+    // GEM Layer's memory barely moves: headroom, so the line isn't pinned to the top
     if (k === 'self-mem') return Math.max(1, ...hist.selfMem) * 1.25
     return undefined
 }
@@ -653,7 +653,7 @@ function resetTiles() {
     persist(pages.value.map(p => p.id === id ? { ...p, layouts: usualOverview() } : p))
 }
 
-// 2026-12-03: GEM Shell's observeSize (with the widget's box, at the pace the page can take while it resizes)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box, at the pace the page can take while it resizes)
 observeSize(rootEl, (_s, el) => {
     width.value = (el as HTMLElement).clientWidth || width.value
     height.value = (el as HTMLElement).clientHeight || height.value

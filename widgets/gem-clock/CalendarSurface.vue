@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import type { PartProvider } from 'gexplorer/widgets'
+import type { PartProvider } from 'gem/widgets'
 import CalendarPanel from './CalendarPanel.vue'
 import PartSlot from './PartSlot.vue'
 import { CALENDAR_PANEL_POINT } from './calendarProvider'

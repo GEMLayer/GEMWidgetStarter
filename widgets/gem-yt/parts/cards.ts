@@ -1,6 +1,6 @@
 // GEM YT 0.4.0 (2026-11-24): what the parts draw, plain (Widget.vue makes them from what it read and remembers).
 
-/** A creator's tile (Creators). Pictures are GEM Shell's addresses (/wasset/…), once made. */
+/** A creator's tile (Creators). Pictures are GEM Layer's addresses (/wasset/…), once made. */
 export type CreatorCard = {
   id: string
   name: string
@@ -47,7 +47,7 @@ export type DiscoverCard = {
   subscribers?: number
 }
 
-/** GEM YT 1.0, part 2 (2026-11-24): a video's card (Feed). Its picture is GEM Shell's address (/wasset/…), once made. */
+/** GEM YT 1.0, part 2 (2026-11-24): a video's card (Feed). Its picture is GEM Layer's address (/wasset/…), once made. */
 export type VideoCard = {
   id: string
   title: string

@@ -31,7 +31,7 @@ Example: the case flip, the description and genre editors and the rating stars o
 
 All of them are generic over your item type (`<script setup generic="T extends LibraryItem">`). You get your own type back in events and slots.
 
-- **The store's look** (4.0.0): a GEM Shell skin. `LibraryFloor.vue`'s `<style skin>` block holds the family
+- **The store's look** (4.0.0): a GEM Layer skin. `LibraryFloor.vue`'s `<style skin>` block holds the family
   (`gem-store`), the colours (Store: the UI's, following the theme; Materials: the wall, the units, the shelves, the
   signs), the slots and the paint every skin shares. A widget wears it with `@look library-ui;` in its own block and
   gives the materials their values (`:root`) and the wall, floor and backs their patterns; its root is
@@ -108,35 +108,35 @@ All of them are generic over your item type (`<script setup generic="T extends L
 - **4.4.2 (2026-12-06):** the staff-pick card sits on the box, just in front of its face (it was beside it, flat, and
   the box turned 14° on the shelf came through it): it turns with the box and slides out with it when pointed at.
 - **4.4.1 (2026-12-04):** the store page's box turns over more slowly (1.1 s, was 0.62 s), so its spine shows as it
-  turns. The aisle's wheel scrolls a rack at a time (GEM Shell's useScrollHints: a snapping scroller moves to its next
+  turns. The aisle's wheel scrolls a rack at a time (GEM Layer's useScrollHints: a snapping scroller moves to its next
   snap stop; it was snapped back short of it).
 - **4.4.0 (2026-12-04):** 4.3.0's aisle is taken back (Guillaume: "I preferred when the racks appeared straight"; and
   scrolling between racks had become unreliable): no side panels, no turn, the racks' 1.5° lean and clipping as in
   4.2.0. Instead the store page's box has volume: `StoreDetail` (`depth`: a share of its width, 0.1 by default) stands
   its front and back apart by its thickness, with its spine (the title down it, in the box's colours) and its opening
   edge between them, so turning it over turns a box.
-- **4.3.0 (2026-12-04):** racks with depth, an aisle in perspective (GEM Shell's `claude/libraries-conversion-design.md`
+- **4.3.0 (2026-12-04):** racks with depth, an aisle in perspective (GEM Layer's `claude/libraries-conversion-design.md`
   2.B). A rack is a cabinet: side panels folded back from its edges (`.glu-floor-rack-side`, the `rack-side` slot;
   "Rack sides" is now "Rack uprights"), no longer clipped. The aisle turns each rack with its place in it (±10°: on
   the right it faces left, in the middle you), by a CSS scroll-driven animation on its `rotate` (`view(inline)`);
   without them the racks stand flat (the old 1.5° lean is gone). Nothing with "reduce motion".
-- **4.2.0 (2026-12-04):** a box is a box (GEM Shell's `claude/libraries-conversion-design.md` 2.A). `LibraryCase` has
+- **4.2.0 (2026-12-04):** a box is a box (GEM Layer's `claude/libraries-conversion-design.md` 2.A). `LibraryCase` has
   `.glu-case-box`: its front (the shell), its spine on the left with the title printed down it (`.glu-case-spine`)
   and its top edge (`.glu-case-top`), folded back in 3D. On the shelf it stands turned 14° (`--glu-case-turn`; the
   pick-up starts from it), seen from a little above; pointed at, focused or selected it slides out toward you
   face-on (no lift any more). Thickness by kind (`--glu-case-thick`): a DVD 13 px, a PC big box 30 px, a video case
   11 px. Slots `case-spine` and `case-edge` (the case's states `bigbox` and `video` reach them: cardboard for a big
   box). The old side strip (`.glu-case-depth`) is gone. The floor's small boxes stay flat.
-- **4.1.0 (2026-12-04):** taking a box off the shelf is a pull and turn (`fly.ts`; GEM Shell's
+- **4.1.0 (2026-12-04):** taking a box off the shelf is a pull and turn (`fly.ts`; GEM Layer's
   `claude/libraries-conversion-design.md` 2.C): the copy first comes out of the shelf toward you (in depth, never
   upward), then turns face-on as it travels and grows to the open case; putting it away plays it backwards and it
   slides back into its slot. Its shelf angle is the box's `--glu-case-turn` (none yet: 0; the boxes' depth, next).
   `flyCopy` takes `shelf: 'from' | 'to'` and `shelfBox`. Still 0.5 s; nothing with "reduce motion".
-- **4.0.0 (2026-12-04):** the store's look is a GEM Shell skin (GEM Shell's libraries batch 3, its
+- **4.0.0 (2026-12-04):** the store's look is a GEM Layer skin (GEM Layer's libraries batch 3, its
   `claude/libraries-conversion-design.md`). One store: the shelving units (3.1.0's, were "skinned" only) for every
   look; Classic is a skin in the theme's colours ("In your theme", the Game Shop's). `skins.ts`, `useSkins.ts`,
   `SkinPicker.vue`, `SkinEditor.vue`, the `--skin-*` values, `skinClass` / `skinStyle` and the `.gemskin` library skin
-  files are gone: the looks are chosen on GEM Shell's Skins page and in Edit Layout. The UI's colours follow the theme
+  files are gone: the looks are chosen on GEM Layer's Skins page and in Edit Layout. The UI's colours follow the theme
   (`--glu-fg`, `--glu-accent`… are the Store colours); the materials are the skin's. A rack's `featured`, `spotlight`
   and `dim` are its `data-gem-state`; its sides are `<i class="glu-floor-rack-post">`, a department's
   `<i class="glu-floor-unit-post">` (were ::before / ::after); the floor is `<i class="glu-floor-carpet">`; "+N more"
@@ -169,13 +169,13 @@ All of them are generic over your item type (`<script setup generic="T extends L
 - **3.7.1 (2026-11-02):** the showroom's shelves are level across racks: when some rack's rows have labels (the
   Video Club's series and sets), every row keeps the label's room, empty shelves included ("Continue watching" sat
   higher than the genres).
-- **3.7.0 (2026-11-02):** pictures in skins. A skin's `pictures` (name → a GEM Shell image kept for the widget,
+- **3.7.0 (2026-11-02):** pictures in skins. A skin's `pictures` (name → a GEM Layer image kept for the widget,
   `/wasset/<id>.jpg|png`, checked by `normalizeSkin`); a value uses one as `picture(name)` (`cleanSkinValue`: a bare
   name only; `skinStyle` / `withPictures` make it `url("/wasset/…")`, or `none` when the skin has no such picture). In a
   `.gemskin` file they travel as PNG / JPEG data (at most 6, 2 MB each, a file at most 8 MB); loading one makes each
-  through GEM Shell (`mediaImageCreate` bytes, persistent: decoded and re-encoded), never from the file as is. The
+  through GEM Layer (`mediaImageCreate` bytes, persistent: decoded and re-encoded), never from the file as is. The
   editor's Pictures section: Add a picture… (a PNG or JPEG), one click to tile it on the wall, the floor or the back
-  panel. A picture no skin uses any more is deleted (`mediaImageDelete`). No GEM Shell change.
+  panel. A picture no skin uses any more is deleted (`mediaImageDelete`). No GEM Layer change.
 - **3.6.0 (2026-11-02):** what's written on a department's shelves (`shelfLabels.ts`, LibraryFloor `tagFor`,
   `pickFor`, `rowStrip`; LibraryCase `tag`, `pick`): a paper tag under each box on the shelf's front edge, a yellow
   strip at the shelf's left end ("A – D", "1998 – 2004"), and a handwritten staff-pick card (Ink Free / Segoe Print,

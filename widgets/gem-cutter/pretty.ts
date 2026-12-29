@@ -1,12 +1,12 @@
 ﻿// widgets/gem-cutter/pretty.ts
 //
-// GEM CUTTER 0.2.12: PRETTIER (GEM Shell 2026-11-08: sdk.dev().prettier(), Prettier in the page, from GEM Shell's own
+// GEM CUTTER 0.2.12: PRETTIER (GEM Layer 2026-11-08: sdk.dev().prettier(), Prettier in the page, from GEM Layer's own
 // assets). Format with Prettier (a file, a folder, the file shown: Format document when Prettier is the formatter),
 // and the Prettier check of Check all files (a file not formatted as Prettier would: one warning, at its first
 // different line). The project's options: .prettierrc / .prettierrc.json (JSON) or package.json's "prettier"; only
 // Prettier's formatting options are used (no plugins, no overrides). A .js / .yaml / .toml config isn't read (it would
 // be code, or another parser): the defaults then, said once in Output.
-import type { DevPrettierOptions, DevPrettierService, DevProblem } from 'gexplorer/widgets'
+import type { DevPrettierOptions, DevPrettierService, DevProblem } from 'gem/widgets'
 import type { Project } from './project'
 
 export type Pretty = ReturnType<typeof createPretty>
@@ -27,10 +27,10 @@ function createPretty(project: Project) {
     let loading: Promise<DevPrettierService | null> | null = null
     let saidUnread = ''
 
-    /** Whether this GEM Shell has Prettier at all (before loading it). */
+    /** Whether this GEM Layer has Prettier at all (before loading it). */
     const available = () => !!project.dev?.prettier
 
-    /** Prettier, loaded the first time (null: this GEM Shell has none, or it failed: said in Output). */
+    /** Prettier, loaded the first time (null: this GEM Layer has none, or it failed: said in Output). */
     function service(): Promise<DevPrettierService | null> {
         if (svc) return Promise.resolve(svc)
         if (!project.dev?.prettier) return Promise.resolve(null)
@@ -111,7 +111,7 @@ export function prettierDone(project: Project, path: string) {
     else s.checked.files.splice(i, 1)
 }
 
-/** What Prettier formats here, before it's loaded (GEM Shell's dev/prettier.ts says the same once it is). */
+/** What Prettier formats here, before it's loaded (GEM Layer's dev/prettier.ts says the same once it is). */
 export const SUPPORTED = /\.(ts|mts|cts|tsx|js|mjs|cjs|jsx|vue|css|scss|less|html?|md|markdown|json5?|jsonc|ya?ml)$/i
 
 /** 0.2.13: the first <script> / <style> block of a .vue file Prettier can't read (its line in the .vue file), or null. */

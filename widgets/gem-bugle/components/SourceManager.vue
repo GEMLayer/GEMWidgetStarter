@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
-import type { WidgetSdk, TabItem } from 'gexplorer/widgets'
+import type { WidgetSdk, TabItem } from 'gem/widgets'
 import { BUGLE_SECTIONS, sectionLabel, type BugleSection, type BugleSource, type SourceCandidate, type SourceDisplay, type SourceSection } from '../model'
 import { sourceHealth } from '../source-health'
 import StarterShelf from './StarterShelf.vue'
@@ -31,7 +31,7 @@ const working = ref(false)
 const error = ref('')
 const candidates = ref<SourceCandidate[]>([])
 const selected = ref(0)
-// 0.4.3: the feeds found, as GEM Shell's tab strip takes them (ids are their places in the list)
+// 0.4.3: the feeds found, as GEM Layer's tab strip takes them (ids are their places in the list)
 const candidateTabs = computed<TabItem[]>(() => candidates.value.map((cand, i) => ({
   id: String(i),
   title: cand.discoveredAs || cand.feed.title,
@@ -190,7 +190,7 @@ async function exportSubscriptions(): Promise<void> {
 </script>
 
 <template>
-  <!-- 0.28.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone) -->
+  <!-- 0.28.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone) -->
   <div class="source-manager-box">
   <div ref="listEl" class="source-manager">
     <StarterShelf :source-urls="sources.map(source => source.feedUrl)" :working="working" @add="addStarter" />
@@ -210,7 +210,7 @@ async function exportSubscriptions(): Promise<void> {
 
     <section v-if="candidates.length" class="source-candidates" aria-labelledby="source-found-title">
       <h2 id="source-found-title">{{ candidates.length === 1 ? 'Feed found' : `${candidates.length} feeds found` }}</h2>
-      <!-- 0.4.3: GEM Shell's tab strip -->
+      <!-- 0.4.3: GEM Layer's tab strip -->
       <gem-tab-strip v-if="candidates.length > 1" class="candidate-tabs" :items="candidateTabs" :active-id="String(selected)"
                      variant="section" overflow="scroll" activation="auto" label="Feeds found"
                      @activate="(id: string) => selected = Number(id)" />

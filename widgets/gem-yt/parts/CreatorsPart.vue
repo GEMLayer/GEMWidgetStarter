@@ -5,7 +5,7 @@
 // spacing is the hub grid's. Which channels and in what order is the bar's (Tag, Show, Order, the search: Widget.vue).
 // Says which tiles are in view (range), so Widget.vue asks their pictures and reads the channels it doesn't know yet.
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { createListFlow, lanesFor, useVirtualFlow, observeSize, type WidgetSdk } from 'gexplorer/widgets'
+import { createListFlow, lanesFor, useVirtualFlow, observeSize, type WidgetSdk } from 'gem/widgets'
 import { agoShort, compact } from '../core/items'
 import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
@@ -35,7 +35,7 @@ const rowsEl = shallowRef<HTMLElement | null>(null)
 const bindSizer = (el: any) => { sizerEl.value = (el as HTMLElement) ?? null }
 const bindRows = (el: any) => { rowsEl.value = (el as HTMLElement) ?? null }
 const width = ref(0)
-// 2026-12-03: GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: GEM Layer's observeSize (with the widget's box)
 observeSize(scrollEl, (_s, el) => { width.value = (el as HTMLElement).clientWidth })
 
 const lanes = computed(() => lanesFor(Math.max(0, width.value - 2 * gap), CELL, gap))
@@ -88,7 +88,7 @@ onBeforeUnmount(() => { menu?.close() })
 </script>
 
 <template>
-  <!-- 0.30.1: a box for GEM Shell's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
+  <!-- 0.30.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
   <div class="ytw">
   <div data-gem-skin="page" ref="scrollEl" class="creators" role="list" aria-label="Your creators">
     <p v-if="!cards.length" class="empty">{{ empty ?? 'No channel here.' }}</p>

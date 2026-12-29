@@ -1,7 +1,7 @@
 // standard — Standard mode (0.1) (moved from Widget.vue, GEM YT 0.27.0: the same code, what it needs from the rest read through d)
 import { ref, watch, nextTick } from 'vue'
 import type { Saved, Page, Filter, Mode, RibbonLook, RibbonPicture, SortBy } from '../core/pages'
-import type { WidgetSettings, LiveDoc } from 'gexplorer/widgets'
+import type { WidgetSettings, LiveDoc } from 'gem/widgets'
 import type { Ref } from 'vue'
 
 /** What Standard needs from the rest of GEM YT (Widget.vue passes it, read when used). */
@@ -85,7 +85,7 @@ export function useStandard(d: StandardDeps) {
       shield.value = { page: s.blocked, on: !!s.blocking }
       const off = s.onBlocked?.((b: { page: number; blocking: boolean; encouraged?: number; creatorEncouraged?: boolean }) => {
         shield.value = { page: b.page, on: b.blocking }
-        // 0.8.0: GEM Shell's Encourage this creator: the count (the plaque) and whether this video's creator is one
+        // 0.8.0: GEM Layer's Encourage this creator: the count (the plaque) and whether this video's creator is one
         if (typeof b.encouraged === 'number') d.encouragedCount.value = b.encouraged
         d.creatorEncouraged.value = typeof b.creatorEncouraged === 'boolean' ? b.creatorEncouraged : null
       })

@@ -17,7 +17,7 @@ export function useChannels(d: ChannelsDeps) {
   watch(() => [d.encouragedCount.value, channels.value.length] as const, () => { void d.readEncouragedIds() })
   /** channel id -> its videos (absent: not read yet) */
   const videos = reactive(new Map<string, Video[]>())
-  /** picture address (the page's) -> GEM Shell's local one */
+  /** picture address (the page's) -> GEM Layer's local one */
   const pictures = reactive(new Map<string, string>())
   /** 0.2.4: pictures that couldn't be made ("No picture", not a shimmer) */
   const noPicture = reactive(new Set<string>())
@@ -29,7 +29,7 @@ export function useChannels(d: ChannelsDeps) {
   const problem = ref<{ text: string; action?: 'standard' | 'retry' } | null>(null)
   /** 0.3.0: racks and feeds read in this session (the others are remembered ones, read again as they're seen). */
   const readNow = new Set<string>()
-  /** 0.3.0: pictures GEM Shell confirmed this session (a remembered one is shown at once, asked again once its rack is read). */
+  /** 0.3.0: pictures GEM Layer confirmed this session (a remembered one is shown at once, asked again once its rack is read). */
   const verified = new Set<string>()
   /** 0.3.0: what GEM YT learns about each channel over time (memory.ts); ledgerVersion bumps on each change. */
   const ledger = shallowRef(emptyLedger())

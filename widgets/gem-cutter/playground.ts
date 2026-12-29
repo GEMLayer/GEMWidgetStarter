@@ -5,12 +5,12 @@
 //   sidebar  the editor, the result and the console in a column
 //   full     a part of the IDE (＋ Part ▸ Playground), side by side
 // What the user writes is either a whole .vue file (it starts with "<": <template>, <script setup>, <style>) or a
-// script: lines run in an async function inside <script setup>, with `sdk` (GEM Shell's API for this try) and Vue's
+// script: lines run in an async function inside <script setup>, with `sdk` (GEM Layer's API for this try) and Vue's
 // usual functions at hand; a single expression is printed (`1 + 1`, `await sdk.fsReadText?.('C:\\notes.txt')`).
 // It is a project in memory (project.ts) of its own: id pg-<this copy>, run as dev-pg-<…> (a dev identity: what
-// it is allowed lasts while GEM Shell runs). Its permissions: the ones ticked (Allowed ▾), declared in its entry.ts.
+// it is allowed lasts while GEM Layer runs). Its permissions: the ones ticked (Allowed ▾), declared in its entry.ts.
 // Kept with the lifecycle: the code (the project's snapshot), the permissions and the history (store).
-import type { WidgetSdk, DevProblem } from 'gexplorer/widgets'
+import type { WidgetSdk, DevProblem } from 'gem/widgets'
 import { createProject, type BuildFile, type Project } from './project'
 
 export const PLAY_CAPS = ['Read', 'Write', 'Network', 'Clipboard'] as const
@@ -19,7 +19,7 @@ export const playStoreInit = (): PlayStore => ({ caps: [], history: [] })
 
 export const SNIPPETS: { id: string; label: string; code: string }[] = [
     { id: 'math', label: 'An expression', code: '[1, 2, 3].map(n => n * n)' },
-    { id: 'log', label: 'Lines of script', code: "const now = new Date()\nconsole.log('Today is', now.toLocaleDateString([], { weekday: 'long' }))\nconsole.log('GEM Shell runs on', sdk.platform?.() ?? 'an older shell')" },
+    { id: 'log', label: 'Lines of script', code: "const now = new Date()\nconsole.log('Today is', now.toLocaleDateString([], { weekday: 'long' }))\nconsole.log('GEM Layer runs on', sdk.platform?.() ?? 'an older shell')" },
     {
         id: 'ui', label: 'A small UI (a Vue file)',
         code: `<template>
@@ -31,7 +31,7 @@ export const SNIPPETS: { id: string; label: string; code: string }[] = [
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import type { WidgetPlacement } from 'gexplorer/widgets'
+import type { WidgetPlacement } from 'gem/widgets'
 
 const props = defineProps<{ placement?: WidgetPlacement }>()
 const n = ref(0)
@@ -43,7 +43,7 @@ const size = computed(() => props.placement?.size ?? {})
 </style>
 `,
     },
-    { id: 'clip', label: 'The clipboard (allow Clipboard)', code: "// Allowed ▾ ▸ Clipboard first: GEM Shell asks you once\nawait sdk.clipboardSetText?.('Hello from GEM Cutter\\'s playground')\nconsole.log('It is on the clipboard: paste it somewhere')" },
+    { id: 'clip', label: 'The clipboard (allow Clipboard)', code: "// Allowed ▾ ▸ Clipboard first: GEM Layer asks you once\nawait sdk.clipboardSetText?.('Hello from GEM Cutter\\'s playground')\nconsole.log('It is on the clipboard: paste it somewhere')" },
 ]
 
 /** A whole Vue file (else a script). */
@@ -55,7 +55,7 @@ const PRELUDE = [
     '<template><div v-if="false" /></template>',
     '<script setup lang="ts">',
     "import { inject, ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'",
-    "import type { WidgetSdk } from 'gexplorer/widgets'",
+    "import type { WidgetSdk } from 'gem/widgets'",
     "const sdk = inject<WidgetSdk>('widgetSdk')!",
     'void [ref, reactive, computed, watch, nextTick, onMounted, onUnmounted]',
     ';(async () => {',

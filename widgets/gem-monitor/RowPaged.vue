@@ -17,7 +17,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, inject, nextTick, onMounted, type Ref } from 'vue'
-import { observeSize } from 'gexplorer/widgets'
+import { observeSize } from 'gem/widgets'
 
 const props = defineProps<{ items: any[]; keyOf: (it: any) => string | number; tick?: number; label?: string }>()
 const pageH = inject<Ref<number> | null>('gmPageH', null)
@@ -56,7 +56,7 @@ function measure() {
 }
 
 watch(() => [props.tick, props.items.length, pageH?.value], () => void nextTick(measure))
-// 2026-12-03: its card's size through GEM Shell's observeSize (with the widget's box)
+// 2026-12-03: its card's size through GEM Layer's observeSize (with the widget's box)
 onMounted(() => measure())
 observeSize(() => root.value?.closest('.gm-card'), () => measure())
 </script>

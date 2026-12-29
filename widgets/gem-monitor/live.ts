@@ -9,8 +9,8 @@
 // store stays too, reading what the graphs draw (BACKGROUND_SETS: no process list), so they're full when it comes back
 // (a hub shown again). Its views take over when one arrives; with the option off it goes as before.
 import { markRaw } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
-import type { MonitorSet } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
+import type { MonitorSet } from 'gem/widgets'
 import { createStore, type Store } from './store'
 import { createRecorder, type Recorder } from './recorder'
 

@@ -2,7 +2,7 @@
 //
 // Where the user stopped in each local video ('watch-progress' document, by media path):
 // what Resume, Continue watching and the watched mark are made from.
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 
 export const WATCH_PROGRESS_STORE = 'watch-progress'

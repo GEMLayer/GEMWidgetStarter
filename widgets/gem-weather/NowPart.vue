@@ -1,17 +1,17 @@
 ﻿<script setup lang="ts">
 // NEW (1.7.0, 2026-11-28): the temperature now as a part for another widget (entry.ts provides 'gem.clock.contribution',
-// id 'now'): the clock's contribution beside its dial. GEM Shell draws it over the clock's box from Weather's own code,
+// id 'now'): the clock's contribution beside its dial. GEM Layer draws it over the clock's box from Weather's own code,
 // running AS WEATHER: its own Network grant (the forecast), Geolocation ("Detect my location"), settings (the units,
 // how often it refreshes) and data.
 //   - ITS OWN LOCATION, kept in its own data (sdk.instanceData(): this part's owner, the same after a restart), chosen
 //     by clicking the tile: WeatherSetup in a popover below it (the strip's picker), "Choose" the first time, "Change"
-//     after. A click in the tile is Weather's own (GEM Shell: the part's frame is its owner's press area).
+//     after. A click in the tile is Weather's own (GEM Layer: the part's frame is its owner's press area).
 //   - The last report is a cache (lifecycle.persistRef): shown at once when the tile comes back, fetched again when
 //     older than "Refresh every" (Weather's settings). A failed fetch is tried again a minute later.
 //   - In a preview (no network): a sample.
-// Its colours are the consumer's --part-* values when GEM Shell sets them (claude/widget-parts-design.md 4).
+// Its colours are the consumer's --part-* values when GEM Layer sets them (claude/widget-parts-design.md 4).
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import WeatherIcon from './WeatherIcon.vue'
 import WeatherSetup from './WeatherSetup.vue'
 import { condition, createOpenMeteo, temperature, validLocation, type WeatherLocation, type WeatherReport } from './weather'
@@ -109,7 +109,7 @@ function choose(place: WeatherLocation) {
 }
 function openPicker() {
   if (picker) { picker.close(); return }
-  if (Date.now() - pickerClosedAt < 400) return   // GEM Shell closed it on this press on the tile
+  if (Date.now() - pickerClosedAt < 400) return   // GEM Layer closed it on this press on the tile
   const ui = sdk?.ui?.()
   if (preview || !tile.value || !ui?.openPopover) return
   picker = ui.openPopover({

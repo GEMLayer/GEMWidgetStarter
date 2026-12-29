@@ -32,8 +32,8 @@ export interface MoreVideosDeps {
 }
 
 export function useMoreVideos(d: MoreVideosDeps) {
-  // GEM Shell reads the channel's page again and scrolls it `level` times (its rules: 5 at most), YouTube's own page
-  // asking for the next videos; kept in GEM Shell's cache (the page's fresh minutes) and in the memory (deep channels).
+  // GEM Layer reads the channel's page again and scrolls it `level` times (its rules: 5 at most), YouTube's own page
+  // asking for the next videos; kept in GEM Layer's cache (the page's fresh minutes) and in the memory (deep channels).
   /** channel id -> how many scrolls were asked */
   const moreLevel = reactive(new Map<string, number>())
   const MORE_MAX = 5
@@ -47,7 +47,7 @@ export function useMoreVideos(d: MoreVideosDeps) {
     loadingMore.value = c.id
     d.reading.add(c.id)
     try {
-      // the parts as they come (GEM Shell's streamed reads): the list grows while it's read
+      // the parts as they come (GEM Layer's streamed reads): the list grows while it's read
       const known = d.videos.get(c.id)
       const acc: Video[] = []
       const r = await d.yt.read('channel-videos', { channel: param }, {
@@ -75,7 +75,7 @@ export function useMoreVideos(d: MoreVideosDeps) {
       d.saveSoon()
       const all = d.videos.get(c.id) ?? []
       // 0.9.5: every picture still missing, not only the new ones' (merged puts the fresh first: the tail wasn't the new
-      // ones), so pictures left half-way earlier (a page left before they came, another session) come now: GEM Shell
+      // ones), so pictures left half-way earlier (a page left before they came, another session) come now: GEM Layer
       // hands out a picture once it read its page again (picture() skips those already made)
       for (const v of all) d.picture(v.thumbnail, d.THUMB, d.OPEN)
     } finally {
@@ -95,7 +95,7 @@ export function useMoreVideos(d: MoreVideosDeps) {
       d.reading.delete(id)
       if (!r.ok) {
         if (r.reason === 'declined' || r.reason === 'busy') { d.problem.value = d.explain(r); return }
-        // the site asked whether a person is there: GEM Shell shows it (its window); not an empty channel
+        // the site asked whether a person is there: GEM Layer shows it (its window); not an empty channel
         if ((r.reason as string) === 'challenge') return
         console.warn(`[GEM YT] ${feed.title}: not read (${r.reason})`, r.error ?? '', r.problems ?? '')
         d.readNow.add(id)

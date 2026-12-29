@@ -5,7 +5,7 @@
 // while the Game Shop is off screen; Stop ends it (what was found so far stays on the shelves). The worker tells the
 // copy that started it what it found after each store (ScanMessage 'partial'), so the shelves fill as it goes.
 //
-// The settings and the installed programs aren't the job's params (GEM Shell keeps a job's params small): the Game Shop
+// The settings and the installed programs aren't the job's params (GEM Layer keeps a job's params small): the Game Shop
 // hands them over with the worker's `begin` call, at once.
 import type { AppsAnswer } from './scan-worker.ts'
 import type { ScanPartial, ScanResult, ScanSettings } from './scan.ts'

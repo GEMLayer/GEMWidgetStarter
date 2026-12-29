@@ -2,9 +2,9 @@ import type {
   FavoriteTreeItem,
   FavoriteTreeFolder,
   FavoriteTreeNode,
-} from 'gexplorer/widgets'
+} from 'gem/widgets'
 
-// 0.4.0: the folder menus' rows are GEM Shell's menu rows (useFolderMenus.ts): MenuRow, OpenMenu and buildMenuRows
+// 0.4.0: the folder menus' rows are GEM Layer's menu rows (useFolderMenus.ts): MenuRow, OpenMenu and buildMenuRows
 // went with FolderMenu.vue.
 
 // A "root row" in the sidebar list: either a folder node or a root-level item favorite
@@ -39,7 +39,7 @@ export function buildRootRows(tree: FavoriteTreeNode[]): RootRow[] {
   return [...rows.filter(r => sideOfRow(r) === 'start'), ...rows.filter(r => sideOfRow(r) === 'end')]
 }
 
-/** NEW (0.6.0): the side of the bar a top-level row is on (GEM Shell keeps it: dragging across, the Edit dialog). */
+/** NEW (0.6.0): the side of the bar a top-level row is on (GEM Layer keeps it: dragging across, the Edit dialog). */
 export function sideOfRow(row: RootRow): 'start' | 'end' {
   return (row.kind === 'folder' ? row.node.side : row.entry.side) === 'end' ? 'end' : 'start'
 }

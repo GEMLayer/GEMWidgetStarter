@@ -21,7 +21,7 @@
 // 3.11.0: a poster's `bars` (a little chart) and `flag` (a sticker); a shelf's `dim` (faded, dusty: put away).
 // 3.12.0: `end-reached` (the department scrolled near its end) and the `focus-end` slot under its last row.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useScrollHints, observeSize } from 'gexplorer/widgets'
+import { useScrollHints, observeSize } from 'gem/widgets'
 import ArtworkFrame from './ArtworkFrame.vue'
 import LibraryCase from './LibraryCase.vue'
 import type { LibraryCaseVariant, LibraryFloorRow, LibraryItem, LibraryShelf } from './types'
@@ -285,7 +285,7 @@ function measureRows() {
 // The racks change (a scan, a sort, the floor reopened): measured again once drawn
 watch(() => [props.activeShelf?.id, props.shelves.length, featuredShelves.value.length], () => { void nextTick(measureRows) })
 
-// 3.12.1 (2026-12-03): GEM Shell's observeSize (with the widget's box); was its own ResizeObserver
+// 3.12.1 (2026-12-03): GEM Layer's observeSize (with the widget's box); was its own ResizeObserver
 observeSize(root, () => measure())
 onMounted(() => {
   measure()
@@ -368,9 +368,9 @@ defineExpose({ jumpTo })
             <i class="glu-floor-rack-post right" data-gem-skin="rack-post" aria-hidden="true"></i>
           </button>
         </div>
-        <!-- 4.6.0: GEM Shell's scroll handle along the aisle's foot (shown while it scrolls, the arrows too, and when
+        <!-- 4.6.0: GEM Layer's scroll handle along the aisle's foot (shown while it scrolls, the arrows too, and when
              pointing at its foot: dragged, the aisle doesn't snap until let go) -->
-        <gem-scroll-handle :view="rackScroller" axis="x" :edges="false" /><!-- 4.6.1: its own ‹ › arrows, not GEM Shell's edges -->
+        <gem-scroll-handle :view="rackScroller" axis="x" :edges="false" /><!-- 4.6.1: its own ‹ › arrows, not GEM Layer's edges -->
         <button
           v-if="racksHaveOverflow"
           class="glu-floor-aisle-arrow next"

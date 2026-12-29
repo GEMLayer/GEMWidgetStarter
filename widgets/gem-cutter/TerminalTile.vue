@@ -1,6 +1,6 @@
 ﻿<!-- widgets/gem-cutter/TerminalTile.vue -->
 <!--
-    GEM CUTTER 0.6.0: the Terminal part's tile (terminal.ts). GEM Shell draws the provider's terminal over the box below
+    GEM CUTTER 0.6.0: the Terminal part's tile (terminal.ts). GEM Layer draws the provider's terminal over the box below
     the bar (sdk.parts().mount), never inside GEM Cutter's own components; what shows in the box itself is only for
     when it can't be there yet (choosing a provider, allowing one you installed, none installed).
 -->
@@ -16,7 +16,7 @@
             </label>
         </div>
         <!-- 0.6.1: while the page is arranged the terminal steps aside (drawn above the page, it covered the tile's
-             handles): the box isn't laid out, so GEM Shell hides it -->
+             handles): the box isn't laid out, so GEM Layer hides it -->
         <div v-if="arranging" class="gcut-empty gcut-term-note">The terminal shows again when you're done arranging.</div>
         <div ref="box" class="gcut-term-box" :class="{ away: arranging }">
             <div v-if="t.state.state !== 'ready'" class="gcut-empty gcut-term-note">
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { computed, inject, onMounted, ref } from 'vue'
-import type { WidgetSdk } from 'gexplorer/widgets'
+import type { WidgetSdk } from 'gem/widgets'
 import type { ForgeTerminal } from './terminal'
 import type { Project } from './project'
 
@@ -64,7 +64,7 @@ function retry() { if (box.value) void t.show(box.value) }
 function usePick(type: string) { if (box.value) void t.pick(type, box.value) }
 async function choose() {
     if (!whoBtn.value || !box.value) return
-    const id = await sdk.ui?.().menu(whoBtn.value, t.state.providers.map(p => ({ id: p.type, label: p.name, title: p.builtin ? 'Comes with GEM Shell' : 'A widget you installed' })), { preferred: t.state.provider, label: 'Terminals' })
+    const id = await sdk.ui?.().menu(whoBtn.value, t.state.providers.map(p => ({ id: p.type, label: p.name, title: p.builtin ? 'Comes with GEM Layer' : 'A widget you installed' })), { preferred: t.state.provider, label: 'Terminals' })
     if (id && id !== t.state.provider) void t.pick(id, box.value)
 }
 </script>
