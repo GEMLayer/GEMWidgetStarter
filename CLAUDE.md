@@ -23,3 +23,6 @@ claude.ai project: **the repos are the shared memory.** Whatever the next sessio
 - Line endings: CRLF; keep each file's own BOM or none.
 - Fixtures (test widgets) are listed in `widgets.skip.json` and built with `--no-install`.
 - The SDK's documentation is `README.md`; its typings are `types/widgets-sdk.d.ts`.
+- Text people read goes through `sdk.i18n()` (`t`, `tn`, `tc`; README, "Your widget in French"), its French in
+  `widgets/<type>/locales/fr.json`; `npm run i18n -- <type>` says what's missing. Logs and developer messages stay
+  English.

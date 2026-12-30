@@ -13,7 +13,8 @@
     "test": "node tools/widget.mjs test",
     "typecheck": "node tools/widget.mjs typecheck",
     "remove": "node tools/widget.mjs remove",
-    "check:px": "node tools/check-fixed-px.mjs widgets shared --code-only"
+    "check:px": "node tools/check-fixed-px.mjs widgets shared --code-only",
+    "i18n": "node tools/i18n.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

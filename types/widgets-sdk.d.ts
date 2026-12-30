@@ -226,6 +226,13 @@ declare module 'gem/widgets' {
          */
         prefs?: () => Readonly<WidgetShellPrefs>
         /**
+         * NEW (GEM Layer 2026-12-29): your words in the language GEM Layer shows (README, "Your widget in French"):
+         * t / tn / tc look in your locales/<lang>.json, then GEM Layer's common words (Cancel, Save…), then keep your
+         * English. Live: a template calling t redraws when the language changes. No capability. Absent on older shells
+         * (keep a fallback: `const { t } = sdk.i18n?.() ?? { t: (s: string) => s }`). Same object on every call.
+         */
+        i18n?: () => WidgetI18n
+        /**
          * GEM Layer 2026-11-06: the OS GEM Layer runs on, from its backend (the browser's user agent isn't reliable in
          * GEM Layer's web view). No capability. Absent on older shells.
          */
@@ -2118,6 +2125,38 @@ declare module 'gem/widgets' {
     }
 
     /** sdk.prefs() (2026-10-31): GEM Layer's file preferences, the user's, read-only. */
+    /** NEW (GEM Layer 2026-12-29): sdk.i18n(). */
+    export interface WidgetI18n {
+        /**
+         * Your text in the language shown: `t('Alarm')`, `t('Delete {name}?', { name })`. Your English is the key; a word
+         * with no French stays English. A blank can pick a word by the gender of its value:
+         * French `"{thing?m:Nouveau|f:Nouvelle} {thing}"` (your words' "@gender", then GEM Layer's).
+         */
+        t(text: string, vars?: Record<string, unknown>): string
+        /** A plural: `tn('{count} alarm', '{count} alarms', n)`. The key is the second; its French `{ "one": …, "other": … }`. */
+        tn(one: string, other: string, count: number, vars?: Record<string, unknown>): string
+        /** The same English with two meanings: `tc('verb', 'Snooze')`, the key `"verb|Snooze"`. */
+        tc(context: string, text: string, vars?: Record<string, unknown>): string
+        /** The language shown: 'en', 'fr' (or 'pseudo': GEM Layer's test language in its Debug builds). */
+        lang(): 'en' | 'fr' | 'pseudo'
+        /** The language and region numbers and dates use ('fr-CA', 'en-US'…). */
+        locale(): string
+        /** Told when the language changes (what Vue doesn't redraw: a canvas, a cached text). Returns the function that stops it; it ends with your copy anyway. */
+        onChange(fn: (lang: 'en' | 'fr' | 'pseudo') => void): () => void
+        /** A word's gender in the language shown ('m', 'f'…; undefined: unknown, or English). */
+        gender(word: string): string | undefined
+        formatNumber(n: number, opts?: Intl.NumberFormatOptions): string
+        formatDate(d: Date | number, opts?: Intl.DateTimeFormatOptions): string
+        formatTime(d: Date | number, opts?: Intl.DateTimeFormatOptions): string
+        formatDateTime(d: Date | number, opts?: Intl.DateTimeFormatOptions): string
+        /** "3 minutes ago", « il y a 3 minutes ». */
+        formatRelative(when: Date | number, now?: number): string
+        /** "A, B and C" ('conjunction'), "A, B or C" ('disjunction'). */
+        formatList(items: string[], type?: 'conjunction' | 'disjunction'): string
+        /** 1.2 MB, 1,2 Mo. */
+        formatSize(bytes: number): string
+    }
+
     export interface WidgetShellPrefs {
         /** Show files and folders marked hidden. */
         showHidden: boolean

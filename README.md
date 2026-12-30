@@ -66,6 +66,7 @@ npm run test -- media-library
 npm run typecheck -- media-library
 npm run typecheck -- --all                     # every widget; the errors in dist/typecheck/report.txt
 npm run check:px                               # text sizes / corners set from code (see "Text sizes and corners")
+npm run i18n -- media-library                  # what its French still needs (see "Your widget in French")
 npm run remove -- crash-test                   # what removing its builds would delete (every installTo folder, dist/)
 npm run remove -- crash-test --yes             # remove them (its source and GEM Layer's signed list: said, not touched)
 ```
@@ -1232,6 +1233,61 @@ const off = settings?.onAction('rebuild', async () => { /* the page's button */ 
 - **From your own UI** (a menu, a "Turn it on" button): `settings.set(key, value)` changes one (2026-11-22), and
   `settings.open(key)` (2026-12-06) takes the user to your settings page on that field (its tab shown, the field
   scrolled to, focused, marked briefly). `open` only works right after the user's click or key press in your widget.
+
+## Your widget in French (`sdk.i18n()`, GEM Layer 2026-12-29)
+
+GEM Layer is in English and French (Settings ▸ Language), and switches live. Your widget can follow it:
+
+```ts
+const { t, tn, tc } = sdk.i18n?.() ?? { t: (s: string) => s, tn: (o: string, m: string, n: number) => (n === 1 ? o : m).replace('{count}', String(n)), tc: (_c: string, s: string) => s }
+
+t('Alarm')                                     // your French for it, else GEM Layer's (Cancel, Save…), else your English
+t('Delete {name}?', { name })                  // a blank, filled (one sentence: French word order differs)
+tn('{count} alarm', '{count} alarms', n)       // a plural: French counts 0 and 1 as one ("0 alarme")
+tc('verb', 'Snooze')                           // the same English with two meanings: the key "verb|Snooze"
+```
+
+- **Your English is the key**: no ids. A text with no French stays in English, never blank.
+- **Live**: call `t` where the text is shown (the template, a computed), never once at import: a template calling it
+  redraws when the language changes. For what Vue doesn't draw (a canvas, a cached string),
+  `sdk.i18n().onChange(lang => …)`; it ends with your copy.
+- **Whole sentences**: never `'Delete ' + name`, but `t('Delete {name}?', { name })`.
+- **Numbers and dates** in the language: `formatNumber`, `formatDate`, `formatTime`, `formatDateTime`,
+  `formatRelative` ("3 minutes ago"), `formatList` ("A, B and C"), `formatSize` (1,2 Mo): all on `sdk.i18n()`.
+
+### Your words: `locales/fr.json`
+
+`widgets/<type>/locales/fr.json`, `{ "English": "French" }`; a plural's French `{ "one": "…", "other": "…" }`, under the
+English plural. The build carries it in your `index.js`, so it travels with your widget (and is covered by its hash);
+GEM Layer files it under your type: your words never touch another widget's or GEM Layer's.
+
+```powershell
+npm run i18n -- gem-clock          # what still needs French, what's no longer used, French missing a {blank}
+npm run i18n -- gem-clock --add    # and add the missing ones to locales/fr.json, empty (shown in English until filled)
+npm run i18n -- --all
+```
+
+It finds `t('…')`, `tn(…)`, `tc(…)` and `words('…')` called on a literal, and in `entry.ts` the texts GEM Layer
+shows in your words: `name`, `displayName`, `description`, your settings' `label`, `hint`, `placeholder`, `unit`…,
+your commands' and menu items' names and labels. A list kept in English in another file: mark it
+`// i18n: words (label, hint)` (the properties to read). A French equal to its English means "the same in
+French" (a brand name).
+
+**French style** (GEM Layer's own): *vous*, sentence case; a non-breaking space before `:` (and inside « »), none
+before `;`, `!`, `?`; « » quotes. Windows' own words for files, folders, the Recycle Bin (« Corbeille »).
+
+### Gender
+
+A blank can pick a word by the gender of its value: French `"New {thing}": "{thing?m:Nouveau|f:Nouvelle} {thing}"`.
+GEM Layer knows common nouns (« dossier », « image »…); add yours in `locales/fr.json`:
+`"@gender": { "alarme": "f", "minuteur": "m" }` (looked up whole, then by the first word). `sdk.i18n().gender(word)`
+reads it.
+
+### What GEM Layer draws for you
+
+Your name, description, settings, commands, menu items and their labels: GEM Layer shows them in your words when
+French is on, so they're keys of your `locales/fr.json` too (`npm run i18n` lists them). Your permission reasons
+(`reason: '…'`) are shown as you wrote them, under GEM Layer's own sentence, which GEM Layer translates.
 
 ## The OS (`sdk.platform()`)
 

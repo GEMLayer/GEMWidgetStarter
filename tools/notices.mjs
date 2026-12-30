@@ -10,6 +10,9 @@
 //     import def from '<widget>/entry.ts'
 //     import notices from 'virtual:gem-widget-notices'
 //     export default Object.assign({}, def, { notices: [...(def.notices ?? []), ...notices] })
+// NEW (2026-12-29, GEM Layer V3 batch 4): and its words: each widgets/<type>/locales/<lang>.json (fr.json…) imported
+// by the wrapper, the definition's `words: { fr: {...} }` (GEM Layer files them under the widget's type; README,
+// "Your widget in French"). Imported, so `watch` rebuilds when one changes.
 // The virtual module is a placeholder string; once the bundle is rendered (when every module in
 // it is known), the placeholder is replaced by the list. A placeholder that is not found exactly
 // once fails the build: a widget is never shipped without its notices.
@@ -106,6 +109,18 @@ export function collectNotices(moduleIds, warn = () => {}) {
     return [...byKey.values()].sort((a, b) => a.name.localeCompare(b.name) || String(a.version).localeCompare(String(b.version)))
 }
 
+/** NEW (2026-12-29): a widget's word files: locales/<lang>.json, <lang> a language code GEM Layer may show (not en). */
+export function localeFiles(widgetDir) {
+    const dir = path.join(widgetDir, 'locales')
+    let names = []
+    try { names = fs.readdirSync(dir) } catch { return [] }
+    return names
+        .map(n => /^([a-z]{2})\.json$/.exec(n))
+        .filter(m => m && m[1] !== 'en')
+        .map(m => ({ lang: m[1], file: path.join(dir, m[0]).split(path.sep).join('/') }))
+        .sort((a, b) => a.lang.localeCompare(b.lang))
+}
+
 /** The wrapper entry's id for a widget folder (a file that does not exist: the plugin provides it). */
 export function wrapperEntry(widgetDir) {
     return path.join(widgetDir, ENTRY_SUFFIX)
@@ -126,13 +141,18 @@ export function widgetNotices({ widgetDir, warn }) {
         },
         load(id) {
             if (id === RESOLVED) return `export default ${JSON.stringify(PLACEHOLDER)}\n`
-            if (id === wrapper) return [
-                `import def from ${JSON.stringify(entry)}`,
-                `import notices from ${JSON.stringify(NOTICES_ID)}`,
-                `const own = Array.isArray(def && def.notices) ? def.notices : []`,
-                `export default Object.assign({}, def, { notices: own.concat(notices) })`,
-                '',
-            ].join('\n')
+            if (id === wrapper) {
+                const langs = localeFiles(widgetDir)
+                return [
+                    `import def from ${JSON.stringify(entry)}`,
+                    `import notices from ${JSON.stringify(NOTICES_ID)}`,
+                    ...langs.map((l, i) => `import words${i} from ${JSON.stringify(l.file)}`),
+                    `const own = Array.isArray(def && def.notices) ? def.notices : []`,
+                    `const words = { ${langs.map((l, i) => `${JSON.stringify(l.lang)}: words${i}`).join(', ')} }`,
+                    `export default Object.assign({}, def, { notices: own.concat(notices) }${langs.length ? ', { words }' : ''})`,
+                    '',
+                ].join('\n')
+            }
             return null
         },
         renderChunk(code, chunk) {
