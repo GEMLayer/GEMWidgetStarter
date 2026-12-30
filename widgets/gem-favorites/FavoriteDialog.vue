@@ -11,10 +11,13 @@
 import { computed, inject, nextTick, onMounted, ref } from 'vue'
 import type { FavoriteTreeNode, WidgetSdk } from 'gem/widgets'
 import { guessLabelFromPath, type FavoriteDialogProps } from './favorites.model'
+import { favWords } from './words'
 
 
 const props = defineProps<FavoriteDialogProps>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.9.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (words.ts)
+const { t } = favWords(sdk)
 
 const MAX_LOCATIONS = 4
 const mode = ref<'item' | 'folder'>(props.mode)
@@ -25,15 +28,16 @@ const error = ref<string | null>(props.notice ?? null)
 const saving = ref(false)
 const folders = ref<Array<{ id: string; label: string; depth: number }>>([])
 const tree = ref<FavoriteTreeNode[]>([])
-/** The favorite that already opens this place, while the user chooses. */
-const conflict = ref<{ id: string; label: string; where: string } | null>(null)
+/** The favorite that already opens this place, while the user chooses. CHANGED (0.9.0): <folder>, the folder of
+ * favorites it's in (null: the top level), so the sentence is whole in every language (conflictText). */
+const conflict = ref<{ id: string; label: string; folder: string | null } | null>(null)
 const firstInput = ref<HTMLInputElement | null>(null)
 
 const filled = computed(() => locations.value.map(l => l.trim()).filter(Boolean))
 const placeholder = computed(() => {
-  if (mode.value === 'folder') return 'New folder'
+  if (mode.value === 'folder') return t('New folder')
   const names = filled.value.map(guessLabelFromPath).filter(Boolean)
-  return names.length ? names.join(' + ') : 'Downloads'
+  return names.length ? names.join(' + ') : t('Downloads')
 })
 // NEW (0.6.0, web favorites): its side of the bar, at the top level. Not chosen: its first place's (a web page: the
 // right; else the left); editing: the side it has.
@@ -53,7 +57,19 @@ const side = computed<'start' | 'end'>(() => sideFixed.value
 const sideOpt = (parent: string | null | undefined): { side?: 'start' | 'end' } =>
   parent || (sideFixed.value && props.editingId) ? {} : { side: side.value }
 const canSave = computed(() => !saving.value && (mode.value === 'item' ? filled.value.length > 0 : !!label.value.trim()))
-const saveLabel = computed(() => props.editingId ? 'Save' : mode.value === 'folder' ? 'Create' : 'Add')
+const saveLabel = computed(() => props.editingId ? t('Save') : mode.value === 'folder' ? t('Create') : t('Add'))
+/** NEW (0.9.0): "Already a favorite": one whole sentence (where it is, and these places / this place). */
+const conflictText = computed(() => {
+  const c = conflict.value
+  if (!c) return ''
+  const several = filled.value.length > 1
+  if (c.folder) return several
+    ? t('“{name}” in “{folder}” already opens these places.', { name: c.label, folder: c.folder })
+    : t('“{name}” in “{folder}” already opens this place.', { name: c.label, folder: c.folder })
+  return several
+    ? t('“{name}” at the top level already opens these places.', { name: c.label })
+    : t('“{name}” at the top level already opens this place.', { name: c.label })
+})
 
 onMounted(async () => {
   nextTick(() => firstInput.value?.focus())
@@ -68,16 +84,18 @@ onMounted(async () => {
   } catch (e) { console.error('[favorites] reading the folders failed:', e) }
 })
 
-/** Where favorite <id> is, in words ("in Work", "at the top level"). */
-function whereIs(id: string): string {
-  const visit = (nodes: FavoriteTreeNode[], parent: string | null): string | null => {
+/** The folder of favorites favorite <id> is in (null: the top level). CHANGED (0.9.0): a name, not words. */
+function folderOf(id: string): string | null {
+  let found: string | null = null
+  const visit = (nodes: FavoriteTreeNode[], parent: string | null): boolean => {
     for (const n of nodes) {
-      if (n.kind === 'item' && n.id === id) return parent ? `in “${parent}”` : 'at the top level'
-      if (n.kind === 'folder') { const r = visit(n.children, n.label); if (r) return r }
+      if (n.kind === 'item' && n.id === id) { found = parent; return true }
+      if (n.kind === 'folder' && visit(n.children, n.label)) return true
     }
-    return null
+    return false
   }
-  return visit(tree.value, null) ?? ''
+  visit(tree.value, null)
+  return found
 }
 function labelOf(id: string): string {
   const visit = (nodes: FavoriteTreeNode[]): string | null => {
@@ -103,7 +121,7 @@ async function browse(i: number) {
   const ctrl = new AbortController()
   picking = ctrl
   try {
-    const chosen = await ui.pickFolder({ title: 'Folder for this favorite', startIn: locations.value[i]?.trim() || undefined, acceptLabel: 'Use this folder', signal: ctrl.signal })
+    const chosen = await ui.pickFolder({ title: t('Folder for this favorite'), startIn: locations.value[i]?.trim() || undefined, acceptLabel: t('Use this folder'), signal: ctrl.signal })
     if (chosen && !ctrl.signal.aborted) {
       const next = locations.value.slice()
       next[i] = chosen
@@ -122,7 +140,7 @@ async function run(task: () => Promise<void>) {
   saving.value = true
   error.value = null
   try { await task() }
-  catch (e: any) { error.value = String(e?.message ?? e ?? 'Error') }
+  catch (e: any) { error.value = String(e?.message ?? e ?? t('Something went wrong.')) }
   finally { saving.value = false }
 }
 
@@ -139,14 +157,14 @@ function save() {
         await sdk!.updateFavorite!(props.editingId, { label: label.value.trim(), locations: filled.value, parentFolderId: parent, ...sideOpt(parent) })
       } catch (e: any) {
         if (e?.code !== 'E_DUPLICATE' || !e.existingId) throw e
-        conflict.value = { id: e.existingId, label: e.existingLabel || labelOf(e.existingId), where: whereIs(e.existingId) }
+        conflict.value = { id: e.existingId, label: e.existingLabel || labelOf(e.existingId), folder: folderOf(e.existingId) }
         return
       }
       return done()
     }
     const r = await sdk!.addFavorite!(filled.value, label.value.trim() || undefined, parent ?? undefined, parent ? undefined : sideOpt(parent))
     if (r.added) return done()
-    conflict.value = { id: r.id, label: labelOf(r.id), where: whereIs(r.id) }
+    conflict.value = { id: r.id, label: labelOf(r.id), folder: folderOf(r.id) }
   })
 }
 
@@ -182,14 +200,14 @@ function cancel() { picking?.abort(); props.close?.() }
 <template>
   <form class="fd" @submit.prevent="save">
     <!-- 0.5.3 (2026-12-02): GEM Layer's tabs (role="tab": untagged, its look and states are GEM Layer's control skin) -->
-    <div v-if="canSwitch && !editingId" class="fd-mode" role="tablist" aria-label="What to add">
-      <button type="button" role="tab" :aria-selected="mode === 'item'" @click="mode = 'item'">★ Favorite</button>
-      <button type="button" role="tab" :aria-selected="mode === 'folder'" @click="mode = 'folder'">📁 Folder</button>
+    <div v-if="canSwitch && !editingId" class="fd-mode" role="tablist" :aria-label="t('What to add')">
+      <button type="button" role="tab" :aria-selected="mode === 'item'" @click="mode = 'item'">★ {{ t('Favorite') }}</button>
+      <button type="button" role="tab" :aria-selected="mode === 'folder'" @click="mode = 'folder'">📁 {{ t('Folder') }}</button>
     </div>
 
     <template v-if="!conflict">
       <div v-if="mode === 'item'" class="fd-field">
-        <span class="fd-label">{{ locations.length > 1 ? 'Opens side by side' : 'Opens' }}</span>
+        <span class="fd-label">{{ locations.length > 1 ? t('Opens side by side') : t('Opens') }}</span>
         <div v-for="(_, i) in locations" :key="i" class="fd-row">
           <!-- 0.2.3 (GEM Layer 2026-10-29): the shell's path field: the path bar's predictions (Tab takes one), %APPDATA% and
                the like; it lists as this widget. No check line: hubs and sys: pages (home:, sys:settings) are valid here. -->
@@ -197,57 +215,57 @@ function cancel() { picking?.abort(); props.close?.() }
                           v-model="locations[i]"
                           class="fd-path"
                           kind="folder"
-                          :placeholder="i === 0 ? 'C:\\Users\\you\\Downloads, https://example.com, home:' : 'Another folder or web address'" />
-          <button type="button" class="fd-icon-btn" v-gem-tooltip="'Choose a folder'" @click="browse(i)">…</button>
-          <button v-if="locations.length > 1" type="button" class="fd-icon-btn" v-gem-tooltip="'Remove this place'" @click="removeRow(i)">✕</button>
+                          :placeholder="i === 0 ? t('C:\\Users\\you\\Downloads, https://example.com, home:') : t('Another folder or web address')" />
+          <button type="button" class="fd-icon-btn" v-gem-tooltip="t('Choose a folder')" @click="browse(i)">…</button>
+          <button v-if="locations.length > 1" type="button" class="fd-icon-btn" v-gem-tooltip="t('Remove this place')" @click="removeRow(i)">✕</button>
         </div>
-        <button v-if="locations.length < MAX_LOCATIONS" type="button" class="fd-link" data-gem-control="link" v-gem-tooltip="'A favorite opens up to 4 places side by side: folders and web pages, mixed if you like'" @click="addRow">＋ A place side by side</button>
+        <button v-if="locations.length < MAX_LOCATIONS" type="button" class="fd-link" data-gem-control="link" v-gem-tooltip="t('A favorite opens up to 4 places side by side: folders and web pages, mixed if you like')" @click="addRow">＋ {{ t('A place side by side') }}</button>
       </div>
 
       <label class="fd-field">
-        <span class="fd-label">Name</span>
+        <span class="fd-label">{{ t('Name') }}</span>
         <input :ref="mode === 'folder' ? (el => { firstInput = el as HTMLInputElement | null }) : undefined" v-model="label" type="text" :placeholder="placeholder" />
       </label>
 
       <label class="fd-field">
-        <span class="fd-label">In</span>
+        <span class="fd-label">{{ t('In') }}</span>
         <select v-model="parentId">
-          <option value="">Favorites (top level)</option>
+          <option value="">{{ t('Favorites (top level)') }}</option>
           <option v-for="f in folders" :key="f.id" :value="f.id">{{ '\u00a0\u00a0\u00a0'.repeat(f.depth + 1) + f.label }}</option>
         </select>
       </label>
 
       <!-- NEW (0.6.0, web favorites): the side of the bar (top level only) -->
       <div v-if="!parentId" class="fd-field">
-        <span class="fd-label">On the bar</span>
-        <div class="fd-side" role="radiogroup" aria-label="Side of the bar">
-          <label :class="{ 'is-disabled': sideFixed }"><input type="radio" name="fd-side" value="start" :checked="side === 'start'" :disabled="sideFixed" @change="sideChoice = 'start'" /> Left side</label>
-          <label :class="{ 'is-disabled': sideFixed }"><input type="radio" name="fd-side" value="end" :checked="side === 'end'" :disabled="sideFixed" @change="sideChoice = 'end'" /> Right side</label>
+        <span class="fd-label">{{ t('On the bar') }}</span>
+        <div class="fd-side" role="radiogroup" :aria-label="t('Side of the bar')">
+          <label :class="{ 'is-disabled': sideFixed }"><input type="radio" name="fd-side" value="start" :checked="side === 'start'" :disabled="sideFixed" @change="sideChoice = 'start'" /> {{ t('Left side') }}</label>
+          <label :class="{ 'is-disabled': sideFixed }"><input type="radio" name="fd-side" value="end" :checked="side === 'end'" :disabled="sideFixed" @change="sideChoice = 'end'" /> {{ t('Right side') }}</label>
         </div>
-        <span v-if="sideFixed" class="fd-muted">{{ props.editingId ? 'It stays where it is: drag it across the bar to move it.' : kindSide === 'end' ? 'Web pages go on the right side.' : 'Folders go on the left side.' }}</span>
-        <span v-else-if="!sideChoice" class="fd-muted">{{ mode === 'folder' ? 'Folders of favorites start on the left.' : 'Set by its first place: choose one to keep it.' }}</span>
+        <span v-if="sideFixed" class="fd-muted">{{ props.editingId ? t('It stays where it is: drag it across the bar to move it.') : kindSide === 'end' ? t('Web pages go on the right side.') : t('Folders go on the left side.') }}</span>
+        <span v-else-if="!sideChoice" class="fd-muted">{{ mode === 'folder' ? t('Folders of favorites start on the left.') : t('Set by its first place: choose one to keep it.') }}</span>
       </div>
 
       <p v-if="error" class="fd-error" data-gem-skin="note.error" role="alert">{{ error }}</p>
 
       <div class="fd-buttons">
-        <button type="button" @click="cancel">Cancel</button>
+        <button type="button" @click="cancel">{{ t('Cancel') }}</button>
         <button type="submit" data-gem-control="button-primary" :disabled="!canSave">{{ saveLabel }}</button>
       </div>
     </template>
 
     <template v-else>
       <div class="fd-conflict" data-gem-skin="note.conflict" role="alert">
-        <strong>Already a favorite</strong>
-        <p>“{{ conflict.label }}” {{ conflict.where }} already opens {{ filled.length > 1 ? 'these places' : 'this place' }}.</p>
-        <p class="fd-muted">{{ editingId ? 'Remove that one, or keep both?' : 'Replace it with this one, or keep both?' }}</p>
+        <strong>{{ t('Already a favorite') }}</strong>
+        <p>{{ conflictText }}</p>
+        <p class="fd-muted">{{ editingId ? t('Remove that one, or keep both?') : t('Replace it with this one, or keep both?') }}</p>
       </div>
       <p v-if="error" class="fd-error" data-gem-skin="note.error" role="alert">{{ error }}</p>
       <div class="fd-buttons">
-        <button type="button" :disabled="saving" @click="conflict = null">Back</button>
+        <button type="button" :disabled="saving" @click="conflict = null">{{ t('Back') }}</button>
         <span class="fd-spacer" />
-        <button type="button" :disabled="saving" v-gem-tooltip="'Two favorites will open the same place'" @click="keepBoth">Keep both</button>
-        <button type="button" data-gem-control="button-primary" :disabled="saving" v-gem-tooltip="editingId ? `“${conflict.label}” is removed` : `“${conflict.label}” takes this name and place`" @click="replaceExisting">{{ editingId ? 'Remove the other' : 'Replace it' }}</button>
+        <button type="button" :disabled="saving" v-gem-tooltip="t('Two favorites will open the same place')" @click="keepBoth">{{ t('Keep both') }}</button>
+        <button type="button" data-gem-control="button-primary" :disabled="saving" v-gem-tooltip="editingId ? t('“{name}” is removed', { name: conflict.label }) : t('“{name}” takes this name and place', { name: conflict.label })" @click="replaceExisting">{{ editingId ? t('Remove the other') : t('Replace it') }}</button>
       </div>
     </template>
   </form>

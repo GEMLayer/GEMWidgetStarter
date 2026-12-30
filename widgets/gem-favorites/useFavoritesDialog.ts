@@ -7,6 +7,7 @@ import { inject, type Ref } from 'vue'
 import type { FavoriteTreeNode, WidgetSdk } from 'gem/widgets'
 import FavoriteDialog from './FavoriteDialog.vue'
 import type { FavoriteDialogProps } from './favorites.model'
+import { favWords } from './words'
 
 export type UseFavoritesDialogOptions = {
   /** Reads the favorites again (and keeps open folder menus in step). */
@@ -26,6 +27,8 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
     return f as NonNullable<WidgetSdk[K]>
   }
   const { refresh, anchor } = opts
+  // NEW (0.9.0): its words in GEM Layer's language
+  const { t, tn, list } = favWords(sdk)
   const say = (text: string) => { void sdk?.ui?.().snack({ text }) }
 
   function show(title: string, props: FavoriteDialogProps): boolean {
@@ -44,7 +47,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
       props: { ...props, onSaved: refresh },
     })
     // Refused: not on screen, or not right after the user's own click
-    if (!handle) say('Show the favorites bar to add a favorite with options.')
+    if (!handle) say(t('Show the favorites bar to add a favorite with options.'))
     return !!handle
   }
 
@@ -61,14 +64,14 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
   // 0.8.0: opts.label: a name to start with (a dropped link's text)
   function openAddDialogWith(locations: string[], parentId = '', canSwitch = false, opts?: { label?: string }) {
     const list = locations.map(l => l.trim()).filter(Boolean)
-    show('Add favorite', {
+    show(t('Add favorite'), {
       mode: 'item',
       locations: list.slice(0, MAX_LOCATIONS),
       parentId,
       canSwitch,
       ...(opts?.label ? { label: opts.label } : {}),
       notice: list.length > MAX_LOCATIONS
-        ? `A favorite opens up to ${MAX_LOCATIONS} folders side by side: the first ${MAX_LOCATIONS} are here.`
+        ? t('A favorite opens up to {n} folders side by side: the first {n} are here.', { n: MAX_LOCATIONS })
         : null,
     })
   }
@@ -86,28 +89,28 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
       return false
     }
     walk(tree, '')
-    if (!found) { say('This favorite no longer exists.'); return }
+    if (!found) { say(t('This favorite no longer exists.')); return }
     const item = found as { label: string; locations: string[]; side?: 'start' | 'end' }
     // 0.6.0: its side of the bar (the dialog's Left / Right, at the top level)
-    show('Edit favorite', { mode: 'item', editingId: id, locations: item.locations, label: item.label, parentId, side: item.side ?? 'start' })
+    show(t('Edit favorite'), { mode: 'item', editingId: id, locations: item.locations, label: item.label, parentId, side: item.side ?? 'start' })
   }
 
   /** New folder… (the menus): its name in the host's prompt, in folder <parentId> ('' = the top level). */
   async function newFolder(parentId = '') {
     const ui = sdk?.ui?.()
     if (!ui) return
-    const name = await ui.prompt('Name of the new folder:', {
-      title: 'New folder',
-      value: 'New folder',
-      okLabel: 'Create',
-      validate: v => v.trim() ? null : 'A name is needed.',
+    const name = await ui.prompt(t('Name of the new folder:'), {
+      title: t('New folder'),
+      value: t('New folder'),
+      okLabel: t('Create'),
+      validate: v => v.trim() ? null : t('A name is needed.'),
     })
     if (name === null) return
     try {
       await need('addFolder')(name.trim(), parentId || undefined)
       await refresh()
     } catch (e: any) {
-      say(`Folder not created: ${e?.message ?? e}`)
+      say(t('Folder not created: {why}', { why: e?.message ?? e }))
     }
   }
 
@@ -119,13 +122,14 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
     const folder = findFolder(await need('getGlobalFavorites')(), folderId)
     const inside = folder ? countInside(folder.children) : { items: 0, folders: 0 }
     if (inside.items || inside.folders) {
-      const what = [
-        inside.items ? `${inside.items} favorite${inside.items === 1 ? '' : 's'}` : '',
-        inside.folders ? `${inside.folders} folder${inside.folders === 1 ? '' : 's'}` : '',
-      ].filter(Boolean).join(' and ')
+      // CHANGED (0.9.0): the counts in the language's own plural and list ("2 favoris et 1 dossier")
+      const what = list([
+        inside.items ? tn('{count} favorite', '{count} favorites', inside.items) : '',
+        inside.folders ? tn('{count} folder', '{count} folders', inside.folders) : '',
+      ].filter(Boolean))
       const ok = await sdk?.ui?.().confirm(
-        `"${folder!.label}" holds ${what}. They go with it.`,
-        { title: 'Remove this folder?', detail: 'Undo on the message that follows puts everything back.', okLabel: 'Remove', danger: true },
+        t('"{name}" holds {what}. They go with it.', { name: folder!.label, what }),
+        { title: t('Remove this folder?'), detail: t('Undo on the message that follows puts everything back.'), okLabel: t('Remove'), danger: true },
       )
       if (!ok) return
     }
@@ -133,7 +137,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
       await need('removeFolder')(folderId)
       await refresh()
     } catch (e: any) {
-      say(`Not removed: ${e?.message ?? e}`)
+      say(t('Not removed: {why}', { why: e?.message ?? e }))
     }
   }
 
@@ -164,7 +168,7 @@ export function useFavoritesDialog(opts: UseFavoritesDialogOptions) {
       await need('removeFavorite')(id)
       await refresh()
     } catch (e: any) {
-      say(`Not removed: ${e?.message ?? e}`)
+      say(t('Not removed: {why}', { why: e?.message ?? e }))
     }
   }
 

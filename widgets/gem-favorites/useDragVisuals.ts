@@ -1,5 +1,7 @@
 // /src/widgets/favorites/useDragVisuals.ts
-import { ref, type Ref } from 'vue'
+import { inject, ref, type Ref } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { favWords } from './words'
 import type { RootRowId } from './favorites.model'
 import type { 
   DropIntent,
@@ -22,6 +24,8 @@ export type UseDragVisualsOptions = {
 }
 
 export function useDragVisuals(opts: UseDragVisualsOptions) {
+  // NEW (0.9.0): the ghost's fallback words in GEM Layer's language
+  const { t } = favWords(inject<WidgetSdk>('widgetSdk'))
   const {
     rowEls,
     findFolderNodeById,
@@ -65,7 +69,7 @@ export function useDragVisuals(opts: UseDragVisualsOptions) {
     const row = rowEls.get(id)
     const text = row?.querySelector<HTMLElement>('.fav-label, .fav-menu-text')?.textContent?.trim() || row?.querySelector<HTMLElement>('[data-rename-row][title]')?.title?.split('\n')[0]?.trim() || ''
     const folder = id.startsWith('folder:')
-    ghost = dragGhost({ label: text.slice(0, 80) || (folder ? 'Folder' : 'Favorite'), icon: folder ? '📁' : '★', offset: { x: 14, y: 10 } })
+    ghost = dragGhost({ label: text.slice(0, 80) || (folder ? t('Folder') : t('Favorite')), icon: folder ? '📁' : '★', offset: { x: 14, y: 10 } })
   }
 
   /** The shell's ghost follows the pointer by itself (kept for the sortable's calls). */

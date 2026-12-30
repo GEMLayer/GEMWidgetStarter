@@ -13,12 +13,15 @@ import { useDragVisuals } from './useDragVisuals'
 import { useFolderMenus } from './useFolderMenus'
 import { useFavoritesDialog } from './useFavoritesDialog'
 import { useFavoritesSortable } from './useFavoritesSortable'
+import { favWords } from './words'
 // 0.4.0: the folder dropdowns are GEM Layer's menu (sdk.ui().openMenu: useFolderMenus.ts); FolderMenu.vue and
 // useFolderPopovers.ts are gone
 
 import { rowId, parseRootRowId, placeTooltip, guessLabelFromPath, placeKind, sideOfRow, type RootRow } from "./favorites.model"
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.9.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (words.ts; its French in locales/fr.json)
+const { t, tn } = favWords(sdk)
 // 0.5.0 (2026-12-02): GEM Layer's context (the widget contract): where it is shown
 const gem = useGemContext()
 // 0.3.0: nothing is drawn in the host's overlay layer any more (the folder menus are GEM Layer's popovers, the drag
@@ -226,10 +229,10 @@ function paneCount(locations: string[] | undefined): number {
 /** A favorite's tooltip, saying it opens side by side. */
 function favTip(label: string | undefined, locations: string[] | undefined, why?: string): string {
   const n = paneCount(locations)
-  const tip = placeTooltip(label, locations) + (n > 1 ? `\n(opens ${n} places side by side)` : '')
+  const tip = placeTooltip(label, locations) + (n > 1 ? '\n' + t('(opens {n} places side by side)', { n }) : '')
   if (why) return `${tip}\n${why}`   // 0.8.2: GEM Layer's reason it can't open here
   // 0.6.0: in the file dialog, a mixed favorite opens its folders only
-  return isDialog.value && placeKind(locations) === 'mixed' ? `${tip}\nIts web pages are left out here: a file dialog opens folders.` : tip
+  return isDialog.value && placeKind(locations) === 'mixed' ? `${tip}\n${t('Its web pages are left out here: a file dialog opens folders.')}` : tip
 }
 
 // --- Drag Visuals (useDragVisuals) -------------------------------------------
@@ -296,14 +299,14 @@ async function offerDuplicate(locations: string[], existingId: string, leftOut: 
   pointedRow.value = shown
   if (shown) rootEl.value?.querySelector<HTMLElement>(`[data-gem-key="${CSS.escape(shown)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   const r = await ui?.snack({
-    text: `"${name}" already opens ${locations.length > 1 ? 'these places' : 'this place'}.${leftOut}`,
-    actions: [{ label: 'Add a second one', id: 'again' }],
+    text: (locations.length > 1 ? t('"{name}" already opens these places.', { name }) : t('"{name}" already opens this place.', { name })) + leftOut,
+    actions: [{ label: t('Add a second one'), id: 'again' }],
   }).finally(() => { if (pointedRow.value === shown) pointedRow.value = null })
   if (r?.type !== 'action' || r.actionId !== 'again') return
   try {
     await sdk!.addFavorite!(locations, undefined, undefined, { allowDuplicate: true })
-    void ui?.snack({ text: `Added "${placeName(locations)}" to favorites.` })
-  } catch (e: any) { void ui?.snack({ text: `Not added to favorites: ${e?.message ?? e}` }) }
+    void ui?.snack({ text: t('Added "{name}" to favorites.', { name: placeName(locations) }) })
+  } catch (e: any) { void ui?.snack({ text: t('Not added to favorites: {why}', { why: e?.message ?? e }) }) }
 }
 
 /** 0.5.0: the top-level row holding favorite <id> (itself, or the folder it's in, however deep), or null. */
@@ -334,7 +337,7 @@ async function onWidgetAction(msg: any) {
   const say = (text: string) => { void ui?.snack({ text }) }
   const add = sdk?.addFavorite
   if (!add) { console.error("[favorites] the SDK has no addFavorite: declare the 'Favorites' capability in entry.ts"); return }
-  const leftOut = skipped ? ` ${skipped} file${skipped === 1 ? ' was' : 's were'} left out.` : ''
+  const leftOut = skipped ? ' ' + tn('{count} file was left out.', '{count} files were left out.', skipped) : ''
 
   try {
     if (actionId === 'add') {
@@ -342,32 +345,34 @@ async function onWidgetAction(msg: any) {
       if (!list.length) return
       if (list.length === 1) {
         const r = await add(list)
-        if (r.added) say(`Added "${placeName(list)}" to favorites.${leftOut}`)
+        if (r.added) say(t('Added "{name}" to favorites.', { name: placeName(list) }) + leftOut)
         else void offerDuplicate(list, r.id, leftOut)
         return
       }
       let added = 0
       for (const p of list) if ((await add([p])).added) added++
       const already = list.length - added
-      say(`Added ${added} folder${added === 1 ? '' : 's'} to favorites${already ? ` (${already} already were)` : ''}.${leftOut}`)
+      // CHANGED (0.9.0): whole sentences (the count of those already there is its own)
+      say(tn('Added {count} folder to favorites.', 'Added {count} folders to favorites.', added)
+        + (already ? ' ' + tn('{count} was already a favorite.', '{count} were already favorites.', already) : '') + leftOut)
       return
     }
     if (actionId === 'configure') {
       const list = paths.length ? paths : (typeof tokens?.dir === 'string' && tokens.dir ? [tokens.dir] : [])
       openAddDialogWith(list)
-      if (skipped) say(`${skipped} file${skipped === 1 ? ' was' : 's were'} left out (a favorite opens folders).`)
+      if (skipped) say(tn('{count} file was left out (a favorite opens folders).', '{count} files were left out (a favorite opens folders).', skipped))
       return
     }
     if (actionId === 'addTogether' || actionId === 'addTab') {
       if (!paths.length) return
       const r = await add(paths)
-      if (r.added) say(`Added "${placeName(paths)}" to favorites.${leftOut}`)
+      if (r.added) say(t('Added "{name}" to favorites.', { name: placeName(paths) }) + leftOut)
       else void offerDuplicate(paths, r.id, leftOut)
       return
     }
     console.warn('[favorites] unknown action', actionId)
   } catch (e: any) {
-    say(`Not added to favorites: ${e?.message ?? e}`)
+    say(t('Not added to favorites: {why}', { why: e?.message ?? e }))
   }
 }
 
@@ -407,13 +412,13 @@ function folderButton(id: string): HTMLElement | null {
 /** 0.4.0: a folder's new name saved (inline in the bar, or in a menu). */
 async function saveFolderName(id: string, name: string) {
   try { await sdk?.renameFolder?.(id, name) }
-  catch (err: any) { void sdk?.ui?.().snack({ text: `Not renamed: ${err?.message ?? err}` }) }
+  catch (err: any) { void sdk?.ui?.().snack({ text: t('Not renamed: {why}', { why: err?.message ?? err }) }) }
 }
 
 /** 0.4.0: a favorite's new name saved. */
 async function saveFavoriteName(id: string, name: string) {
   try { await sdk?.updateFavorite?.(id, { label: name.trim() }) }
-  catch (err: any) { void sdk?.ui?.().snack({ text: `Not renamed: ${err?.message ?? err}` }) }
+  catch (err: any) { void sdk?.ui?.().snack({ text: t('Not renamed: {why}', { why: err?.message ?? err }) }) }
 }
 
 /** Rename a folder in place: a box over its label (the shell's rename overlay). */
@@ -424,11 +429,11 @@ async function renameFolderInPlace(id: string) {
   // 0.4.0: a folder shown in the open menu: renamed there (GEM Layer's menu)
   if (renameInMenu(`folder:${id}`)) return
   const save = (name: string) => saveFolderName(id, name)
-  const validate = (v: string) => v.trim() ? null : 'A name is needed.'
+  const validate = (v: string) => v.trim() ? null : t('A name is needed.')
   const btn = folderButton(id)
   if (!btn) {
     // Not on screen in this view (a closed dropdown): ask instead
-    const name = await ui.prompt('Name of the folder:', { value: current.label, validate })
+    const name = await ui.prompt(t('Name of the folder:'), { value: current.label, validate })
     if (name !== null) await save(name)
     return
   }
@@ -451,11 +456,11 @@ async function renameItemInPlace(id: string) {
   // 0.4.0: a favorite shown in the open menu: renamed there (GEM Layer's menu)
   if (renameInMenu(`item:${id}`)) return
   const save = (name: string) => saveFavoriteName(id, name)
-  const validate = (v: string) => v.trim() ? null : 'A name is needed.'
+  const validate = (v: string) => v.trim() ? null : t('A name is needed.')
   const value = current.label || current.locations.join(' + ')
   const btn = itemButton(id)
   if (!btn) {
-    const name = await ui.prompt('Name of the favorite:', { value, validate })
+    const name = await ui.prompt(t('Name of the favorite:'), { value, validate })
     if (name !== null) await save(name)
     return
   }
@@ -501,13 +506,13 @@ async function onLinkDropped(data: any, x: number, y: number) {
   const folder = target?.kind === 'folder' ? findFolderNodeById(target.key) : null
   const shown = title || url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
   const r = await ui.messageBox({
-    title: 'Add a favorite?',
-    message: folder ? `Add "${shown}" to "${folder.label}"?` : `Add "${shown}" to your favorites?`,
+    title: t('Add a favorite?'),
+    message: folder ? t('Add "{name}" to "{folder}"?', { name: shown, folder: folder.label }) : t('Add "{name}" to your favorites?', { name: shown }),
     detail: url,
     buttons: [
-      { label: 'Cancel', cancel: true },
-      { label: 'Edit link…', id: 'edit' },
-      { label: 'Add', id: 'add', default: true },
+      { label: t('Cancel'), cancel: true },
+      { label: t('Edit link…'), id: 'edit' },
+      { label: t('Add'), id: 'add', default: true },
     ],
   })
   if (r.button === 'edit') {
@@ -522,8 +527,8 @@ async function onLinkDropped(data: any, x: number, y: number) {
     if (target?.kind === 'item' && sdk.applyFavoritesMove)
       await sdk.applyFavoritesMove({ movedKind: 'item', movedKey: res.id, targetKind: 'item', targetKey: target.key, placement: 'after' })
     await refreshWithMenuSync()
-    void ui.snack({ text: `Added "${shown}" to favorites.` })
-  } catch (e: any) { void ui.snack({ text: `Not added to favorites: ${e?.message ?? e}` }) }
+    void ui.snack({ text: t('Added "{name}" to favorites.', { name: shown }) })
+  } catch (e: any) { void ui.snack({ text: t('Not added to favorites: {why}', { why: e?.message ?? e }) }) }
 }
 
 /**
@@ -532,10 +537,10 @@ async function onLinkDropped(data: any, x: number, y: number) {
  */
 async function moveToOtherSide(id: string) {
   const row = rootRows.value.find((r: RootRow) => (r.kind === 'folder' ? r.node.id : r.entry.id) === id)
-  if (!row) { void sdk?.ui?.().snack({ text: 'Only favorites and folders on the bar itself have a side: this one is in a folder.' }); return }
+  if (!row) { void sdk?.ui?.().snack({ text: t('Only favorites and folders on the bar itself have a side: this one is in a folder.') }); return }
   const to = sideOfRow(row) === 'end' ? 'start' : 'end'
   try { await sdk?.setFavoriteSide?.(id, to, to === 'end' ? 'first' : 'last') }
-  catch (err: any) { void sdk?.ui?.().snack({ text: `Not moved: ${err?.message ?? err}` }) }
+  catch (err: any) { void sdk?.ui?.().snack({ text: t('Not moved: {why}', { why: err?.message ?? err }) }) }
 }
 
 /** One of this widget's menu items was chosen (the host calls it). */
@@ -607,18 +612,18 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
         class="add-favorite-btn"
         data-gem-skin="add.row"
         v-gem-allow="'manage'"
-        v-gem-tooltip="'Add a favorite or a folder'"
+        v-gem-tooltip="t('Add a favorite or a folder')"
         @click="openAddDialog()"
       >
         <span class="add-icon" data-gem-skin="add-icon" data-gem-skin-decor><svg class="fav-add-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" /><path class="fav-add-plus" d="M10 7.4v5.2M7.4 10h5.2" /></svg></span>
-        <span class="add-label">Add favorite</span>
+        <span class="add-label">{{ t('Add favorite') }}</span>
       </button>
 
       <!-- Error message -->
       <div v-if="error" class="fav-msg error" data-gem-skin="note.error">{{ error }}</div>
 
       <!-- Loading message -->
-      <div v-if="loading" class="fav-msg" data-gem-skin="note">Loading...</div>
+      <div v-if="loading" class="fav-msg" data-gem-skin="note">{{ t('Loading…') }}</div>
 
       <!-- Empty state -->
       <div
@@ -626,7 +631,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
         class="fav-msg empty"
         data-gem-skin="note.empty"
       >
-        No favorites yet
+        {{ t('No favorites yet') }}
       </div>
 
       <!-- Vertical list (0.3.3: GEM Layer's scroll area: ▲ / ▼ strips, at least two rows shown) -->
@@ -699,7 +704,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFolder(row.node.id)"
-                  v-gem-tooltip="'Remove folder and its favorites'"
+                  v-gem-tooltip="t('Remove folder and its favorites')"
                 >
                   ✕
                 </button>
@@ -710,7 +715,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFavorite(row.entry.id)"
-                  v-gem-tooltip="'Remove favorite'"
+                  v-gem-tooltip="t('Remove favorite')"
                 >
                   ✕
                 </button>
@@ -732,8 +737,8 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
             data-gem-skin="add"
             v-gem-allow="'manage'"
             @click.stop="openAddDialog()"
-            v-gem-tooltip="'Add a favorite or a folder'"
-            aria-label="Add a favorite or a folder"
+            v-gem-tooltip="t('Add a favorite or a folder')"
+            :aria-label="t('Add a favorite or a folder')"
             :disabled="editMode"
           >
             <svg class="fav-add-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z" /><path class="fav-add-plus" d="M10 7.4v5.2M7.4 10h5.2" /></svg>
@@ -789,7 +794,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFolder(row.node.id)"
-                  v-gem-tooltip="'Remove folder and its favorites'"
+                  v-gem-tooltip="t('Remove folder and its favorites')"
                 >
                   ✕
                 </button>
@@ -832,7 +837,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
                   data-gem-skin="remove"
                   @pointerdown.stop
                   @click.stop="handleRemoveFavorite(row.entry.id)"
-                  v-gem-tooltip="'Remove favorite'"
+                  v-gem-tooltip="t('Remove favorite')"
                 >
                   ✕
                 </button>

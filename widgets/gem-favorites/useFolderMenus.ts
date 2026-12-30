@@ -10,6 +10,7 @@
 // Before 0.4.0: FolderMenu.vue, useFolderPopovers.ts and this file's levels (a popover per level), and the raw
 // pointer loop in useFavoritesSortable.ts.
 import { inject, ref } from 'vue'
+import { favWords } from './words'   // NEW (0.9.0)
 import type {
   DropIntent,
   FavoriteTreeFolder,
@@ -52,6 +53,8 @@ const isFolderRow = (rowId: string) => rowId.startsWith('folder:')
 
 export function useFolderMenus(opts: UseFolderMenusOptions) {
   const sdk = inject<WidgetSdk>('widgetSdk')
+  // NEW (0.9.0): its words in GEM Layer's language (the rows are read live: a language change shows at the next read)
+  const { t } = favWords(sdk)
 
   /** The folder whose menu is open (its pill shows it), or null. */
   const openFolderId = ref<string | null>(null)
@@ -61,9 +64,9 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
   function rowsOf(nodes: FavoriteTreeNode[]): WidgetMenuEntry[] {
     return nodes.map(n => n.kind === 'folder'
       ? {
-          id: `folder:${n.id}`, label: n.label || 'Folder', icon: '📁', children: rowsOf(n.children),
+          id: `folder:${n.id}`, label: n.label || t('Folder'), icon: '📁', children: rowsOf(n.children),
           // 0.8.2: only where GEM Layer lets this view change the favorites
-          ...(opts.canManage() ? { removable: 'Remove folder and its favorites', renamable: true, draggable: true } : {}),
+          ...(opts.canManage() ? { removable: t('Remove folder and its favorites'), renamable: true, draggable: true } : {}),
         }
       : {
           id: `item:${n.id}`, label: n.label || n.locations.join(' + '),
@@ -72,7 +75,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
           tooltip: opts.favTip(n.label, n.locations, n.why).slice(0, 300),
           // 0.8.2: GEM Layer's judgement for this view (its file dialog: a hub, a page, web pages only)
           ...(n.available === false ? { disabled: true } : {}),
-          ...(opts.canManage() ? { removable: 'Remove favorite', renamable: true, draggable: true } : {}),
+          ...(opts.canManage() ? { removable: t('Remove favorite'), renamable: true, draggable: true } : {}),
           data: n.locations,
         })
   }
@@ -92,7 +95,7 @@ export function useFolderMenus(opts: UseFolderMenusOptions) {
     handle?.close()
     const ui = sdk?.ui?.()
     if (!ui?.openMenu) {
-      void ui?.snack({ text: 'Folder menus need a newer GEM Layer (the menu API).' })
+      void ui?.snack({ text: t('Folder menus need a newer GEM Layer (the menu API).') })
       return
     }
     const folderId = folder.id
