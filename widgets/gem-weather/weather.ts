@@ -1,3 +1,6 @@
+// CHANGED (2.4.0, 2026-12-30): its texts marked for GEM Layer's language (words.ts); its errors WordsErrors
+import { words, WordsError } from './words.ts'
+
 export type WeatherLocation = { name: string; region?: string; country?: string; latitude: number; longitude: number }
 export type WeatherDay = { date: string; code: number | null; high: number | null; low: number | null; precipitation: number | null; wind: number | null }
 export type WeatherReport = {
@@ -22,10 +25,10 @@ export function validLocation(v: unknown): v is WeatherLocation {
 }
 export function normalizeForecast(value: unknown, now = Date.now()): WeatherReport {
   const data = record(value), current = record(data.current), daily = record(data.daily)
-  if (!Array.isArray(daily.time) || !daily.time.length || typeof data.timezone !== 'string') throw new Error('The weather service returned an incomplete forecast.')
-  try { new Intl.DateTimeFormat('en', { timeZone: data.timezone }).format() } catch { throw new Error('The weather service returned an invalid time zone.') }
+  if (!Array.isArray(daily.time) || !daily.time.length || typeof data.timezone !== 'string') throw new WordsError(words('The weather service returned an incomplete forecast.'))
+  try { new Intl.DateTimeFormat('en', { timeZone: data.timezone }).format() } catch { throw new WordsError(words('The weather service returned an invalid time zone.')) }
   const days: WeatherDay[] = daily.time.slice(0, 7).map((date: unknown, i: number) => {
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T12:00:00Z`)) || new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date) throw new Error('The weather service returned an invalid date.')
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T12:00:00Z`)) || new Date(`${date}T12:00:00Z`).toISOString().slice(0, 10) !== date) throw new WordsError(words('The weather service returned an invalid date.'))
     const precipitation = numeric(daily.precipitation_probability_max?.[i])
     return { date, code: numeric(daily.weather_code?.[i]), high: numeric(daily.temperature_2m_max?.[i]), low: numeric(daily.temperature_2m_min?.[i]), precipitation: precipitation === null ? null : Math.max(0, Math.min(100, precipitation)), wind: numeric(daily.wind_speed_10m_max?.[i]) }
   })
@@ -34,9 +37,9 @@ export function normalizeForecast(value: unknown, now = Date.now()): WeatherRepo
 export function createOpenMeteo(fetch: NetworkFetch): WeatherProvider {
   async function json(url: string): Promise<unknown> {
     const response = await fetch(url)
-    if (!response.ok) throw new Error(`Weather service unavailable (HTTP ${response.status}).`)
+    if (!response.ok) throw new WordsError(words('Weather service unavailable (HTTP {status}).'), { status: response.status })
     const data = await response.json()
-    if (record(data).error) throw new Error('The weather service could not process this request.')
+    if (record(data).error) throw new WordsError(words('The weather service could not process this request.'))
     return data
   }
   return {
@@ -56,15 +59,15 @@ export function createOpenMeteo(fetch: NetworkFetch): WeatherProvider {
 }
 export type ConditionKind = 'sun' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm' | 'unknown'
 export function condition(code: number | null): { text: string; kind: ConditionKind } {
-  if (code === 0) return { text: 'Clear skies', kind: 'sun' }
-  if (code === 1 || code === 2) return { text: 'Partly cloudy', kind: 'partly' }
-  if (code === 3) return { text: 'Overcast', kind: 'cloud' }
-  if (code === 45 || code === 48) return { text: 'Fog', kind: 'fog' }
-  if ([51, 53, 55, 56, 57].includes(code!)) return { text: 'Drizzle', kind: 'rain' }
-  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code!)) return { text: 'Rain', kind: 'rain' }
-  if ([71, 73, 75, 77, 85, 86].includes(code!)) return { text: 'Snow', kind: 'snow' }
-  if ([95, 96, 99].includes(code!)) return { text: 'Thunderstorms', kind: 'storm' }
-  return { text: 'Conditions unavailable', kind: 'unknown' }
+  if (code === 0) return { text: words('Clear skies'), kind: 'sun' }
+  if (code === 1 || code === 2) return { text: words('Partly cloudy'), kind: 'partly' }
+  if (code === 3) return { text: words('Overcast'), kind: 'cloud' }
+  if (code === 45 || code === 48) return { text: words('Fog'), kind: 'fog' }
+  if ([51, 53, 55, 56, 57].includes(code!)) return { text: words('Drizzle'), kind: 'rain' }
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code!)) return { text: words('Rain'), kind: 'rain' }
+  if ([71, 73, 75, 77, 85, 86].includes(code!)) return { text: words('Snow'), kind: 'snow' }
+  if ([95, 96, 99].includes(code!)) return { text: words('Thunderstorms'), kind: 'storm' }
+  return { text: words('Conditions unavailable'), kind: 'unknown' }
 }
 export function temperature(value: number | null, unit: 'C' | 'F'): string {
   return value === null ? '—' : `${Math.round(unit === 'F' ? value * 9 / 5 + 32 : value)}°`

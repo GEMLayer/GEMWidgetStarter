@@ -5,8 +5,13 @@
 // no network, no location, no settings (the date alone, moon.ts). Redrawn every hour; its timer ends with it.
 // Its colours are the consumer's --part-* values when GEM Layer sets them (claude/widget-parts-design.md 4), the
 // page's text colour until then.
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, ref } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
 import { moonLitPath, moonPhase } from './moon'
+import { weatherWords } from './words'
+
+// NEW (2.4.0): in GEM Layer's language (Weather's words: this part runs as Weather)
+const { t } = weatherWords(inject<WidgetSdk>('widgetSdk', undefined as unknown as WidgetSdk))
 
 // GEM Layer passes the host's name and its Text size to every part: not used here (the text follows the page's)
 defineOptions({ inheritAttrs: false })
@@ -22,14 +27,14 @@ const percent = computed(() => Math.round(moon.value.illumination * 100))
 </script>
 
 <template>
-  <figure class="moon-part" :aria-label="`${moon.label}, ${percent} % lit`">
+  <figure class="moon-part" :aria-label="t('{phase}, {percent}% lit', { phase: t(moon.label), percent })">
     <svg class="moon-disc" viewBox="0 0 100 100" aria-hidden="true">
       <circle class="moon-dark" cx="50" cy="50" r="46" />
       <path class="moon-lit" :d="lit" />
     </svg>
     <figcaption>
-      <b>{{ moon.label }}</b>
-      <span>{{ percent }} % lit</span>
+      <b>{{ t(moon.label) }}</b>
+      <span>{{ t('{percent}% lit', { percent }) }}</span>
     </figcaption>
   </figure>
 </template>

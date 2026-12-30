@@ -16,7 +16,11 @@ const props = defineProps<{
   onCancel?: () => void;
   /** In a popover (the SDK passes it): framed on its own, with the widget's colors. */
   close?: () => void;
+  /** NEW (2.4.0): Weather's words (words.ts), in GEM Layer's language; absent: the English. */
+  t?: (text: string, vars?: Record<string, unknown>) => string;
 }>();
+const tr = (text: string, vars?: Record<string, unknown>): string =>
+  props.t ? props.t(text, vars) : vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => (k in vars ? String(vars[k]) : all)) : text;
 
 const mode = ref<"choice" | "city">("choice");
 const query = ref("");
@@ -31,11 +35,11 @@ const detectError = ref("");
 /** What the user reads when detecting fails (codes: GEM Layer's sdk.geolocate). */
 function detectMessage(e: unknown): string {
   switch ((e as { code?: string })?.code) {
-    case "declined": return "Location wasn't allowed. You can enter a city instead.";
-    case "os-off": return "Location is turned off in the system settings. Enter a city, or turn it on and try again.";
-    case "timeout": return "Finding your city took too long. Try again, or enter a city.";
-    case "no-gesture": return "Click Detect my location to find your city.";
-    default: return "Your city couldn't be found. Enter a city instead.";
+    case "declined": return tr("Location wasn’t allowed. You can enter a city instead.");
+    case "os-off": return tr("Location is turned off in the system settings. Enter a city, or turn it on and try again.");
+    case "timeout": return tr("Finding your city took too long. Try again, or enter a city.");
+    case "no-gesture": return tr("Click Detect my location to find your city.");
+    default: return tr("Your city couldn’t be found. Enter a city instead.");
   }
 }
 
@@ -78,7 +82,8 @@ async function run() {
     }
   } catch (e) {
     if (token === generation)
-      error.value = e instanceof Error ? e.message : "The search failed. Please try again.";
+      error.value = e instanceof Error && "words" in e ? tr(String((e as { words: string }).words), (e as { vars?: Record<string, unknown> }).vars)
+        : e instanceof Error ? e.message : tr("The search failed. Please try again.");
   } finally {
     if (token === generation) searching.value = false;
   }
@@ -93,27 +98,27 @@ function cancel() {
 <template>
   <div class="setup" :class="{ 'in-popover': !!close }">
     <div class="setup-heading">
-      <h2>{{ hasLocation ? "Change location" : "Weather where you are" }}</h2>
-      <button v-if="hasLocation || close" type="button" @click="cancel">Cancel</button>
-      <button v-else-if="mode === 'city'" type="button" @click="mode = 'choice'">Back</button>
+      <h2>{{ hasLocation ? tr("Change location") : tr("Weather where you are") }}</h2>
+      <button v-if="hasLocation || close" type="button" @click="cancel">{{ tr("Cancel") }}</button>
+      <button v-else-if="mode === 'city'" type="button" @click="mode = 'choice'">{{ tr("Back") }}</button>
     </div>
     <div v-if="mode === 'choice'" class="location-choice">
       <div class="choice-buttons">
-        <button v-if="detect" type="button" :disabled="detecting" @click="runDetect">{{ detecting ? "Finding your city…" : "Detect my location" }}</button>
-        <button v-else type="button" disabled aria-label="Detect my location — unavailable in this shell">Detect my location</button>
-        <button type="button" @click="mode = 'city'">Enter a city</button>
+        <button v-if="detect" type="button" :disabled="detecting" @click="runDetect">{{ detecting ? tr("Finding your city…") : tr("Detect my location") }}</button>
+        <button v-else type="button" disabled :aria-label="tr('Detect my location — unavailable in this shell')">{{ tr("Detect my location") }}</button>
+        <button type="button" @click="mode = 'city'">{{ tr("Enter a city") }}</button>
       </div>
       <p v-if="detectError" role="alert">{{ detectError }}</p>
-      <p v-else-if="detect" class="muted">Detecting finds the city you're in, never your exact position.</p>
-      <p v-else class="muted">Automatic location isn't available in this shell yet.</p>
+      <p v-else-if="detect" class="muted">{{ tr("Detecting finds the city you’re in, never your exact position.") }}</p>
+      <p v-else class="muted">{{ tr("Automatic location isn’t available in this shell yet.") }}</p>
     </div>
     <template v-else>
       <form @submit.prevent="run">
-        <label>City or postal code<input v-model="query" autocomplete="off" placeholder="Search for a location" /></label>
-        <button type="submit" :disabled="searching || query.trim().length < 2">{{ searching ? "Searching…" : "Search" }}</button>
+        <label>{{ tr("City or postal code") }}<input v-model="query" autocomplete="off" :placeholder="tr('Search for a location')" /></label>
+        <button type="submit" :disabled="searching || query.trim().length < 2">{{ searching ? tr("Searching…") : tr("Search") }}</button>
       </form>
       <p v-if="error" role="alert">{{ error }}</p>
-      <p v-else-if="searched && !matches.length" role="status">No matching locations. Try a nearby city or add the country name.</p>
+      <p v-else-if="searched && !matches.length" role="status">{{ tr("No matching locations. Try a nearby city or add the country name.") }}</p>
       <ul v-if="matches.length" class="results">
         <li v-for="place in matches" :key="keyOf(place)">
           <button type="button" @click="onChoose(place)">

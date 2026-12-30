@@ -16,6 +16,7 @@ import {
   type WeatherDay,
 } from "./weather";
 import { sampleFetch } from "./sample";
+import { weatherWords, words, WordsError } from "./words";
 
 const props = defineProps<{
   sourceId?: string;
@@ -28,6 +29,11 @@ const emit = defineEmits<{
 }>();
 const sdk = inject<WidgetSdk>("widgetSdk");
 const ui = sdk?.ui?.();
+// NEW (2.4.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (words.ts; its French in locales/fr.json)
+const W = weatherWords(sdk);
+const { t, tn } = W;
+/** A condition's name ("Partly cloudy") in GEM Layer's language. */
+const conditionText = (code: number | null) => t(condition(code).text);
 const lifecycle = sdk?.lifecycle?.();
 /**
  * 1.5.0 (2026-10-30): settings for every Weather widget, set on its page in GEM Layer's control panel (entry.ts
@@ -92,13 +98,13 @@ const refreshInterval = computed(() =>
     settings ? Number(settings.values.refreshMinutes) * 60000 || 900000 : props.config?.view?.refreshInterval || 900000,
   ),
 );
-const locale = navigator.language || "en";
+const locale = W.locale();   // CHANGED (2.4.0): GEM Layer's language and region (dates, times)
 const region = computed(() =>
   [location.value?.region, location.value?.country].filter(Boolean).join(", "),
 );
 const locationTip = computed(() => ({
-  content: location.value?.name || "Weather location",
-  detail: `${region.value || "Location details unavailable"}. Click to change location.`,
+  content: location.value?.name || t("Weather location"),
+  detail: region.value ? t("{region}. Click to change location.", { region: region.value }) : t("Location details unavailable. Click to change location."),
 }));
 const today = computed(() =>
   report.value ? localDate(report.value.timezone, now.value) : "",
@@ -169,19 +175,30 @@ const updated = computed(() =>
       }).format(report.value.fetchedAt)
     : "",
 );
+/** CHANGED (2.4.0): "Updated 14:05 (America/Toronto)." in GEM Layer's language ('' with no report). */
+const updatedText = computed(() => report.value ? t("Updated {time} ({zone}).", { time: updated.value, zone: report.value.timezone }) : "");
 const sourceTip = computed(() => ({
-  content: "Weather data by Open-Meteo",
-  detail: `CC BY 4.0 · Temperatures rounded${unit.value === "F" ? " and converted to °F" : ""}. ${report.value ? `Updated ${updated.value} (${report.value.timezone}).` : ""} Click for source and licence information.`,
+  content: t("Weather data by Open-Meteo"),
+  detail: ["CC BY 4.0 · " + (unit.value === "F" ? t("Temperatures rounded and converted to °F.") : t("Temperatures rounded.")),
+    updatedText.value, t("Click for source and licence information.")].filter(Boolean).join(" "),
 }));
 function dayTip(day: WeatherDay) {
   return {
-    content: `${fullDate(day.date)} · ${condition(day.code).text}`,
-    detail: `High ${temp(day.high)} / Low ${temp(day.low)} · Max wind ${day.wind === null ? "unavailable" : `${Math.round(day.wind)} km/h`} · Precipitation ${percent(day.precipitation)}`,
+    content: `${fullDate(day.date)} · ${conditionText(day.code)}`,
+    detail: [t("High {high} / Low {low}", { high: temp(day.high), low: temp(day.low) }),
+      day.wind === null ? t("Max wind unavailable") : t("Max wind {speed} km/h", { speed: Math.round(day.wind) }),
+      t("Precipitation {percent}", { percent: percent(day.precipitation) })].join(" · "),
   };
 }
+/** The current weather's tip, ending with what a click does. */
+function currentDetail(click: string): string {
+  const where = minimalCurrent.value && location.value ? `${location.value.name}${region.value ? `, ${region.value}` : ""}.` : "";
+  const days = futureDays.value[0] ? dayTip(futureDays.value[0]).detail : t("Forecast details unavailable.");
+  return [where, days, updatedText.value, click].filter(Boolean).join(" ");
+}
 const currentTip = computed(() => ({
-  content: currentCondition.value.text,
-  detail: `${minimalCurrent.value && location.value ? `${location.value.name}${region.value ? `, ${region.value}` : ""}. ` : ""}${futureDays.value[0] ? dayTip(futureDays.value[0]).detail : "Forecast details unavailable."} ${report.value ? `Updated ${updated.value} (${report.value.timezone}).` : ""} Click to refresh.`,
+  content: conditionText(report.value?.current.code ?? null),
+  detail: currentDetail(t("Click to refresh.")),
 }));
 const {
   hasOverflow: forecastHasOverflow,
@@ -202,8 +219,8 @@ const {
 const provider = createOpenMeteo(async (url) => {
   if (sdk?.inPreview?.()) return sampleFetch(url);
   if (!sdk?.networkFetch)
-    throw new Error(
-      "Network access is unavailable. Enable the weather widget’s Network capability in the shell.",
+    throw new WordsError(
+      words("Network access is unavailable. Enable the weather widget’s Network capability in the shell."),   // 2.4.0: translated where shown
     );
   return sdk.networkFetch(url);
 });
@@ -223,10 +240,10 @@ const cleanups: Array<() => void> = [];
 const locationKey = (l: WeatherLocation) => `${l.latitude},${l.longitude}`;
 const temp = (v: number | null | undefined) =>
   temperature(v ?? null, unit.value);
-const percent = (v: number | null) => (v === null ? "—" : `${v}%`);
+const percent = (v: number | null) => (v === null ? "—" : t("{n}%", { n: v }));
 function dayLabel(date: string) {
   return date === today.value
-    ? "Today"
+    ? t("Today")
     : new Intl.DateTimeFormat(locale, {
         weekday: "short",
         timeZone: "UTC",
@@ -247,9 +264,7 @@ function fullDate(date: string) {
   }).format(new Date(`${date}T12:00:00Z`));
 }
 function message(e: unknown) {
-  return e instanceof Error
-    ? e.message
-    : "Weather could not be loaded. Please try again.";
+  return W.message(e, "Weather could not be loaded. Please try again.");   // CHANGED (2.4.0): in GEM Layer's language
 }
 async function refresh() {
   if (!location.value || loading.value || disposed) return;
@@ -306,7 +321,7 @@ function chooseLocation(value: WeatherLocation) {
 /** The strip's tooltip on the current weather: its click shows the forecast (refresh: the "!" or the timer). */
 const stripTip = computed(() => ({
   content: currentTip.value.content,
-  detail: currentTip.value.detail.replace(/Click to refresh\.$/, "Click for the 3-day forecast."),
+  detail: currentDetail(t("Click for the 3-day forecast.")),
 }));
 
 /** Flips the strip between the current weather and the 3-day forecast (the same flip as the other layouts). */
@@ -333,7 +348,7 @@ function toggleStrip() {
 
 /** The location search (WeatherSetup.vue): Open-Meteo's geocoding, in the user's language. */
 function searchPlaces(text: string): Promise<WeatherLocation[]> {
-  return provider.search(text, locale);
+  return provider.search(text, W.lang());   // CHANGED (2.4.0): the places' names in GEM Layer's language
 }
 
 /**
@@ -364,7 +379,7 @@ function openLocationPicker(anchor: EventTarget | null) {
   locationPicker = ui.openPopover({
     anchor,
     component: WeatherSetup,
-    props: { hasLocation: !!location.value, search: searchPlaces, onChoose: chooseLocation, detect: detectPlace },
+    props: { hasLocation: !!location.value, search: searchPlaces, onChoose: chooseLocation, detect: detectPlace, t },
     placement: "below",
     maxWidth: 320,
     maxHeight: 420,
@@ -525,7 +540,7 @@ onBeforeUnmount(() => {
     data-gem-skin="panel"
     :data-gem-state="weatherState"
     v-gem-values="{ backdrop: atmosphere }"
-    aria-label="Weather"
+    :aria-label="t('Weather')"
   >
     <!-- 2.0.0 (2026-12-01): the sky, its skin's: its far and near layers (sky's ::before and ::after), what falls or
          shines (sky-fx), the lightning (sky-flash). 2.1.0: they follow the root's states (the weather, the night) -->
@@ -559,13 +574,13 @@ onBeforeUnmount(() => {
             class="strip-place"
             data-gem-skin="strip-button"
             v-gem-tooltip="locationTip"
-            :aria-label="`${location.name}${region ? `, ${region}` : ''}. Change weather location.`"
+            :aria-label="t('{place}. Change weather location.', { place: region ? `${location.name}, ${region}` : location.name })"
             @click="openLocationPicker($event.currentTarget)"
           >
-            <span class="strip-condition">{{ report ? currentCondition.text : loading ? "Loading…" : "Unavailable" }}</span>
+            <span class="strip-condition">{{ report ? conditionText(report.current.code) : loading ? t("Loading…") : t("Unavailable") }}</span>
             <span class="strip-sub">{{ location.name }}<template v-if="futureDays[0]"> · {{ temp(futureDays[0].high) }} / {{ temp(futureDays[0].low) }}</template></span>
           </button>
-          <div v-if="report && futureDays.length > 1" class="strip-days" aria-label="Next days">
+          <div v-if="report && futureDays.length > 1" class="strip-days" :aria-label="t('Next days')">
             <span v-for="day in futureDays.slice(1, 4)" :key="day.date" class="strip-day" data-gem-skin="strip-day" v-gem-tooltip="dayTip(day)">
               <span class="strip-day-name">{{ dayLabel(day.date) }}</span>
               <WeatherIcon class="strip-day-icon" :kind="condition(day.code).kind" :colored="colored" />
@@ -579,7 +594,7 @@ onBeforeUnmount(() => {
           type="button"
           class="strip-forecast"
           data-gem-skin="strip-button"
-          :aria-label="`3-day forecast: ${futureDays.slice(0, 3).map((d) => `${fullDate(d.date)}, ${condition(d.code).text}, high ${temp(d.high)}, low ${temp(d.low)}`).join('; ')}. Show the current weather.`"
+          :aria-label="t('3-day forecast: {days}. Show the current weather.', { days: futureDays.slice(0, 3).map((d) => t('{date}, {condition}, high {high}, low {low}', { date: fullDate(d.date), condition: conditionText(d.code), high: temp(d.high), low: temp(d.low) })).join('; ') })"
           @click="toggleStrip"
         >
           <span v-for="day in futureDays.slice(0, 3)" :key="day.date" class="strip-fday" data-gem-skin="strip-day" v-gem-tooltip="dayTip(day)">
@@ -587,22 +602,22 @@ onBeforeUnmount(() => {
             <WeatherIcon class="strip-fday-icon" :kind="condition(day.code).kind" :colored="colored" />
             <span class="strip-hl">{{ temp(day.high) }}<span class="strip-low">{{ temp(day.low) }}</span></span>
           </span>
-          <span v-if="!futureDays.length" class="strip-condition">{{ loading ? "Loading forecast…" : "Forecast unavailable" }}</span>
+          <span v-if="!futureDays.length" class="strip-condition">{{ loading ? t("Loading forecast…") : t("Forecast unavailable") }}</span>
         </button>
         <button
           v-if="error || stale"
           type="button"
           class="strip-alert"
           data-gem-skin="alert"
-          v-gem-tooltip="`${error || 'This forecast may be out of date.'} Click to refresh.`"
-          :aria-label="`${error || 'This forecast may be out of date.'} Refresh.`"
+          v-gem-tooltip="`${error || t('This forecast may be out of date.')} ${t('Click to refresh.')}`"
+          :aria-label="`${error || t('This forecast may be out of date.')} ${t('Refresh.')}`"
           :disabled="loading"
           @click="refresh"
         >!</button>
       </div>
       <button v-else type="button" class="strip-set" data-gem-skin="strip-button" @click="openLocationPicker($event.currentTarget)">
         <WeatherIcon class="strip-icon" kind="partly" :colored="colored" />
-        <span>Choose a location</span>
+        <span>{{ t("Choose a location") }}</span>
       </button>
     </div>
     <WeatherSetup
@@ -612,10 +627,11 @@ onBeforeUnmount(() => {
       :on-choose="chooseLocation"
       :detect="detectPlace"
       :on-cancel="location ? () => (editing = false) : undefined"
+      :t="t"
     />
     <template v-else>
       <div class="view-heading">
-        <h2 v-if="stacked">Current weather</h2>
+        <h2 v-if="stacked">{{ t("Current weather") }}</h2>
         <div v-else-if="minimalCurrent" class="view-switch single-view-switch" data-gem-skin="switch">
           <button
             type="button"
@@ -626,20 +642,20 @@ onBeforeUnmount(() => {
               '--flip-out': `${90 * viewDirection}deg`,
               '--flip-in': `${-90 * viewDirection}deg`,
             }"
-            :aria-label="`${activeView === 'current' ? 'Current weather. Switch to forecast' : 'Forecast. Switch to current weather'}`"
+            :aria-label="activeView === 'current' ? t('Current weather. Switch to forecast') : t('Forecast. Switch to current weather')"
             @click="toggleNarrowView"
           >
-            {{ activeView === "current" ? "Current" : "Forecast" }}
+            {{ activeView === "current" ? t("Current") : t("Forecast") }}
           </button>
         </div>
-        <div v-else class="view-switch" data-gem-skin="switch" role="group" aria-label="Weather view">
+        <div v-else class="view-switch" data-gem-skin="switch" role="group" :aria-label="t('Weather view')">
           <button
             type="button"
             data-gem-skin="switch-button"
             :aria-pressed="activeView === 'current'"
             @click="showView('current')"
           >
-            Current
+            {{ t("Current") }}
           </button>
           <button
             type="button"
@@ -647,7 +663,7 @@ onBeforeUnmount(() => {
             :aria-pressed="activeView === 'forecast'"
             @click="showView('forecast')"
           >
-            Forecast
+            {{ t("Forecast") }}
           </button>
         </div>
         <a
@@ -655,7 +671,7 @@ onBeforeUnmount(() => {
           data-gem-skin="source"
           role="link"
           tabindex="0"
-          aria-label="Weather data by Open-Meteo — source and licence"
+          :aria-label="t('Weather data by Open-Meteo — source and licence')"
           v-gem-tooltip="sourceTip"
           @click="openSource"
           @keydown.enter.prevent="openSource"
@@ -666,7 +682,7 @@ onBeforeUnmount(() => {
           class="range"
           data-gem-skin="switch"
           role="group"
-          aria-label="Forecast range"
+          :aria-label="t('Forecast range')"
         >
           <button
             type="button"
@@ -674,14 +690,14 @@ onBeforeUnmount(() => {
             :aria-pressed="range === 3"
             @click="switchRange(3)"
           >
-            3 days</button
+            {{ t("3 days") }}</button
           ><button
             type="button"
             data-gem-skin="switch-button"
             :aria-pressed="range === 7"
             @click="switchRange(7)"
           >
-            7 days
+            {{ t("7 days") }}
           </button>
         </div>
       </div>
@@ -692,7 +708,7 @@ onBeforeUnmount(() => {
             data-gem-skin="location"
             type="button"
             v-gem-tooltip="locationTip"
-            :aria-label="`${location.name}${region ? `, ${region}` : ''}. Change weather location.`"
+            :aria-label="t('{place}. Change weather location.', { place: region ? `${location.name}, ${region}` : location.name })"
             @click="editing = true"
           >
             {{ location.name }}
@@ -715,27 +731,26 @@ onBeforeUnmount(() => {
           <div class="condition">
             {{
               report
-                ? currentCondition.text
+                ? conditionText(report.current.code)
                 : loading
-                  ? "Loading weather…"
-                  : "Weather unavailable"
+                  ? t("Loading weather…")
+                  : t("Weather unavailable")
             }}
           </div>
           <div v-if="report" class="facts">
-            Feels like {{ temp(report.current.feelsLike) }}<br />High
-            {{ temp(futureDays[0]?.high) }} / Low {{ temp(futureDays[0]?.low) }}
+            {{ t("Feels like {temperature}", { temperature: temp(report.current.feelsLike) }) }}<br />{{ t("High {high} / Low {low}", { high: temp(futureDays[0]?.high), low: temp(futureDays[0]?.low) }) }}
           </div>
         </div>
       </header>
       <p v-if="error" class="notice" role="alert">
         {{ error }}
-        <span v-if="report">Showing the last available forecast.</span>
+        <span v-if="report">{{ t("Showing the last available forecast.") }}</span>
         <button type="button" :disabled="loading" @click="refresh">
-          Try again
+          {{ t("Try again") }}
         </button>
       </p>
       <p v-else-if="stale" class="notice" role="status">
-        This forecast may be out of date.
+        {{ t("This forecast may be out of date.") }}
       </p>
       <div
         v-if="(stacked || activeView === 'forecast') && report"
@@ -743,15 +758,15 @@ onBeforeUnmount(() => {
         :class="{ stacked }"
       >
         <div v-if="stacked" class="forecast-heading">
-          <h2>Forecast</h2>
-          <div class="range" data-gem-skin="switch" role="group" aria-label="Forecast range">
+          <h2>{{ t("Forecast") }}</h2>
+          <div class="range" data-gem-skin="switch" role="group" :aria-label="t('Forecast range')">
             <button
               type="button"
               data-gem-skin="switch-button"
               :aria-pressed="range === 3"
               @click="switchRange(3)"
             >
-              3 days
+              {{ t("3 days") }}
             </button>
             <button
               type="button"
@@ -759,7 +774,7 @@ onBeforeUnmount(() => {
               :aria-pressed="range === 7"
               @click="switchRange(7)"
             >
-              7 days
+              {{ t("7 days") }}
             </button>
           </div>
         </div>
@@ -781,7 +796,7 @@ onBeforeUnmount(() => {
               class="forecast-scroll-control previous"
               data-gem-skin="scroll-arrow"
               :disabled="!forecastHasOverflow || forecastAtStart"
-              aria-label="Scroll forecast left"
+              :aria-label="t('Scroll forecast left')"
               @click="scrollForecastByPage(-1)"
             >
               <span aria-hidden="true">{{ forecastAtStart ? "│" : "‹" }}</span>
@@ -818,15 +833,15 @@ onBeforeUnmount(() => {
               class="forecast-scroll-control next"
               data-gem-skin="scroll-arrow"
               :disabled="!forecastHasOverflow || forecastAtEnd"
-              aria-label="Scroll forecast right"
+              :aria-label="t('Scroll forecast right')"
               @click="scrollForecastByPage(1)"
             >
               <span aria-hidden="true">{{ forecastAtEnd ? "│" : "›" }}</span>
             </button>
           </div>
           <p v-if="!visibleDays.length" class="muted">
-            This saved forecast has expired.
-            <button type="button" @click="refresh">Refresh</button>
+            {{ t("This saved forecast has expired.") }}
+            <button type="button" @click="refresh">{{ t("Refresh") }}</button>
           </p>
         </div>
       </div>
@@ -835,7 +850,7 @@ onBeforeUnmount(() => {
         class="notice"
         role="status"
       >
-        {{ loading ? "Loading forecast…" : "Forecast unavailable." }}
+        {{ loading ? t("Loading forecast…") : t("Forecast unavailable.") }}
       </p>
     </template>
   </section>

@@ -5,6 +5,9 @@
 // of or behind the mean one), which is enough for a drawing and a name. Drawn for the northern hemisphere (lit on the
 // right while waxing); the southern view is the same drawing mirrored (later).
 
+// CHANGED (2.4.0, 2026-12-30): the phases' names marked for GEM Layer's language (shown through t(), MoonPart.vue)
+import { words } from './words.ts'
+
 /** The mean synodic month, in days. */
 export const SYNODIC_DAYS = 29.530588853
 /** A new moon: 2000-01-06 18:14 UTC. */
@@ -32,8 +35,8 @@ const NAMES: readonly MoonPhaseName[] = [
   'new', 'waxing-crescent', 'first-quarter', 'waxing-gibbous', 'full', 'waning-gibbous', 'last-quarter', 'waning-crescent',
 ]
 const LABELS: Record<MoonPhaseName, string> = {
-  'new': 'New moon', 'waxing-crescent': 'Waxing crescent', 'first-quarter': 'First quarter', 'waxing-gibbous': 'Waxing gibbous',
-  'full': 'Full moon', 'waning-gibbous': 'Waning gibbous', 'last-quarter': 'Last quarter', 'waning-crescent': 'Waning crescent',
+  'new': words('New moon'), 'waxing-crescent': words('Waxing crescent'), 'first-quarter': words('First quarter'), 'waxing-gibbous': words('Waxing gibbous'),
+  'full': words('Full moon'), 'waning-gibbous': words('Waning gibbous'), 'last-quarter': words('Last quarter'), 'waning-crescent': words('Waning crescent'),
 }
 
 /** The moon at <time> (ms since the epoch; now by default). */

@@ -15,6 +15,7 @@ import type { WidgetSdk } from 'gem/widgets'
 import WeatherIcon from './WeatherIcon.vue'
 import WeatherSetup from './WeatherSetup.vue'
 import { condition, createOpenMeteo, temperature, validLocation, type WeatherLocation, type WeatherReport } from './weather'
+import { weatherWords, words, WordsError } from './words'
 
 defineOptions({ inheritAttrs: false })
 defineProps<{ hostName?: string; textScale?: number }>()
@@ -23,7 +24,9 @@ const sdk = inject<WidgetSdk>('widgetSdk')
 const preview = sdk?.inPreview?.() === true
 const settings = sdk?.settings?.()
 const lifecycle = sdk?.lifecycle?.()
-const locale = navigator.language || 'en'
+// NEW (2.4.0): in GEM Layer's language
+const W = weatherWords(sdk)
+const { t } = W
 
 const unit = computed<'C' | 'F'>(() => (settings?.values.units === 'F' ? 'F' : 'C'))
 const colored = computed(() => settings?.values.coloredIcons !== false)
@@ -53,7 +56,7 @@ let lastAttempt = 0
 let disposed = false
 
 const provider = createOpenMeteo(async url => {
-  if (!sdk?.networkFetch) throw new Error('Weather has no network access here.')
+  if (!sdk?.networkFetch) throw new WordsError(words('Weather has no network access here.'))
   return sdk.networkFetch(url)
 })
 
@@ -68,7 +71,7 @@ async function refresh(): Promise<void> {
     cache.value = { key: locationKey(target), report: result }
     error.value = ''
   } catch (e) {
-    if (!disposed) error.value = e instanceof Error ? e.message : 'The weather could not be loaded.'
+    if (!disposed) error.value = W.message(e, 'The weather could not be loaded.')
   } finally {
     if (!disposed) loading.value = false
   }
@@ -114,7 +117,7 @@ function openPicker() {
   if (preview || !tile.value || !ui?.openPopover) return
   picker = ui.openPopover({
     anchor: tile.value, component: WeatherSetup, placement: 'below', maxWidth: 320, maxHeight: 420,
-    props: { hasLocation: !!location.value, search: (text: string) => provider.search(text, locale), onChoose: choose, detect },
+    props: { hasLocation: !!location.value, search: (text: string) => provider.search(text, W.lang()), onChoose: choose, detect, t },
     onClose: () => { picker = null; pickerClosedAt = Date.now() },
   })
 }
@@ -129,21 +132,23 @@ onBeforeUnmount(() => {
 const now = computed(() => report.value?.current ?? null)
 const kind = computed(() => condition(now.value?.code ?? null))
 const tip = computed(() => {
-  if (!location.value) return { content: 'Choose a location', detail: 'Click to choose the place this temperature is for.' }
+  if (!location.value) return { content: t('Choose a location'), detail: t('Click to choose the place this temperature is for.') }
   const where = [location.value.name, location.value.region, location.value.country].filter(Boolean).join(', ')
-  if (error.value) return { content: `${where}: not updated`, detail: `${error.value} Tried again every minute. Click to change the location.` }
-  const feels = now.value?.feelsLike != null ? ` Feels like ${temperature(now.value.feelsLike, unit.value)}.` : ''
-  return { content: where, detail: `${kind.value.text}.${feels} Click to change the location.` }
+  if (error.value) return { content: t('{place}: not updated', { place: where }), detail: `${error.value} ${t('Tried again every minute. Click to change the location.')}` }
+  const said = [t('{condition}.', { condition: t(kind.value.text) })]
+  if (now.value?.feelsLike != null) said.push(t('Feels like {temperature}.', { temperature: temperature(now.value.feelsLike, unit.value) }))
+  said.push(t('Click to change the location.'))
+  return { content: where, detail: said.join(' ') }
 })
 </script>
 
 <template>
   <button ref="tile" type="button" class="now-part" data-gem-skin="now-part" v-gem-tooltip="tip" :aria-busy="loading" @click="openPicker">
-    <span v-if="loaded && !location" class="choose">Choose a location</span>
+    <span v-if="loaded && !location" class="choose">{{ t('Choose a location') }}</span>
     <template v-else-if="loaded && location">
       <WeatherIcon :kind="kind.kind" :colored="colored" />
       <span class="text">
-        <b>{{ now ? temperature(now.temperature, unit) : '—' }}<i v-if="error" class="stale" aria-label="Not updated">!</i></b>
+        <b>{{ now ? temperature(now.temperature, unit) : '—' }}<i v-if="error" class="stale" :aria-label="t('Not updated')">!</i></b>
         <small>{{ location.name }}</small>
       </span>
     </template>
