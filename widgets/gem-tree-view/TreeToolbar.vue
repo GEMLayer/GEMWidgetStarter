@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { WidgetUi } from 'gem/widgets'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
+import type { WidgetSdk, WidgetUi } from 'gem/widgets'
+import { treeWords } from './words'
 import TreePopover from './TreePopover.vue'
 import TreePanel from './TreePanel.vue'
 import { newState, type Root, type RootSource, type TreeMemory } from './tree'
@@ -22,6 +23,8 @@ const props = defineProps<{
   textScale?: number
 }>()
 
+// NEW (0.8.0): its words in GEM Layer's language
+const { t } = treeWords(inject<WidgetSdk>('widgetSdk'))
 const anchor = ref<HTMLElement | null>(null)
 const open = ref(false)
 const folderRoots = computed(() => props.roots.filter(root => root.kind === 'folder'))
@@ -79,10 +82,10 @@ onBeforeUnmount(close)
 </script>
 
 <template>
-  <div class="tv-toolbar" aria-label="Tree View roots">
-    <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex <= 0" aria-label="Previous root" @click="step(-1)">{{ currentIndex <= 0 ? '│' : '‹' }}</button>
-    <button ref="anchor" class="tv-toolbar-root" data-gem-skin="toolbar-root" :disabled="!current" :aria-expanded="open" v-gem-tooltip="{ content: current?.label || 'Tree View', detail: current ? `${current.path} · Open folder tree` : 'No folder roots are available.' }" @click="toggle"><span>▱</span><strong>{{ current?.label || 'No roots' }}</strong><span>⌄</span></button>
-    <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex >= folderRoots.length - 1" aria-label="Next root" @click="step(1)">{{ currentIndex >= folderRoots.length - 1 ? '│' : '›' }}</button>
+  <div class="tv-toolbar" :aria-label="t('Tree View roots')">
+    <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex <= 0" :aria-label="t('Previous root')" @click="step(-1)">{{ currentIndex <= 0 ? '│' : '‹' }}</button>
+    <button ref="anchor" class="tv-toolbar-root" data-gem-skin="toolbar-root" :disabled="!current" :aria-expanded="open" v-gem-tooltip="{ content: current?.label || t('Tree View'), detail: current ? `${current.path} · ${t('Open folder tree')}` : t('No folder roots are available.') }" @click="toggle"><span>▱</span><strong>{{ current?.label || t('No roots') }}</strong><span>⌄</span></button>
+    <button class="tv-toolbar-edge" data-gem-skin="toolbar-edge" :disabled="currentIndex >= folderRoots.length - 1" :aria-label="t('Next root')" @click="step(1)">{{ currentIndex >= folderRoots.length - 1 ? '│' : '›' }}</button>
   </div>
 </template>
 

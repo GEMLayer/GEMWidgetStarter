@@ -5,6 +5,7 @@ import type { DriveStats, FavoriteTreeNode, WidgetMenuItemMessage, WidgetSdk } f
 import TreePanel from './TreePanel.vue'
 import TreeToolbar from './TreeToolbar.vue'
 import { key, label, newMemory, newState, within, type Root, type RootSource, type TreeMemory } from './tree'
+import { treeWords } from './words'
 
 type Config = { data?: { folders?: { path: string; label: string }[] }; view?: Record<string, unknown> }
 const props = defineProps<{ config?: Config; sourceId?: string }>()
@@ -12,6 +13,8 @@ const props = defineProps<{ config?: Config; sourceId?: string }>()
 const ctx = useGemContext()
 const emit = defineEmits<{ (e: 'event', event: { type: 'update:config'; payload: Config }): void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.8.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (words.ts; its French in locales/fr.json)
+const { t } = treeWords(sdk)
 const ui = sdk?.ui?.()
 const life = sdk?.lifecycle?.()
 const memory = life?.persistRef<TreeMemory>('treeview.memory.v1', newMemory) ?? ref(newMemory())
@@ -39,7 +42,7 @@ const roots = computed<Root[]>(() => {
 function report(message: string) { error.value = message }
 const source: RootSource = {
   open(path, options) {
-    if (!sdk?.openListing) throw new Error('Folder listing access is unavailable. Check the widget’s Read permission.')
+    if (!sdk?.openListing) throw new Error(t('Folder listing access is unavailable. Check the widget’s Read permission.'))
     // Folders and folder links (junctions, directory symlinks); file links stay out
     const filter = {
       kinds: ['dir', 'dirLink'] as Array<'dir' | 'dirLink'>,
@@ -58,8 +61,8 @@ const source: RootSource = {
     return source
   },
   navigate(path) {
-    if (!sdk?.navigate) { report('Navigation is not available in this host.'); throw new Error('Navigation unavailable') }
-    void sdk.navigate(path).then(r => { if (!r.ok && r.reason !== 'no-gesture') report(`Could not go to ${path} (${r.reason}).`) })
+    if (!sdk?.navigate) { report(t('Navigation is not available in this host.')); throw new Error('Navigation unavailable') }
+    void sdk.navigate(path).then(r => { if (!r.ok && r.reason !== 'no-gesture') report(t('Could not go to {path} ({why}).', { path, why: r.reason })) })
   },
   async linkTarget(path) {
     if (!sdk?.fsLinkTarget) return null
@@ -102,16 +105,16 @@ async function refreshFavorites() {
       }
     }
     visit(data); favorites.value = result
-  } catch (err) { if (!disposed) report(err instanceof Error ? err.message : 'Favorites could not be loaded.') }
+  } catch (err) { if (!disposed) report(err instanceof Error ? err.message : t('Favorites could not be loaded.')) }
 }
 function joinPath(parent: string, name: string) {
   const separator = parent.includes('\\') && !parent.includes('/') ? '\\' : '/'
   return `${parent.replace(/[\\/]+$/, '')}${separator}${name}`
 }
 function validFolderName(value: string) {
-  if (!value.trim()) return 'Enter a folder name.'
-  if (/[\\/:*?"<>|]/.test(value)) return 'A folder name cannot contain \\ / : * ? " < > or |.'
-  if (/[. ]$/.test(value)) return 'A folder name cannot end with a period or space.'
+  if (!value.trim()) return t('Enter a folder name.')
+  if (/[\\/:*?"<>|]/.test(value)) return t('A folder name cannot contain \\ / : * ? " < > or |.')
+  if (/[. ]$/.test(value)) return t('A folder name cannot end with a period or space.')
   return null
 }
 async function createFolder(parentPath: string) {
@@ -119,11 +122,11 @@ async function createFolder(parentPath: string) {
   busy.value = true; error.value = ''
   try {
     // 0.5.4: the host picks the free name ("New folder", "New folder (2)"...: sdk.fsNewFolder)
-    if (!sdk?.fsNewFolder) throw new Error('Folder creation is unavailable in this host.')
+    if (!sdk?.fsNewFolder) throw new Error(t('Folder creation is unavailable in this host.'))
     const createdPath = await sdk.fsNewFolder(parentPath)
     const visible = await panel.value?.showCreated(createdPath)
     if (!visible || disposed) {
-      report('The folder was created, but its rename field could not be opened. Refresh to see it.')
+      report(t('The folder was created, but its rename field could not be opened. Refresh to see it.'))
       return
     }
     const renameOptions = {
@@ -131,19 +134,19 @@ async function createFolder(parentPath: string) {
       validate: validFolderName,
       onCommit: async (newName: string) => {
         const newPath = joinPath(parentPath, newName.trim())
-        if (!sdk?.fsRename) throw new Error('Rename is unavailable in this host.')
+        if (!sdk?.fsRename) throw new Error(t('Rename is unavailable in this host.'))
         try {
           const result = await sdk.fsRename(createdPath, newPath)
-          if (!result.ok) throw new Error(result.error || 'Rename failed.')
+          if (!result.ok) throw new Error(result.error || t('Rename failed.'))
           await panel.value?.showCreated(newPath)
         } catch (err) {
-          report(err instanceof Error ? err.message : 'The folder could not be renamed.')
+          report(err instanceof Error ? err.message : t('The folder could not be renamed.'))
         }
       },
       ...(props.sourceId ? { widgetId: props.sourceId } : {}),
     }
     await startRename(createdPath, renameOptions)
-  } catch (err) { report(err instanceof Error ? err.message : 'The folder could not be created.') }
+  } catch (err) { report(err instanceof Error ? err.message : t('The folder could not be created.')) }
   finally { busy.value = false }
 }
 /** The folder that contains <path> ('' for a root). */
@@ -158,23 +161,23 @@ function parentPathOf(path: string): string {
 async function renameFolder(path: string) {
   if (!path || busy.value) return
   const parentPath = parentPathOf(path)
-  if (!parentPath || roots.value.some(r => key(r.path) === key(path))) { report('A root of the tree can\'t be renamed here.'); return }
+  if (!parentPath || roots.value.some(r => key(r.path) === key(path))) { report(t('A root of the tree can’t be renamed here.')); return }
   error.value = ''
   const visible = await panel.value?.showCreated(path)
-  if (!visible || disposed) { report('The folder could not be shown to rename it. Refresh and try again.'); return }
+  if (!visible || disposed) { report(t('The folder could not be shown to rename it. Refresh and try again.')); return }
   await startRename(path, {
     selectAll: true,
     validate: validFolderName,
     onCommit: async (newName: string) => {
       const newPath = joinPath(parentPath, newName.trim())
       if (newPath === path) return
-      if (!sdk?.fsRename) throw new Error('Rename is unavailable in this host.')
+      if (!sdk?.fsRename) throw new Error(t('Rename is unavailable in this host.'))
       try {
         const result = await sdk.fsRename(path, newPath)
-        if (!result.ok) throw new Error(result.error || 'Rename failed.')
+        if (!result.ok) throw new Error(result.error || t('Rename failed.'))
         await panel.value?.showCreated(newPath)
       } catch (err) {
-        report(err instanceof Error ? err.message : 'The folder could not be renamed.')
+        report(err instanceof Error ? err.message : t('The folder could not be renamed.'))
       }
     },
     ...(props.sourceId ? { widgetId: props.sourceId } : {}),
@@ -184,10 +187,10 @@ async function favorite(root: Root) {
   if (busy.value) return
   busy.value = true; error.value = ''
   try {
-    if (!sdk?.fsValidate) throw new Error('The host cannot identify whether this favorite is a folder.')
+    if (!sdk?.fsValidate) throw new Error(t('The host cannot identify whether this favorite is a folder.'))
     const result = await sdk.fsValidate(root.path)
     if (disposed) return
-    if (!result.ok || !result.exists) throw new Error(result.error || 'This favorite is unavailable.')
+    if (!result.ok || !result.exists) throw new Error(result.error || t('This favorite is unavailable.'))
     if (!result.isDir) { void sdk?.openPath?.(root.path); return }
     let owner = roots.value.filter(r => r.kind === 'folder' && within(root.path, r.path)).sort((a, b) => b.path.length - a.path.length)[0]
     if (!owner) {
@@ -201,7 +204,7 @@ async function favorite(root: Root) {
     const state = memory.value.roots[owner.id] ??= newState()
     state.selected = root.path
     source.navigate(root.path)
-  } catch (err) { report(err instanceof Error ? err.message : 'The favorite could not be opened.') }
+  } catch (err) { report(err instanceof Error ? err.message : t('The favorite could not be opened.')) }
   finally { busy.value = false }
 }
 function menu(event: MouseEvent, path: string, layout: 'tree' | 'columns', states: string[] = []) {
@@ -214,17 +217,17 @@ async function clipboard(operation: 'copy' | 'cut' | 'paste', path: string) {
   error.value = ''
   try {
     if (operation === 'copy') {
-      if (!sdk?.clipboardCopyFiles) throw new Error('OS clipboard access is unavailable.')
+      if (!sdk?.clipboardCopyFiles) throw new Error(t('The clipboard can’t be reached.'))
       await sdk.clipboardCopyFiles([path])
     } else if (operation === 'cut') {
-      if (!sdk?.clipboardCutFiles) throw new Error('OS clipboard access is unavailable.')
+      if (!sdk?.clipboardCutFiles) throw new Error(t('The clipboard can’t be reached.'))
       await sdk.clipboardCutFiles([path])
     } else {
-      if (!sdk?.fsPasteClipboard) throw new Error('Paste access is unavailable.')
+      if (!sdk?.fsPasteClipboard) throw new Error(t('Paste is unavailable.'))
       await sdk.fsPasteClipboard(path)
       panel.value?.command('refresh', path)
     }
-  } catch (err) { report(err instanceof Error ? err.message : `${operation} failed.`) }
+  } catch (err) { report(err instanceof Error ? err.message : operation === 'copy' ? t('Copy failed.') : operation === 'cut' ? t('Cut failed.') : t('Paste failed.')) }
 }
 function onMenuItem(message: WidgetMenuItemMessage) {
   if (message.itemId === 'copy' || message.itemId === 'cut' || message.itemId === 'paste') void clipboard(message.itemId, message.ref || '')
@@ -273,7 +276,7 @@ onBeforeUnmount(() => { disposed = true; favoriteRequest++; driveStatsRequest++ 
 
 <template>
   <div class="tv-widget">
-    <div v-if="error" key="error" class="tv-error" data-gem-skin="error" role="status"><span>{{ error }}</span><button aria-label="Dismiss message" @click="error = ''">×</button></div>
+    <div v-if="error" key="error" class="tv-error" data-gem-skin="error" role="status"><span>{{ error }}</span><button :aria-label="t('Dismiss message')" @click="error = ''">×</button></div>
     <TreeToolbar v-if="available && ctx.place === 'toolbar'" :key="'toolbar' + listKey" :roots="roots" :source="source" :memory="memory" :ui="ui" :icon="folderIcon" :initial-path="initialPath" :widget-id="sourceId" :set-panel="setPanel" :create-folder="createFolder" :refresh-roots="refreshRoots" :favorite="favorite" :menu="menu" :clipboard="clipboard" :text-scale="ctx.textScale" />
     <TreePanel v-else-if="available" :key="'panel' + listKey" ref="panel" :roots="roots" :source="source" :memory="memory" :icon="folderIcon" :initial-path="initialPath" :context="ctx.place" :widget-id="sourceId" :cut="isCut" :text-scale="ctx.textScale" @add="createFolder" @refresh-roots="refreshRoots" @favorite="favorite" @menu="menu" @clipboard="clipboard" />
   </div>

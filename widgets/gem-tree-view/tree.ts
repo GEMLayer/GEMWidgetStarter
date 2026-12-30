@@ -1,3 +1,4 @@
+import { words } from './words'   // NEW (0.8.0): an English text translated where it's shown (a row's error)
 import type { ListingSource } from 'gem/widgets'
 
 export type Root = {
@@ -89,7 +90,7 @@ export class TreeController {
       const snap = source.snapshot()
       node.total = snap.total
       if (snap.status === 'error' || snap.status === 'closed') {
-        node.status = 'error'; node.error = snap.error?.message || 'This folder is no longer available.'
+        node.status = 'error'; node.error = snap.error?.message || words('This folder is no longer available.')
       } else if (snap.status === 'loading') node.status = 'loading'
       else if (snap.version !== s.loadedVersion) {
         s.loadedVersion = snap.version
@@ -100,7 +101,7 @@ export class TreeController {
     s.off = source.subscribe(update)
     update()
   }
-  private message(error: unknown) { return error instanceof Error ? error.message : 'The folder could not be read.' }
+  private message(error: unknown) { return error instanceof Error ? error.message : words('The folder could not be read.') }
   private async read(s: Session) {
     const request = ++s.request
     const snapshot = s.source.snapshot()

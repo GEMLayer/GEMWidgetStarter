@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, getCurrentInstance, inject, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useScrollHints, observeSize } from 'gem/widgets'
+import type { WidgetSdk } from 'gem/widgets'
+import { treeWords, words } from './words'
 import { TreeController, key, label, newState, within, type Node, type Root, type RootSource, type TreeMemory, type TreeRow } from './tree'
 import TreeColumn from './TreeColumn.vue'
 import './tree.css'
@@ -10,6 +12,16 @@ const props = defineProps<{ roots: Root[]; source: RootSource; memory: TreeMemor
 // choose a layout (narrow, columns) compared "as at 100 %"
 const scale = computed(() => props.textScale && props.textScale > 0 ? props.textScale : 1)
 const rowH = computed(() => Math.round(30 * scale.value))
+// NEW (0.8.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (words.ts); in the toolbar's popover too
+const { t, tn, num, size } = treeWords(inject<WidgetSdk>('widgetSdk'))
+/** NEW (0.8.0): a group's name as shown (the groups are kept in English: Files, Favorites, Favorites · <folder>). */
+function groupName(name: string): string {
+  if (name === 'Recent') return t('Recent')
+  if (name === 'Files') return t('Files')
+  if (name === 'Favorites') return t('Favorites')
+  if (name.startsWith('Favorites · ')) return t('Favorites') + name.slice('Favorites'.length)
+  return name
+}
 const emit = defineEmits<{
   (e: 'navigate', path: string): void
   (e: 'favorite', root: Root): void
@@ -216,24 +228,22 @@ async function reveal(path = state.value?.selected || props.initialPath || '') {
 function icon(path: string) { try { return props.icon?.(path) || '' } catch { return '' } }
 function imageIcon(path: string) { return /^(data:|https?:|blob:|\/)/.test(icon(path)) }
 function rootTip(r: Root) {
-  if (r.kind === 'unavailable') return { content: r.label, detail: r.reason || 'This location is unavailable.' }
+  if (r.kind === 'unavailable') return { content: r.label, detail: r.reason || t('This location is unavailable.') }
   const count = props.memory.roots[r.id]?.rootTotal
-  const folders = count === undefined ? '' : `${count.toLocaleString()} ${count === 1 ? 'folder' : 'folders'} · `
-  const kind = r.kind === 'favorite' ? 'Favorite · ' : ''
+  const folders = count === undefined ? '' : `${tn('{count} folder', '{count} folders', count)} · `
+  const kind = r.kind === 'favorite' ? `${t('Favorite')} · ` : ''
   const capacity = driveCapacity(r)
-  return { content: `Go to ${r.label}`, detail: `${folders}${capacity ? `${capacity} · ` : ''}${kind}${r.path}` }
+  return { content: t('Go to {name}', { name: r.label }), detail: `${folders}${capacity ? `${capacity} · ` : ''}${kind}${r.path}` }
 }
+// CHANGED (0.8.0): the size as the language writes it (1,2 Go), GEM Layer's (words.ts size)
 function formatBytes(bytes?: number) {
   if (bytes === undefined || !Number.isFinite(bytes)) return ''
-  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
-  let value = Math.max(0, bytes), unit = 0
-  while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++ }
-  return `${value >= 100 || unit === 0 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2)} ${units[unit]}`
+  return size(Math.max(0, bytes))
 }
 function driveCapacity(r: Root) {
   const total = formatBytes(r.capacity?.total), free = formatBytes(r.capacity?.free)
-  if (free && total) return `${free} free of ${total}`
-  if (total) return `${total} total`
+  if (free && total) return t('{free} free of {total}', { free, total })
+  if (total) return t('{total} total', { total })
   return ''
 }
 function driveUsed(r: Root) {
@@ -254,11 +264,11 @@ function probeLink(node: Node) {
 }
 function linkLine(node: Node): string {
   const info = linkInfo.value[key(node.path)]
-  if (!info || info.status === 'loading' || !info.target) return 'Link'
-  if (info.exists === false) return `Link to a folder that no longer exists: ${info.target}`
+  if (!info || info.status === 'loading' || !info.target) return t('Link')
+  if (info.exists === false) return t('Link to a folder that no longer exists: {target}', { target: info.target })
   // A junction to an ancestor: expanding it shows the same folders again, one level deeper
-  if (within(node.path, info.target)) return `Link to a folder above it: ${info.target}`
-  return `Link to ${info.target}`
+  if (within(node.path, info.target)) return t('Link to a folder above it: {target}', { target: info.target })
+  return t('Link to {target}', { target: info.target })
 }
 /** A folder link whose folder is gone (known once hovered). */
 function isBrokenLink(node: Node): boolean {
@@ -269,11 +279,11 @@ function folderTip(node: Node) {
   // Nothing to count behind a broken link
   if (isBrokenLink(node)) return { content: node.name, detail: `${linkLine(node)} · ${node.path}` }
   const known = node.version >= 0 ? { status: 'ready' as const, total: node.total } : hoverCounts.value[key(node.path)]
-  let count = 'Hover to count subfolders'
-  if (known?.status === 'loading') count = 'Counting subfolders…'
-  else if (known?.status === 'error' && /access denied|elevat|administrator/i.test(known.error || '')) count = 'Needs elevated access'
-  else if (known?.status === 'error') count = known.error ? `Could not count subfolders: ${known.error}` : 'Subfolder count unavailable'
-  else if (known?.status === 'ready') count = known.total === 0 ? 'No subfolders' : `${known.total?.toLocaleString()} ${known.total === 1 ? 'subfolder' : 'subfolders'}`
+  let count = t('Hover to count subfolders')
+  if (known?.status === 'loading') count = t('Counting subfolders…')
+  else if (known?.status === 'error' && /access denied|elevat|administrator/i.test(known.error || '')) count = t('Needs administrator rights')
+  else if (known?.status === 'error') count = known.error ? t('Could not count subfolders: {why}', { why: t(known.error) }) : t('Subfolder count unavailable')
+  else if (known?.status === 'ready') count = known.total === 0 ? t('No subfolders') : tn('{count} subfolder', '{count} subfolders', known.total ?? 0)
   return { content: node.name, detail: `${node.link ? `${linkLine(node)} · ` : ''}${count} · ${node.path}` }
 }
 function finishCountProbe(id: string, result?: { status: 'ready'; total: number } | { status: 'error'; error: string }) {
@@ -299,12 +309,12 @@ function beginCountProbe(node: Node) {
       const update = () => {
         const snapshot = source.snapshot()
         if (snapshot.status === 'ready') finishCountProbe(id, { status: 'ready', total: snapshot.total })
-        else if (snapshot.status === 'error' || snapshot.status === 'closed') finishCountProbe(id, { status: 'error', error: snapshot.error?.message || 'Folder unavailable' })
+        else if (snapshot.status === 'error' || snapshot.status === 'closed') finishCountProbe(id, { status: 'error', error: snapshot.error?.message || words('Folder unavailable') })
       }
       probe.off = source.subscribe(update)
       update()
     } catch (error) {
-      finishCountProbe(id, { status: 'error', error: error instanceof Error ? error.message : 'Folder unavailable' })
+      finishCountProbe(id, { status: 'error', error: error instanceof Error ? error.message : words('Folder unavailable') })
     }
   }, 120)
   countProbes.set(id, probe)
@@ -495,66 +505,66 @@ defineExpose({ choose, focusFolder, command, exitFocus, reveal, showCreated, roo
 </script>
 
 <template>
-  <section ref="panel" class="tv-panel" data-gem-skin="panel" :class="{ 'tv-narrow': narrow, 'tv-grid-context': context === 'grid' }" aria-label="Tree View">
+  <section ref="panel" class="tv-panel" data-gem-skin="panel" :class="{ 'tv-narrow': narrow, 'tv-grid-context': context === 'grid' }" :aria-label="t('Tree View')">
     <!-- 0.7.0: the panel's surface (its skin's), fading with Widget backgrounds -->
     <i class="tv-surface" data-gem-skin="surface" aria-hidden="true"></i>
     <header class="tv-header" data-gem-skin="header">
-      <button ref="selectButton" class="tv-root" data-gem-skin="root-button" :aria-expanded="selector" aria-label="Choose root" v-gem-tooltip="{ content: 'Go to', detail: root ? `${root.label} · ${root.path}` : 'Choose a root or favorite.' }" @click="selector = !selector"><span class="tv-root-icon" data-gem-skin="folder-icon">▱</span><span><small v-if="root" class="tv-root-tag">root:</small>{{ root?.label || 'Choose a root' }}</span><span class="tv-chevron">⌄</span></button>
-      <button class="tv-tool" data-gem-skin="tool" :disabled="!createTarget" v-gem-tooltip="{ content: 'New folder', detail: createTarget ? `Create a folder in ${label(createTarget)} and rename it.` : 'Choose a root first.' }" :aria-label="createTarget ? `Create new folder in ${label(createTarget)}` : 'Choose a root before creating a folder'" @click="createTarget && emit('add', createTarget)">＋</button>
-      <button class="tv-tool" data-gem-skin="tool" v-gem-tooltip="{ content: 'Refresh', detail: 'Reload roots and the folders currently open in the tree.' }" aria-label="Refresh folders and roots" @click="controller.refresh(); emit('refreshRoots')">↻</button>
+      <button ref="selectButton" class="tv-root" data-gem-skin="root-button" :aria-expanded="selector" :aria-label="t('Choose root')" v-gem-tooltip="{ content: t('Go to'), detail: root ? `${root.label} · ${root.path}` : t('Choose a root or favorite.') }" @click="selector = !selector"><span class="tv-root-icon" data-gem-skin="folder-icon">▱</span><span><small v-if="root" class="tv-root-tag">{{ t('root:') }}</small>{{ root?.label || t('Choose a root') }}</span><span class="tv-chevron">⌄</span></button>
+      <button class="tv-tool" data-gem-skin="tool" :disabled="!createTarget" v-gem-tooltip="{ content: t('New folder'), detail: createTarget ? t('Create a folder in {name} and rename it.', { name: label(createTarget) }) : t('Choose a root first.') }" :aria-label="createTarget ? t('Create new folder in {name}', { name: label(createTarget) }) : t('Choose a root before creating a folder')" @click="createTarget && emit('add', createTarget)">＋</button>
+      <button class="tv-tool" data-gem-skin="tool" v-gem-tooltip="{ content: t('Refresh'), detail: t('Reload roots and the folders currently open in the tree.') }" :aria-label="t('Refresh folders and roots')" @click="controller.refresh(); emit('refreshRoots')">↻</button>
     </header>
     <div v-if="selector" class="tv-selector" @keydown.esc.stop="selector = false; selectButton?.focus()">
-      <div class="tv-selector-heading"><strong>Go to</strong><span>Choose a root or favorite</span></div>
-      <input ref="search" v-model="query" type="search" placeholder="Find a root…" aria-label="Find a root" />
+      <div class="tv-selector-heading"><strong>{{ t('Go to') }}</strong><span>{{ t('Choose a root or favorite') }}</span></div>
+      <input ref="search" v-model="query" type="search" :placeholder="t('Find a root…')" :aria-label="t('Find a root')" />
       <div class="tv-root-results-shell">
-        <button v-if="selectorHasOverflow" class="tv-scroll-hint tv-scroll-up" data-gem-skin="pager" :disabled="selectorAtStart" :aria-label="selectorAtStart ? 'At first root' : 'Scroll roots up'" @click="scrollSelectorByPage(-1)"><span>{{ selectorAtStart ? '—' : '▲' }}</span></button>
+        <button v-if="selectorHasOverflow" class="tv-scroll-hint tv-scroll-up" data-gem-skin="pager" :disabled="selectorAtStart" :aria-label="selectorAtStart ? t('At first root') : t('Scroll roots up')" @click="scrollSelectorByPage(-1)"><span>{{ selectorAtStart ? '—' : '▲' }}</span></button>
         <div ref="selectorScroll" class="tv-root-results">
           <section v-for="group in groups" :key="group.name">
-            <h3>{{ group.name }}</h3>
+            <h3>{{ groupName(group.name) }}</h3>
             <button v-for="r in group.roots" :key="r.id" class="tv-root-option" data-gem-skin="root-option" :disabled="r.kind === 'unavailable'" v-gem-tooltip="rootTip(r)" @click="choose(r)"><span>{{ r.kind === 'favorite' ? '☆' : r.kind === 'unavailable' ? '◌' : '▱' }}</span><span><strong>{{ r.label }}</strong><small>{{ r.reason || (driveCapacity(r) ? `${driveCapacity(r)} · ${r.path}` : r.path) }}</small><span v-if="r.capacity?.total" class="tv-drive-meter" data-gem-skin="meter" aria-hidden="true"><i :style="{ width: driveUsed(r) }"></i></span></span><span v-if="r.id === memory.active">✓</span></button>
           </section>
-          <p v-if="!groups.length" class="tv-notice">No matching roots.</p>
+          <p v-if="!groups.length" class="tv-notice">{{ t('No matching roots.') }}</p>
         </div>
-        <button v-if="selectorHasOverflow" class="tv-scroll-hint tv-scroll-down" data-gem-skin="pager" :disabled="selectorAtEnd" :aria-label="selectorAtEnd ? 'At last root' : 'Scroll roots down'" @click="scrollSelectorByPage(1)"><span>{{ selectorAtEnd ? '—' : '▼' }}</span></button>
+        <button v-if="selectorHasOverflow" class="tv-scroll-hint tv-scroll-down" data-gem-skin="pager" :disabled="selectorAtEnd" :aria-label="selectorAtEnd ? t('At last root') : t('Scroll roots down')" @click="scrollSelectorByPage(1)"><span>{{ selectorAtEnd ? '—' : '▼' }}</span></button>
       </div>
-      <button class="tv-text-button" data-gem-skin="link" @click="selector = false; selectButton?.focus()">Back to tree</button>
+      <button class="tv-text-button" data-gem-skin="link" @click="selector = false; selectButton?.focus()">{{ t('Back to tree') }}</button>
     </div>
     <template v-else>
-      <div v-if="state?.focus" class="tv-focus-strip" data-gem-skin="focus-strip"><span v-gem-tooltip="state.focus">Focused: {{ label(state.focus) }}</span><button data-gem-skin="link" @click="exitFocus">Entire {{ root?.label }}</button></div>
+      <div v-if="state?.focus" class="tv-focus-strip" data-gem-skin="focus-strip"><span v-gem-tooltip="state.focus">{{ t('Focused: {name}', { name: label(state.focus) }) }}</span><button data-gem-skin="link" @click="exitFocus">{{ t('Entire {name}', { name: root?.label }) }}</button></div>
       <div v-if="narrow && narrowNode" class="tv-narrow-level" data-gem-skin="level">
         <!-- 0.5.5 (Guillaume): the up row is split: its icon shows the parent's folders here (the pane stays), its
              name takes the focused pane there. The level shown takes the pane there too, so a root (C:, D:) can be
              reached: it is never a row of its own. -->
         <div v-if="narrowParent" class="tv-narrow-up">
-          <button class="tv-up-step" data-gem-skin="level-button" v-gem-tooltip="{ content: `Up to ${label(narrowParent)}`, detail: 'Shows its folders here. The pane stays where it is.' }" :aria-label="`Collapse ${narrowNode.name} and show ${label(narrowParent)}`" @click="leaveNarrow"><span class="tv-folder-up-icon" aria-hidden="true"><span>↑</span></span></button>
-          <button class="tv-up-go" data-gem-skin="level-button" v-gem-tooltip="{ content: `Go to ${label(narrowParent)}`, detail: narrowParent }" :aria-label="`Open ${label(narrowParent)} in the pane`" @click="navigate(narrowParent)" @auxclick="e => { if (e.button === 1) navigate(narrowParent!) }" @mousedown.middle.prevent><strong>{{ label(narrowParent) }}</strong></button>
+          <button class="tv-up-step" data-gem-skin="level-button" v-gem-tooltip="{ content: t('Up to {name}', { name: label(narrowParent) }), detail: t('Shows its folders here. The pane stays where it is.') }" :aria-label="t('Collapse {name} and show {parent}', { name: narrowNode.name, parent: label(narrowParent) })" @click="leaveNarrow"><span class="tv-folder-up-icon" aria-hidden="true"><span>↑</span></span></button>
+          <button class="tv-up-go" data-gem-skin="level-button" v-gem-tooltip="{ content: t('Go to {name}', { name: label(narrowParent) }), detail: narrowParent }" :aria-label="t('Open {name} in the pane', { name: label(narrowParent) })" @click="navigate(narrowParent)" @auxclick="e => { if (e.button === 1) navigate(narrowParent!) }" @mousedown.middle.prevent><strong>{{ label(narrowParent) }}</strong></button>
         </div>
-        <button class="tv-narrow-here" data-gem-skin="level-button" v-gem-tooltip="{ content: `Go to ${narrowNode.name}`, detail: narrowNode.path }" :aria-label="`Open ${narrowNode.name} in the pane`" @click="navigate(narrowNode.path)" @auxclick="e => { if (e.button === 1) navigate(narrowNode!.path) }" @mousedown.middle.prevent><span data-gem-skin="folder-icon">▱</span><strong>{{ narrowNode.name }}</strong></button>
+        <button class="tv-narrow-here" data-gem-skin="level-button" v-gem-tooltip="{ content: t('Go to {name}', { name: narrowNode.name }), detail: narrowNode.path }" :aria-label="t('Open {name} in the pane', { name: narrowNode.name })" @click="navigate(narrowNode.path)" @auxclick="e => { if (e.button === 1) navigate(narrowNode!.path) }" @mousedown.middle.prevent><span data-gem-skin="folder-icon">▱</span><strong>{{ narrowNode.name }}</strong></button>
       </div>
       <div v-if="columns" class="tv-columns-shell">
-        <button v-if="columnsHaveOverflow" class="tv-column-page tv-column-page-left" data-gem-skin="pager" :disabled="columnsAtStart" :aria-label="columnsAtStart ? 'At first folder level' : 'Show previous folder levels'" @click="scrollColumnsByPage(-1)">{{ columnsAtStart ? '│' : '‹' }}</button>
+        <button v-if="columnsHaveOverflow" class="tv-column-page tv-column-page-left" data-gem-skin="pager" :disabled="columnsAtStart" :aria-label="columnsAtStart ? t('At first folder level') : t('Show previous folder levels')" @click="scrollColumnsByPage(-1)">{{ columnsAtStart ? '│' : '‹' }}</button>
         <div ref="columnsScroll" class="tv-columns-strip">
           <TreeColumn v-for="(node, index) in columnNodes" :key="node.path" :owner="node" :rows="controller.levelRows(node, index + 1)" :column="index" :active-child="columnNodes[index + 1]?.path" :selected="state?.selected" :focused="focused" :icon="icon" :widget-id="widgetId" :expanded="path => controller.isExpanded(path)" :cut="cut" :opening="isOpening" :tip="folderTip" :row-h="rowH" @open="openColumn" @back="closeColumn" @fold="foldColumn" @navigate="navigate" @focus="focused = $event" @clipboard="(operation, path) => emit('clipboard', operation, path)" @menu="(event, path) => emit('menu', event, path, 'columns', menuStatesFor(path))" @more="controller.more($event)" @retry="controller.retry($event)" @probe="beginCountProbe" @end-probe="endCountProbe" />
         </div>
-        <button v-if="columnsHaveOverflow" class="tv-column-page tv-column-page-right" data-gem-skin="pager" :disabled="columnsAtEnd" :aria-label="columnsAtEnd ? 'At current folder level' : 'Show deeper folder levels'" @click="scrollColumnsByPage(1)">{{ columnsAtEnd ? '│' : '›' }}</button>
+        <button v-if="columnsHaveOverflow" class="tv-column-page tv-column-page-right" data-gem-skin="pager" :disabled="columnsAtEnd" :aria-label="columnsAtEnd ? t('At current folder level') : t('Show deeper folder levels')" @click="scrollColumnsByPage(1)">{{ columnsAtEnd ? '│' : '›' }}</button>
       </div>
       <div v-else class="tv-tree-shell">
-        <button v-if="hasOverflow" class="tv-scroll-hint tv-scroll-up" data-gem-skin="pager" :disabled="atStart" :aria-label="atStart ? 'At top' : 'Scroll up'" @click="scrollByPage(-1)"><span>{{ atStart ? '—' : '▲' }}</span></button>
-        <div ref="scroll" class="tv-tree" tabindex="0" role="tree" :aria-label="narrow && narrowNode ? `${narrowNode.name} folders` : root?.label || 'Folders'" :aria-activedescendant="activeRow >= start && activeRow < start + visible.length ? `${treeId}-row-${activeRow}` : undefined" @keydown="keydown" @scroll="onScroll">
+        <button v-if="hasOverflow" class="tv-scroll-hint tv-scroll-up" data-gem-skin="pager" :disabled="atStart" :aria-label="atStart ? t('At top') : t('Scroll up')" @click="scrollByPage(-1)"><span>{{ atStart ? '—' : '▲' }}</span></button>
+        <div ref="scroll" class="tv-tree" tabindex="0" role="tree" :aria-label="narrow && narrowNode ? t('{name} folders', { name: narrowNode.name }) : root?.label || t('Folders')" :aria-activedescendant="activeRow >= start && activeRow < start + visible.length ? `${treeId}-row-${activeRow}` : undefined" @keydown="keydown" @scroll="onScroll">
           <div :style="{ height: `${rows.length * rowH}px`, position: 'relative' }">
           <div v-for="(row, i) in visible" :id="`${treeId}-row-${start + i}`" :key="row.id" class="tv-row" data-gem-skin="row" :data-gem-key="row.id" :data-gem-state="rowState(row)" :class="{ 'tv-selected': state?.selected && key(state.selected) === key(row.node.path) && row.type === 'node', 'tv-keyboard': focused && key(focused) === key(row.node.path) && row.type === 'node', 'tv-spine': state?.selected && within(state.selected, row.node.path) && row.type === 'node', 'tv-status': row.type !== 'node', 'tv-cut': row.type === 'node' && !!cut?.(row.node.path) }" :style="{ top: `${(start + i) * rowH}px`, height: `${rowH}px`, paddingLeft: `${Math.min(row.depth - 1, 7) * 14 * scale + 4}px` }" :role="row.type === 'node' ? 'treeitem' : undefined" :aria-level="row.type === 'node' ? row.depth : undefined" :aria-expanded="row.type === 'node' ? controller.isExpanded(row.node.path) : undefined" :aria-selected="row.type === 'node' ? key(state?.selected || '') === key(row.node.path) : undefined" :aria-posinset="row.pos" :aria-setsize="row.size" :aria-busy="row.type === 'node' && controller.isExpanded(row.node.path) && row.node.status === 'loading' ? true : undefined" @contextmenu.prevent="emit('menu', $event, row.node.path, 'tree', menuStatesFor(row.node.path))">
             <template v-if="row.type === 'node'">
-              <button class="tv-disclosure" data-gem-skin="disclosure" :data-gem-state="!narrow && controller.isExpanded(row.node.path) ? 'open' : undefined" tabindex="-1" :aria-label="narrow ? `Show ${row.node.name}` : `${controller.isExpanded(row.node.path) ? 'Collapse' : 'Expand'} ${row.node.name}`" @click="toggle(row)">›</button>
-              <button class="tv-name" data-gem-skin="name" tabindex="-1" :data-rename-id="row.node.path" :data-rename-value="row.node.name" :data-widget-id="widgetId || undefined" v-gem-tooltip="folderTip(row.node)" @mouseenter="beginCountProbe(row.node)" @mouseleave="endCountProbe(row.node)" @focus="beginCountProbe(row.node)" @blur="endCountProbe(row.node)" @click="navigate(row.node.path); scroll?.focus()" @auxclick="e => { if (e.button === 1) navigate(row.node.path) }" @mousedown.middle.prevent><img v-if="imageIcon(row.node.path)" :src="icon(row.node.path)" alt="" /><span v-else class="tv-folder" data-gem-skin="folder-icon">{{ icon(row.node.path) || '▱' }}</span><span>{{ row.node.name }}</span><span v-if="row.node.link" class="tv-link" aria-label="(link)">↗</span></button>
+              <button class="tv-disclosure" data-gem-skin="disclosure" :data-gem-state="!narrow && controller.isExpanded(row.node.path) ? 'open' : undefined" tabindex="-1" :aria-label="narrow ? t('Show {name}', { name: row.node.name }) : controller.isExpanded(row.node.path) ? t('Collapse {name}', { name: row.node.name }) : t('Expand {name}', { name: row.node.name })" @click="toggle(row)">›</button>
+              <button class="tv-name" data-gem-skin="name" tabindex="-1" :data-rename-id="row.node.path" :data-rename-value="row.node.name" :data-widget-id="widgetId || undefined" v-gem-tooltip="folderTip(row.node)" @mouseenter="beginCountProbe(row.node)" @mouseleave="endCountProbe(row.node)" @focus="beginCountProbe(row.node)" @blur="endCountProbe(row.node)" @click="navigate(row.node.path); scroll?.focus()" @auxclick="e => { if (e.button === 1) navigate(row.node.path) }" @mousedown.middle.prevent><img v-if="imageIcon(row.node.path)" :src="icon(row.node.path)" alt="" /><span v-else class="tv-folder" data-gem-skin="folder-icon">{{ icon(row.node.path) || '▱' }}</span><span>{{ row.node.name }}</span><span v-if="row.node.link" class="tv-link" :aria-label="t('(link)')">↗</span></button>
             </template>
-            <template v-else-if="row.type === 'error'"><span v-gem-tooltip="row.node.error">{{ row.node.error }}</span><button data-gem-skin="link" @click="controller.retry(row.node)">Retry</button></template>
-            <template v-else-if="row.type === 'more'"><button data-gem-skin="link" :disabled="row.node.loadingMore" @click="controller.more(row.node)">{{ row.node.loadingMore ? 'Loading…' : `Show more (${row.node.children.length} of ${row.node.total})` }}</button></template>
-            <span v-else>{{ row.type === 'loading' ? 'Loading folders…' : 'No subfolders' }}</span>
+            <template v-else-if="row.type === 'error'"><span v-gem-tooltip="t(row.node.error)">{{ t(row.node.error) }}</span><button data-gem-skin="link" @click="controller.retry(row.node)">{{ t('Retry') }}</button></template>
+            <template v-else-if="row.type === 'more'"><button data-gem-skin="link" :disabled="row.node.loadingMore" @click="controller.more(row.node)">{{ row.node.loadingMore ? t('Loading…') : t('Show more ({shown} of {total})', { shown: num(row.node.children.length), total: num(row.node.total) }) }}</button></template>
+            <span v-else>{{ row.type === 'loading' ? t('Loading folders…') : t('No subfolders') }}</span>
           </div>
           </div>
-          <p v-if="!root" class="tv-notice">Choose a root or add a folder to begin.</p>
+          <p v-if="!root" class="tv-notice">{{ t('Choose a root or add a folder to begin.') }}</p>
         </div>
-        <button v-if="hasOverflow" class="tv-scroll-hint tv-scroll-down" data-gem-skin="pager" :disabled="atEnd" :aria-label="atEnd ? 'At bottom' : 'Scroll down'" @click="scrollByPage(1)"><span>{{ atEnd ? '—' : '▼' }}</span></button>
+        <button v-if="hasOverflow" class="tv-scroll-hint tv-scroll-down" data-gem-skin="pager" :disabled="atEnd" :aria-label="atEnd ? t('At bottom') : t('Scroll down')" @click="scrollByPage(1)"><span>{{ atEnd ? '—' : '▼' }}</span></button>
       </div>
     </template>
   </section>
