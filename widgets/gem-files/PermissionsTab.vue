@@ -18,12 +18,17 @@
 // comes from (its folder / here / lowered here / No access here), every line editable (the folder's too: GEM Layer
 // writes the rows it takes); × puts their access back to the folder's. "Add or edit…": someone already listed is
 // focused and flashed. Older GEM Layer (no `people`): the rows, read-only.
-import { computed, ref, watch, nextTick } from 'vue'
-import type { PermissionLevel, FsPrincipal } from 'gem/widgets'
+import { computed, ref, watch, nextTick, inject } from 'vue'
+import type { PermissionLevel, FsPrincipal, WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+// i18n: words (label, hint)   NEW (0.28.1): the Special level's label and hint below, said where shown (t)
 import { LEVELS, LEVEL_WORDS, APPLIES_TO, type PermissionsDraft, type PermRow } from './permissionsDraft'
 import PrincipalPicker from './PrincipalPicker.vue'
 
 const props = defineProps<{ d: PermissionsDraft; isDir: boolean }>()
+// NEW (0.28.1): its words in GEM Layer's language; a level said (LEVEL_WORDS keep the English)
+const { t } = filesWords(inject<WidgetSdk>('widgetSdk'))
+const lw = (level: PermissionLevel) => t(LEVEL_WORDS[level])
 const {
   perms, loadError, loading, busy, checking, editNote, infoNote, failedPart, rev, view, canEdit, features,
   allowRows, denyRows, deniedRows, inheritedDenied, hasPeople, lines, focusId, inherited,
@@ -70,7 +75,7 @@ function showView(v: 'people' | 'advanced'): void {
 }
 
 function levelsFor(row: PermRow): { id: PermissionLevel; label: string; hint: string }[] {
-  return row.orig === 'special' ? [...LEVELS, { id: 'special', label: 'Special', hint: 'A mix of rights none of the words say: kept as it is' }] : LEVELS
+  return row.orig === 'special' ? [...LEVELS, { id: 'special', label: 'Special', hint: 'A mix of rights none of the words say: kept as it is' }] : LEVELS   // said where shown (t)
 }
 function onLevel(row: PermRow, ev: Event): void {
   void setLevel(row, (ev.target as HTMLSelectElement).value as PermissionLevel)
@@ -79,7 +84,7 @@ function onApplies(row: PermRow, ev: Event): void {
   void setAppliesTo(row, (ev.target as HTMLSelectElement).value)
 }
 function appliesWord(id: string): string {
-  return APPLIES_TO.find(a => a.id === id)?.label ?? 'Custom'
+  return t(APPLIES_TO.find(a => a.id === id)?.label ?? 'Custom')
 }
 function onInherit(ev: Event): void {
   void setInherit((ev.target as HTMLInputElement).checked)
@@ -87,47 +92,47 @@ function onInherit(ev: Event): void {
 
 const readOnlyWhy = computed(() => {
   if (!perms.value?.features.supported) return null
-  if (!canEdit.value) return 'This widget may only read them (GEM Layer too old, or no Permissions capability).'
+  if (!canEdit.value) return t('This widget may only read them (GEM Layer too old, or no Permissions capability).')
   return null
 })
 </script>
 
 <template>
   <section ref="root" class="ipt" tabindex="-1">
-    <p v-if="loading && !perms" class="ipw-note">Reading…</p>
+    <p v-if="loading && !perms" class="ipw-note">{{ t('Reading…') }}</p>
     <p v-else-if="loadError" class="ipw-error">{{ loadError }}</p>
-    <p v-else-if="perms && !perms.features.supported" class="ipw-note">This drive doesn't keep permissions (everyone who can use the drive can use its files).</p>
+    <p v-else-if="perms && !perms.features.supported" class="ipw-note">{{ t('This drive doesn’t keep permissions (everyone who can use the drive can use its files).') }}</p>
 
     <!-- The picker takes the tab's place while open -->
     <PrincipalPicker v-else-if="perms && picker" :d="d" />
 
     <template v-else-if="perms">
-      <div v-if="showAdvanced" class="ipt-views" role="tablist" aria-label="Permissions views">
-        <button type="button" role="tab" class="ipt-view" :aria-selected="view === 'people'" @click="showView('people')">People</button>
+      <div v-if="showAdvanced" class="ipt-views" role="tablist" :aria-label="t('Permissions views')">
+        <button type="button" role="tab" class="ipt-view" :aria-selected="view === 'people'" @click="showView('people')">{{ t('People') }}</button>
         <button type="button" role="tab" class="ipt-view" :aria-selected="view === 'advanced'" @click="showView('advanced')">
-          Advanced<span v-if="anyDeny || modeDirty" class="ipt-dot" aria-hidden="true">•</span>
+          {{ t('Advanced') }}<span v-if="anyDeny || modeDirty" class="ipt-dot" aria-hidden="true">•</span>
         </button>
       </div>
 
       <!-- ── People ─────────────────────────────────────────────────────── -->
       <template v-if="view === 'people'">
         <dl class="ipw-rows">
-          <dt>Your access</dt>
-          <dd class="ipw-strong">{{ perms.yourAccess ? LEVEL_WORDS[perms.yourAccess] : 'Not known' }}</dd>
-          <dt>Owner</dt>
+          <dt>{{ t('Your access') }}</dt>
+          <dd class="ipw-strong">{{ perms.yourAccess ? lw(perms.yourAccess) : t('Not known') }}</dd>
+          <dt>{{ t('Owner') }}</dt>
           <dd class="ipt-line">
-            <span v-if="owner" class="ipt-changed" :title="owner.id">{{ owner.name }} <span class="ipw-muted">(was {{ perms.owner?.name ?? 'unknown' }})</span></span>
-            <span v-else :title="perms.owner?.id ?? ''">{{ perms.owner?.name ?? 'Unknown' }}</span>
-            <button v-if="canEdit && features?.changeOwner" type="button" class="ipw-btn" :disabled="locked" @click="openPicker('owner')">Change…</button>
+            <span v-if="owner" class="ipt-changed" :title="owner.id">{{ owner.name }} <span class="ipw-muted">{{ t('(was {name})', { name: perms.owner?.name ?? t('unknown') }) }}</span></span>
+            <span v-else :title="perms.owner?.id ?? ''">{{ perms.owner?.name ?? t('Unknown') }}</span>
+            <button v-if="canEdit && features?.changeOwner" type="button" class="ipw-btn" :disabled="locked" @click="openPicker('owner')">{{ t('Change…') }}</button>
           </dd>
-          <template v-if="perms.group"><dt>Group</dt><dd>{{ perms.group.name }}</dd></template>
+          <template v-if="perms.group"><dt>{{ t('Group') }}</dt><dd>{{ perms.group.name }}</dd></template>
         </dl>
         <p v-if="failedPart === 'owner' && owner" class="ipw-error ipt-line">
-          <span>Windows doesn't let {{ owner.name }} own it here (administrator rights were not used).</span>
-          <button type="button" class="ipw-btn" @click="undoOwner">Undo</button>
+          <span>{{ t('Windows doesn’t let {name} own it here (administrator rights were not used).', { name: owner.name }) }}</span>
+          <button type="button" class="ipw-btn" @click="undoOwner">{{ t('Undo') }}</button>
         </p>
 
-        <h3 data-gem-skin="heading">Who may use it</h3>
+        <h3 data-gem-skin="heading">{{ t('Who may use it') }}</h3>
         <div class="ipt-list">
           <table class="ipw-acl ipt-acl">
             <tbody v-if="hasPeople">
@@ -139,46 +144,46 @@ const readOnlyWhy = computed(() => {
                 </td>
                 <td class="ipt-level">
                   <select v-if="canEdit && !l.removed" :value="l.level" :data-pid="l.who.id" :disabled="rowsLocked" @change="onPerson(l.who, $event)">
-                    <option v-for="lv in PERSON_LEVELS" :key="lv.id" :value="lv.id" :title="lv.hint">{{ lv.label }}</option>
-                    <option v-if="l.level === 'special'" value="special" disabled>Special (kept until changed)</option>
+                    <option v-for="lv in PERSON_LEVELS" :key="lv.id" :value="lv.id" :title="t(lv.hint)">{{ t(lv.label) }}</option>
+                    <option v-if="l.level === 'special'" value="special" disabled>{{ t('Special (kept until changed)') }}</option>
                   </select>
-                  <span v-else>{{ LEVEL_WORDS[l.level] }}</span>
+                  <span v-else>{{ lw(l.level) }}</span>
                 </td>
                 <td class="ipt-x">
                   <button v-if="canEdit && l.removable" type="button" class="ipt-del" data-gem-skin="remove-button" :disabled="rowsLocked"
-                          :title="l.fromFolder ? `Back to what its folder gives ${l.who.name} (${LEVEL_WORDS[l.fromFolder]})` : `Remove ${l.who.name}`"
+                          :title="l.fromFolder ? t('Back to what its folder gives {name} ({level})', { name: l.who.name, level: lw(l.fromFolder) }) : t('Remove {name}', { name: l.who.name })"
                           @click="resetPerson(l.who)">×</button>
                 </td>
               </tr>
-              <tr v-if="!lines.length"><td colspan="3" class="ipw-muted">No one.</td></tr>
+              <tr v-if="!lines.length"><td colspan="3" class="ipw-muted">{{ t('No one.') }}</td></tr>
             </tbody>
             <!-- Older GEM Layer (no one-line-per-person model): the rows, read-only -->
             <tbody v-else>
-              <tr v-for="r in allowRows" :key="r.key"><td :title="r.who.id">{{ r.who.name }}</td><td>{{ LEVEL_WORDS[r.level] }}</td><td></td></tr>
+              <tr v-for="r in allowRows" :key="r.key"><td :title="r.who.id">{{ r.who.name }}</td><td>{{ lw(r.level) }}</td><td></td></tr>
               <tr v-for="(e, i) in inherited.filter(x => !x.deny)" :key="`i${i}`" class="ipt-inh">
-                <td :title="e.who.id">{{ e.who.name }}</td><td>{{ LEVEL_WORDS[e.level] }}</td><td class="ipw-muted">inherited</td>
+                <td :title="e.who.id">{{ e.who.name }}</td><td>{{ lw(e.level) }}</td><td class="ipw-muted">{{ t('inherited') }}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div v-if="canEdit && hasPeople && features?.addPrincipals" class="ipt-bar">
-          <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('allow')">Add or edit a person or group…</button>
+          <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('allow')">{{ t('Add or edit a person or group…') }}</button>
         </div>
-        <p v-if="!hasPeople && canEdit" class="ipw-muted">Editing who may use it needs a newer GEM Layer.</p>
-        <p v-if="anyDeny" class="ipw-note">Some access is denied: <button type="button" class="ipt-link" data-gem-control="link" @click="showView('advanced')">see Advanced</button>.</p>
-        <p v-if="modeDirty" class="ipw-note">The mode typed under Advanced is saved instead of these rows.</p>
+        <p v-if="!hasPeople && canEdit" class="ipw-muted">{{ t('Editing who may use it needs a newer GEM Layer.') }}</p>
+        <p v-if="anyDeny" class="ipw-note">{{ t('Some access is denied:') }} <button type="button" class="ipt-link" data-gem-control="link" @click="showView('advanced')">{{ t('see Advanced') }}</button></p>
+        <p v-if="modeDirty" class="ipw-note">{{ t('The mode typed under Advanced is saved instead of these rows.') }}</p>
         <p v-if="infoNote" class="ipt-info">{{ infoNote }}</p>
       </template>
 
       <!-- ── Advanced ───────────────────────────────────────────────────── -->
       <template v-else>
-        <label v-if="features?.inheritance" class="ipw-check" title="Off: the folder's rows are copied here and no longer follow the folder">
+        <label v-if="features?.inheritance" class="ipw-check" :title="t('Off: the folder’s rows are copied here and no longer follow the folder')">
           <input :key="rev" type="checkbox" :checked="inheritShown" :disabled="!canEdit || locked" @change="onInherit" />
-          Include the permissions of its folder
+          {{ t('Include the permissions of its folder') }}
         </label>
 
         <template v-if="features?.deny">
-          <h4 data-gem-skin="subheading">Partly denied <span class="ipw-muted">(a denied right wins; "No access" is under People)</span></h4>
+          <h4 data-gem-skin="subheading">{{ t('Partly denied') }} <span class="ipw-muted">{{ t('(a denied right wins; “No access” is under People)') }}</span></h4>
           <div class="ipt-list ipt-list--short">
             <table class="ipw-acl ipt-acl">
               <tbody>
@@ -186,58 +191,58 @@ const readOnlyWhy = computed(() => {
                   <td :title="r.who.id">{{ r.who.name }}</td>
                   <td class="ipt-level">
                     <select v-if="canEdit" :value="r.level" :disabled="rowsLocked" @change="onLevel(r, $event)">
-                      <option v-for="l in levelsFor(r).filter(x => x.id !== 'none' && x.id !== 'full')" :key="l.id" :value="l.id" :title="l.hint">{{ l.label }}</option>
+                      <option v-for="l in levelsFor(r).filter(x => x.id !== 'none' && x.id !== 'full')" :key="l.id" :value="l.id" :title="t(l.hint)">{{ t(l.label) }}</option>
                     </select>
-                    <span v-else>{{ LEVEL_WORDS[r.level] }}</span>
+                    <span v-else>{{ lw(r.level) }}</span>
                   </td>
                   <td class="ipt-x">
-                    <button v-if="canEdit" type="button" class="ipt-del" data-gem-skin="remove-button" :disabled="rowsLocked" :title="`Remove ${r.who.name}`" @click="removeRow(r)">×</button>
+                    <button v-if="canEdit" type="button" class="ipt-del" data-gem-skin="remove-button" :disabled="rowsLocked" :title="t('Remove {name}', { name: r.who.name })" @click="removeRow(r)">×</button>
                   </td>
                 </tr>
                 <tr v-for="(e, i) in inheritedDenied" :key="`d${i}`" class="deny ipt-inh">
                   <td :title="e.who.id">{{ e.who.name }}</td>
-                  <td>{{ LEVEL_WORDS[e.level] }}</td>
-                  <td class="ipw-muted">inherited</td>
+                  <td>{{ lw(e.level) }}</td>
+                  <td class="ipw-muted">{{ t('inherited') }}</td>
                 </tr>
-                <tr v-if="!anyDeny"><td colspan="3" class="ipw-muted">No one is denied.</td></tr>
+                <tr v-if="!anyDeny"><td colspan="3" class="ipw-muted">{{ t('No one is denied.') }}</td></tr>
               </tbody>
             </table>
           </div>
           <div v-if="canEdit" class="ipt-bar">
-            <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('deny')">Deny a person or group…</button>
+            <button type="button" class="ipw-btn" :disabled="rowsLocked" @click="openPicker('deny')">{{ t('Deny a person or group…') }}</button>
           </div>
         </template>
 
         <template v-if="isDir && features?.inheritance && (allowRows.length || denyRows.length)">
-          <h4 data-gem-skin="subheading">Where each row applies</h4>
+          <h4 data-gem-skin="subheading">{{ t('Where each row applies') }}</h4>
           <div v-if="canEdit" class="ipt-list ipt-list--short">
             <dl class="ipw-rows">
               <template v-for="r in [...allowRows, ...denyRows]" :key="`a${r.key}`">
-                <dt :title="r.who.id">{{ r.deny ? (r.level === 'full' ? 'No access: ' : 'Denied: ') : '' }}{{ r.who.name }}</dt>
+                <dt :title="r.who.id">{{ r.deny ? (r.level === 'full' ? t('No access: {name}', { name: r.who.name }) : t('Denied: {name}', { name: r.who.name })) : r.who.name }}</dt>
                 <dd>
                   <select :value="r.appliesTo" :disabled="rowsLocked" @change="onApplies(r, $event)">
-                    <option v-for="a in APPLIES_TO" :key="a.id" :value="a.id">{{ a.label }}</option>
-                    <option v-if="r.appliesTo === 'custom'" value="custom">Custom (kept as it is)</option>
+                    <option v-for="a in APPLIES_TO" :key="a.id" :value="a.id">{{ t(a.label) }}</option>
+                    <option v-if="r.appliesTo === 'custom'" value="custom">{{ t('Custom (kept as it is)') }}</option>
                   </select>
                 </dd>
               </template>
             </dl>
           </div>
           <p v-else class="ipw-muted">
-            {{ [...allowRows, ...denyRows].map(r => `${r.who.name}: ${appliesWord(r.appliesTo)}`).join('; ') }}
+            {{ [...allowRows, ...denyRows].map(r => t('{name}: {where}', { name: r.who.name, where: appliesWord(r.appliesTo) })).join('; ') }}
           </p>
         </template>
 
         <!-- Linux (UNTESTED until the Linux port): the whole mode as digits, e.g. 0755 -->
         <label v-if="features?.unixBits" class="ipt-mode">
-          <span>Mode</span>
+          <span>{{ t('Mode') }}</span>
           <input v-model="mode" type="text" inputmode="numeric" maxlength="4" spellcheck="false" :disabled="!canEdit || locked" placeholder="0755"
                  @change="commitMode" />
-          <span v-if="modeDirty && !modeValid" class="ipw-error">3 or 4 digits from 0 to 7</span>
+          <span v-if="modeDirty && !modeValid" class="ipw-error">{{ t('3 or 4 digits from 0 to 7') }}</span>
         </label>
       </template>
 
-      <p v-if="checking" class="ipw-muted">Waiting for your answer…</p>
+      <p v-if="checking" class="ipw-muted">{{ t('Waiting for your answer…') }}</p>
       <p v-if="editNote" class="ipw-error">{{ editNote }}</p>
       <p v-if="readOnlyWhy" class="ipw-muted">{{ readOnlyWhy }}</p>
     </template>

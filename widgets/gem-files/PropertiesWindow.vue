@@ -29,6 +29,7 @@ import { ref, reactive, computed, onMounted, onBeforeUnmount, inject } from 'vue
 import type { WidgetSdk, FsPropertiesItem, MediaInfoItem, MediaProbe, FsHashRun, FsVolumeInfo, TabItem } from 'gem/widgets'
 import { usePermissionsDraft } from './permissionsDraft'
 import PermissionsTab from './PermissionsTab.vue'
+import { filesWords } from './words'   // NEW (0.28.1): its words in GEM Layer's language
 
 const props = defineProps<{
   /** The items (or the folder shown). */
@@ -55,6 +56,10 @@ type Tab = 'general' | 'hardware' | 'details' | 'permissions' | 'checksums'
 const tab = ref<Tab>('general')
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
+// NEW (0.28.1): what it says, in GEM Layer's language; numbers and dates in its locale (loc)
+const words = filesWords(sdk)
+const { t, tn } = words
+const loc = () => words.locale()
 
 // ── The facts ──────────────────────────────────────────────────────────────────
 const paths = ref<string[]>([...props.paths])
@@ -76,26 +81,26 @@ const volumeError = ref<string | null>(null)
 
 async function loadVolume(): Promise<void> {
   if (!isDrive.value) return
-  if (!sdk.fsVolumeInfo) { volumeError.value = 'This GEM Layer can\'t describe drives yet.'; return }
+  if (!sdk.fsVolumeInfo) { volumeError.value = t('This GEM Layer can’t describe drives yet.'); return }
   try {
     volume.value = await sdk.fsVolumeInfo(paths.value[0])
     volumeError.value = null
   } catch (err: any) {
-    volumeError.value = `Couldn't read the drive: ${err?.message ?? err}`
+    volumeError.value = t('Couldn’t read the drive: {why}', { why: err?.message ?? err })
   }
 }
 
 const driveType = computed(() => {
   const v = volume.value
-  if (!v) return 'Drive'
+  if (!v) return t('Drive')
   switch (v.type) {
-    case 'fixed': return v.kind === 'ssd' ? 'Local disk (SSD)' : v.kind === 'hdd' ? 'Local disk (hard disk)' : 'Local disk'
-    case 'removable': return v.device?.bus === 'usb' ? 'USB drive' : v.device?.bus === 'sd' || v.device?.bus === 'mmc' ? 'Memory card' : 'Removable drive'
-    case 'floppy': return 'Floppy disk'
-    case 'optical': return 'CD / DVD drive'
-    case 'network': return 'Network drive'
-    case 'ram': return 'RAM disk'
-    default: return 'Drive'
+    case 'fixed': return v.kind === 'ssd' ? t('Local disk (SSD)') : v.kind === 'hdd' ? t('Local disk (hard disk)') : t('Local disk')
+    case 'removable': return v.device?.bus === 'usb' ? t('USB drive') : v.device?.bus === 'sd' || v.device?.bus === 'mmc' ? t('Memory card') : t('Removable drive')
+    case 'floppy': return t('Floppy disk')
+    case 'optical': return t('CD / DVD drive')
+    case 'network': return t('Network drive')
+    case 'ram': return t('RAM disk')
+    default: return t('Drive')
   }
 })
 
@@ -115,29 +120,30 @@ const spaceTone = computed(() => {
   return f == null ? '' : f >= 0.9 ? 'critical' : f >= 0.75 ? 'warning' : 'normal'
 })
 
+// i18n: words (label)   NEW (0.28.1): the bus names below are said where shown (busText: t)
 const BUS_NAMES: Record<string, string> = {
   usb: 'USB', sata: 'SATA', nvme: 'NVMe', sd: 'SD card', mmc: 'MMC', scsi: 'SCSI', sas: 'SAS', ata: 'ATA', atapi: 'ATAPI',
   raid: 'RAID', iscsi: 'iSCSI', virtual: 'Virtual disk', spaces: 'Storage Spaces', '1394': 'FireWire',
   fibre: 'Fibre Channel', ufs: 'UFS', unknown: 'Unknown',
 }
 const deviceName = computed(() => [volume.value?.device?.vendor, volume.value?.device?.product].filter(Boolean).join(' '))
-const busText = computed(() => BUS_NAMES[volume.value?.device?.bus ?? 'unknown'] ?? volume.value?.device?.bus ?? 'Unknown')
-const kindText = computed(() => ({ ssd: 'Solid-state drive (SSD)', hdd: 'Hard disk', network: 'Network', unknown: 'Unknown' } as const)[volume.value?.kind ?? 'unknown'])
+const busText = computed(() => { const b = volume.value?.device?.bus ?? 'unknown'; return b === 'sd' ? t('SD card') : b === 'virtual' ? t('Virtual disk') : b === 'unknown' ? t('Unknown') : BUS_NAMES[b] ?? b })
+const kindText = computed(() => { const k = volume.value?.kind ?? 'unknown'; return k === 'ssd' ? t('Solid-state drive (SSD)') : k === 'hdd' ? t('Hard disk') : k === 'network' ? t('Network') : t('Unknown') })
 const partitionText = computed(() => {
   const p = volume.value?.partition
-  return p ? `${p.typeName ?? p.type} (${p.style}, partition ${p.number})` : ''
+  return p ? t('{type} ({style}, partition {n})', { type: p.typeName ?? p.type, style: p.style, n: p.number }) : ''
 })
-const bitLockerText = computed(() => ({ on: 'On', off: 'Off', locked: 'On, locked', unknown: 'Unknown' } as const)[volume.value?.bitLocker ?? 'unknown'])
+const bitLockerText = computed(() => { const b = volume.value?.bitLocker ?? 'unknown'; return b === 'on' ? t('On') : b === 'off' ? t('Off') : b === 'locked' ? t('On, locked') : t('Unknown') })
 const featureWords = computed(() => {
   const f = volume.value?.features
   if (!f) return []
   const words: [boolean, string][] = [
-    [f.permissions, 'permissions'], [f.compression, 'compression'], [f.encryption, 'encryption (EFS)'],
-    [f.quotas, 'quotas'], [f.hardLinks, 'hard links'], [f.sparse, 'sparse files'], [f.streams, 'alternate data streams'],
+    [f.permissions, t('permissions')], [f.compression, t('compression')], [f.encryption, t('encryption (EFS)')],
+    [f.quotas, t('quotas')], [f.hardLinks, t('hard links')], [f.sparse, t('sparse files')], [f.streams, t('alternate data streams')],
   ]
   const out = words.filter(([on]) => on).map(([, w]) => w)
-  if (f.compressedVolume) out.push('compressed as a whole')
-  if (f.readOnly) out.push('read-only')
+  if (f.compressedVolume) out.push(t('compressed as a whole'))
+  if (f.readOnly) out.push(t('read-only'))
   return out
 })
 
@@ -151,7 +157,7 @@ const fragTone = computed(() => {
   return p < 10 ? 'ipw-good' : p < 30 ? 'ipw-warn' : 'ipw-bad'
 })
 function day(ms: number | null | undefined): string {
-  return typeof ms === 'number' ? new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+  return typeof ms === 'number' ? new Date(ms).toLocaleString(loc(), { dateStyle: 'medium', timeStyle: 'short' }) : '—'
 }
 
 const toolBusy = ref(false)
@@ -180,8 +186,8 @@ const canRename = computed(() => {
 /** Why the name can't be changed here (its tooltip). */
 const renameHint = computed(() => {
   if (canRename.value || !item.value) return ''
-  if (isDrive.value) return volume.value && !volume.value.canLabel ? 'This drive can\'t be renamed (a disc, a network share, or not ready).' : ''
-  if (item.value.limited) return 'It needs administrator rights: rename it in the list (F2).'
+  if (isDrive.value) return volume.value && !volume.value.canLabel ? t('This drive can’t be renamed (a disc, a network share, or not ready).') : ''
+  if (item.value.limited) return t('It needs administrator rights: rename it in the list (F2).')
   return ''
 })
 const isWindows = computed(() => (sdk.platform?.() ?? 'win32') === 'win32')
@@ -194,16 +200,16 @@ const nameProblem = computed<string | null>(() => {
     const r = volume.value?.labelRules
     if (!r) return null
     const s = v.trim()
-    if (s.length > r.maxLength) return `A drive name here is at most ${r.maxLength} characters.`
+    if (s.length > r.maxLength) return t('A drive name here is at most {n} characters.', { n: r.maxLength })
     const bad = [...s].find(c => r.forbidden.includes(c) || c.charCodeAt(0) < 32)
-    return bad ? `A drive name here can't contain ${bad.charCodeAt(0) < 32 ? 'control characters' : bad}.` : null
+    return bad ? (bad.charCodeAt(0) < 32 ? t('A drive name here can’t contain control characters.') : t('A drive name here can’t contain {char}.', { char: bad })) : null
   }
-  if (!v.trim()) return 'A name is needed.'
-  if (!isWindows.value) return v.includes('/') ? 'A name can\'t contain /.' : null
-  if (/[\\/:*?"<>|\x00-\x1f]/.test(v)) return 'A name can\'t contain \\ / : * ? " < > |'
-  if (/[. ]$/.test(v)) return 'A name can\'t end with a dot or a space.'
-  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(v)) return 'Windows keeps this name for itself.'
-  if (v.length > 255) return 'A name is at most 255 characters.'
+  if (!v.trim()) return t('A name is needed.')
+  if (!isWindows.value) return v.includes('/') ? t('A name can’t contain /.') : null
+  if (/[\\/:*?"<>|\x00-\x1f]/.test(v)) return t('A name can’t contain \\ / : * ? " < > |')
+  if (/[. ]$/.test(v)) return t('A name can’t end with a dot or a space.')
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(v)) return t('Windows keeps this name for itself.')
+  if (v.length > 255) return t('A name is at most 255 characters.')
   return null
 })
 
@@ -237,7 +243,7 @@ async function saveName(): Promise<void> {
       const sep = parent.includes('\\') || /^[A-Za-z]:/.test(parent) ? '\\' : '/'
       const newPath = /[\\/]$/.test(parent) ? parent + value : parent + sep + value
       const res = await sdk.fsRename!(p, newPath)
-      if (res && res.ok === false) throw new Error(res.error || 'it could not be renamed.')
+      if (res && res.ok === false) throw new Error(res.error || t('it could not be renamed.'))
       paths.value = [newPath]
       nameDraft.value = null
       props.retitle?.(value)
@@ -245,18 +251,18 @@ async function saveName(): Promise<void> {
       await loadFacts()
     }
   } catch (err: any) {
-    if (err?.code === 'E_CANCELLED') throw new Error('it kept its name.')
-    throw new Error(err?.code === 'E_PERMISSION' ? 'the permission was not granted.' : String(err?.message ?? err))
+    if (err?.code === 'E_CANCELLED') throw new Error(t('it kept its name.'))
+    throw new Error(err?.code === 'E_PERMISSION' ? t('the permission was not granted.') : String(err?.message ?? err))
   }
 }
 
 async function loadFacts(): Promise<void> {
-  if (!sdk.fsProperties) { loadError.value = 'This widget can\'t read properties (it needs the Metadata capability).'; loading.value = false; return }
+  if (!sdk.fsProperties) { loadError.value = t('This widget can’t read properties (it needs the Metadata capability).'); loading.value = false; return }
   try {
     items.value = await sdk.fsProperties(paths.value)
     loadError.value = null
   } catch (err: any) {
-    loadError.value = `Couldn't read the properties: ${err?.message ?? err}`
+    loadError.value = t('Couldn’t read the properties: {why}', { why: err?.message ?? err })
   } finally {
     loading.value = false
   }
@@ -283,28 +289,30 @@ function extOf(p: string): string {
 const typeLabel = computed(() => {
   const it = item.value
   if (!it) return ''
-  if (it.exists === false) return 'Not found'
-  if (it.isDir) return it.isLink ? 'Link to a folder' : (/^[A-Za-z]:[\\/]?$/.test(paths.value[0]) ? 'Drive' : 'Folder')
+  if (it.exists === false) return t('Not found')
+  if (it.isDir) return it.isLink ? t('Link to a folder') : (/^[A-Za-z]:[\\/]?$/.test(paths.value[0]) ? t('Drive') : t('Folder'))
   const ext = extOf(paths.value[0])
-  const base = ext ? `${ext.toUpperCase()} file` : 'File'
-  return it.isLink ? `Link (${base})` : base
+  const base = ext ? t('{EXT} file', { EXT: ext.toUpperCase() }) : t('File')
+  return it.isLink ? t('Link ({type})', { type: base }) : base
 })
 
 // ── Formatting ─────────────────────────────────────────────────────────────────
+// CHANGED (0.28.1): the units and numbers in GEM Layer's language (Ko, Mo… in French)
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB', 'PB']
+const unitOf = (u: number) => u === 1 ? t('KB') : u === 2 ? t('MB') : u === 3 ? t('GB') : u === 4 ? t('TB') : t('PB')
 function shortBytes(n: number): string {
-  if (n < 1024) return `${n.toLocaleString()} ${n === 1 ? 'byte' : 'bytes'}`
+  if (n < 1024) return tn('{count} byte', '{count} bytes', n)
   let v = n
   let u = 0
   while (v >= 1024 && u < UNITS.length - 1) { v /= 1024; u++ }
-  return `${v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 })} ${UNITS[u]}`
+  return `${v.toLocaleString(loc(), { maximumFractionDigits: v < 10 ? 2 : v < 100 ? 1 : 0 })} ${unitOf(u)}`
 }
 function bytes(n: number | null | undefined): string {
   if (typeof n !== 'number' || n < 0) return '—'
-  return n < 1024 ? shortBytes(n) : `${shortBytes(n)} (${n.toLocaleString()} bytes)`
+  return n < 1024 ? shortBytes(n) : t('{short} ({count} bytes)', { short: shortBytes(n), count: words.num(n) })
 }
 function when(ms: number | null | undefined): string {
-  return typeof ms === 'number' ? new Date(ms).toLocaleString() : '—'
+  return typeof ms === 'number' ? new Date(ms).toLocaleString(loc()) : '—'
 }
 function duration(ms: number): string {
   const s = Math.round(ms / 1000)
@@ -312,7 +320,7 @@ function duration(ms: number): string {
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
 }
 function bitrate(bps: number): string {
-  return bps >= 1_000_000 ? `${(bps / 1_000_000).toLocaleString(undefined, { maximumFractionDigits: 1 })} Mb/s` : `${Math.round(bps / 1000).toLocaleString()} kb/s`
+  return bps >= 1_000_000 ? `${(bps / 1_000_000).toLocaleString(loc(), { maximumFractionDigits: 1 })} Mb/s` : `${Math.round(bps / 1000).toLocaleString(loc())} kb/s`
 }
 
 // ── Show (the location in this pane) ─────────────────────────────────────────
@@ -320,7 +328,7 @@ async function showIt(): Promise<void> {
   const p = paths.value[0]
   if (!p || !sdk.reveal) return
   const r = await sdk.reveal(p)
-  if (!r.ok) actionError.value = r.reason === 'not-found' ? 'It no longer exists.' : 'Couldn\'t show it here.'
+  if (!r.ok) actionError.value = r.reason === 'not-found' ? t('It no longer exists.') : t('Couldn’t show it here.')
 }
 
 // ── Attributes ───────────────────────────────────────────────────────────────
@@ -331,8 +339,8 @@ const otherAttrs = computed(() => {
   const a = item.value?.attributes
   if (!a) return []
   const words: [boolean, string][] = [
-    [a.system, 'System'], [a.archive, 'Archive'], [a.compressed, 'Compressed'], [a.encrypted, 'Encrypted'],
-    [a.sparse, 'Sparse'], [a.offline, 'Offline'], [a.temporary, 'Temporary'], [a.notIndexed, 'Not indexed'], [a.reparse, 'Reparse point'],
+    [a.system, t('System')], [a.archive, t('Archive')], [a.compressed, t('Compressed')], [a.encrypted, t('Encrypted')],
+    [a.sparse, t('Sparse')], [a.offline, t('Offline')], [a.temporary, t('Temporary')], [a.notIndexed, t('Not indexed')], [a.reparse, t('Reparse point')],
   ]
   return words.filter(([on]) => on).map(([, w]) => w)
 })
@@ -369,7 +377,7 @@ async function saveAttrs(): Promise<void> {
     discardAttrs()
     await loadFacts()
   } catch (err: any) {
-    throw new Error(err?.code === 'E_PERMISSION' ? 'the permission was not granted.' : String(err?.message ?? err))
+    throw new Error(err?.code === 'E_PERMISSION' ? t('the permission was not granted.') : String(err?.message ?? err))
   } finally {
     attrBusy.value = false
   }
@@ -415,39 +423,39 @@ const mediaRows = computed<[string, string][]>(() => {
   const m = media.value
   const rows: [string, string][] = []
   if (!m) return rows
-  if (m.width && m.height) rows.push(['Dimensions', `${m.width} × ${m.height}`])
-  if (m.durationMs) rows.push(['Duration', duration(m.durationMs)])
-  if (m.frameRate) rows.push(['Frame rate', `${m.frameRate.toLocaleString(undefined, { maximumFractionDigits: 3 })} fps`])
-  if (m.videoFourCc) rows.push(['Video codec', m.videoFourCc])
-  if (m.videoBitrate) rows.push(['Video bitrate', bitrate(m.videoBitrate)])
-  if (m.audioBitrate) rows.push(['Audio bitrate', bitrate(m.audioBitrate)])
-  if (m.audioChannels) rows.push(['Channels', m.audioChannels === 1 ? 'Mono' : m.audioChannels === 2 ? 'Stereo' : String(m.audioChannels)])
-  if (m.sampleRateHz) rows.push(['Sample rate', `${(m.sampleRateHz / 1000).toLocaleString()} kHz`])
-  if (m.bitDepth) rows.push(['Bit depth', String(m.bitDepth)])
-  if (m.title) rows.push(['Title', m.title])
-  if (m.artist) rows.push(['Artist', m.artist])
-  if (m.album) rows.push(['Album', m.album])
-  if (m.year) rows.push(['Year', String(m.year)])
+  if (m.width && m.height) rows.push([t('Dimensions'), `${m.width} × ${m.height}`])
+  if (m.durationMs) rows.push([t('Duration'), duration(m.durationMs)])
+  if (m.frameRate) rows.push([t('Frame rate'), `${m.frameRate.toLocaleString(loc(), { maximumFractionDigits: 3 })} fps`])
+  if (m.videoFourCc) rows.push([t('Video codec'), m.videoFourCc])
+  if (m.videoBitrate) rows.push([t('Video bitrate'), bitrate(m.videoBitrate)])
+  if (m.audioBitrate) rows.push([t('Audio bitrate'), bitrate(m.audioBitrate)])
+  if (m.audioChannels) rows.push([t('Channels'), m.audioChannels === 1 ? t('Mono') : m.audioChannels === 2 ? t('Stereo') : String(m.audioChannels)])
+  if (m.sampleRateHz) rows.push([t('Sample rate'), `${(m.sampleRateHz / 1000).toLocaleString(loc())} kHz`])
+  if (m.bitDepth) rows.push([t('Bit depth'), String(m.bitDepth)])
+  if (m.title) rows.push([t('Title'), m.title])
+  if (m.artist) rows.push([t('Artist'), m.artist])
+  if (m.album) rows.push([t('Album'), m.album])
+  if (m.year) rows.push([t('Year'), String(m.year)])
   const camera = [m.cameraMake, m.cameraModel].filter(Boolean).join(' ')
-  if (camera) rows.push(['Camera', camera])
-  if (m.dateTaken) rows.push(['Taken', when(m.dateTaken)])
-  if (m.exposureSeconds) rows.push(['Exposure', m.exposureSeconds < 1 ? `1/${Math.round(1 / m.exposureSeconds)} s` : `${m.exposureSeconds} s`])
-  if (m.fNumber) rows.push(['Aperture', `f/${m.fNumber.toLocaleString(undefined, { maximumFractionDigits: 1 })}`])
+  if (camera) rows.push([t('Camera'), camera])
+  if (m.dateTaken) rows.push([t('Taken'), when(m.dateTaken)])
+  if (m.exposureSeconds) rows.push([t('Exposure'), m.exposureSeconds < 1 ? `1/${Math.round(1 / m.exposureSeconds)} s` : `${m.exposureSeconds.toLocaleString(loc())} s`])
+  if (m.fNumber) rows.push([t('Aperture'), `f/${m.fNumber.toLocaleString(loc(), { maximumFractionDigits: 1 })}`])
   if (m.iso) rows.push(['ISO', String(m.iso)])
-  if (m.focalLengthMm) rows.push(['Focal length', `${m.focalLengthMm.toLocaleString(undefined, { maximumFractionDigits: 1 })} mm`])
+  if (m.focalLengthMm) rows.push([t('Focal length'), `${m.focalLengthMm.toLocaleString(loc(), { maximumFractionDigits: 1 })} mm`])
   return rows
 })
 
 const probeRows = computed<[string, string][]>(() => {
   const p = probe.value
   if (!p) return []
-  const rows: [string, string][] = [['Container', p.container]]
-  if (p.bitRate) rows.push(['Overall bitrate', bitrate(p.bitRate)])
+  const rows: [string, string][] = [[t('Container'), p.container]]
+  if (p.bitRate) rows.push([t('Overall bitrate'), bitrate(p.bitRate)])
   const v = p.video
-  if (v) rows.push(['Video', [v.codec, v.profile, `${v.bitDepth}-bit`, `${v.width} × ${v.height}`, v.fps ? `${v.fps.toLocaleString(undefined, { maximumFractionDigits: 3 })} fps` : null].filter(Boolean).join(', ')])
-  p.audio.forEach((a, i) => rows.push([p.audio.length > 1 ? `Audio ${i + 1}` : 'Audio',
-    [a.codec, a.profile, a.channels ? `${a.channels} ch` : null, a.language, a.title].filter(Boolean).join(', ')]))
-  if (p.subtitles.length) rows.push(['Subtitles', p.subtitles.map(s => [s.language ?? '?', s.codec].join(' ')).join('; ')])
+  if (v) rows.push([t('Video'), [v.codec, v.profile, t('{n}-bit', { n: v.bitDepth }), `${v.width} × ${v.height}`, v.fps ? `${v.fps.toLocaleString(loc(), { maximumFractionDigits: 3 })} fps` : null].filter(Boolean).join(', ')])
+  p.audio.forEach((a, i) => rows.push([p.audio.length > 1 ? t('Audio {n}', { n: i + 1 }) : t('Audio'),
+    [a.codec, a.profile, a.channels ? t('{n} ch', { n: a.channels }) : null, a.language, a.title].filter(Boolean).join(', ')]))
+  if (p.subtitles.length) rows.push([t('Subtitles'), p.subtitles.map(s => [s.language ?? '?', s.codec].join(' ')).join('; ')])
   return rows
 })
 
@@ -475,7 +483,7 @@ function startHash(): void {
     sha256.value = r.sha256 ?? null
     md5.value = r.md5 ?? null
   }).catch((err: any) => {
-    hashError.value = err?.code === 'E_BUSY' ? 'Other checksums are running: try again in a moment.' : `Couldn't compute them: ${err?.message ?? err}`
+    hashError.value = err?.code === 'E_BUSY' ? t('Other checksums are running: try again in a moment.') : t('Couldn’t compute them: {why}', { why: err?.message ?? err })
   }).finally(() => { hashRun.value = null })
 }
 
@@ -497,7 +505,7 @@ async function copy(text: string, what: string): Promise<void> {
     copied.value = what
     setTimeout(() => { if (copied.value === what) copied.value = null }, 1500)
   } catch {
-    actionError.value = 'Couldn\'t copy: select the text and press Ctrl+C.'
+    actionError.value = t('Couldn’t copy: select the text and press Ctrl+C.')
   }
 }
 
@@ -515,14 +523,14 @@ const totals = computed(() => {
 const partial = computed(() => !single.value && props.count > items.value.length)
 
 // ── The tabs shown (General always; the others when they have something) ───────────
-const tabItems = computed<TabItem[]>(() => tabs.value.map(t => ({ id: t.id, title: t.label })))
+const tabItems = computed<TabItem[]>(() => tabs.value.map(tab => ({ id: tab.id, title: tab.label })))
 const tabs = computed<{ id: Tab; label: string }[]>(() => {
   const it = item.value
-  const out: { id: Tab; label: string }[] = [{ id: 'general', label: 'General' }]
-  if (isDrive.value && volume.value) out.push({ id: 'hardware', label: 'Hardware' })   // 0.16.0
-  if (mediaRows.value.length || probeRows.value.length) out.push({ id: 'details', label: 'Details' })
-  if (it && it.exists !== false && (permsShown.value || oldPermsShown.value)) out.push({ id: 'permissions', label: 'Permissions' })
-  if (isFile.value && sdk.fsHash) out.push({ id: 'checksums', label: 'Checksums' })
+  const out: { id: Tab; label: string }[] = [{ id: 'general', label: t('General') }]
+  if (isDrive.value && volume.value) out.push({ id: 'hardware', label: t('Hardware') })   // 0.16.0
+  if (mediaRows.value.length || probeRows.value.length) out.push({ id: 'details', label: t('Details') })
+  if (it && it.exists !== false && (permsShown.value || oldPermsShown.value)) out.push({ id: 'permissions', label: t('Permissions') })
+  if (isFile.value && sdk.fsHash) out.push({ id: 'checksums', label: t('Checksums') })
   return out
 })
 
@@ -549,143 +557,143 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="ipw">
-    <p v-if="from" class="ipw-note">Asked from {{ from }}.</p>
-    <p v-if="loading" class="ipw-note">Reading…</p>
+    <p v-if="from" class="ipw-note">{{ t('Asked from {where}.', { where: from }) }}</p>
+    <p v-if="loading" class="ipw-note">{{ t('Reading…') }}</p>
     <p v-else-if="loadError" class="ipw-error">{{ loadError }}</p>
 
     <!-- ── One item, in tabs (0.12.1) ────────────────────────────────────── -->
     <template v-else-if="item">
       <!-- 0.16.9: GEM Layer's tab strip -->
       <gem-tab-strip v-if="tabs.length > 1" class="ipw-tabs" :items="tabItems" :active-id="tab" variant="section"
-                     activation="auto" label="Properties" @activate="(id: string) => tab = id as Tab" />
+                     activation="auto" :label="t('Properties')" @activate="(id: string) => tab = id as Tab" />
 
       <template v-if="tab === 'general'">
       <section>
         <dl class="ipw-rows">
           <!-- 0.16.0: the name is part of the window's draft (Save in the footer) -->
-          <dt><label :for="nameId">Name</label></dt>
+          <dt><label :for="nameId">{{ t('Name') }}</label></dt>
           <dd>
             <input v-if="canRename" :id="nameId" class="ipw-name" data-gem-skin="name-field" data-gem-skin-kind="field" :data-gem-state="nameProblem ? 'bad' : undefined" type="text" spellcheck="false"
                    :value="nameShown" :maxlength="isDrive ? (volume?.labelRules?.maxLength ?? 32) : 255"
-                   :placeholder="isDrive ? 'No name' : ''" :aria-invalid="!!nameProblem || undefined"
+                   :placeholder="isDrive ? t('No name') : ''" :aria-invalid="!!nameProblem || undefined"
                    @input="onNameInput" @focus="onNameFocus" />
-            <span v-else class="ipw-strong" :title="renameHint || paths[0]">{{ isDrive ? (volume?.label || 'No name') : baseName(paths[0]) }}</span>
+            <span v-else class="ipw-strong" :title="renameHint || paths[0]">{{ isDrive ? (volume?.label || t('No name')) : baseName(paths[0]) }}</span>
           </dd>
           <template v-if="nameProblem"><dt></dt><dd class="ipw-error">{{ nameProblem }}</dd></template>
-          <template v-else-if="isDrive && nameDirty && volume?.labelRules?.upperCase"><dt></dt><dd class="ipw-muted">Saved in capitals (its file system's rule).</dd></template>
+          <template v-else-if="isDrive && nameDirty && volume?.labelRules?.upperCase"><dt></dt><dd class="ipw-muted">{{ t('Saved in capitals (its file system\'s rule).') }}</dd></template>
           <template v-if="isDrive">
-            <dt>Type</dt><dd>{{ driveType }}</dd>
-            <dt>Drive</dt><dd>{{ volume?.name ?? paths[0] }}</dd>
-            <template v-if="volume?.remotePath"><dt>Share</dt><dd class="ipw-path" :title="volume.remotePath">{{ volume.remotePath }}</dd></template>
-            <template v-if="volume?.fileSystem"><dt>File system</dt><dd>{{ volume.fileSystem }}</dd></template>
+            <dt>{{ t('Type') }}</dt><dd>{{ driveType }}</dd>
+            <dt>{{ t('Drive') }}</dt><dd>{{ volume?.name ?? paths[0] }}</dd>
+            <template v-if="volume?.remotePath"><dt>{{ t('Share') }}</dt><dd class="ipw-path" :title="volume.remotePath">{{ volume.remotePath }}</dd></template>
+            <template v-if="volume?.fileSystem"><dt>{{ t('File system') }}</dt><dd>{{ volume.fileSystem }}</dd></template>
           </template>
           <template v-else>
-          <dt>Type</dt><dd>{{ typeLabel }}</dd>
-          <dt>Location</dt>
+          <dt>{{ t('Type') }}</dt><dd>{{ typeLabel }}</dd>
+          <dt>{{ t('Location') }}</dt>
           <dd class="ipw-loc">
             <span class="ipw-path" :title="parentOf(paths[0])">{{ parentOf(paths[0]) || '—' }}</span>
-            <button v-if="sdk.reveal && item.exists !== false && !folder" type="button" class="ipw-btn" title="Show it in this pane" @click="showIt">Show</button>
+            <button v-if="sdk.reveal && item.exists !== false && !folder" type="button" class="ipw-btn" :title="t('Show it in this pane')" @click="showIt">{{ t('Show') }}</button>
           </dd>
           <template v-if="item.isLink">
-            <dt>Points to</dt><dd class="ipw-path" :title="item.linkTarget ?? ''">{{ item.linkTarget || 'Unknown' }}</dd>
+            <dt>{{ t('Points to') }}</dt><dd class="ipw-path" :title="item.linkTarget ?? ''">{{ item.linkTarget || t('Unknown') }}</dd>
           </template>
           <template v-if="isFile">
-            <dt>Size</dt><dd>{{ bytes(item.size) }}</dd>
-            <template v-if="item.sizeOnDisk != null"><dt>Size on disk</dt><dd>{{ bytes(item.sizeOnDisk) }}</dd></template>
+            <dt>{{ t('Size') }}</dt><dd>{{ bytes(item.size) }}</dd>
+            <template v-if="item.sizeOnDisk != null"><dt>{{ t('Size on disk') }}</dt><dd>{{ bytes(item.sizeOnDisk) }}</dd></template>
           </template>
           <template v-else-if="item.isDir">
             <!-- TODO(indexer): a folder's size and contents (claude/properties-window-design.md, decision 5) -->
-            <dt>Size</dt><dd class="ipw-muted">Folder size and contents come with the indexer (a later update).</dd>
+            <dt>{{ t('Size') }}</dt><dd class="ipw-muted">{{ t('Folder size and contents come with the indexer (a later update).') }}</dd>
           </template>
-          <dt>Created</dt><dd>{{ when(item.created) }}</dd>
-          <dt>Modified</dt><dd>{{ when(item.modified) }}</dd>
-          <template v-if="item.accessed != null"><dt>Accessed</dt><dd>{{ when(item.accessed) }}</dd></template>
+          <dt>{{ t('Created') }}</dt><dd>{{ when(item.created) }}</dd>
+          <dt>{{ t('Modified') }}</dt><dd>{{ when(item.modified) }}</dd>
+          <template v-if="item.accessed != null"><dt>{{ t('Accessed') }}</dt><dd>{{ when(item.accessed) }}</dd></template>
           </template>
         </dl>
-        <p v-if="item.limited && !isDrive" class="ipw-note">This item needs administrator rights: only its size and dates are shown.</p>
+        <p v-if="item.limited && !isDrive" class="ipw-note">{{ t('This item needs administrator rights: only its size and dates are shown.') }}</p>
       </section>
 
       <!-- 0.16.0: a drive's space and Windows' tools for it -->
       <section v-if="isDrive && volume">
-        <p v-if="!volume.ready" class="ipw-note">{{ volume.bitLocker === 'locked' ? 'The drive is locked (BitLocker): unlock it in Windows to see what is on it.' : 'The drive isn\'t ready (no disc, or disconnected).' }}</p>
+        <p v-if="!volume.ready" class="ipw-note">{{ volume.bitLocker === 'locked' ? t('The drive is locked (BitLocker): unlock it in Windows to see what is on it.') : t('The drive isn’t ready (no disc, or disconnected).') }}</p>
         <div v-else-if="usedFraction != null" class="ipw-space">
-          <svg class="ipw-pie" viewBox="-1.5 -1.5 39 39" role="img" :aria-label="`${Math.round(usedFraction * 100)}% used`">
+          <svg class="ipw-pie" viewBox="-1.5 -1.5 39 39" role="img" :aria-label="t('{percent} % used', { percent: Math.round(usedFraction * 100) })">
             <circle class="ipw-pie-free" cx="18" cy="18" r="15.9155" />
             <circle class="ipw-pie-used" :class="spaceTone" cx="18" cy="18" r="15.9155" :stroke-dasharray="pieDash" />
             <text x="18" y="20.5" text-anchor="middle" class="ipw-pie-text">{{ Math.round(usedFraction * 100) }}%</text>
           </svg>
           <dl class="ipw-rows">
-            <dt><span class="ipw-key used" :class="spaceTone"></span>Used</dt><dd>{{ bytes(volume.used) }}</dd>
-            <dt><span class="ipw-key free"></span>Free</dt><dd>{{ bytes(volume.free) }}</dd>
-            <dt>Capacity</dt><dd>{{ bytes(volume.total) }}</dd>
+            <dt><span class="ipw-key used" :class="spaceTone"></span>{{ t('Used') }}</dt><dd>{{ bytes(volume.used) }}</dd>
+            <dt><span class="ipw-key free"></span>{{ t('Free') }}</dt><dd>{{ bytes(volume.free) }}</dd>
+            <dt>{{ t('Capacity') }}</dt><dd>{{ bytes(volume.total) }}</dd>
           </dl>
         </div>
         <!-- 0.16.2 (D4): Windows' optimizer's last run -->
         <dl v-if="volume.ready && (optimization || volume.tools.includes('optimize'))" class="ipw-rows">
           <template v-if="showsFragmentation">
-            <dt>Fragmented</dt>
+            <dt>{{ t('Fragmented') }}</dt>
             <dd :class="fragTone">
               {{ optimization!.percentFragmented }} %<span class="ipw-muted"> — measured by Windows on {{ day(optimization!.lastRun) }}</span>
-              <span v-if="optimization!.movableFiles" class="ipw-muted"> ({{ (optimization!.fragmentedFiles ?? 0).toLocaleString() }} of {{ (optimization!.movableFiles ?? 0).toLocaleString() }} files)</span>
+              <span v-if="optimization!.movableFiles" class="ipw-muted"> {{ t('({n} of {total} files)', { n: words.num(optimization!.fragmentedFiles ?? 0), total: words.num(optimization!.movableFiles ?? 0) }) }}</span>
             </dd>
           </template>
           <template v-else-if="optimization?.lastRun">
-            <dt>Last optimized</dt><dd>{{ day(optimization.lastRun) }}</dd>
+            <dt>{{ t('Last optimized') }}</dt><dd>{{ day(optimization.lastRun) }}</dd>
           </template>
           <template v-else>
-            <dt>Optimized</dt><dd class="ipw-muted">Never, by Windows</dd>
+            <dt>{{ t('Optimized') }}</dt><dd class="ipw-muted">{{ t('Never, by Windows') }}</dd>
           </template>
         </dl>
         <div v-if="volume.tools.length && sdk.volumeTool" class="ipw-tools">
           <button v-if="volume.tools.includes('cleanup')" type="button" class="ipw-btn" :disabled="toolBusy"
-                  title="Windows' Disk Cleanup for this drive: temporary files, the Recycle Bin, old updates"
-                  @click="openTool('cleanup')">Clean up…</button>
+                  :title="t('Windows\' Disk Cleanup for this drive: temporary files, the Recycle Bin, old updates')"
+                  @click="openTool('cleanup')">{{ t('Clean up…') }}</button>
           <button v-if="volume.tools.includes('optimize')" type="button" class="ipw-btn" :disabled="toolBusy"
-                  :title="volume.kind === 'hdd' ? 'Windows\' Optimize Drives: defragments this hard disk (pick it in the list there)' : 'Windows\' Optimize Drives: optimizes this drive (an SSD is trimmed; pick it in the list there)'"
-                  @click="openTool('optimize')">{{ volume.kind === 'hdd' ? 'Defragment…' : 'Optimize…' }}</button>
-          <span class="ipw-muted">Windows' own tools</span>
+                  :title="volume.kind === 'hdd' ? t('Windows’ Optimize Drives: defragments this hard disk (pick it in the list there)') : t('Windows’ Optimize Drives: optimizes this drive (an SSD is trimmed; pick it in the list there)')"
+                  @click="openTool('optimize')">{{ volume.kind === 'hdd' ? t('Defragment…') : t('Optimize…') }}</button>
+          <span class="ipw-muted">{{ t('Windows\' own tools') }}</span>
         </div>
       </section>
       <p v-if="isDrive && volumeError" class="ipw-error">{{ volumeError }}</p>
 
       <section v-if="item.attributes && !isDrive">
-        <h3 data-gem-skin="heading">Attributes</h3>
+        <h3 data-gem-skin="heading">{{ t('Attributes') }}</h3>
         <div class="ipw-checks">
-          <label v-if="isFile" class="ipw-check" title="Programs may read it but not change it">
+          <label v-if="isFile" class="ipw-check" :title="t('Programs may read it but not change it')">
             <input type="checkbox" :checked="attrShown('readOnly')" :disabled="!canEdit || attrBusy" @change="setAttr('readOnly', $event)" />
-            Read-only
+            {{ t('Read-only') }}
           </label>
-          <label class="ipw-check" title="Hidden in lists unless you show hidden files">
+          <label class="ipw-check" :title="t('Hidden in lists unless you show hidden files')">
             <input type="checkbox" :checked="attrShown('hidden')" :disabled="!canEdit || attrBusy" @change="setAttr('hidden', $event)" />
-            Hidden
+            {{ t('Hidden') }}
           </label>
         </div>
-        <p v-if="otherAttrs.length" class="ipw-muted">Also: {{ otherAttrs.join(', ') }}</p>
+        <p v-if="otherAttrs.length" class="ipw-muted">{{ t('Also: {list}', { list: otherAttrs.join(', ') }) }}</p>
       </section>
       </template>
 
       <!-- 0.16.0: a drive's hardware -->
       <section v-if="tab === 'hardware' && volume">
         <dl class="ipw-rows">
-          <template v-if="deviceName"><dt>Device</dt><dd>{{ deviceName }}</dd></template>
-          <template v-if="volume.device"><dt>Connected by</dt><dd>{{ busText }}</dd></template>
-          <template v-if="volume.device?.revision"><dt>Firmware</dt><dd>{{ volume.device.revision }}</dd></template>
-          <dt>Kind</dt><dd>{{ kindText }}</dd>
+          <template v-if="deviceName"><dt>{{ t('Device') }}</dt><dd>{{ deviceName }}</dd></template>
+          <template v-if="volume.device"><dt>{{ t('Connected by') }}</dt><dd>{{ busText }}</dd></template>
+          <template v-if="volume.device?.revision"><dt>{{ t('Firmware') }}</dt><dd>{{ volume.device.revision }}</dd></template>
+          <dt>{{ t('Kind') }}</dt><dd>{{ kindText }}</dd>
           <template v-if="volume.partition">
-            <dt>Partition</dt><dd>{{ partitionText }}</dd>
-            <dt>Partition size</dt><dd>{{ bytes(volume.partition.length) }}</dd>
-            <template v-if="volume.partition.systemReason"><dt>Kept by the OS</dt><dd>{{ volume.partition.systemReason }}</dd></template>
+            <dt>{{ t('Partition') }}</dt><dd>{{ partitionText }}</dd>
+            <dt>{{ t('Partition size') }}</dt><dd>{{ bytes(volume.partition.length) }}</dd>
+            <template v-if="volume.partition.systemReason"><dt>{{ t('Kept by the OS') }}</dt><dd>{{ volume.partition.systemReason }}</dd></template>
           </template>
-          <template v-if="volume.serial"><dt>Serial number</dt><dd class="ipw-mono">{{ volume.serial }}</dd></template>
-          <template v-if="volume.clusterSize"><dt>Cluster size</dt><dd>{{ bytes(volume.clusterSize) }}</dd></template>
-          <template v-if="volume.maxNameLength"><dt>Longest name</dt><dd>{{ volume.maxNameLength }} characters</dd></template>
-          <dt>BitLocker</dt><dd>{{ bitLockerText }}</dd>
+          <template v-if="volume.serial"><dt>{{ t('Serial number') }}</dt><dd class="ipw-mono">{{ volume.serial }}</dd></template>
+          <template v-if="volume.clusterSize"><dt>{{ t('Cluster size') }}</dt><dd>{{ bytes(volume.clusterSize) }}</dd></template>
+          <template v-if="volume.maxNameLength"><dt>{{ t('Longest name') }}</dt><dd>{{ volume.maxNameLength }} characters</dd></template>
+          <dt>{{ t('BitLocker') }}</dt><dd>{{ bitLockerText }}</dd>
           <!-- 0.16.2 (D4) -->
-          <template v-if="optimization?.lastFullRun"><dt>{{ volume.kind === 'ssd' ? 'Last full optimization' : 'Last full defrag' }}</dt><dd>{{ day(optimization.lastFullRun) }}</dd></template>
-          <template v-if="optimization?.avgFragmentsPerFile && volume.kind !== 'ssd'"><dt>Fragments per file</dt><dd>{{ (optimization.avgFragmentsPerFile ?? 1).toLocaleString(undefined, { maximumFractionDigits: 2 }) }} on average</dd></template>
+          <template v-if="optimization?.lastFullRun"><dt>{{ volume.kind === 'ssd' ? t('Last full optimization') : t('Last full defrag') }}</dt><dd>{{ day(optimization.lastFullRun) }}</dd></template>
+          <template v-if="optimization?.avgFragmentsPerFile && volume.kind !== 'ssd'"><dt>{{ t('Fragments per file') }}</dt><dd>{{ t('{n} on average', { n: (optimization.avgFragmentsPerFile ?? 1).toLocaleString(loc(), { maximumFractionDigits: 2 }) }) }}</dd></template>
         </dl>
         <template v-if="featureWords.length">
-          <h3 data-gem-skin="heading">Its file system supports</h3>
+          <h3 data-gem-skin="heading">{{ t('Its file system supports') }}</h3>
           <p>{{ featureWords.join(', ') }}</p>
         </template>
       </section>
@@ -695,7 +703,7 @@ onBeforeUnmount(() => {
           <template v-for="[k, v] in mediaRows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>
         </dl>
         <template v-if="probeRows.length">
-          <h4 data-gem-skin="subheading">Streams</h4>
+          <h4 data-gem-skin="subheading">{{ t('Streams') }}</h4>
           <dl class="ipw-rows">
             <template v-for="[k, v] in probeRows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template>
           </dl>
@@ -705,49 +713,49 @@ onBeforeUnmount(() => {
       <PermissionsTab v-if="tab === 'permissions' && permsShown" :d="permsDraft" :is-dir="!!item.isDir" />
       <section v-else-if="tab === 'permissions'">
         <dl class="ipw-rows">
-          <template v-if="item.owner"><dt>Owner</dt><dd>{{ item.owner }}</dd></template>
-          <template v-if="item.mode"><dt>Mode</dt><dd class="ipw-mono">{{ item.mode }}</dd></template>
+          <template v-if="item.owner"><dt>{{ t('Owner') }}</dt><dd>{{ item.owner }}</dd></template>
+          <template v-if="item.mode"><dt>{{ t('Mode') }}</dt><dd class="ipw-mono">{{ item.mode }}</dd></template>
         </dl>
         <table v-if="item.access?.length" class="ipw-acl">
-          <thead><tr><th>Who</th><th>Access</th><th></th></tr></thead>
+          <thead><tr><th>{{ t('Who') }}</th><th>{{ t('Access') }}</th><th></th></tr></thead>
           <tbody>
             <tr v-for="(r, i) in item.access" :key="i" :class="{ deny: !r.allow }">
               <td :title="r.who">{{ r.who }}</td>
-              <td>{{ r.allow ? '' : 'Denied: ' }}{{ r.rights }}</td>
-              <td class="ipw-muted">{{ r.inherited ? 'inherited' : '' }}</td>
+              <td>{{ r.allow ? r.rights : t('Denied: {name}', { name: r.rights }) }}</td>
+              <td class="ipw-muted">{{ r.inherited ? t('inherited') : '' }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="ipw-muted">Read-only here: this GEM Layer can't change them.</p>
+        <p class="ipw-muted">{{ t('Read-only here: this GEM Layer can\'t change them.') }}</p>
       </section>
 
       <section v-if="tab === 'checksums'">
         <div class="ipw-hash-bar">
-          <button v-if="!hashRun" type="button" class="ipw-btn" @click="startHash">{{ sha256 || md5 ? 'Compute again' : 'Compute SHA-256 and MD5' }}</button>
+          <button v-if="!hashRun" type="button" class="ipw-btn" @click="startHash">{{ sha256 || md5 ? t('Compute again') : t('Compute SHA-256 and MD5') }}</button>
           <template v-else>
             <progress class="ipw-progress" :value="hashPercent ?? undefined" max="100"></progress>
-            <span class="ipw-muted">{{ hashPercent != null ? `${hashPercent}%` : shortBytes(hashDone) }}</span>
-            <button type="button" class="ipw-btn" @click="stopHash">Stop</button>
+            <span class="ipw-muted">{{ hashPercent != null ? t('{percent} %', { percent: hashPercent }) : shortBytes(hashDone) }}</span>
+            <button type="button" class="ipw-btn" @click="stopHash">{{ t('Stop') }}</button>
           </template>
         </div>
-        <p v-if="hashStopped" class="ipw-muted">Stopped.</p>
+        <p v-if="hashStopped" class="ipw-muted">{{ t('Stopped.') }}</p>
         <p v-if="hashError" class="ipw-error">{{ hashError }}</p>
         <dl v-if="sha256 || md5" class="ipw-rows">
           <template v-if="sha256">
-            <dt>SHA-256</dt>
-            <dd class="ipw-hash"><span class="ipw-mono">{{ sha256 }}</span><button type="button" class="ipw-btn" @click="copy(sha256!, 'sha256')">{{ copied === 'sha256' ? 'Copied' : 'Copy' }}</button></dd>
+            <dt>{{ t('SHA-256') }}</dt>
+            <dd class="ipw-hash"><span class="ipw-mono">{{ sha256 }}</span><button type="button" class="ipw-btn" @click="copy(sha256!, 'sha256')">{{ copied === 'sha256' ? t('Copied') : t('Copy') }}</button></dd>
           </template>
           <template v-if="md5">
-            <dt>MD5</dt>
-            <dd class="ipw-hash"><span class="ipw-mono">{{ md5 }}</span><button type="button" class="ipw-btn" @click="copy(md5!, 'md5')">{{ copied === 'md5' ? 'Copied' : 'Copy' }}</button></dd>
+            <dt>{{ t('MD5') }}</dt>
+            <dd class="ipw-hash"><span class="ipw-mono">{{ md5 }}</span><button type="button" class="ipw-btn" @click="copy(md5!, 'md5')">{{ copied === 'md5' ? t('Copied') : t('Copy') }}</button></dd>
           </template>
         </dl>
         <label v-if="sha256 || md5" class="ipw-compare">
-          <span>Compare with</span>
-          <input v-model="compareWith" type="text" spellcheck="false" placeholder="Paste a checksum (Ctrl+V)" />
+          <span>{{ t('Compare with') }}</span>
+          <input v-model="compareWith" type="text" spellcheck="false" :placeholder="t('Paste a checksum (Ctrl+V)')" />
         </label>
-        <p v-if="compareResult === 'sha256' || compareResult === 'md5'" class="ipw-ok">✓ It matches the {{ compareResult === 'sha256' ? 'SHA-256' : 'MD5' }}.</p>
-        <p v-else-if="compareResult === 'none'" class="ipw-error">✗ It matches neither checksum.</p>
+        <p v-if="compareResult === 'sha256' || compareResult === 'md5'" class="ipw-ok">✓ {{ t('It matches the {hash}.', { hash: compareResult === 'sha256' ? 'SHA-256' : 'MD5' }) }}</p>
+        <p v-else-if="compareResult === 'none'" class="ipw-error">{{ t('✗ It matches neither checksum.') }}</p>
       </section>
 
       <p v-if="actionError" class="ipw-error">{{ actionError }}</p>
@@ -756,17 +764,17 @@ onBeforeUnmount(() => {
     <!-- ── Several items ────────────────────────────────────────────────── -->
     <template v-else>
       <section>
-        <h3 data-gem-skin="heading">Selection</h3>
+        <h3 data-gem-skin="heading">{{ t('Selection') }}</h3>
         <dl class="ipw-rows">
-          <dt>Items</dt><dd class="ipw-strong">{{ count.toLocaleString() }}</dd>
-          <dt>Files</dt><dd>{{ totals.files.toLocaleString() }}</dd>
-          <dt>Folders</dt><dd>{{ totals.folders.toLocaleString() }}</dd>
-          <dt>Files' size</dt><dd>{{ bytes(totals.size) }}</dd>
-          <template v-if="totals.where"><dt>Location</dt><dd class="ipw-path" :title="totals.where">{{ totals.where }}</dd></template>
-          <template v-if="totals.missing"><dt>Not found</dt><dd>{{ totals.missing.toLocaleString() }}</dd></template>
+          <dt>{{ t('Items') }}</dt><dd class="ipw-strong">{{ words.num(count) }}</dd>
+          <dt>{{ t('Files') }}</dt><dd>{{ words.num(totals.files) }}</dd>
+          <dt>{{ t('Folders') }}</dt><dd>{{ words.num(totals.folders) }}</dd>
+          <dt>{{ t('Files\' size') }}</dt><dd>{{ bytes(totals.size) }}</dd>
+          <template v-if="totals.where"><dt>{{ t('Location') }}</dt><dd class="ipw-path" :title="totals.where">{{ totals.where }}</dd></template>
+          <template v-if="totals.missing"><dt>{{ t('Not found') }}</dt><dd>{{ words.num(totals.missing) }}</dd></template>
         </dl>
-        <p v-if="totals.folders" class="ipw-muted">Folders' sizes come with the indexer (a later update).</p>
-        <p v-if="partial" class="ipw-note">Counted from the first {{ items.length.toLocaleString() }} items of {{ count.toLocaleString() }}.</p>
+        <p v-if="totals.folders" class="ipw-muted">{{ t('Folders\' sizes come with the indexer (a later update).') }}</p>
+        <p v-if="partial" class="ipw-note">{{ t('Counted from the first {n} items of {total}.', { n: words.num(items.length), total: words.num(count) }) }}</p>
       </section>
     </template>
   </div>

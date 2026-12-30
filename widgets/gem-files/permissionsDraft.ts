@@ -25,6 +25,10 @@
 // kept as it is until changed).
 import { ref, computed, watch } from 'vue'
 import type { WidgetSdk, FsPermissions, FsPrincipal, PermissionLevel, FsPermissionsChange } from 'gem/widgets'
+import { filesWords } from './words.ts'   // NEW (0.28.1): its words in GEM Layer's language
+
+// i18n: words (label, hint)   NEW (0.28.1): the levels and "applies to" kept in English, said where shown (t)
+const words = (english: string) => english
 
 export type PermRow = {
   key: number
@@ -50,7 +54,7 @@ export const LEVELS: { id: PermissionLevel; label: string; hint: string }[] = [
   { id: 'full', label: 'Full control', hint: 'Everything, including changing its permissions and owner' },
 ]
 export const LEVEL_WORDS: Record<PermissionLevel, string> = {
-  none: 'No access', read: 'Read', readRun: 'Read & run', readWrite: 'Read & write', full: 'Full control', special: 'Special',
+  none: words('No access'), read: words('Read'), readRun: words('Read & run'), readWrite: words('Read & write'), full: words('Full control'), special: words('Special'),
 }
 export const APPLIES_TO: { id: string; label: string }[] = [
   { id: 'all', label: 'This folder, subfolders and files' },
@@ -74,6 +78,8 @@ type State = {
 }
 
 export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null, isDirOf: () => boolean) {
+  const { t } = filesWords(sdk)   // NEW (0.28.1)
+  const level_ = (l: PermissionLevel) => t(LEVEL_WORDS[l])
   const perms = ref<FsPermissions | null>(null)
   const loadError = ref<string | null>(null)
   const loading = ref(false)
@@ -123,12 +129,12 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
   const RANK: Partial<Record<PermissionLevel, number>> = { none: 0, read: 1, readRun: 2, readWrite: 3, full: 4 }
   /** Where a line's access comes from, in words. */
   function sourceOf(level: PermissionLevel, fromFolder: PermissionLevel | null, here: boolean, lowered: boolean): string {
-    if (!here) return fromFolder ? 'from its folder' : ''
-    if (level === 'none') return 'No access here'
-    if (lowered) return 'lowered here'
-    if (fromFolder && level === fromFolder) return 'from its folder'
-    if (fromFolder && (RANK[level] ?? 0) < (RANK[fromFolder] ?? 0)) return 'lowered here'
-    return 'here'
+    if (!here) return fromFolder ? t('from its folder') : ''
+    if (level === 'none') return t('No access here')
+    if (lowered) return t('lowered here')
+    if (fromFolder && level === fromFolder) return t('from its folder')
+    if (fromFolder && (RANK[level] ?? 0) < (RANK[fromFolder] ?? 0)) return t('lowered here')
+    return t('here')
   }
   type PersonLine = {
     who: FsPrincipal; level: PermissionLevel; fromFolder: PermissionLevel | null
@@ -144,7 +150,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
           changed: false, removable: p.setHere && !features.value?.unixBits, removed: false })
       } else if (w === null) {
         const lvl = p.fromFolder ?? 'none'
-        out.push({ who: p.who, level: lvl, fromFolder: p.fromFolder, source: p.fromFolder ? 'from its folder' : 'removed',
+        out.push({ who: p.who, level: lvl, fromFolder: p.fromFolder, source: p.fromFolder ? t('from its folder') : t('removed'),
           changed: true, removable: false, removed: !p.fromFolder })
       } else {
         out.push({ who: p.who, level: w, fromFolder: p.fromFolder, source: sourceOf(w, p.fromFolder, w !== p.fromFolder, false),
@@ -153,7 +159,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     }
     for (const who of added.value) {
       const w = wanted.value[who.id] ?? 'read'
-      out.push({ who, level: w, fromFolder: null, source: 'here', changed: true, removable: true, removed: false })
+      out.push({ who, level: w, fromFolder: null, source: t('here'), changed: true, removable: true, removed: false })
     }
     return out
   })
@@ -202,7 +208,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
       loadError.value = null
     } catch (err: any) {
       perms.value = null
-      loadError.value = err?.code === 'E_NOT_FOUND' ? 'It no longer exists.' : `Couldn't read its permissions: ${err?.message ?? err}`
+      loadError.value = err?.code === 'E_NOT_FOUND' ? t('It no longer exists.') : t('Couldn’t read its permissions: {why}', { why: err?.message ?? err })
     } finally {
       loading.value = false
       reset()
@@ -267,7 +273,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     } catch (err: any) {
       restore(before)
       infoNote.value = null
-      editNote.value = err?.code === 'E_PERMISSION' ? 'The permission to change them was not granted.' : `Couldn't check this change: ${err?.message ?? err}`
+      editNote.value = err?.code === 'E_PERMISSION' ? t('The permission to change them was not granted.') : t('Couldn’t check this change: {why}', { why: err?.message ?? err })
     } finally {
       checking.value = false
     }
@@ -290,8 +296,8 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
       }
       if (!features.value?.deny) return
       const folder = base?.fromFolder ?? null
-      if (level === 'none') infoNote.value = `"No access" for ${who.name}: Windows adds up what its folder, its groups and this item allow, so GEM Layer writes it as a row denying every right (a denied right wins).`
-      else if (folder && (RANK[level] ?? 0) < (RANK[folder] ?? 0)) infoNote.value = `Its folder gives ${who.name} ${LEVEL_WORDS[folder]}: GEM Layer denies the difference here, so ${LEVEL_WORDS[level]} is what they get (a denied row, listed under Advanced once saved).`
+      if (level === 'none') infoNote.value = t('“No access” for {name}: Windows adds up what its folder, its groups and this item allow, so GEM Layer writes it as a row denying every right (a denied right wins).', { name: who.name })
+      else if (folder && (RANK[level] ?? 0) < (RANK[folder] ?? 0)) infoNote.value = t('Its folder gives {name} {given}: GEM Layer denies the difference here, so {level} is what they get (a denied row, listed under Advanced once saved).', { name: who.name, given: level_(folder), level: level_(level) })
     })
   }
 
@@ -351,7 +357,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     } catch (err: any) {
       if (seq !== searchSeq) return
       found.value = []
-      pickerNote.value = err?.code === 'E_PERMISSION' ? 'The permission was not granted: people and groups can\'t be listed.' : `Couldn't search: ${err?.message ?? err}`
+      pickerNote.value = err?.code === 'E_PERMISSION' ? t('The permission was not granted: people and groups can’t be listed.') : t('Couldn’t search: {why}', { why: err?.message ?? err })
     } finally {
       if (seq === searchSeq) searching.value = false
     }
@@ -398,7 +404,7 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
       focusId.value = who.id
       return
     }
-    if (deniedRows.value.some(r => r.who.id === who.id)) { pickerNote.value = `${who.name} is already listed.`; return }
+    if (deniedRows.value.some(r => r.who.id === who.id)) { pickerNote.value = t('{name} is already listed.', { name: who.name }); return }
     closePicker()
     void edit(() => {
       rows.value = [...rows.value, {
@@ -420,9 +426,9 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
     try {
       const who = await sdk.resolvePrincipal(name, path)
       if (who) pick(who)
-      else pickerNote.value = `No one is called "${name}" here.`
+      else pickerNote.value = t('No one is called “{name}” here.', { name })
     } catch (err: any) {
-      pickerNote.value = `Couldn't look it up: ${err?.message ?? err}`
+      pickerNote.value = t('Couldn’t look it up: {why}', { why: err?.message ?? err })
     } finally {
       searching.value = false
     }
@@ -437,9 +443,9 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
   async function save(): Promise<void> {
     const path = pathOf()
     if (!dirty.value || !path || !sdk.fsSetPermissions) return
-    if (checking.value) throw new Error('answer GEM Layer\'s question about the last change first.')
+    if (checking.value) throw new Error(t('answer GEM Layer’s question about the last change first.'))
     const change = buildChange()
-    if (!change) throw new Error('the mode must be 3 or 4 digits from 0 to 7 (like 0755).')
+    if (!change) throw new Error(t('the mode must be 3 or 4 digits from 0 to 7 (like 0755).'))
     busy.value = true
     failedPart.value = null
     try {
@@ -448,11 +454,11 @@ export function usePermissionsDraft(sdk: WidgetSdk, pathOf: () => string | null,
       const code = err?.code
       if (err?.part === 'owner') failedPart.value = 'owner'
       throw new Error(
-        code === 'E_CANCELLED' ? 'the permissions were kept as they were.'
-          : code === 'E_PERMISSION' ? 'the permission was not granted.'
-          : code === 'E_INVALID_OWNER' ? 'Windows doesn\'t let this account own it (see the owner: Undo).'
-          : code === 'E_ELEVATION_DECLINED' ? 'administrator rights were not given.'
-          : code === 'E_ACCESS_DENIED' ? 'you may not change its permissions.'
+        code === 'E_CANCELLED' ? t('the permissions were kept as they were.')
+          : code === 'E_PERMISSION' ? t('the permission was not granted.')
+          : code === 'E_INVALID_OWNER' ? t('Windows doesn’t let this account own it (see the owner: Undo).')
+          : code === 'E_ELEVATION_DECLINED' ? t('administrator rights were not given.')
+          : code === 'E_ACCESS_DENIED' ? t('you may not change its permissions.')
           : String(err?.message ?? err))
     } finally {
       busy.value = false
