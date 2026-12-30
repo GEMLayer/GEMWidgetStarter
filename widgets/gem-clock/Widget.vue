@@ -16,11 +16,20 @@ import { clockLayout, type ClockTab } from './layout'
 import { useGemContext } from 'gem/widgets'   // 0.15.0: GEM Layer's context (size, shape, the skin's face)
 import { useCalendarSource } from './useCalendarSource'
 import { ALARM_SOUNDS, type AlarmSoundId } from './alarmTone'
+import { clockWords } from './words'   // NEW (0.20.0): its words in GEM Layer's language
 
 // CHANGED (0.12.0): no skin of Clock's own (GEM Layer's skins dress it); one arrangement of the contributions
 type ClockConfig = { view?: { tab?: ClockTab; showSeconds?: boolean; calendarProvider?: string; timeZones?: string[]; contributions?: string[] } }
 const props = defineProps<{ sourceId: string; placement?: WidgetPlacement; config?: ClockConfig }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.20.0, GEM Layer's V3): what it says, in GEM Layer's language (locales/fr.json); dates in its locale
+const { t, tn, tc, locale } = clockWords(sdk)
+/** A timer's state, as said (its status is data). */
+const timerStatus = (status: string) => status === 'ringing' ? t('Ready now') : status === 'running' ? tc('timer', 'Running')
+  : status === 'paused' ? tc('timer', 'Paused') : status
+/** The stopwatch's state, as said. */
+const stopwatchStatus = (status: string | undefined) => status === 'running' ? tc('stopwatch', 'Running')
+  : status === 'paused' ? tc('stopwatch', 'Paused') : tc('stopwatch', 'Ready')
 const settings = sdk?.settings?.()
 const runtime = sdk ? clockRuntime(sdk) : null
 const notify = (text: string) => { void sdk?.ui?.().snack({ id: 'clock', text, dedupe: 'replace', timeoutMs: 6000 }) }
@@ -60,17 +69,18 @@ const room = computed(() => ({
 const size = computed(() => ctx.size)
 const layout = computed(() => clockLayout(width.value, height.value, size.value))
 const showSeconds = computed(() => props.config?.view?.showSeconds !== false)
-const CLOCK_TABS: TabItem[] = [
-  { id: 'clock', title: 'Clock' }, { id: 'calendar', title: 'Calendar' },
-  { id: 'timers', title: 'Timers' }, { id: 'stopwatch', title: 'Stopwatch' },
-]
+// CHANGED (0.20.0): said in GEM Layer's language (a computed: it follows a change of language)
+const CLOCK_TABS = computed<TabItem[]>(() => [
+  { id: 'clock', title: t('Clock') }, { id: 'calendar', title: t('Calendar') },
+  { id: 'timers', title: t('Timers') }, { id: 'stopwatch', title: t('Stopwatch') },
+])
 const initialTab = props.config?.view?.tab
 const selectedTab = ref<ClockTab>(initialTab === 'calendar' || initialTab === 'timers' || initialTab === 'stopwatch' ? initialTab : 'clock')
 watch(() => props.config?.view?.tab, value => { if (value === 'clock' || value === 'calendar' || value === 'timers' || value === 'stopwatch') selectedTab.value = value })
-const date = computed(() => now.value.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }))
+const date = computed(() => now.value.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))
 // FIX (0.18.1): the small calendar's line under the day, short ("Thu · Dec"; weekday and month asked together, without the
 // day, read "Thu (month: December)" and was cut off)
-const compactDateLabel = computed(() => `${now.value.toLocaleDateString([], { weekday: 'short' })} · ${now.value.toLocaleDateString([], { month: 'short' })}`)
+const compactDateLabel = computed(() => `${now.value.toLocaleDateString(locale(), { weekday: 'short' })} · ${now.value.toLocaleDateString(locale(), { month: 'short' })}`)
 const chosenTimeZones = ref((props.config?.view?.timeZones?.length ? props.config.view.timeZones : CITIES.map(([, zone]) => zone)).slice(0, 3))
 const editingZoneIndex = ref(-1)
 const zones = computed(() => chosenTimeZones.value.map(timeZone => ({ city: timeZoneLabel(timeZone), timeZone, time: fmt(now.value, timeZone) })))
@@ -111,7 +121,7 @@ function toggleContributionPicker(ev: MouseEvent) {
 watch([shownContributions, hiddenContributions], () => contributionPopover?.update(pickerProps()))
 onBeforeUnmount(() => contributionPopover?.close())
 const timerMinutes = ref(10)
-const timerLabel = ref('Kitchen timer')
+const timerLabel = ref(t('Kitchen timer'))
 const timerAudible = ref(true)
 const chosenAlarmSound = computed<AlarmSoundId>({
   get: () => runtime?.alarmSound.value ?? 'chime',
@@ -137,10 +147,10 @@ const nextAppointment = computed(() => {
 })
 const nextAppointmentWhen = computed(() => {
   const event = nextAppointment.value
-  if (!event) return 'Nothing else marked'
-  if (event.allDay) return 'All day'
+  if (!event) return t('Nothing else marked')
+  if (event.allDay) return t('All day')
   const sameDay = new Date(event.startsAt).toDateString() === now.value.toDateString()
-  return new Date(event.startsAt).toLocaleString([], sameDay ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  return new Date(event.startsAt).toLocaleString(locale(), sameDay ? { hour: 'numeric', minute: '2-digit' } : { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 })
 
 watch(() => props.config?.view?.timeZones, value => {
@@ -172,18 +182,18 @@ async function openViewMenu(event: MouseEvent) {
   const timerCount = visibleTimers.value.length
   const appointment = nextAppointment.value?.title.slice(0, 58)
   const choice = await sdk.ui().menu(event, [
-    { id: 'clock', label: 'Clock' },
-    { id: 'calendar', label: appointment ? `Calendar · ${appointment}` : 'Calendar', disabled: !pageAvailable.value.calendar, title: pageAvailable.value.calendar ? undefined : 'Make the widget larger to use Calendar' },
-    { id: 'timers', label: timerCount ? `Timers · ${timerCount} active` : 'Timers', disabled: !pageAvailable.value.timers, title: pageAvailable.value.timers ? undefined : 'Make the widget larger to use Timers' },
-    { id: 'stopwatch', label: runtime?.stopwatch.status === 'running' ? 'Stopwatch · running' : 'Stopwatch', disabled: !pageAvailable.value.stopwatch, title: pageAvailable.value.stopwatch ? undefined : 'Make the widget larger to use Stopwatch' },
+    { id: 'clock', label: t('Clock') },
+    { id: 'calendar', label: appointment ? t('Calendar · {next}', { next: appointment }) : t('Calendar'), disabled: !pageAvailable.value.calendar, title: pageAvailable.value.calendar ? undefined : t('Make the widget larger to use Calendar') },
+    { id: 'timers', label: timerCount ? tn('Timers · {count} active', 'Timers · {count} active', timerCount) : t('Timers'), disabled: !pageAvailable.value.timers, title: pageAvailable.value.timers ? undefined : t('Make the widget larger to use Timers') },
+    { id: 'stopwatch', label: runtime?.stopwatch.status === 'running' ? t('Stopwatch · running') : t('Stopwatch'), disabled: !pageAvailable.value.stopwatch, title: pageAvailable.value.stopwatch ? undefined : t('Make the widget larger to use Stopwatch') },
     // NEW (0.19.0): after notifications were declined, asked again from here
     ...(runtime?.notificationsAvailable && runtime.notifications.value === 'off'
-      ? [{ id: 'notifications', label: 'Ring while GEM Layer is closed…', title: 'Reminders and timers as the computer\'s notifications' }] : []),
-  ], { preferred: selectedTab.value, label: 'Clock view' })
+      ? [{ id: 'notifications', label: t('Ring while GEM Layer is closed…'), title: t('Reminders and timers as the computer’s notifications') }] : []),
+  ], { preferred: selectedTab.value, label: t('Clock view') })
   if (choice === 'clock' || choice === 'calendar' || choice === 'timers' || choice === 'stopwatch') setTab(choice)
   else if (choice === 'notifications') {
     runtime?.allowNotifications()
-    notify('Clock asks for notifications with your next reminder or timer.')
+    notify(t('Clock asks for notifications with your next reminder or timer.'))
   }
 }
 async function openContextMenu(event: MouseEvent) {
@@ -194,27 +204,27 @@ async function openContextMenu(event: MouseEvent) {
   if (selectedTab.value === 'clock') {
     const directIndex = zoneElement ? Number(zoneElement.dataset.zoneIndex) : -1
     const choice = await sdk.ui().menu(event, [
-      ...(directIndex >= 0 ? [{ id: `zone:${directIndex}`, label: `Change ${zones.value[directIndex]?.city || 'time zone'}…` }] : zones.value.map((zone, index) => ({ id: `zone:${index}`, label: `Change ${zone.city}…` }))),
-      { id: 'seconds', label: `${showSeconds.value ? 'Hide' : 'Show'} seconds` },
-    ], { label: 'Clock actions' })
+      ...(directIndex >= 0 ? [{ id: `zone:${directIndex}`, label: zones.value[directIndex]?.city ? t('Change {city}…', { city: zones.value[directIndex].city }) : t('Change the time zone…') }] : zones.value.map((zone, index) => ({ id: `zone:${index}`, label: t('Change {city}…', { city: zone.city }) }))),
+      { id: 'seconds', label: showSeconds.value ? t('Hide seconds') : t('Show seconds') },
+    ], { label: t('Clock actions') })
     if (choice?.startsWith('zone:')) editingZoneIndex.value = Number(choice.slice(5))
     else if (choice === 'seconds') void sdk.setView?.({ showSeconds: !showSeconds.value })
     return
   }
   if (selectedTab.value === 'calendar') {
-    const choice = await sdk.ui().menu(event, [{ id: 'new', label: 'New appointment today', disabled: !calendarCanCreate.value }], { label: 'Calendar actions' })
+    const choice = await sdk.ui().menu(event, [{ id: 'new', label: t('New appointment today'), disabled: !calendarCanCreate.value }], { label: t('Calendar actions') })
     if (choice === 'new') calendarPanel.value?.openDate(now.value)
     return
   }
   if (selectedTab.value === 'timers') {
     const timer = nextTimer.value
     const choice = await sdk.ui().menu(event, [
-      { id: 'new', label: 'New timer' },
+      { id: 'new', label: t('New timer') },
       ...(timer?.status === 'ringing' ? [
-        { id: 'snooze', label: `Snooze ${timer.label} for 5 minutes` },
-        { id: 'dismiss', label: `Dismiss ${timer.label}` },
-      ] : timer ? [{ id: 'toggle', label: timer.status === 'running' ? `Pause ${timer.label}` : `Resume ${timer.label}` }] : []),
-    ], { label: 'Timer actions' })
+        { id: 'snooze', label: t('Snooze {name} for 5 minutes', { name: timer.label }) },
+        { id: 'dismiss', label: t('Dismiss {name}', { name: timer.label }) },
+      ] : timer ? [{ id: 'toggle', label: timer.status === 'running' ? t('Pause {name}', { name: timer.label }) : t('Resume {name}', { name: timer.label }) }] : []),
+    ], { label: t('Timer actions') })
     if (choice === 'new') timerToolPage.value = 'setup'
     else if (choice === 'toggle' && timer) timer.status === 'running' ? runtime?.pauseTimer(timer.id) : runtime?.resumeTimer(timer.id)
     else if (choice === 'snooze' && timer) runtime?.snoozeTimer(timer.id)
@@ -223,9 +233,9 @@ async function openContextMenu(event: MouseEvent) {
   }
   const running = runtime?.stopwatch.status === 'running'
   const choice = await sdk.ui().menu(event, [
-    { id: 'toggle', label: running ? 'Pause stopwatch' : runtime?.stopwatch.status === 'paused' ? 'Resume stopwatch' : 'Start stopwatch' },
-    { id: 'reset', label: 'Reset stopwatch', disabled: runtime?.stopwatch.status === 'idle' },
-  ], { label: 'Stopwatch actions' })
+    { id: 'toggle', label: running ? t('Pause stopwatch') : runtime?.stopwatch.status === 'paused' ? t('Resume stopwatch') : t('Start stopwatch') },
+    { id: 'reset', label: t('Reset stopwatch'), disabled: runtime?.stopwatch.status === 'idle' },
+  ], { label: t('Stopwatch actions') })
   if (choice === 'toggle') running ? runtime?.pauseStopwatch() : runtime?.startStopwatch()
   else if (choice === 'reset') void resetStopwatch()
 }
@@ -235,15 +245,15 @@ function addTimer(minutes = timerMinutes.value) {
 }
 async function removeTimer(timer: ClockTimer) {
   if (!runtime) return
-  const okay = !sdk?.ui || await sdk.ui().confirm(`Remove “${timer.label}”?`, {
-    title: 'Remove timer', detail: timer.status === 'ringing' ? 'This also stops its alarm.' : 'The countdown cannot be restored.', okLabel: 'Remove', danger: true,
+  const okay = !sdk?.ui || await sdk.ui().confirm(t('Remove “{name}”?', { name: timer.label }), {
+    title: t('Remove timer'), detail: timer.status === 'ringing' ? t('This also stops its alarm.') : t('The countdown cannot be restored.'), okLabel: t('Remove'), danger: true,
   })
   if (okay) runtime.removeTimer(timer.id)
 }
 async function resetStopwatch() {
   if (!runtime || runtime.stopwatch.status === 'idle') return
-  const okay = !sdk?.ui || await sdk.ui().confirm('Reset the stopwatch to zero?', {
-    title: 'Reset stopwatch', detail: runtime.stopwatch.laps.length ? `Its ${runtime.stopwatch.laps.length} lap${runtime.stopwatch.laps.length === 1 ? '' : 's'} will also be cleared.` : 'The elapsed time cannot be restored.', okLabel: 'Reset', danger: true,
+  const okay = !sdk?.ui || await sdk.ui().confirm(t('Reset the stopwatch to zero?'), {
+    title: t('Reset stopwatch'), detail: runtime.stopwatch.laps.length ? tn('Its lap will also be cleared.', 'Its {count} laps will also be cleared.', runtime.stopwatch.laps.length) : t('The elapsed time cannot be restored.'), okLabel: t('Reset'), danger: true,
   })
   if (okay) runtime.resetStopwatch()
 }
@@ -256,16 +266,16 @@ async function openCalendarContext(event: MouseEvent, date: Date, marks: ClockOc
   event.stopPropagation()
   const shownMarks = marks.slice(0, 5)
   const choice = await sdk.ui().menu(event, [
-    { id: 'new', label: `New appointment on ${date.toLocaleDateString([], { month: 'short', day: 'numeric' })}`, disabled: !calendarCanCreate.value },
+    { id: 'new', label: t('New appointment on {date}', { date: date.toLocaleDateString(locale(), { month: 'short', day: 'numeric' }) }), disabled: !calendarCanCreate.value },
     ...shownMarks.flatMap(mark => {
       const recurring = mark.recurrence && mark.recurrence !== 'none'
       return [
-        { id: `edit:${mark.occurrenceId}`, label: `Edit ${mark.title}`, disabled: !calendarCanUpdate.value },
-        { id: `remove:${mark.occurrenceId}`, label: recurring ? `Remove this occurrence · ${mark.title}` : `Remove ${mark.title}`, disabled: recurring ? !calendarCanUpdate.value : !calendarCanRemove.value },
-        ...(recurring ? [{ id: `remove-series:${mark.occurrenceId}`, label: `Remove whole series · ${mark.title}`, disabled: !calendarCanRemove.value }] : []),
+        { id: `edit:${mark.occurrenceId}`, label: t('Edit {name}', { name: mark.title }), disabled: !calendarCanUpdate.value },
+        { id: `remove:${mark.occurrenceId}`, label: recurring ? t('Remove this occurrence · {name}', { name: mark.title }) : t('Remove {name}', { name: mark.title }), disabled: recurring ? !calendarCanUpdate.value : !calendarCanRemove.value },
+        ...(recurring ? [{ id: `remove-series:${mark.occurrenceId}`, label: t('Remove whole series · {name}', { name: mark.title }), disabled: !calendarCanRemove.value }] : []),
       ]
     }),
-  ], { label: 'Calendar actions' })
+  ], { label: t('Calendar actions') })
   if (choice === 'new') calendarPanel.value?.openDate(date)
   else if (choice?.startsWith('edit:')) {
     const mark = marks.find(value => value.occurrenceId === choice.slice(5))
@@ -280,11 +290,13 @@ async function openCalendarContext(event: MouseEvent, date: Date, marks: ClockOc
 }
 async function confirmCalendarRemoval(mark: ClockOccurrence, wholeSeries: boolean) {
   const recurring = mark.recurrence && mark.recurrence !== 'none'
-  const what = wholeSeries ? `the whole “${mark.title}” series` : recurring ? `this occurrence of “${mark.title}”` : `“${mark.title}”`
-  const okay = !sdk?.ui || await sdk.ui().confirm(`Remove ${what}?`, {
-    title: wholeSeries ? 'Remove appointment series' : 'Remove appointment',
-    detail: wholeSeries ? 'Every occurrence in this series will be removed.' : recurring ? 'The rest of the recurring series will stay on the calendar.' : 'This appointment cannot be restored.',
-    okLabel: 'Remove', danger: true,
+  // CHANGED (0.20.0): one sentence per case (was "Remove " + what)
+  const question = wholeSeries ? t('Remove the whole “{name}” series?', { name: mark.title })
+    : recurring ? t('Remove this occurrence of “{name}”?', { name: mark.title }) : t('Remove “{name}”?', { name: mark.title })
+  const okay = !sdk?.ui || await sdk.ui().confirm(question, {
+    title: wholeSeries ? t('Remove appointment series') : t('Remove appointment'),
+    detail: wholeSeries ? t('Every occurrence in this series will be removed.') : recurring ? t('The rest of the recurring series will stay on the calendar.') : t('This appointment cannot be restored.'),
+    okLabel: t('Remove'), danger: true,
   })
   if (!okay) return
   if (recurring && !wholeSeries) removeCalendarOccurrence(mark.seriesId, mark.originalStartsAt)
@@ -329,10 +341,10 @@ function moveContribution(id: string, delta: number) {
 <template>
   <!-- 0.13.0: the face can be glass (0.15.0: @colours clock ... glass, below) -->
   <main class="clock-widget" :class="[`size-${size}`, `place-${ctx.place}`, room]" data-gem-skin="clock" @contextmenu="openContextMenu">   <!-- 0.17.3: and its place; 0.18.0: its room, its frame a slot -->
-    <button type="button" class="widget-menu" data-gem-skin="menu-button" v-gem-tooltip="'Clock menu'" aria-label="Clock menu" @click="openViewMenu">…</button>
+    <button type="button" class="widget-menu" data-gem-skin="menu-button" v-gem-tooltip="t('Clock menu')" :aria-label="t('Clock menu')" @click="openViewMenu">…</button>
     <!-- 0.11.3: GEM Layer's tab strip -->
     <gem-tab-strip v-if="size === 'l'" class="tabs" :items="CLOCK_TABS" :active-id="selectedTab" variant="header"
-                   overflow="scroll" activation="auto" label="Clock sections" @activate="(id: string) => setTab(id as ClockTab)" />
+                   overflow="scroll" activation="auto" :label="t('Clock sections')" @activate="(id: string) => setTab(id as ClockTab)" />
     <!-- 0.15.0: laid out by the context's shape and the skin's face (GEM Layer's: no container query, no second truth) -->
     <section v-if="selectedTab === 'clock'" class="clock-page" :class="[`shape-${ctx.shape}`, `face-${ctx.variant.face ?? 'digital'}`]">
       <div class="clock-layout">
@@ -341,16 +353,16 @@ function moveContribution(id: string, delta: number) {
       <div v-if="size !== 's'" class="clock-info">
       <div class="date" data-gem-skin="date">{{ date }}</div>   <!-- 0.15.0: once (was one per face) -->
       <ul v-if="size === 'l'" class="zones">
-        <li v-for="(zone, index) in zones" :key="`${index}:${zone.timeZone}`" data-gem-skin="zone" :data-zone-index="index" :data-gem-key="zone.timeZone" v-gem-tooltip="'Click or right-click to change this time zone'" @click="editingZoneIndex=index">
-          <select v-if="editingZoneIndex === index" :value="zone.timeZone" aria-label="Time zone" @click.stop @change="setTimeZone(index, ($event.target as HTMLSelectElement).value)" @blur="editingZoneIndex=-1">
+        <li v-for="(zone, index) in zones" :key="`${index}:${zone.timeZone}`" data-gem-skin="zone" :data-zone-index="index" :data-gem-key="zone.timeZone" v-gem-tooltip="t('Click or right-click to change this time zone')" @click="editingZoneIndex=index">
+          <select v-if="editingZoneIndex === index" :value="zone.timeZone" :aria-label="t('Time zone')" @click.stop @change="setTimeZone(index, ($event.target as HTMLSelectElement).value)" @blur="editingZoneIndex=-1">
             <option v-for="timeZone in TIME_ZONES" :key="timeZone" :value="timeZone">{{ timeZoneLabel(timeZone) }}</option>
           </select>
           <template v-else><span>{{ zone.city }}</span><b>{{ zone.time }}</b></template>
         </li>
       </ul>
-      <aside v-if="size === 'l' && contributionProviders.length" class="contributions" aria-label="Clock contributions">
+      <aside v-if="size === 'l' && contributionProviders.length" class="contributions" :aria-label="t('Clock contributions')">
         <PartSlot v-for="provider in shownContributions" :key="contributionId(provider)" :point="CONTRIBUTION_POINT" :provider="provider" />
-        <button type="button" class="arrange-button" data-gem-skin="quiet-button" :aria-expanded="arrangingContributions" @click="toggleContributionPicker">{{ arrangingContributions ? 'Done' : 'Arrange' }}</button>
+        <button type="button" class="arrange-button" data-gem-skin="quiet-button" :aria-expanded="arrangingContributions" @click="toggleContributionPicker">{{ arrangingContributions ? t('Done') : t('Arrange') }}</button>
       </aside>
       </div>
       </div>
@@ -361,38 +373,38 @@ function moveContribution(id: string, delta: number) {
           :can-create="calendarCanCreate" :can-update="calendarCanUpdate" :can-remove="calendarCanRemove"
           @context="openCalendarContext" @request-remove="requestCalendarRemoval" @add="addCalendarEvent" @update="updateCalendarEvent"
           @update-occurrence="updateCalendarOccurrence" @remove="removeCalendarEvent" @remove-occurrence="removeCalendarOccurrence" />
-        <template v-else><div class="compact-date"><strong>{{ now.getDate() }}</strong><span>{{ compactDateLabel }}</span></div><div class="compact-next"><small>NEXT APPOINTMENT</small><b>{{ nextAppointment?.title || 'Your day is clear' }}</b><span>{{ nextAppointmentWhen }}</span></div></template>
+        <template v-else><div class="compact-date"><strong>{{ now.getDate() }}</strong><span>{{ compactDateLabel }}</span></div><div class="compact-next"><small>{{ t('NEXT APPOINTMENT') }}</small><b>{{ nextAppointment?.title || t('Your day is clear') }}</b><span>{{ nextAppointmentWhen }}</span></div></template>
       </template>
       <template v-else-if="selectedTab === 'timers'">
         <div class="compact-timer-tool">
-          <header><small>{{ visibleTimers.length }} ACTIVE TIMER{{ visibleTimers.length === 1 ? '' : 'S' }}</small><b>Timers</b></header>
+          <header><small>{{ tn('{count} ACTIVE TIMER', '{count} ACTIVE TIMERS', visibleTimers.length) }}</small><b>{{ t('Timers') }}</b></header>
           <div class="compact-timer-create">
-            <input v-model="timerLabel" class="compact-timer-name" maxlength="80" aria-label="Timer name" placeholder="Timer name" />
-            <label class="compact-minutes"><input v-model.number="timerMinutes" type="number" min="1" max="10080" aria-label="Minutes" /><span>min</span></label>
+            <input v-model="timerLabel" class="compact-timer-name" maxlength="80" :aria-label="t('Timer name')" :placeholder="t('Timer name')" />
+            <label class="compact-minutes"><input v-model.number="timerMinutes" type="number" min="1" max="10080" :aria-label="t('Minutes')" /><span>{{ t('min') }}</span></label>
             <!-- 0.18.0: a toggle of its own (its look the skin's sound-toggle; was a hidden checkbox and a span painted by its CSS) -->
-            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" aria-label="Alarm" v-gem-tooltip="'Alarm: rings until you answer it'" @click="timerAudible = !timerAudible">🔔</button>
-            <button type="button" class="compact-start" data-gem-control="button-primary" @click="addTimer()">Start</button>
+            <button type="button" class="compact-sound" data-gem-skin="sound-toggle" :aria-pressed="timerAudible" :aria-label="t('Alarm')" v-gem-tooltip="t('Alarm: rings until you answer it')" @click="timerAudible = !timerAudible">🔔</button>
+            <button type="button" class="compact-start" data-gem-control="button-primary" @click="addTimer()">{{ t('Start') }}</button>
           </div>
           <article v-if="nextTimer" :class="nextTimer.status" data-gem-skin="timer-card" :data-gem-state="nextTimer.status">
-            <div><b>{{ nextTimer.label }}</b><small>{{ nextTimer.status === 'ringing' ? 'Ready now' : nextTimer.status }}</small></div>
-            <ClockFace v-if="compactStyledTimer" class="compact-timer-face" :now="now" :display="nextTimer.status === 'ringing' ? 'TIME' : durationText(timerRemaining(nextTimer), 2)" :show-seconds="false" />
-            <strong v-else>{{ nextTimer.status === 'ringing' ? 'TIME' : durationText(timerRemaining(nextTimer), 2) }}</strong>
-            <button v-if="nextTimer.status === 'running'" type="button" @click="runtime?.pauseTimer(nextTimer.id)">Pause</button>
-            <button v-else-if="nextTimer.status === 'paused'" type="button" @click="runtime?.resumeTimer(nextTimer.id)">Resume</button>
-            <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(nextTimer.id)">Snooze 5m</button><button type="button" @click="runtime?.dismissTimer(nextTimer.id)">Dismiss</button></span>
-            <button type="button" class="compact-remove" data-gem-skin="quiet-button" aria-label="Remove timer" v-gem-tooltip="'Remove timer'" @click="removeTimer(nextTimer)">×</button>
+            <div><b>{{ nextTimer.label }}</b><small>{{ timerStatus(nextTimer.status) }}</small></div>
+            <ClockFace v-if="compactStyledTimer" class="compact-timer-face" :now="now" :display="nextTimer.status === 'ringing' ? t('TIME') : durationText(timerRemaining(nextTimer), 2)" :show-seconds="false" />
+            <strong v-else>{{ nextTimer.status === 'ringing' ? t('TIME') : durationText(timerRemaining(nextTimer), 2) }}</strong>
+            <button v-if="nextTimer.status === 'running'" type="button" @click="runtime?.pauseTimer(nextTimer.id)">{{ t('Pause') }}</button>
+            <button v-else-if="nextTimer.status === 'paused'" type="button" @click="runtime?.resumeTimer(nextTimer.id)">{{ t('Resume') }}</button>
+            <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(nextTimer.id)">{{ t('Snooze 5m') }}</button><button type="button" @click="runtime?.dismissTimer(nextTimer.id)">{{ t('Dismiss') }}</button></span>
+            <button type="button" class="compact-remove" data-gem-skin="quiet-button" :aria-label="t('Remove timer')" v-gem-tooltip="t('Remove timer')" @click="removeTimer(nextTimer)">×</button>
           </article>
-          <div v-else class="compact-presets"><span>Quick start</span><button v-for="m in [1,5,10,20]" :key="m" type="button" @click="addTimer(m)">{{ m }}m</button></div>
+          <div v-else class="compact-presets"><span>{{ t('Quick start') }}</span><button v-for="m in [1,5,10,20]" :key="m" type="button" @click="addTimer(m)">{{ t('{n}m', { n: m }) }}</button></div>
         </div>
       </template>
       <template v-else-if="selectedTab === 'stopwatch'">
-        <div class="compact-symbol" data-gem-skin="compact-symbol">◷</div><div class="compact-next"><small>STOPWATCH · {{ runtime?.stopwatch.status }}</small><b class="compact-elapsed">{{ stopwatchElapsed }}</b><div class="compact-stopwatch-actions"><button v-if="runtime?.stopwatch.status === 'running'" type="button" @click="runtime?.pauseStopwatch()">Pause</button><button v-else type="button" @click="runtime?.startStopwatch()">{{ runtime?.stopwatch.status === 'paused' ? 'Resume' : 'Start' }}</button><button v-if="runtime?.stopwatch.status !== 'idle'" type="button" @click="resetStopwatch">Reset</button></div></div>
+        <div class="compact-symbol" data-gem-skin="compact-symbol">◷</div><div class="compact-next"><small>{{ t('STOPWATCH · {state}', { state: stopwatchStatus(runtime?.stopwatch.status) }) }}</small><b class="compact-elapsed">{{ stopwatchElapsed }}</b><div class="compact-stopwatch-actions"><button v-if="runtime?.stopwatch.status === 'running'" type="button" @click="runtime?.pauseStopwatch()">{{ t('Pause') }}</button><button v-else type="button" @click="runtime?.startStopwatch()">{{ runtime?.stopwatch.status === 'paused' ? t('Resume') : t('Start') }}</button><button v-if="runtime?.stopwatch.status !== 'idle'" type="button" @click="resetStopwatch">{{ t('Reset') }}</button></div></div>
       </template>
     </section>
     <section v-else-if="selectedTab === 'calendar'" class="calendar-page">
       <div v-if="selectedCalendarProvider.startsWith('data:')" class="calendar-provider-bar">
-        <span v-if="selectedCalendarProvider.startsWith('data:')" :class="externalCalendar.online.value ? 'online' : 'offline'">{{ externalCalendar.online.value ? 'Connected' : externalCalendar.error.value || 'Connecting…' }}</span>
-        <button v-if="selectedCalendarProvider.startsWith('data:') && externalCalendar.capabilities.value.import" type="button" @click="externalCalendar.importLocal(calendar.events.value)">Merge Clock marks into provider</button>
+        <span v-if="selectedCalendarProvider.startsWith('data:')" :class="externalCalendar.online.value ? 'online' : 'offline'">{{ externalCalendar.online.value ? t('Connected') : externalCalendar.error.value || t('Connecting…') }}</span>
+        <button v-if="selectedCalendarProvider.startsWith('data:') && externalCalendar.capabilities.value.import" type="button" @click="externalCalendar.importLocal(calendar.events.value)">{{ t('Merge Clock marks into provider') }}</button>
       </div>
       <div class="calendar-surface">
         <CalendarSurface ref="calendarPanel" :now="now" :marks="activeCalendarEvents" :provider="legacyProvider"
@@ -402,53 +414,53 @@ function moveContribution(id: string, delta: number) {
       </div>
     </section>
     <section v-else-if="selectedTab === 'timers'" class="tool-page timer-page">
-      <header><div><small>COUNTDOWNS</small><h2 data-gem-skin="tool-title">Timers</h2></div><span>{{ visibleTimers.length }} active</span></header>
-      <nav class="tool-pages" aria-label="Timer pages">
-        <button type="button" data-gem-skin="page-tab" :aria-current="timerToolPage === 'setup' ? 'page' : undefined" @click="timerToolPage='setup'">New timer</button>
-        <button type="button" data-gem-skin="page-tab" :aria-current="timerToolPage === 'running' ? 'page' : undefined" @click="timerToolPage='running'">Running <span>{{ visibleTimers.length }}</span></button>
+      <header><div><small>{{ t('COUNTDOWNS') }}</small><h2 data-gem-skin="tool-title">{{ t('Timers') }}</h2></div><span>{{ tn('{count} active', '{count} active', visibleTimers.length) }}</span></header>
+      <nav class="tool-pages" :aria-label="t('Timer pages')">
+        <button type="button" data-gem-skin="page-tab" :aria-current="timerToolPage === 'setup' ? 'page' : undefined" @click="timerToolPage='setup'">{{ t('New timer') }}</button>
+        <button type="button" data-gem-skin="page-tab" :aria-current="timerToolPage === 'running' ? 'page' : undefined" @click="timerToolPage='running'">{{ t('Running') }} <span>{{ visibleTimers.length }}</span></button>
       </nav>
       <div v-if="timerToolPage === 'setup'" class="timer-pane timer-setup">
         <div class="timer-create">
-          <label><span>Name</span><input v-model="timerLabel" maxlength="80" /></label>
-          <label><span>Minutes</span><input v-model.number="timerMinutes" type="number" min="1" max="10080" /></label>
-          <label class="audible" v-gem-tooltip="'Rings until you answer it. Off: a notification with the usual sound.'"><input v-model="timerAudible" type="checkbox" /><span>Alarm</span></label>
-          <button type="button" class="primary" data-gem-control="button-primary" @click="addTimer()">Start timer</button>
+          <label><span>{{ t('Name') }}</span><input v-model="timerLabel" maxlength="80" /></label>
+          <label><span>{{ t('Minutes') }}</span><input v-model.number="timerMinutes" type="number" min="1" max="10080" /></label>
+          <label class="audible" v-gem-tooltip="t('Rings until you answer it. Off: a notification with the usual sound.')"><input v-model="timerAudible" type="checkbox" /><span>{{ t('Alarm') }}</span></label>
+          <button type="button" class="primary" data-gem-control="button-primary" @click="addTimer()">{{ t('Start timer') }}</button>
         </div>
         <!-- CHANGED (0.19.0): Clock's own tone only while it rings itself (notifications not allowed): else the system's alarm -->
         <div v-if="runtime?.notifications.value !== 'on'" class="alarm-sound" :class="{ disabled: !timerAudible }">
-          <label><span>Alarm sound</span><select v-model="chosenAlarmSound" :disabled="!timerAudible"><option v-for="sound in ALARM_SOUNDS" :key="sound.id" :value="sound.id">{{ sound.label }}</option></select></label>
-          <span>{{ ALARM_SOUNDS.find(sound => sound.id === chosenAlarmSound)?.description }}</span>
-          <button type="button" :disabled="!timerAudible" @click="previewAlarmSound">▶ Preview</button>
+          <label><span>{{ t('Alarm sound') }}</span><select v-model="chosenAlarmSound" :disabled="!timerAudible"><option v-for="sound in ALARM_SOUNDS" :key="sound.id" :value="sound.id">{{ t(sound.label) }}</option></select></label>
+          <span>{{ t(ALARM_SOUNDS.find(sound => sound.id === chosenAlarmSound)?.description ?? '') }}</span>
+          <button type="button" :disabled="!timerAudible" @click="previewAlarmSound">▶ {{ t('Preview') }}</button>
         </div>
-        <div class="presets"><span>Quick</span><button v-for="m in [1,5,10,20,45,60]" :key="m" type="button" @click="addTimer(m)">{{ m }}m</button></div>
+        <div class="presets"><span>{{ t('Quick') }}</span><button v-for="m in [1,5,10,20,45,60]" :key="m" type="button" @click="addTimer(m)">{{ t('{n}m', { n: m }) }}</button></div>
       </div>
       <div v-else class="timer-pane timer-running">
         <div v-if="richTimeTools && nextTimer" class="timer-feature"><ClockFace :now="now" :display="durationText(timerRemaining(nextTimer), 2)" :show-seconds="false" /><span>{{ nextTimer.label }}</span></div>
         <div class="timer-list">
           <article v-for="timer in pagedTimers" :key="timer.id" :class="timer.status" data-gem-skin="timer-card" :data-gem-key="timer.id" :data-gem-state="timer.status">
-            <div><b>{{ timer.label }}</b><small>{{ timer.status === 'ringing' ? 'Ready now' : timer.status }}</small></div>
-            <strong>{{ timer.status === 'ringing' ? 'TIME' : durationText(timerRemaining(timer), 2) }}</strong>
-            <button v-if="timer.status === 'running'" type="button" @click="runtime?.pauseTimer(timer.id)">Pause</button>
-            <button v-else-if="timer.status === 'paused'" type="button" @click="runtime?.resumeTimer(timer.id)">Resume</button>
-            <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(timer.id)">Snooze 5m</button><button type="button" @click="runtime?.dismissTimer(timer.id)">Dismiss</button></span>
-            <button type="button" class="remove" aria-label="Remove timer" v-gem-tooltip="'Remove timer'" @click="removeTimer(timer)">×</button>
+            <div><b>{{ timer.label }}</b><small>{{ timerStatus(timer.status) }}</small></div>
+            <strong>{{ timer.status === 'ringing' ? t('TIME') : durationText(timerRemaining(timer), 2) }}</strong>
+            <button v-if="timer.status === 'running'" type="button" @click="runtime?.pauseTimer(timer.id)">{{ t('Pause') }}</button>
+            <button v-else-if="timer.status === 'paused'" type="button" @click="runtime?.resumeTimer(timer.id)">{{ t('Resume') }}</button>
+            <span v-else class="ring-actions"><button type="button" @click="runtime?.snoozeTimer(timer.id)">{{ t('Snooze 5m') }}</button><button type="button" @click="runtime?.dismissTimer(timer.id)">{{ t('Dismiss') }}</button></span>
+            <button type="button" class="remove" :aria-label="t('Remove timer')" v-gem-tooltip="t('Remove timer')" @click="removeTimer(timer)">×</button>
           </article>
-          <p v-if="!visibleTimers.length" class="empty">No active timers. Choose New timer to start one.</p>
+          <p v-if="!visibleTimers.length" class="empty">{{ t('No active timers. Choose New timer to start one.') }}</p>
         </div>
         <div v-if="timerPageCount > 1" class="list-pager"><button type="button" :disabled="timerListPage === 0" @click="timerListPage--">‹</button><span>{{ timerListPage + 1 }} / {{ timerPageCount }}</span><button type="button" :disabled="timerListPage >= timerPageCount - 1" @click="timerListPage++">›</button></div>
       </div>
     </section>
     <section v-else-if="selectedTab === 'stopwatch'" class="tool-page stopwatch-page">
-      <header><div><small>CHRONOGRAPH</small><h2 data-gem-skin="tool-title">Stopwatch</h2></div><span>{{ runtime?.stopwatch.status }}</span></header>
+      <header><div><small>{{ t('CHRONOGRAPH') }}</small><h2 data-gem-skin="tool-title">{{ t('Stopwatch') }}</h2></div><span>{{ stopwatchStatus(runtime?.stopwatch.status) }}</span></header>
       <ClockFace v-if="richTimeTools" class="stopwatch-face" :now="now" :display="stopwatchElapsed" :show-seconds="false" />
-      <div v-else class="stopwatch-dial" data-gem-skin="stopwatch-dial"><i data-gem-skin="stopwatch-crown" /><strong data-gem-skin="stopwatch-digits">{{ stopwatchElapsed }}</strong><small>{{ runtime?.stopwatch.laps.length || 0 }} laps</small></div>
+      <div v-else class="stopwatch-dial" data-gem-skin="stopwatch-dial"><i data-gem-skin="stopwatch-crown" /><strong data-gem-skin="stopwatch-digits">{{ stopwatchElapsed }}</strong><small>{{ tn('{count} lap', '{count} laps', runtime?.stopwatch.laps.length || 0) }}</small></div>
       <div class="stopwatch-actions">
-        <button v-if="runtime?.stopwatch.status !== 'running'" type="button" class="primary" data-gem-control="button-primary" @click="runtime?.startStopwatch()">{{ runtime?.stopwatch.status === 'paused' ? 'Resume' : 'Start' }}</button>
-        <button v-else type="button" class="primary" data-gem-control="button-primary" @click="runtime?.pauseStopwatch()">Pause</button>
-        <button type="button" :disabled="runtime?.stopwatch.status !== 'running'" @click="runtime?.lapStopwatch()">Lap</button>
-        <button type="button" :disabled="runtime?.stopwatch.status === 'idle'" @click="resetStopwatch">Reset</button>
+        <button v-if="runtime?.stopwatch.status !== 'running'" type="button" class="primary" data-gem-control="button-primary" @click="runtime?.startStopwatch()">{{ runtime?.stopwatch.status === 'paused' ? t('Resume') : t('Start') }}</button>
+        <button v-else type="button" class="primary" data-gem-control="button-primary" @click="runtime?.pauseStopwatch()">{{ t('Pause') }}</button>
+        <button type="button" :disabled="runtime?.stopwatch.status !== 'running'" @click="runtime?.lapStopwatch()">{{ t('Lap') }}</button>
+        <button type="button" :disabled="runtime?.stopwatch.status === 'idle'" @click="resetStopwatch">{{ t('Reset') }}</button>
       </div>
-      <ol class="laps"><li v-for="(lap, i) in runtime?.stopwatch.laps" :key="`${i}-${lap}`"><span>Lap {{ (runtime?.stopwatch.laps.length || 0) - i }}</span><b>{{ durationText(lap, 2) }}</b></li></ol>
+      <ol class="laps"><li v-for="(lap, i) in runtime?.stopwatch.laps" :key="`${i}-${lap}`"><span>{{ t('Lap {n}', { n: (runtime?.stopwatch.laps.length || 0) - i }) }}</span><b>{{ durationText(lap, 2) }}</b></li></ol>
     </section>
   </main>
 </template>

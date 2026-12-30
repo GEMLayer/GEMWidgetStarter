@@ -7,6 +7,10 @@
 // CHANGED (0.18.0, 2026-12-02; GEM Layer's conversion standard): its buttons are GEM Layer's (untagged: the popover wears
 // the Clock's skin, so they're the Clock's gem-button), its tips GEM Layer's tooltips; "Saved for <skin> only" is gone
 // (one arrangement since 0.12.0: the skin's name was never passed)
+import { inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { clockWords } from './words'
+const { t } = clockWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.20.0): its words in GEM Layer's language
 type Item = { id: string; label: string; from: string }
 defineProps<{
   shown: Item[]
@@ -21,15 +25,15 @@ defineProps<{
 
 <template>
   <div class="contribution-picker">
-    <p v-if="!shown.length" class="empty">No contribution shown.</p>
+    <p v-if="!shown.length" class="empty">{{ t('No contribution shown.') }}</p>
     <div v-for="(item, index) in shown" :key="item.id" class="row">
       <span class="name"><b>{{ item.label }}</b><small>{{ item.from }}</small></span>
-      <button type="button" :disabled="index === 0" aria-label="Move up" v-gem-tooltip="'Move up'" @click="onMove(item.id, -1)">↑</button>
-      <button type="button" :disabled="index === shown.length - 1" aria-label="Move down" v-gem-tooltip="'Move down'" @click="onMove(item.id, 1)">↓</button>
-      <button type="button" aria-label="Hide" v-gem-tooltip="'Hide'" @click="onHide(item.id)">×</button>
+      <button type="button" :disabled="index === 0" :aria-label="t('Move up')" v-gem-tooltip="t('Move up')" @click="onMove(item.id, -1)">↑</button>
+      <button type="button" :disabled="index === shown.length - 1" :aria-label="t('Move down')" v-gem-tooltip="t('Move down')" @click="onMove(item.id, 1)">↓</button>
+      <button type="button" :aria-label="t('Hide')" v-gem-tooltip="t('Hide')" @click="onHide(item.id)">×</button>
     </div>
     <button v-for="item in hidden" :key="item.id" type="button" class="add" :disabled="shown.length >= max"
-            v-gem-tooltip="shown.length >= max ? `${max} at most: hide one first` : undefined" @click="onAdd(item.id)">
+            v-gem-tooltip="shown.length >= max ? t('{max} at most: hide one first', { max }) : undefined" @click="onAdd(item.id)">
       + {{ item.label }} <small>{{ item.from }}</small>
     </button>
   </div>

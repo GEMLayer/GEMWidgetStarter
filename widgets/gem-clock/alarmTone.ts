@@ -1,3 +1,4 @@
+// i18n: words (label, description)   NEW (0.20.0): kept in English, said in GEM Layer's language where shown (Widget.vue t)
 export const ALARM_SOUNDS = [
   { id: 'chime', label: 'Bright chime', description: 'A clear two-note alert' },
   { id: 'bell', label: 'Desk bell', description: 'A warm, vintage bell' },

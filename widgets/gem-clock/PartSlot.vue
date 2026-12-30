@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { PartProvider, WidgetPartHandle, WidgetSdk } from 'gem/widgets'
+import { clockWords } from './words'
 
 /**
  * Where another widget's part shows in Clock (a contribution, a calendar panel). GEM Layer draws it over this box from
@@ -9,6 +10,7 @@ import type { PartProvider, WidgetPartHandle, WidgetSdk } from 'gem/widgets'
  */
 const props = defineProps<{ point: string; provider: PartProvider }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+const { t } = clockWords(sdk)   // NEW (0.20.0)
 const box = ref<HTMLElement | null>(null)
 const problem = ref('')
 let handle: WidgetPartHandle | null = null
@@ -16,7 +18,7 @@ let gone = false
 
 onMounted(async () => {
   const parts = sdk?.parts?.()
-  if (!parts || !box.value) { problem.value = 'This GEM Layer can\'t show other widgets\' parts.'; return }
+  if (!parts || !box.value) { problem.value = t('This GEM Layer can’t show other widgets’ parts.'); return }
   const r = await parts.mount(box.value, props.point, props.provider.type, props.provider.id)
   if (gone) { if (r.ok) r.part.close(); return }
   if (r.ok) handle = r.part

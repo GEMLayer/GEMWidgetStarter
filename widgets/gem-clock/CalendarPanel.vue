@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, inject, nextTick, ref } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { clockWords } from './words'   // NEW (0.20.0): its words in GEM Layer's language
 import { calendarCells, calendarOccurrences, datePartsInZone, marksForDay, timeInZone, validTimeZone, type CalendarMark, type CalendarOccurrence, type CalendarRecurrence } from './calendar'
 import { parseNaturalAppointment, type NaturalAppointment } from './naturalLanguage'
 import { useGemContext } from 'gem/widgets'   // 0.15.0: the binding rings, the skin's choice
@@ -11,6 +13,9 @@ const props = withDefaults(defineProps<{ now: Date; marks?: EditableMark[]; week
   { marks: () => [], weekStartsMonday: false, editable: true, canCreate: true, canUpdate: true, canRemove: true, compact: false })
 const emit = defineEmits<{ add: [event: EventInput]; update: [id: string, event: EventInput]; updateOccurrence: [id: string, originalStartsAt: number, event: EventInput]; remove: [id: string]; removeOccurrence: [id: string, originalStartsAt: number]; requestRemove: [mark: EditableOccurrence]; context: [event: MouseEvent, date: Date, marks: EditableOccurrence[]] }>()
 const ctx = useGemContext()
+const { t, tn, locale, lang } = clockWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.20.0)
+// NEW (0.20.0): "Describe it naturally" reads English only (naturalLanguage.ts): offered when GEM Layer is in English
+const quickEntryOffered = computed(() => lang() === 'en')
 // 0.18.0 (2026-12-02; GEM Layer's conversion standard): its layout from GEM Layer's context (the Clock's box at 100 %
 // text; were container queries, which measured the calendar at the text's size): a short month keeps one appointment
 // beside each number; a narrow sheet puts its fields two by two
@@ -37,12 +42,12 @@ const mayCreate = computed(() => props.editable && props.canCreate)
 const mayUpdate = computed(() => props.editable && props.canUpdate)
 const mayRemove = computed(() => props.editable && props.canRemove)
 const title = computed(() => {
-  if (!props.compact) return cursor.value.toLocaleDateString([], { month: 'long', year: 'numeric' })
+  if (!props.compact) return cursor.value.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
   const values = compactDays.value
   const first = values[0]?.date, last = values[6]?.date
   if (!first || !last) return ''
-  if (first.getMonth() === last.getMonth()) return first.toLocaleDateString([], { month: 'long', year: 'numeric' })
-  return `${first.toLocaleDateString([], { month: 'short' })} – ${last.toLocaleDateString([], { month: 'short', year: 'numeric' })}`
+  if (first.getMonth() === last.getMonth()) return first.toLocaleDateString(locale(), { month: 'long', year: 'numeric' })
+  return `${first.toLocaleDateString(locale(), { month: 'short' })} – ${last.toLocaleDateString(locale(), { month: 'short', year: 'numeric' })}`
 })
 const days = computed(() => calendarCells(cursor.value.getFullYear(), cursor.value.getMonth(), props.weekStartsMonday, props.now))
 const compactDays = computed(() => {
@@ -63,12 +68,13 @@ const visibleMarks = computed(() => {
 const selectedMarks = computed(() => marksForDay(visibleMarks.value, selected.value))
 const dateKey = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`
 const selectedKey = computed(() => dateKey(selected.value))
+// CHANGED (0.20.0): "This computer" said where shown (the template's t)
 const zones = [['local', 'This computer'], ['America/New_York', 'New York'], ['America/Los_Angeles', 'Los Angeles'], ['Europe/London', 'London'], ['Europe/Paris', 'Paris'], ['Asia/Tokyo', 'Tokyo'], ['Australia/Sydney', 'Sydney']]
 const weekDays = computed(() => {
   const sunday = new Date(2024, 0, 7, 12)
   return Array.from({ length: 7 }, (_, i) => {
     const offset = props.weekStartsMonday ? i + 1 : i
-    return new Date(2024, 0, sunday.getDate() + offset).toLocaleDateString([], { weekday: 'short' })
+    return new Date(2024, 0, sunday.getDate() + offset).toLocaleDateString(locale(), { weekday: 'short' })
   })
 })
 function move(delta: number) { cursor.value = props.compact ? new Date(cursor.value.getFullYear(), cursor.value.getMonth(), cursor.value.getDate() + delta * 7, 12) : new Date(cursor.value.getFullYear(), cursor.value.getMonth() + delta, 1, 12) }
@@ -238,13 +244,16 @@ function dropOn(date: Date) {
   if ((mark.recurrence ?? 'none') === 'none') emit('update', mark.seriesId, inputFrom(mark, startsAt))
   else emit('updateOccurrence', mark.seriesId, mark.originalStartsAt, inputFrom(mark, startsAt))
 }
-const timeOf = (mark: CalendarMark) => mark.allDay ? '' : new Date(mark.startsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(mark.timezone && mark.timezone !== 'local' ? { timeZone: mark.timezone } : {}) })
+const timeOf = (mark: CalendarMark) => mark.allDay ? '' : new Date(mark.startsAt).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit', ...(mark.timezone && mark.timezone !== 'local' ? { timeZone: mark.timezone } : {}) })
 const recurrenceOf = (mark: CalendarMark) => {
   if (!mark.recurrence || mark.recurrence === 'none') return ''
+  // CHANGED (0.20.0): said whole, in GEM Layer's language (was " · daily", " · every 2 weeks" glued)
   const interval = mark.recurrenceInterval ?? 1
-  if (interval === 1) return ` · ${mark.recurrence}`
-  const unit = mark.recurrence === 'daily' ? 'days' : mark.recurrence === 'weekly' ? 'weeks' : mark.recurrence === 'monthly' ? 'months' : 'years'
-  return ` · every ${interval} ${unit}`
+  const said = mark.recurrence === 'daily' ? tn('daily', 'every {count} days', interval)
+    : mark.recurrence === 'weekly' ? tn('weekly', 'every {count} weeks', interval)
+    : mark.recurrence === 'monthly' ? tn('monthly', 'every {count} months', interval)
+    : tn('yearly', 'every {count} years', interval)
+  return ` · ${said}`
 }
 </script>
 
@@ -252,67 +261,67 @@ const recurrenceOf = (mark: CalendarMark) => {
   <!-- 0.18.0 (2026-12-02; GEM Layer's conversion standard): the paper calendar is an area owning its controls (the skin's
        calendar-button, -field, -select, -check: its untagged ones); its other boxes, slots of their own; GEM Layer's
        tooltips -->
-  <section class="paper-calendar" :class="{ compact, short, narrow }" data-gem-skin="calendar" aria-label="Calendar">
+  <section class="paper-calendar" :class="{ compact, short, narrow }" data-gem-skin="calendar" :aria-label="t('Calendar')">
     <!-- 0.15.0: the rings the skin chose (shown, the first, when none does) -->
     <span v-if="ctx.variant.rings === 'none'" class="no-binding" aria-hidden="true" />
     <div v-else class="binding" aria-hidden="true"><i v-for="n in 9" :key="n" data-gem-skin="binding-ring" /></div>
     <header class="calendar-heading">
-      <button v-if="!compact" type="button" data-gem-skin="calendar-plain" aria-label="Previous month" v-gem-tooltip="'Previous month'" @click="move(-1)">‹</button>
-      <button type="button" class="month" data-gem-skin="calendar-title" v-gem-tooltip="'Choose a month and year'" @click="openPeriodPicker">{{ title }}</button>
-      <button v-if="!compact" type="button" data-gem-skin="calendar-plain" aria-label="Next month" v-gem-tooltip="'Next month'" @click="move(1)">›</button>
-      <button type="button" class="today-button" data-gem-skin="calendar-dashed" @click="home">Today</button>
-      <button type="button" class="selected-date-note" data-gem-skin="date-note" v-gem-tooltip="selectedMarks.length ? 'Show this day’s agenda' : 'No appointments on this day'" @click="agendaOpen = !agendaOpen">{{ selected.toLocaleDateString([], { weekday:'short', month:'short', day:'numeric' }) }}{{ selectedMarks.length ? ` · ${selectedMarks.length} mark${selectedMarks.length === 1 ? '' : 's'}` : '' }}</button>
-      <div v-if="pickingPeriod" class="period-picker" data-gem-skin="sheet"><input v-model="pickerMonth" type="month" aria-label="Month and year" @keydown.enter="choosePeriod" /><button type="button" @click="choosePeriod">Go</button><button type="button" @click="pickingPeriod=false">Cancel</button></div>
+      <button v-if="!compact" type="button" data-gem-skin="calendar-plain" :aria-label="t('Previous month')" v-gem-tooltip="t('Previous month')" @click="move(-1)">‹</button>
+      <button type="button" class="month" data-gem-skin="calendar-title" v-gem-tooltip="t('Choose a month and year')" @click="openPeriodPicker">{{ title }}</button>
+      <button v-if="!compact" type="button" data-gem-skin="calendar-plain" :aria-label="t('Next month')" v-gem-tooltip="t('Next month')" @click="move(1)">›</button>
+      <button type="button" class="today-button" data-gem-skin="calendar-dashed" @click="home">{{ t('Today') }}</button>
+      <button type="button" class="selected-date-note" data-gem-skin="date-note" v-gem-tooltip="selectedMarks.length ? t('Show this day’s agenda') : t('No appointments on this day')" @click="agendaOpen = !agendaOpen">{{ selected.toLocaleDateString(locale(), { weekday:'short', month:'short', day:'numeric' }) }}{{ selectedMarks.length ? ' · ' + tn('{count} mark', '{count} marks', selectedMarks.length) : '' }}</button>
+      <div v-if="pickingPeriod" class="period-picker" data-gem-skin="sheet"><input v-model="pickerMonth" type="month" :aria-label="t('Month and year')" @keydown.enter="choosePeriod" /><button type="button" @click="choosePeriod">{{ t('Go') }}</button><button type="button" @click="pickingPeriod=false">{{ t('Cancel') }}</button></div>
     </header>
     <div class="weekdays"><span v-for="day in weekDays" :key="day">{{ day }}</span></div>
     <div ref="monthGrid" class="month-grid">
       <div v-for="cell in displayDays" :key="cell.key" class="day" data-gem-skin="day" :data-gem-state="dayState(cell)"
-        role="button" :tabindex="selectedKey === cell.key ? 0 : -1" :data-date-key="cell.key" :aria-label="`${cell.date.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' })}${marksForDay(visibleMarks, cell.date).length ? `, ${marksForDay(visibleMarks, cell.date).length} appointment${marksForDay(visibleMarks, cell.date).length === 1 ? '' : 's'}` : ''}`"
-        v-gem-tooltip="mayCreate ? 'Double-click to mark this date' : undefined" @click="choose(cell.date)" @dblclick.stop="markDate(cell.date)" @keydown="onDayKeydown($event, cell.date)" @contextmenu.stop.prevent="emit('context', $event, cell.date, marksForDay(visibleMarks, cell.date))">
+        role="button" :tabindex="selectedKey === cell.key ? 0 : -1" :data-date-key="cell.key" :aria-label="cell.date.toLocaleDateString(locale(), { weekday:'long', month:'long', day:'numeric' }) + (marksForDay(visibleMarks, cell.date).length ? ', ' + tn('{count} appointment', '{count} appointments', marksForDay(visibleMarks, cell.date).length) : '')"
+        v-gem-tooltip="mayCreate ? t('Double-click to mark this date') : undefined" @click="choose(cell.date)" @dblclick.stop="markDate(cell.date)" @keydown="onDayKeydown($event, cell.date)" @contextmenu.stop.prevent="emit('context', $event, cell.date, marksForDay(visibleMarks, cell.date))">
         <span class="number" data-gem-skin="day-number">{{ cell.day }}</span>
         <div class="marks">
-          <span v-for="mark in marksForDay(visibleMarks, cell.date).slice(0, 2)" :key="mark.occurrenceId" class="calendar-mark" :class="{ draggable: mayUpdate }" v-gem-tooltip="mark.title + recurrenceOf(mark) + (mayUpdate ? ' · Drag to reschedule' : '')" @click.stop="clickMark(mark)" @pointerdown.stop="startPointerDrag($event, mark)" @pointermove.stop="movePointerDrag" @pointerup.stop="finishPointerDrag" @pointercancel.stop="cancelPointerDrag">
+          <span v-for="mark in marksForDay(visibleMarks, cell.date).slice(0, 2)" :key="mark.occurrenceId" class="calendar-mark" :class="{ draggable: mayUpdate }" v-gem-tooltip="mark.title + recurrenceOf(mark) + (mayUpdate ? ' · ' + t('Drag to reschedule') : '')" @click.stop="clickMark(mark)" @pointerdown.stop="startPointerDrag($event, mark)" @pointermove.stop="movePointerDrag" @pointerup.stop="finishPointerDrag" @pointercancel.stop="cancelPointerDrag">
             <span class="mark-label"><i :style="{ background: mark.colour || 'var(--my-mark)' }" />{{ timeOf(mark) }} {{ mark.title }}</span>
-            <button v-if="canDismiss(mark)" type="button" class="mark-remove" data-gem-skin="mark-remove" v-gem-tooltip="mark.recurrence && mark.recurrence !== 'none' ? 'Remove this occurrence' : 'Remove appointment'" aria-label="Remove appointment" @pointerdown.stop @click.stop="emit('requestRemove', mark)">×</button>
+            <button v-if="canDismiss(mark)" type="button" class="mark-remove" data-gem-skin="mark-remove" v-gem-tooltip="mark.recurrence && mark.recurrence !== 'none' ? t('Remove this occurrence') : t('Remove appointment')" :aria-label="t('Remove appointment')" @pointerdown.stop @click.stop="emit('requestRemove', mark)">×</button>
           </span>
         </div>
       </div>
     </div>
-    <button v-if="compact" type="button" class="week-arrow previous" data-gem-skin="week-arrow" aria-label="Previous week" v-gem-tooltip="'Previous week'" @click="move(-1)">‹</button>
-    <button v-if="compact" type="button" class="week-arrow next" data-gem-skin="week-arrow" aria-label="Next week" v-gem-tooltip="'Next week'" @click="move(1)">›</button>
-    <aside v-if="agendaOpen && !compact" class="day-agenda" data-gem-skin="sheet" aria-label="Selected day agenda">
-      <header><b>{{ selected.toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }) }}</b><button type="button" data-gem-skin="calendar-plain" aria-label="Close agenda" v-gem-tooltip="'Close agenda'" @click="agendaOpen=false">×</button></header>
-      <p v-if="!selectedMarks.length">No appointments on this day.</p>
-      <div v-for="mark in selectedMarks.slice(0, 7)" :key="mark.occurrenceId" :data-gem-key="mark.occurrenceId"><button type="button" class="agenda-event" data-gem-skin="agenda-row" :disabled="!mayUpdate" @click="openEditor(mark);agendaOpen=false"><i :style="{ background: mark.colour || 'var(--my-mark)' }" /><span><b>{{ mark.title }}</b><small>{{ timeOf(mark) || 'All day' }}{{ recurrenceOf(mark) }}</small></span></button><button v-if="canDismiss(mark)" type="button" class="agenda-remove" data-gem-skin="calendar-plain.mark" aria-label="Remove appointment" v-gem-tooltip="'Remove appointment'" @click="emit('requestRemove', mark)">×</button></div>
-      <small v-if="selectedMarks.length > 7">+ {{ selectedMarks.length - 7 }} more</small>
-      <button v-if="mayCreate" type="button" class="agenda-add" data-gem-skin="calendar-dashed.add" @click="openEditor();agendaOpen=false">+ New appointment</button>
+    <button v-if="compact" type="button" class="week-arrow previous" data-gem-skin="week-arrow" :aria-label="t('Previous week')" v-gem-tooltip="t('Previous week')" @click="move(-1)">‹</button>
+    <button v-if="compact" type="button" class="week-arrow next" data-gem-skin="week-arrow" :aria-label="t('Next week')" v-gem-tooltip="t('Next week')" @click="move(1)">›</button>
+    <aside v-if="agendaOpen && !compact" class="day-agenda" data-gem-skin="sheet" :aria-label="t('Selected day agenda')">
+      <header><b>{{ selected.toLocaleDateString(locale(), { weekday:'long', month:'long', day:'numeric' }) }}</b><button type="button" data-gem-skin="calendar-plain" :aria-label="t('Close agenda')" v-gem-tooltip="t('Close agenda')" @click="agendaOpen=false">×</button></header>
+      <p v-if="!selectedMarks.length">{{ t('No appointments on this day.') }}</p>
+      <div v-for="mark in selectedMarks.slice(0, 7)" :key="mark.occurrenceId" :data-gem-key="mark.occurrenceId"><button type="button" class="agenda-event" data-gem-skin="agenda-row" :disabled="!mayUpdate" @click="openEditor(mark);agendaOpen=false"><i :style="{ background: mark.colour || 'var(--my-mark)' }" /><span><b>{{ mark.title }}</b><small>{{ timeOf(mark) || t('All day') }}{{ recurrenceOf(mark) }}</small></span></button><button v-if="canDismiss(mark)" type="button" class="agenda-remove" data-gem-skin="calendar-plain.mark" :aria-label="t('Remove appointment')" v-gem-tooltip="t('Remove appointment')" @click="emit('requestRemove', mark)">×</button></div>
+      <small v-if="selectedMarks.length > 7">{{ tn('+ {count} more', '+ {count} more', selectedMarks.length - 7) }}</small>
+      <button v-if="mayCreate" type="button" class="agenda-add" data-gem-skin="calendar-dashed.add" @click="openEditor();agendaOpen=false">+ {{ t('New appointment') }}</button>
     </aside>
     <div v-if="editing" class="event-sheet" :class="{ spacious: !compact }" data-gem-skin="sheet">
-      <header><b>{{ editingId ? editScope === 'occurrence' ? 'Edit this occurrence' : 'Edit the series' : `Mark ${selected.toLocaleDateString([], { month:'long', day:'numeric' })}` }}</b><span v-if="compact && !quickEntry">{{ editorPage + 1 }} / {{ editorPageCount }}</span><button v-if="!editingId" type="button" class="quick-toggle" data-gem-skin="calendar-dashed" :aria-pressed="quickEntry" @click="quickEntry=!quickEntry;quickParsed=null;quickError=''">{{ quickEntry ? 'Form' : 'Quick entry' }}</button><button type="button" class="sheet-close" data-gem-skin="calendar-plain" aria-label="Close" v-gem-tooltip="'Close'" @click="editing=false">×</button></header>
+      <header><b>{{ editingId ? editScope === 'occurrence' ? t('Edit this occurrence') : t('Edit the series') : t('Mark {date}', { date: selected.toLocaleDateString(locale(), { month:'long', day:'numeric' }) }) }}</b><span v-if="compact && !quickEntry">{{ editorPage + 1 }} / {{ editorPageCount }}</span><button v-if="!editingId && (quickEntryOffered || quickEntry)" type="button" class="quick-toggle" data-gem-skin="calendar-dashed" :aria-pressed="quickEntry" @click="quickEntry=!quickEntry;quickParsed=null;quickError=''">{{ quickEntry ? t('Form') : t('Quick entry') }}</button><button type="button" class="sheet-close" data-gem-skin="calendar-plain" :aria-label="t('Close')" v-gem-tooltip="t('Close')" @click="editing=false">×</button></header>
       <div v-if="quickEntry" class="quick-entry">
-        <label><span>Describe it naturally</span><textarea v-model="quickText" rows="3" maxlength="240" placeholder="Dentist next Friday at 2pm for 45 minutes, remind me 1 hour before" autofocus @keydown.ctrl.enter.prevent="interpretQuickEntry" /></label>
-        <div class="quick-actions"><small>Dates use your local calendar. Ctrl + Enter to interpret.</small><button type="button" :disabled="!quickText.trim()" @click="interpretQuickEntry">Interpret</button></div>
+        <label><span>{{ t('Describe it naturally') }}</span><textarea v-model="quickText" rows="3" maxlength="240" placeholder="Dentist next Friday at 2pm for 45 minutes, remind me 1 hour before" autofocus @keydown.ctrl.enter.prevent="interpretQuickEntry" /></label>
+        <div class="quick-actions"><small>{{ t('Dates use your local calendar. Ctrl + Enter to interpret.') }}</small><button type="button" :disabled="!quickText.trim()" @click="interpretQuickEntry">{{ t('Interpret') }}</button></div>
         <p v-if="quickError" class="quick-error">{{ quickError }}</p>
-        <article v-if="quickParsed" data-gem-skin="quick-result"><span>I understood</span><b>{{ quickParsed.summary }}</b><small>Nothing has been created yet.</small><button type="button" data-gem-skin="calendar-primary" @click="applyQuickEntry">Use these details</button></article>
+        <article v-if="quickParsed" data-gem-skin="quick-result"><span>{{ t('I understood') }}</span><b>{{ quickParsed.summary }}</b><small>{{ t('Nothing has been created yet.') }}</small><button type="button" data-gem-skin="calendar-primary" @click="applyQuickEntry">{{ t('Use these details') }}</button></article>
       </div>
       <div v-else class="event-form" :class="{ spacious: !compact }">
       <div v-if="!compact || editorPage === 0" class="event-page">
-        <div v-if="editingOccurrence && editingOccurrence.recurrence !== 'none'" class="scope-switch"><button type="button" :aria-pressed="editScope === 'occurrence'" @click="setEditScope('occurrence')">This occurrence</button><button type="button" :aria-pressed="editScope === 'series'" @click="setEditScope('series')">Whole series</button></div>
-        <label><span>What</span><input v-model="eventTitle" maxlength="120" placeholder="Dinner, appointment, birthday…" autofocus @keydown.enter.prevent="compact ? nextEditorPage() : addEvent()" /></label>
-        <div class="event-row three"><label><span>Date</span><input v-model="eventDate" type="date" /></label><label><span>Time</span><input v-model="eventTime" type="time" :disabled="allDay" /></label><label class="check"><input v-model="allDay" type="checkbox" />All day</label></div>
+        <div v-if="editingOccurrence && editingOccurrence.recurrence !== 'none'" class="scope-switch"><button type="button" :aria-pressed="editScope === 'occurrence'" @click="setEditScope('occurrence')">{{ t('This occurrence') }}</button><button type="button" :aria-pressed="editScope === 'series'" @click="setEditScope('series')">{{ t('Whole series') }}</button></div>
+        <label><span>{{ t('What') }}</span><input v-model="eventTitle" maxlength="120" :placeholder="t('Dinner, appointment, birthday…')" autofocus @keydown.enter.prevent="compact ? nextEditorPage() : addEvent()" /></label>
+        <div class="event-row three"><label><span>{{ t('Date') }}</span><input v-model="eventDate" type="date" /></label><label><span>{{ t('Time') }}</span><input v-model="eventTime" type="time" :disabled="allDay" /></label><label class="check"><input v-model="allDay" type="checkbox" />{{ t('All day') }}</label></div>
       </div>
       <div v-if="!compact || editorPage === 1" class="event-page">
-        <div class="event-row"><label><span>Duration</span><select v-model.number="durationMinutes"><option :value="30">30 minutes</option><option :value="60">1 hour</option><option :value="90">90 minutes</option><option :value="120">2 hours</option><option :value="480">8 hours</option><option :value="1440">1 day</option></select></label><label><span>Time zone</span><select v-model="timezone"><option v-for="zone in zones" :key="zone[0]" :value="zone[0]">{{ zone[1] }}</option></select></label></div>
-        <p v-if="editingOccurrence && editScope === 'occurrence'" class="page-intro">This date remains part of its recurring series. Only this occurrence’s details and reminder will change.</p>
-        <div v-else class="event-row recurrence"><label><span>Repeat</span><select v-model="recurrence"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></label><label v-if="recurrence !== 'none'"><span>Every</span><input v-model.number="recurrenceInterval" type="number" min="1" max="99" /></label><label v-if="recurrence !== 'none'"><span>Until (optional)</span><input v-model="recurrenceUntil" type="date" /></label></div>
+        <div class="event-row"><label><span>{{ t('Duration') }}</span><select v-model.number="durationMinutes"><option :value="30">{{ t('30 minutes') }}</option><option :value="60">{{ t('1 hour') }}</option><option :value="90">{{ t('90 minutes') }}</option><option :value="120">{{ t('2 hours') }}</option><option :value="480">{{ t('8 hours') }}</option><option :value="1440">{{ t('1 day') }}</option></select></label><label><span>{{ t('Time zone') }}</span><select v-model="timezone"><option v-for="zone in zones" :key="zone[0]" :value="zone[0]">{{ zone[0] === 'local' ? t('This computer') : zone[1] }}</option></select></label></div>
+        <p v-if="editingOccurrence && editScope === 'occurrence'" class="page-intro">{{ t('This date remains part of its recurring series. Only this occurrence’s details and reminder will change.') }}</p>
+        <div v-else class="event-row recurrence"><label><span>{{ t('Repeat') }}</span><select v-model="recurrence"><option value="none">{{ t('Does not repeat') }}</option><option value="daily">{{ t('Daily') }}</option><option value="weekly">{{ t('Weekly') }}</option><option value="monthly">{{ t('Monthly') }}</option><option value="yearly">{{ t('Yearly') }}</option></select></label><label v-if="recurrence !== 'none'"><span>{{ t('Every') }}</span><input v-model.number="recurrenceInterval" type="number" min="1" max="99" /></label><label v-if="recurrence !== 'none'"><span>{{ t('Until (optional)') }}</span><input v-model="recurrenceUntil" type="date" /></label></div>
       </div>
       <div v-if="!compact || editorPage === 2" class="event-page">
-        <div class="event-row"><label><span>Remind me</span><select v-model.number="reminder"><option :value="-1">No reminder</option><option :value="0">At the time</option><option :value="5">5 minutes before</option><option :value="10">10 minutes before</option><option :value="30">30 minutes before</option><option :value="60">1 hour before</option><option :value="1440">1 day before</option></select></label><label class="check" v-gem-tooltip="'Rings until you answer it. Off: a notification with the usual sound.'"><input v-model="audible" type="checkbox" />Alarm</label></div>
-        <label><span>Notes</span><textarea v-model="notes" maxlength="1000" rows="2" placeholder="Optional details…" /></label>
+        <div class="event-row"><label><span>{{ t('Remind me') }}</span><select v-model.number="reminder"><option :value="-1">{{ t('No reminder') }}</option><option :value="0">{{ t('At the time') }}</option><option :value="5">{{ t('5 minutes before') }}</option><option :value="10">{{ t('10 minutes before') }}</option><option :value="30">{{ t('30 minutes before') }}</option><option :value="60">{{ t('1 hour before') }}</option><option :value="1440">{{ t('1 day before') }}</option></select></label><label class="check" v-gem-tooltip="t('Rings until you answer it. Off: a notification with the usual sound.')"><input v-model="audible" type="checkbox" />{{ t('Alarm') }}</label></div>
+        <label><span>{{ t('Notes') }}</span><textarea v-model="notes" maxlength="1000" rows="2" :placeholder="t('Optional details…')" /></label>
       </div>
-      <div v-if="compact && editorPage >= 3" class="event-page day-marks"><span>Agenda for this day</span><div v-for="mark in selectedMarks.slice(0, 5)" :key="mark.occurrenceId" :data-gem-key="mark.occurrenceId"><b>{{ timeOf(mark) }} {{ mark.title }}{{ recurrenceOf(mark) }}</b><span><button v-if="mayUpdate" type="button" data-gem-skin="calendar-plain.mark" @click="openEditor(mark)">Edit</button><button v-if="mayRemove && mark.recurrence && mark.recurrence !== 'none'" type="button" data-gem-skin="calendar-plain.mark" v-gem-tooltip="'Skip only this occurrence'" @click="emit('removeOccurrence', mark.seriesId, mark.originalStartsAt)">Skip</button><button v-if="mayRemove" type="button" data-gem-skin="calendar-plain.mark" v-gem-tooltip="mark.recurrence && mark.recurrence !== 'none' ? 'Remove the whole series' : 'Remove this event'" @click="emit('remove', mark.seriesId)">{{ mark.recurrence && mark.recurrence !== 'none' ? 'Series' : 'Remove' }}</button></span></div><small v-if="selectedMarks.length > 5">+ {{ selectedMarks.length - 5 }} more marks</small></div>
+      <div v-if="compact && editorPage >= 3" class="event-page day-marks"><span>{{ t('Agenda for this day') }}</span><div v-for="mark in selectedMarks.slice(0, 5)" :key="mark.occurrenceId" :data-gem-key="mark.occurrenceId"><b>{{ timeOf(mark) }} {{ mark.title }}{{ recurrenceOf(mark) }}</b><span><button v-if="mayUpdate" type="button" data-gem-skin="calendar-plain.mark" @click="openEditor(mark)">{{ t('Edit') }}</button><button v-if="mayRemove && mark.recurrence && mark.recurrence !== 'none'" type="button" data-gem-skin="calendar-plain.mark" v-gem-tooltip="t('Skip only this occurrence')" @click="emit('removeOccurrence', mark.seriesId, mark.originalStartsAt)">{{ t('Skip') }}</button><button v-if="mayRemove" type="button" data-gem-skin="calendar-plain.mark" v-gem-tooltip="mark.recurrence && mark.recurrence !== 'none' ? t('Remove the whole series') : t('Remove this event')" @click="emit('remove', mark.seriesId)">{{ mark.recurrence && mark.recurrence !== 'none' ? t('Series') : t('Remove') }}</button></span></div><small v-if="selectedMarks.length > 5">{{ tn('+ {count} more mark', '+ {count} more marks', selectedMarks.length - 5) }}</small></div>
       </div>
-      <div v-if="!quickEntry" class="sheet-actions"><button v-if="compact" type="button" :disabled="editorPage === 0" @click="editorPage--">Back</button><i v-for="page in compact ? editorPageCount : 0" :key="page" :class="{ active: editorPage === page - 1 }" /><button v-if="compact && editorPage < editorPageCount - 1" type="button" @click="nextEditorPage">Next</button><button v-else type="button" data-gem-skin="calendar-primary" :disabled="!eventTitle.trim() || !eventDate" @click="addEvent">{{ editingId ? 'Save appointment' : 'Add appointment' }}</button></div>
+      <div v-if="!quickEntry" class="sheet-actions"><button v-if="compact" type="button" :disabled="editorPage === 0" @click="editorPage--">{{ t('Back') }}</button><i v-for="page in compact ? editorPageCount : 0" :key="page" :class="{ active: editorPage === page - 1 }" /><button v-if="compact && editorPage < editorPageCount - 1" type="button" @click="nextEditorPage">{{ t('Next') }}</button><button v-else type="button" data-gem-skin="calendar-primary" :disabled="!eventTitle.trim() || !eventDate" @click="addEvent">{{ editingId ? t('Save appointment') : t('Add appointment') }}</button></div>
     </div>
   </section>
 </template>

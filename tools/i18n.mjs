@@ -18,6 +18,8 @@
 //                                       the strings of the properties GEM Layer shows in your words: name,
 //                                       displayName, description, title, summary, label, hint, placeholder, unit,
 //                                       buttonLabel, keyLabel, valueLabel, submenuLabel (the marker: those you list)
+//                                       CHANGED (2026-12-29, Guillaume): not the widget's own name (entry.ts's top
+//                                       name and displayName): a widget's name stays as it is in every language
 // A French equal to its English means "the same in French" (a brand, a code): never listed as missing.
 // "@gender": { "word": "m" | "f" } is your words' genders (README): kept, never listed.
 import fs from 'node:fs'
@@ -60,7 +62,11 @@ export function widgetTexts(dir) {
         const props = path.basename(f) === 'entry.ts' ? ENTRY_PROPS
             : marked ? marked[1].split(',').map(s => s.trim()).filter(Boolean) : []
         for (const prop of props)
-            for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.])${prop}:\s*` + q(1), 'g'))) note(unescape(m[2]), f)
+            for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.])${prop}:\s*` + q(1), 'g'))) {
+                // The widget's own name: entry.ts's displayName, and its name at the definition's top level (4 spaces in)
+                if (path.basename(f) === 'entry.ts' && (prop === 'displayName' || (prop === 'name' && /\n {4}$/.test(text.slice(0, m.index))))) continue
+                note(unescape(m[2]), f)
+            }
     }
     return keys
 }

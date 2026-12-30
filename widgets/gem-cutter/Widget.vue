@@ -73,7 +73,7 @@ import { useGemContext } from 'gem/widgets'
 import { createProject, projectIdOf, type Project, type Session } from './project'
 import { TEMPLATES, templateFiles, type TemplateKind } from './templates'
 import TileGrid from './TileGrid.vue'
-import { createForgeTerminal, type ForgeTerminal } from './terminal'
+import { createCutterTerminal, type CutterTerminal } from './terminal'
 import { checkAll, checkPaths, setSkipped } from './checks'
 import { prettyFor, prettierDone, SUPPORTED } from './pretty'
 import {
@@ -123,10 +123,10 @@ life?.onSuspend(() => { if (playKept) { window.clearTimeout(playTimer); playKept
 provide('gfPlay', play)
 
 // ── 0.6.0: the Terminal part (terminal.ts): kept with the project, so the tile coming back shows the same terminal ──
-const terminal: ForgeTerminal = life
-    ? life.persistRef<ForgeTerminal>('gcut-terminal', () => markRaw(createForgeTerminal(sdk, project)), { dispose: t => t.release() }).value
-    : createForgeTerminal(sdk, project)
-provide('gfTerminal', terminal)
+const terminal: CutterTerminal = life
+    ? life.persistRef<CutterTerminal>('gcut-terminal', () => markRaw(createCutterTerminal(sdk, project)), { dispose: t => t.release() }).value
+    : createCutterTerminal(sdk, project)
+provide('gcutTerminal', terminal)
 // It follows the project's folder (0.6.1: once the project is open: the folder, then its workspace's, moved it twice)
 watch(() => [project.packageFolder(), s.loading], () => terminal.follow())
 // 0.1.7: each preview part's options (its placement, the simulated sizes), kept in the layout (this copy's view)

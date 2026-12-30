@@ -3,6 +3,7 @@ import type { AudioHandle, WidgetJob, WidgetPendingJob, WidgetSdk } from 'gem/wi
 import { alarmToneBlob, validAlarmSound, type AlarmSoundId } from './alarmTone.ts'
 import { durationText } from './time.ts'
 import { createClockNotify } from './clockNotify.ts'
+import { clockWords } from './words.ts'
 
 export type StopwatchData = { status: 'idle' | 'running' | 'paused'; startedAt: number; elapsedMs: number; laps: number[] }
 export type ClockTimer = {
@@ -37,6 +38,7 @@ export type ClockRuntime = ReturnType<typeof createRuntime>
 
 export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: Ref<ClockTimer[]>, alarmSound: Ref<AlarmSoundId> = ref('chime')) {
   const stamp = ref(Date.now())
+  const words = clockWords(sdk)   // NEW (0.20.0): its job titles and close warning in GEM Layer's language
   const jobs = sdk.jobs?.()
   let stopwatchJob: WidgetJob | null = null
   let schedulerJob: WidgetJob | null = null
@@ -64,13 +66,13 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     // CHANGED (0.19.0): what GEM Layer holds rings while it's closed: no warning for those
     const active = timers.value.filter(t => (t.status === 'running' && !notifier.covers(t)) || t.status === 'ringing')
     schedulerJob.update({ closeWarning: active.length === 0 ? null
-      : active.length === 1 ? `Clock: “${active[0].label}” is active.`
-      : `Clock: ${active.length} timers or reminders are active.` })
+      : active.length === 1 ? words.t('Clock: “{name}” is active.', { name: active[0].label })
+      : words.tn('Clock: {count} timer or reminder is active.', 'Clock: {count} timers or reminders are active.', active.length) })
   }
 
   function ensureStopwatchJob() {
     if (stopwatchJob?.alive || !jobs) return
-    stopwatchJob = jobs.ensure('stopwatch', { title: `Stopwatch ${durationText(stopwatchElapsed())}`, params: { startedAt: stopwatch.startedAt } })
+    stopwatchJob = jobs.ensure('stopwatch', { title: words.t('Stopwatch {time}', { time: durationText(stopwatchElapsed()) }), params: { startedAt: stopwatch.startedAt } })
   }
   function replaceAlarmSource() {
     if (!alarm) return
@@ -81,7 +83,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     alarm.load()
   }
   async function ensureSchedulerJob(userGesture = false) {
-    if (!schedulerJob?.alive && jobs) schedulerJob = jobs.ensure('scheduler', { title: 'Clock timers', params: { timers: timers.value } })
+    if (!schedulerJob?.alive && jobs) schedulerJob = jobs.ensure('scheduler', { title: words.t('Clock timers'), params: { timers: timers.value } })
     syncSchedulerCloseWarning()
     if (sdk.audio) {
       const audio = sdk.audio()
@@ -150,9 +152,9 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       stopwatchJob = null
     } else if (stopwatch.status === 'running') {
       ensureStopwatchJob()
-      if (stopwatchJob && at - titledAt > 5000) stopwatchJob.update({ title: `Stopwatch ${durationText(stopwatchElapsed(at))}` })
+      if (stopwatchJob && at - titledAt > 5000) stopwatchJob.update({ title: words.t('Stopwatch {time}', { time: durationText(stopwatchElapsed(at)) }) })
     } else if (stopwatch.status === 'paused' && stopwatchJob && at - titledAt > 5000) {
-      stopwatchJob.update({ title: `Stopwatch paused · ${durationText(stopwatchElapsed(at))}` })
+      stopwatchJob.update({ title: words.t('Stopwatch paused · {time}', { time: durationText(stopwatchElapsed(at)) }) })
     }
     if (schedulerJob && !schedulerJob.alive) {
       replaceTimers(timers.value.map(t => t.status === 'running' ? { ...t, status: 'paused', remainingMs: Math.max(0, t.endAt - at), endAt: 0 } : t.status === 'ringing' ? { ...t, status: 'done' } : t))
@@ -172,11 +174,11 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     const rang = next.find((t, i) => t.status === 'ringing' && timers.value[i]?.status === 'running') ?? null
     if (next.some((t, i) => t !== timers.value[i])) replaceTimers(next)
     if (rang) {
-      schedulerJob?.update({ title: `${rang.label} is ready` }); schedulerJob?.attention(true)
+      schedulerJob?.update({ title: words.t('{name} is ready', { name: rang.label }) }); schedulerJob?.attention(true)
       if (rang.audible && alarm) { alarm.currentTime = 0; void alarm.play().catch(() => { /* attention remains */ }) }
     } else if (schedulerJob?.alive && at - titledAt > 5000) {
       const upcoming = nextTimer(), paused = timers.value.find(t => t.status === 'paused')
-      schedulerJob.update({ title: upcoming ? `${upcoming.label} · ${durationText(upcoming.remainingMs)}` : paused ? `${paused.label} paused · ${durationText(paused.remainingMs)}` : 'Clock timers' })
+      schedulerJob.update({ title: upcoming ? `${upcoming.label} · ${durationText(upcoming.remainingMs)}` : paused ? words.t('{name} paused · {time}', { name: paused.label, time: durationText(paused.remainingMs) }) : words.t('Clock timers') })
     }
     if (handedOver) finishSchedulerIfIdle()
     if (at - titledAt > 5000) titledAt = at
@@ -197,7 +199,7 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
     if (stopwatch.status !== 'running') return
     stopwatch.elapsedMs = stopwatchElapsed(Date.now()); stopwatch.startedAt = 0; stopwatch.status = 'paused'
     if (stopwatchJob?.alive) {
-      stopwatchJob.update({ title: `Stopwatch paused · ${durationText(stopwatch.elapsedMs)}` })
+      stopwatchJob.update({ title: words.t('Stopwatch paused · {time}', { time: durationText(stopwatch.elapsedMs) }) })
       stopwatchJob.checkpoint(snapshotStopwatch())
     }
   }
@@ -207,10 +209,10 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
   }
   function lapStopwatch() { if (stopwatch.status === 'running') stopwatch.laps = [stopwatchElapsed(), ...stopwatch.laps].slice(0, 200) }
 
-  async function addTimer(durationMs: number, label = 'Timer', audible = true) {
+  async function addTimer(durationMs: number, label = words.t('Timer'), audible = true) {
     const duration = Math.max(1000, Math.min(7 * 24 * 3600_000, Math.round(durationMs)))
     const at = Date.now()
-    replaceTimers([...timers.value.filter(t => t.status !== 'done'), { id: `t-${at}-${Math.random().toString(36).slice(2, 7)}`, label: label.trim() || 'Timer', durationMs: duration, remainingMs: duration, endAt: at + duration, status: 'running', audible, source: 'timer' }])
+    replaceTimers([...timers.value.filter(t => t.status !== 'done'), { id: `t-${at}-${Math.random().toString(36).slice(2, 7)}`, label: label.trim() || words.t('Timer'), durationMs: duration, remainingMs: duration, endAt: at + duration, status: 'running', audible, source: 'timer' }])
     syncNotifications({ ask: true, prune: true })
     await ensureSchedulerJob(true); tick()
   }
@@ -274,13 +276,13 @@ export function createRuntime(sdk: WidgetSdk, stopwatch: StopwatchData, timers: 
       elapsedMs: saved.elapsedMs + (saved.status === 'running' ? Math.max(0, Date.now() - saved.startedAt) : 0),
       startedAt: saved.status === 'paused' ? 0 : Date.now(),
     })
-    stopwatchJob = pending.resume({ title: `Stopwatch ${durationText(stopwatchElapsed())}` }); tick()
+    stopwatchJob = pending.resume({ title: words.t('Stopwatch {time}', { time: durationText(stopwatchElapsed()) }) }); tick()
   })
   const unsubScheduler = jobs?.whenPending('scheduler', (pending: WidgetPendingJob) => {
     const params = pending.params as { timers?: unknown } | undefined
     const saved = validTimers(pending.state ?? params?.timers)
     if (saved.length) replaceTimers(saved)
-    schedulerJob = pending.resume({ title: 'Clock timers' }); void ensureSchedulerJob(false); syncNotifications(); tick()
+    schedulerJob = pending.resume({ title: words.t('Clock timers') }); void ensureSchedulerJob(false); syncNotifications(); tick()
   })
 
   return markRaw({

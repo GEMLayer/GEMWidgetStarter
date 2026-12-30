@@ -1,5 +1,6 @@
 import { ref, type Ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
+import { clockWords } from './words.ts'
 import { calendarOccurrences, validTimeZone, type CalendarException, type CalendarMark, type CalendarRecurrence } from './calendar.ts'
 
 export type ClockEvent = CalendarMark & {
@@ -92,6 +93,7 @@ export function withSeriesUpdate(event: ClockEvent, patch: Omit<ClockEvent, 'id'
 }
 
 export function useClockCalendar(sdk: WidgetSdk | undefined, notify: (text: string) => void) {
+  const { t } = clockWords(sdk)   // NEW (0.20.0): its notes in GEM Layer's language
   const events = ref<ClockEvent[]>([]) as Ref<ClockEvent[]>, loaded = ref(false)
   void (async () => {
     try { events.value = normalizeClockEvents(await sdk?.configRead?.(DOC)) } catch { /* first run */ }
@@ -99,34 +101,34 @@ export function useClockCalendar(sdk: WidgetSdk | undefined, notify: (text: stri
   })()
   async function write() {
     try { await sdk?.configWrite?.(DOC, { version: 3, events: events.value } satisfies CalendarDoc) }
-    catch { notify("The calendar couldn't be saved.") }
+    catch { notify(t('The calendar couldn’t be saved.')) }
   }
   function add(input: Omit<ClockEvent, 'id'>) {
     const event = normalizeClockEvents({ events: [{ ...input, id: `e-${Date.now()}-${Math.random().toString(36).slice(2, 7)}` }] })[0]
     if (!event) return
     events.value = [...events.value, event].sort((a, b) => a.startsAt - b.startsAt)
-    void write(); notify(`Marked “${event.title}” on the calendar.`)
+    void write(); notify(t('Marked “{name}” on the calendar.', { name: event.title }))
   }
   function update(id: string, patch: Omit<ClockEvent, 'id'>) {
     const previous = events.value.find(value => value.id === id)
     const event = normalizeClockEvents({ events: [previous ? withSeriesUpdate(previous, patch) : { ...patch, id }] })[0]
     if (!event) return
     events.value = events.value.map(e => e.id === id ? event : e).sort((a, b) => a.startsAt - b.startsAt)
-    void write(); notify(`Updated “${event.title}”.`)
+    void write(); notify(t('Updated “{name}”.', { name: event.title }))
   }
   function updateOccurrence(id: string, originalStartsAt: number, patch: Omit<ClockEvent, 'id'>) {
     const source = events.value.find(event => event.id === id)
     if (!source) return
     if ((source.recurrence ?? 'none') === 'none') { update(id, patch); return }
     events.value = normalizeClockEvents({ events: events.value.map(event => event.id === id ? withOccurrenceUpdate(event, originalStartsAt, patch) : event) })
-    void write(); notify(`Updated this occurrence of “${source.title}”.`)
+    void write(); notify(t('Updated this occurrence of “{name}”.', { name: source.title }))
   }
   function removeOccurrence(id: string, originalStartsAt: number) {
     const source = events.value.find(event => event.id === id)
     if (!source) return
     if ((source.recurrence ?? 'none') === 'none') { remove(id); return }
     events.value = normalizeClockEvents({ events: events.value.map(event => event.id === id ? withOccurrenceRemoval(event, originalStartsAt) : event) })
-    void write(); notify(`Skipped this occurrence of “${source.title}”.`)
+    void write(); notify(t('Skipped this occurrence of “{name}”.', { name: source.title }))
   }
   function remove(id: string) { events.value = events.value.filter(e => e.id !== id); void write() }
   function replace(next: ClockEvent[]) { events.value = normalizeClockEvents({ events: next }); void write() }

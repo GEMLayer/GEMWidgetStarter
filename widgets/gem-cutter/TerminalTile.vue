@@ -44,14 +44,14 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
-import type { ForgeTerminal } from './terminal'
+import type { CutterTerminal } from './terminal'
 import type { Project } from './project'
 
 // The tile's props, as every part's (the terminal itself is terminal.ts's, kept with the project)
 defineProps<{ project: Project; arranging?: boolean }>()
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
-const t = inject<ForgeTerminal>('gfTerminal')!
+const t = inject<CutterTerminal>('gcutTerminal')!
 const box = ref<HTMLElement | null>(null)
 const whoBtn = ref<HTMLElement | null>(null)
 

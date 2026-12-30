@@ -1285,8 +1285,9 @@ reads it.
 
 ### What GEM Layer draws for you
 
-Your name, description, settings, commands, menu items and their labels: GEM Layer shows them in your words when
-French is on, so they're keys of your `locales/fr.json` too (`npm run i18n` lists them). Your permission reasons
+Your description, settings, commands, menu items and their labels: GEM Layer shows them in your words when French
+is on, so they're keys of your `locales/fr.json` too (`npm run i18n` lists them). **Your widget's name stays as it is**
+in every language (GEM Clock, GEM Easel): `npm run i18n` leaves entry.ts's `displayName` and top-level `name` out. Your permission reasons
 (`reason: '…'`) are shown as you wrote them, under GEM Layer's own sentence, which GEM Layer translates.
 
 ## The OS (`sdk.platform()`)
@@ -1317,7 +1318,7 @@ The handles below still work (each goes through its role): use one where it says
 | `--gem-cursor-item` | what you select (files, folders, rows: double-click opens) | the arrow |
 | `--gem-cursor-link` | what one click opens (a link, a drive tile, a favorite) | the hand |
 | `--gem-cursor-text` | text you can type or select | the I-beam |
-| `--gem-cursor-grab`, `--gem-cursor-grabbing` | tiles moved on a grid (edit layout, Corkboard, Forge) | the grab hands |
+| `--gem-cursor-grab`, `--gem-cursor-grabbing` | tiles moved on a grid (edit layout, Corkboard, Cutter) | the grab hands |
 | `--gem-cursor-move` | something you move freely | four arrows |
 | `--gem-cursor-busy`, `--gem-cursor-forbidden`, `--gem-cursor-help` | working, not allowed, help | the system's |
 | `--gem-cursor-resize-ew`, `-ns`, `-nwse`, `-nesw` | resize handles | the system's arrows |
@@ -2059,7 +2060,7 @@ Code), so every token stays readable in every theme, light ones included. Each o
 | `--gem-code-operator` | operators and punctuation |
 | `--gem-code-invalid` | errors |
 
-(GEM Forge's CodeMirror highlight style is built on them.)
+(GEM Cutter's CodeMirror highlight style is built on them.)
 
 ## Your widget in Appearance's preview
 

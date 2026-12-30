@@ -15,6 +15,7 @@
 import { ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 import type { ClockTimer } from './runtime'
+import { clockWords, type ClockWords } from './words'
 
 const DOC = 'clock-notify'
 const WINDOW_MS = 30 * 24 * 3600_000   // the next 30 days (each start of Clock sends what comes into it)
@@ -39,23 +40,27 @@ export function clockNotifyId(t: ClockTimer): string {
 
 const signature = (t: ClockTimer) => `${t.endAt}|${t.audible ? 1 : 0}|${t.startsAt ?? ''}|${t.label}`
 
-function timeText(at: number) { return new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }
+// CHANGED (0.20.0): in GEM Layer's language as it was when the notification was set (w: Clock's words)
+function timeText(w: ClockWords, at: number) { return new Date(at).toLocaleTimeString(w.locale(), { hour: 'numeric', minute: '2-digit' }) }
 
-function bodyOf(t: ClockTimer): string {
+function bodyOf(w: ClockWords, t: ClockTimer): string {
   if (t.source === 'calendar') {
-    if (!t.startsAt) return 'Reminder'
-    if (t.startsAt <= t.endAt) return `Starts now (${timeText(t.startsAt)})`
+    if (!t.startsAt) return w.t('Reminder')
+    if (t.startsAt <= t.endAt) return w.t('Starts now ({time})', { time: timeText(w, t.startsAt) })
     const sameDay = new Date(t.startsAt).toDateString() === new Date(t.endAt).toDateString()
-    return sameDay ? `Starts at ${timeText(t.startsAt)}`
-      : `${new Date(t.startsAt).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} at ${timeText(t.startsAt)}`
+    return sameDay ? w.t('Starts at {time}', { time: timeText(w, t.startsAt) })
+      : w.t('{date} at {time}', { date: new Date(t.startsAt).toLocaleDateString(w.locale(), { weekday: 'short', month: 'short', day: 'numeric' }), time: timeText(w, t.startsAt) })
   }
-  if (t.snoozed) return "Time's up (snoozed)."
+  if (t.snoozed) return w.t('Time’s up (snoozed).')
   const minutes = Math.max(1, Math.round(t.durationMs / 60_000))
-  return minutes >= 60 && minutes % 60 === 0 ? `Your ${minutes / 60}-hour timer is done.` : `Your ${minutes}-minute timer is done.`
+  return minutes >= 60 && minutes % 60 === 0
+    ? w.tn('Your 1-hour timer is done.', 'Your {count}-hour timer is done.', minutes / 60)
+    : w.tn('Your 1-minute timer is done.', 'Your {count}-minute timer is done.', minutes)
 }
 
 export function createClockNotify(sdk: WidgetSdk) {
   const api = sdk.notify?.()
+  const words = clockWords(sdk)
   const mode = ref<ClockNotifyMode>('unknown')
   let sent: Record<string, string> = {}
   let loaded = false
@@ -103,7 +108,7 @@ export function createClockNotify(sdk: WidgetSdk) {
       const sig = signature(t)
       if (sent[id] === sig) continue
       const r = await api.show({
-        id, title: t.label || (t.source === 'calendar' ? 'Appointment' : 'Timer'), body: bodyOf(t),
+        id, title: t.label || (t.source === 'calendar' ? words.t('Appointment') : words.t('Timer')), body: bodyOf(words, t),
         at: t.endAt, late: 'show', snooze: true, sound: t.audible ? 'alarm' : 'default',
       })
       if (r.ok) {

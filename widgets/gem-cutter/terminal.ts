@@ -19,7 +19,7 @@ export const TERMINAL_POINT = 'shell.terminal'
 
 export type TerminalState = 'idle' | 'loading' | 'no-api' | 'none' | 'pick' | 'ask' | 'ready' | 'failed'
 
-export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
+export function createCutterTerminal(sdk: WidgetSdk, project: Project) {
     const st = reactive({
         state: 'idle' as TerminalState,
         note: '',
@@ -124,4 +124,4 @@ export function createForgeTerminal(sdk: WidgetSdk, project: Project) {
     return { state: st, show, pick, follow, setNpmHere, release, get shown() { return !!handle } }
 }
 
-export type ForgeTerminal = ReturnType<typeof createForgeTerminal>
+export type CutterTerminal = ReturnType<typeof createCutterTerminal>
