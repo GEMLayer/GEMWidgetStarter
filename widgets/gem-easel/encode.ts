@@ -7,6 +7,12 @@ import { flattenInk, type InkStroke, type InkLook } from 'gem/widgets'
 
 export type PictureFormat = 'png' | 'jpeg' | 'webp' | 'bmp'
 
+// NEW (0.8.0, 2026-12-30; GEM Layer's V3): its message in GEM Layer's language (Widget.vue gives its words; English
+// until then)
+let tr = (text: string, vars?: Record<string, unknown>): string =>
+    vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => k in vars ? String(vars[k]) : all) : text
+export function setEncodeWords(t: typeof tr): void { tr = t }
+
 /** The format a file name asks for; null: none of these. */
 export function formatOf(name: string): PictureFormat | null {
     const m = /\.([a-z0-9]+)$/i.exec(name)
@@ -36,7 +42,7 @@ export async function encodePicture(img: HTMLImageElement, strokes: InkStroke[],
         if (format === 'bmp') return writeBmp(ctx.getImageData(0, 0, canvas.width, canvas.height))
         const type = format === 'jpeg' ? 'image/jpeg' : 'image/webp'
         return await new Promise<Blob>((resolve, reject) =>
-            canvas.toBlob(b => (b && b.type === type ? resolve(b) : reject(new Error(`This picture can't be saved as ${format.toUpperCase()}.`))), type, 0.92))
+            canvas.toBlob(b => (b && b.type === type ? resolve(b) : reject(new Error(tr('This picture can’t be saved as {format}.', { format: format.toUpperCase() })))), type, 0.92))
     } finally {
         bmp.close()
     }

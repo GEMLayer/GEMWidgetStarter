@@ -26,65 +26,65 @@
     tool, the colour and the size each one button with a menu, the picture's actions under ⋯.
 -->
 <template>
-    <section ref="rootEl" class="pe" :class="{ 'pe--narrow': narrow }" tabindex="-1" aria-label="Picture editor" v-gem-drop="'picture'" @keydown="onKey" @keyup="onKeyUp">
+    <section ref="rootEl" class="pe" :class="{ 'pe--narrow': narrow }" tabindex="-1" :aria-label="t('Picture editor')" v-gem-drop="'picture'" @keydown="onKey" @keyup="onKeyUp">
         <!-- 0.5.0: narrow (a small grid tile): one button each for the tool, the colour and the size, the rest under ⋯ -->
         <header v-if="narrow" class="pe-bar" data-gem-skin="frame">
-            <div class="pe-group" role="group" aria-label="Tools">
-                <button class="pe-tool pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Tool: ${toolLabel}`" :aria-label="`Tool: ${toolLabel}`" @click="pickTool">{{ toolIcon }}<small>▾</small></button>
-                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" label="Colour" :colors="NAMED_COLORS" apply="settled" />
-                <button class="pe-size pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="`Size: ${SIZES[size].label}`" :aria-label="`Size: ${SIZES[size].label}`" @click="pickSize">{{ SIZES[size].id }}<small>▾</small></button>
+            <div class="pe-group" role="group" :aria-label="t('Tools')">
+                <button class="pe-tool pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="t('Tool: {tool}', { tool: toolLabel })" :aria-label="t('Tool: {tool}', { tool: toolLabel })" @click="pickTool">{{ toolIcon }}<small>▾</small></button>
+                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" :label="t('Colour')" :colors="NAMED_COLORS" apply="settled" />
+                <button class="pe-size pe-pick" data-gem-skin="tool" type="button" v-gem-tooltip="t('Size: {size}', { size: t(SIZES[size].label) })" :aria-label="t('Size: {size}', { size: t(SIZES[size].label) })" @click="pickSize">{{ SIZES[size].id }}<small>▾</small></button>
             </div>
-            <div class="pe-group" role="group" aria-label="History">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
+            <div class="pe-group" role="group" :aria-label="t('History')">
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" :aria-label="t('Undo')" :disabled="!undoStack.length">↶</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" :aria-label="t('Redo')" :disabled="!redoStack.length">↷</button>
             </div>
             <span class="pe-sp"></span>
-            <div class="pe-group" role="group" aria-label="Picture">
-                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
+            <div class="pe-group" role="group" :aria-label="t('Picture')">
+                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? t('Actual size') : t('Fit (0)')" @click="toggleFit">{{ fitted ? t('Fit') : t('{percent}%', { percent: Math.round(scale * 100) }) }}</button>
                 <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
-                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'More: copy, new, open, discard'" aria-label="More" @click="moreMenu">⋯</button>
+                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? t('Save as…') : t('Save') }}</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="t('More: copy, new, open, discard')" :aria-label="t('More')" @click="moreMenu">⋯</button>
             </div>
         </header>
         <header v-else class="pe-bar" data-gem-skin="frame">
-            <div class="pe-group" role="group" aria-label="Tools">
-                <button v-for="t in TOOLS" :key="t.id" class="pe-tool" data-gem-skin="tool" type="button"
-                        v-gem-command="{ id: t.cmd, content: t.label }"
-                        :aria-label="t.label" :aria-pressed="tool === t.id">{{ t.icon }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Move the picture (or hold Space)'" aria-label="Move"
+            <div class="pe-group" role="group" :aria-label="t('Tools')">
+                <button v-for="tl in TOOLS" :key="tl.id" class="pe-tool" data-gem-skin="tool" type="button"
+                        v-gem-command="{ id: tl.cmd, content: t(tl.label) }"
+                        :aria-label="t(tl.label)" :aria-pressed="tool === tl.id">{{ tl.icon }}</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="t('Move the picture (or hold Space)')" :aria-label="t('Move')"
                         :aria-pressed="tool === 'hand'" @click="tool = 'hand'">✋</button>
             </div>
-            <div class="pe-group" role="group" aria-label="Colour">
+            <div class="pe-group" role="group" :aria-label="t('Colour')">
                 <button v-for="c in COLORS" :key="c" class="pe-swatch" data-gem-skin="swatch" type="button" :style="{ '--c': c }"
                         :aria-label="COLOUR_NAMES[c]" :aria-pressed="color === c" v-gem-tooltip="COLOUR_NAMES[c]" @click="color = c"></button>
                 <!-- 0.7.0: GEM Layer's colour picker (was the browser's) -->
-                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" label="Colour" tip="Another colour" apply="settled"
+                <gem-color-picker v-model="color" class="pe-pick-swatch" data-gem-skin="swatch" :label="t('Colour')" :tip="t('Another colour')" apply="settled"
                                   :aria-pressed="!COLORS.includes(color)" />
             </div>
-            <div class="pe-group" role="group" aria-label="Size">
+            <div class="pe-group" role="group" :aria-label="t('Size')">
                 <button v-for="(s, i) in SIZES" :key="s.id" class="pe-size" data-gem-skin="tool" type="button" :aria-pressed="size === i"
-                        v-gem-tooltip="s.label" :aria-label="s.label" @click="size = i">{{ s.id }}</button>
+                        v-gem-tooltip="t(s.label)" :aria-label="t(s.label)" @click="size = i">{{ s.id }}</button>
             </div>
-            <div class="pe-group" role="group" aria-label="History">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" aria-label="Undo" :disabled="!undoStack.length">↶</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" aria-label="Redo" :disabled="!redoStack.length">↷</button>
-                <button v-if="crop" class="pe-btn" type="button" v-gem-tooltip="'Keep the whole picture'" @click="clearCrop">No crop</button>
+            <div class="pe-group" role="group" :aria-label="t('History')">
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'undo'" :aria-label="t('Undo')" :disabled="!undoStack.length">↶</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-command="'redo'" :aria-label="t('Redo')" :disabled="!redoStack.length">↷</button>
+                <button v-if="crop" class="pe-btn" type="button" v-gem-tooltip="t('Keep the whole picture')" @click="clearCrop">{{ t('No crop') }}</button>
             </div>
             <span class="pe-sp"></span>
-            <div class="pe-group" role="group" aria-label="Zoom">
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Zoom out (-)'" aria-label="Zoom out" @click="zoomBy(1 / 1.25)">−</button>
-                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit to the window (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
-                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="'Zoom in (+)'" aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
+            <div class="pe-group" role="group" :aria-label="t('Zoom')">
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="t('Zoom out (-)')" :aria-label="t('Zoom out')" @click="zoomBy(1 / 1.25)">−</button>
+                <button class="pe-zl" data-gem-skin="tool" type="button" v-gem-tooltip="fitted ? t('Actual size') : t('Fit to the window (0)')" @click="toggleFit">{{ fitted ? t('Fit') : t('{percent}%', { percent: Math.round(scale * 100) }) }}</button>
+                <button class="pe-tool" data-gem-skin="tool" type="button" v-gem-tooltip="t('Zoom in (+)')" :aria-label="t('Zoom in')" @click="zoomBy(1.25)">＋</button>
             </div>
-            <div class="pe-group" role="group" aria-label="Picture">
-                <button v-if="!preview" class="pe-btn" type="button" v-gem-tooltip="'Open a picture (or drop one here)'" :disabled="!!busy" @click="onOpenClick">Open…</button>
+            <div class="pe-group" role="group" :aria-label="t('Picture')">
+                <button v-if="!preview" class="pe-btn" type="button" v-gem-tooltip="t('Open a picture (or drop one here)')" :disabled="!!busy" @click="onOpenClick">{{ t('Open…') }}</button>
                 <!-- 0.6.0: on the blank picture, the picture it had before, with its edits not saved -->
                 <button v-if="placed && remembered && opened?.kind === 'blank'" class="pe-btn" type="button" :disabled="!!busy"
-                        v-gem-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' •' : '' }}</button>
-                <button class="pe-btn" type="button" v-gem-command="{ id: 'copy', content: 'Copy' }" :disabled="!ready || !!busy">Copy</button>
+                        v-gem-tooltip="remembered.path" @click="onReopenClick">{{ t('Reopen {name}', { name: remembered.name }) }}{{ remembered.edited ? ' •' : '' }}</button>
+                <button class="pe-btn" type="button" v-gem-command="{ id: 'copy', content: t('Copy') }" :disabled="!ready || !!busy">{{ t('Copy') }}</button>
                 <button class="pe-btn" data-gem-control="button-primary" type="button" v-gem-tooltip="saveTip"
-                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? 'Save as…' : 'Save' }}</button>
-                <button class="pe-btn" type="button" v-gem-tooltip="placed ? 'Drop the changes and close the picture' : 'Drop the changes and close'" :disabled="!!busy || (placed && (!opened || (opened.kind === 'blank' && !dirty)))" @click="onDiscardClick">Discard</button>
+                        :disabled="!ready || !!busy || (!dirty && !isShot)" @click="onSaveClick">{{ isNew ? t('Save as…') : t('Save') }}</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="placed ? t('Drop the changes and close the picture') : t('Drop the changes and close')" :disabled="!!busy || (placed && (!opened || (opened.kind === 'blank' && !dirty)))" @click="onDiscardClick">{{ t('Discard') }}</button>
             </div>
         </header>
 
@@ -92,13 +92,13 @@
         <div v-if="!opened && !preview" class="pe-empty">
             <!-- 0.5.0: a placed copy with no picture: open one, drop one, or bring back the last one.
                  CHANGED (0.6.1, Guillaume): in a window too (the GEM Dock opens one empty), and a new picture to start -->
-            <p class="pe-empty-title">Open a picture, or start a new one</p>
+            <p class="pe-empty-title">{{ t('Open a picture, or start a new one') }}</p>
             <div class="pe-row pe-row--center">
-                <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!!busy" @click="onNewClick">New picture</button>
-                <button class="pe-btn" type="button" :disabled="!!busy" @click="onOpenClick">Open a picture…</button>
-                <button v-if="remembered" class="pe-btn" type="button" :disabled="!!busy" v-gem-tooltip="remembered.path" @click="onReopenClick">Reopen {{ remembered.name }}{{ remembered.edited ? ' (unsaved changes)' : '' }}</button>
+                <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!!busy" @click="onNewClick">{{ t('New picture') }}</button>
+                <button class="pe-btn" type="button" :disabled="!!busy" @click="onOpenClick">{{ t('Open a picture…') }}</button>
+                <button v-if="remembered" class="pe-btn" type="button" :disabled="!!busy" v-gem-tooltip="remembered.path" @click="onReopenClick">{{ remembered.edited ? t('Reopen {name} (unsaved changes)', { name: remembered.name }) : t('Reopen {name}', { name: remembered.name }) }}</button>
             </div>
-            <p class="pe-hint">Or drop a picture here, or right-click one in a folder ▸ Edit picture.</p>
+            <p class="pe-hint">{{ t('Or drop a picture here, or right-click one in a folder ▸ Edit picture.') }}</p>
         </div>
         <div v-else-if="problem" class="pe-msg" role="alert">{{ problem }}</div>
         <div v-else ref="stageEl" class="pe-stage" data-gem-skin="stage" :class="[`pe-tool-${tool}`, { panning: tool === 'hand' || spaceDown, moving: !!pan }]"
@@ -114,47 +114,47 @@
                               fill="none" stroke="#fff" :stroke-width="1.5 / scale" :stroke-dasharray="`${6 / scale} ${4 / scale}`" />
                     </svg>
                 </div>
-                <div v-else-if="opened" class="pe-loading">Opening the picture…</div>
+                <div v-else-if="opened" class="pe-loading">{{ t('Opening the picture…') }}</div>
             </div>
         </div>
 
-        <aside v-if="textOpen && !problem" class="pe-text" data-gem-skin="frame" aria-label="Text in the picture">
+        <aside v-if="textOpen && !problem" class="pe-text" data-gem-skin="frame" :aria-label="t('Text in the picture')">
             <div class="pe-row">
-                <strong>Text</strong>
+                <strong>{{ t('Text') }}</strong>
                 <span class="pe-sp"></span>
-                <button class="pe-close" type="button" v-gem-tooltip="'Close the text panel (the text stays)'" aria-label="Close the text panel" @click="closeText">✕</button>
+                <button class="pe-close" type="button" v-gem-tooltip="t('Close the text panel (the text stays)')" :aria-label="t('Close the text panel')" @click="closeText">✕</button>
             </div>
             <p class="pe-hint">{{ zoneCount
-                ? `${zoneCount} zone${zoneCount === 1 ? '' : 's'}: read in their numbered order. Right-click a zone to remove it.`
-                : 'With Read text, drag zones over the text to read parts of it, or read the whole picture.' }}</p>
+                ? tn('{count} zone: read in their numbered order. Right-click a zone to remove it.', '{count} zones: read in their numbered order. Right-click a zone to remove it.', zoneCount)
+                : t('With Read text, drag zones over the text to read parts of it, or read the whole picture.') }}</p>
             <div class="pe-row">
                 <button class="pe-btn" data-gem-control="button-primary" type="button" :disabled="!ready || !!busy" @click="readText">{{ readLabel }}</button>
-                <button v-if="zoneCount" class="pe-btn" type="button" :disabled="!!busy" @click="clearZones">Clear zones</button>
+                <button v-if="zoneCount" class="pe-btn" type="button" :disabled="!!busy" @click="clearZones">{{ t('Clear zones') }}</button>
             </div>
             <label class="pe-lang">
-                <span>Language</span>
-                <select v-model="language" :disabled="!!busy" aria-label="The language of the text">
+                <span>{{ t('Language') }}</span>
+                <select v-model="language" :disabled="!!busy" :aria-label="t('The language of the text')">
                     <option value="">{{ autoLabel }}</option>
                     <option v-for="l in languages" :key="l.tag" :value="l.tag">{{ l.name }}</option>
                 </select>
             </label>
-            <textarea v-model="text" class="pe-textarea" spellcheck="false" aria-label="The text read in the picture"
-                      placeholder="The text read appears here. You can edit it." @input="textEdited = true"></textarea>
+            <textarea v-model="text" class="pe-textarea" spellcheck="false" :aria-label="t('The text read in the picture')"
+                      :placeholder="t('The text read appears here. You can edit it.')" @input="textEdited = true"></textarea>
             <div class="pe-row pe-row--wrap">
-                <button class="pe-btn" type="button" v-gem-tooltip="'Put the text on the clipboard'" :disabled="!text.trim() || !!busy" @click="copyText">Copy text</button>
-                <button class="pe-btn" type="button" v-gem-tooltip="'One clipboard entry: a text editor pastes the text, a picture editor the picture'"
-                        :disabled="!text.trim() || !ready || !!busy" @click="copyBoth">Copy picture and text</button>
-                <button class="pe-btn" type="button" v-gem-tooltip="'Save the text as a .txt file'" :disabled="!text.trim() || !opened || !!busy" @click="saveText">Save text…</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="t('Put the text on the clipboard')" :disabled="!text.trim() || !!busy" @click="copyText">{{ t('Copy text') }}</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="t('One clipboard entry: a text editor pastes the text, a picture editor the picture')"
+                        :disabled="!text.trim() || !ready || !!busy" @click="copyBoth">{{ t('Copy picture and text') }}</button>
+                <button class="pe-btn" type="button" v-gem-tooltip="t('Save the text as a .txt file')" :disabled="!text.trim() || !opened || !!busy" @click="saveText">{{ t('Save text…') }}</button>
             </div>
         </aside>
         </div>
 
         <footer class="pe-status">
-            <span v-if="ready">{{ W }} × {{ H }} px</span>
-            <span v-if="crop">· kept: {{ Math.round(crop.width) }} × {{ Math.round(crop.height) }} px</span>
+            <span v-if="ready">{{ t('{w} × {h} px', { w: W, h: H }) }}</span>
+            <span v-if="crop">· {{ t('kept: {w} × {h} px', { w: Math.round(crop.width), h: Math.round(crop.height) }) }}</span>
             <span class="pe-sp"></span>
             <span v-if="busy">{{ busy }}</span>
-            <span v-else-if="dirty" class="pe-dirty" data-gem-skin="dirty">Unsaved changes</span>
+            <span v-else-if="dirty" class="pe-dirty" data-gem-skin="dirty">{{ t('Unsaved changes') }}</span>
         </footer>
     </section>
 </template>
@@ -166,9 +166,19 @@ import {
     type WidgetSdk, type InkStroke, type InkLook, type InkUndo, type InkMode, type InkZone, type TextLanguage,
 } from 'gem/widgets'
 import { observeSize } from 'gem/widgets'
-import { encodePicture, formatOf, type Crop } from './encode'
+import { encodePicture, formatOf, setEncodeWords, type Crop } from './encode'
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
+// NEW (0.8.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (sdk.i18n(); its French in
+// locales/fr.json). An older GEM Layer: the English, its {blanks} filled.
+// i18n: words (label)
+const words = (english: string) => english
+const i18n = sdk.i18n?.()
+const t = (text: string, vars?: Record<string, unknown>): string =>
+    i18n ? i18n.t(text, vars) : vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => k in vars ? String(vars[k]) : all) : text
+const tn = (one: string, other: string, count: number, vars?: Record<string, unknown>): string =>
+    i18n ? i18n.tn(one, other, count, vars) : t(count === 1 ? one : other, { count, ...vars })
+setEncodeWords(t)
 const ui = sdk.ui!()
 const win = sdk.window?.() ?? null
 
@@ -183,7 +193,7 @@ type Opened = { kind: 'file' | 'screenshot' | 'blank'; path: string; name: strin
  */
 const BLANK_W = 1280
 const BLANK_H = 720
-const blankPicture = (): Opened => ({ kind: 'blank', path: '', name: 'Untitled.png' })
+const blankPicture = (): Opened => ({ kind: 'blank', path: '', name: t('Untitled.png') })
 /** CHANGED (0.5.0): the picture open now (a placed copy changes it: Open…, a drop, Edit picture ▸ On the hub). */
 const opened = ref<Opened | null>((win?.opened as Opened | undefined) ?? null)
 const name = computed(() => opened.value?.name ?? '')
@@ -227,7 +237,7 @@ const ALL_TOOLS: { id: Tool; cmd: string; label: string; icon: string }[] = [
     { id: 'crop', cmd: 'tool-crop', label: 'Crop', icon: '⛶' },
     { id: 'zones', cmd: 'tool-zones', label: 'Read text: drag zones over the text', icon: '¶' },
 ]
-const TOOLS = ALL_TOOLS.filter(t => t.id !== 'zones' || canRead)
+const TOOLS = ALL_TOOLS.filter(tl => tl.id !== 'zones' || canRead)
 const COLORS = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#000000', '#ffffff']
 /** Widths in the picture's pixels: lines, highlighter, text. */
 const SIZES = [
@@ -300,8 +310,7 @@ async function load(): Promise<void> {
         try { await im.decode() } catch (err) { URL.revokeObjectURL(url); throw err }
         if (src.value) URL.revokeObjectURL(src.value)
         if (im.naturalWidth > MAX_SIDE || im.naturalHeight > MAX_SIDE) {
-            problem.value = `${name.value} is ${im.naturalWidth} × ${im.naturalHeight} px: the editor opens pictures up to `
-                + `${MAX_SIDE} px a side.`
+            problem.value = t('{name} is {w} × {h} px: the editor opens pictures up to {max} px a side.', { name: name.value, w: im.naturalWidth, h: im.naturalHeight, max: MAX_SIDE })
             URL.revokeObjectURL(url)
             return
         }
@@ -315,10 +324,12 @@ async function load(): Promise<void> {
         fit()
         redraw()
     } catch (err: any) {
-        const why = err?.code === 'E_TOO_LARGE' ? `it is larger than ${MAX_BYTES / (1024 * 1024)} MB`
-            : err?.code === 'E_NOT_FOUND' ? "it isn't there any more"
+        const why = err?.code === 'E_TOO_LARGE' ? t('it is larger than {mb} MB', { mb: MAX_BYTES / (1024 * 1024) })
+            : err?.code === 'E_NOT_FOUND' ? t('it isn’t there any more')
             : err?.message
-        problem.value = `${name.value || 'The picture'} could not be opened${why ? `: ${why}.` : '.'}`
+        problem.value = name.value
+            ? (why ? t('{name} could not be opened: {why}.', { name: name.value, why }) : t('{name} could not be opened.', { name: name.value }))
+            : (why ? t('The picture could not be opened: {why}.', { why }) : t('The picture could not be opened.'))
     }
 }
 
@@ -330,7 +341,7 @@ function blankBlob(): Promise<Blob> {
     const g = c.getContext('2d')!
     g.fillStyle = '#ffffff'
     g.fillRect(0, 0, BLANK_W, BLANK_H)
-    return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error('The blank picture could not be made'))), 'image/png'))
+    return new Promise((res, rej) => c.toBlob(b => (b ? res(b) : rej(new Error(t('The blank picture could not be made')))), 'image/png'))
 }
 
 /** What is kept of an edit (the window's keep, a placed copy's 'picture' document): its file and the edits. */
@@ -387,9 +398,9 @@ function clearCrop() {
 
 let keepTimer: number | null = null
 watch([version, savedVersion, name], () => {
-    const t = dirty.value ? `${name.value} •` : name.value
-    win?.setTitle(t)
-    if (placed) ui.setHeaderStatus?.(t || null)   // 0.5.0: a placed copy names its picture in its header
+    const title = dirty.value ? `${name.value} •` : name.value
+    win?.setTitle(title)
+    if (placed) ui.setHeaderStatus?.(title || null)   // 0.5.0: a placed copy names its picture in its header
 })
 // 0.3.0: the panel's text and the zones are kept too (with the edit; or alone, the text being work of its own)
 watch([version, savedVersion, text, zoneCount], () => {
@@ -493,7 +504,7 @@ function onDown(e: PointerEvent) {
         width: (tool.value === 'hl' ? sz.hl : sz.line) * scale.value,
         textSize: sz.text * scale.value,
         done: u => changed({ t: 'ink', u }),
-        askText: () => ui.prompt('The text to place:', { title: 'Text', okLabel: 'Place' }),
+        askText: () => ui.prompt(t('The text to place:'), { title: t('Text'), okLabel: t('Place') }),
     })
 }
 
@@ -519,19 +530,19 @@ function startCrop(e: PointerEvent) {
 
 // ── Copy, save, discard ─────────────────────────────────────────────────────
 async function render(format: 'png' | 'jpeg' | 'webp' | 'bmp'): Promise<Blob> {
-    if (!image) throw new Error('The picture is not open')
+    if (!image) throw new Error(t('The picture is not open'))
     return encodePicture(image, strokes, look, crop.value, format)
 }
 
 async function copy(): Promise<void> {
     if (!ready.value || busy.value) return
-    busy.value = 'Copying…'
+    busy.value = t('Copying…')
     try {
         const png = await render('png')
         await sdk.clipboardSetImage!(png)
-        void ui.snack({ text: 'Copied: paste it anywhere.', timeoutMs: 4000 })
+        void ui.snack({ text: t('Copied: paste it anywhere.'), timeoutMs: 4000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not copied', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not copied'), variant: 'danger' })
     } finally {
         busy.value = ''
     }
@@ -551,17 +562,17 @@ function stemOf(n: string): string {
  */
 async function save(): Promise<void> {
     if (!dirty.value && !isShot.value) return
-    if (!ready.value || !opened.value) throw new Error('The picture is not open')
+    if (!ready.value || !opened.value) throw new Error(t('The picture is not open'))
     if (busy.value) throw new Error('Busy')
     if (isNew.value) { await saveCopy(); return }   // 0.2.0: a screenshot has no original: Save as only (0.6.0: the blank picture too)
     const r = await ui.messageBox({
-        title: 'Save',
-        message: `Save your changes to ${name.value}?`,
-        detail: 'Over the original replaces the picture on disk. A copy leaves it as it is.',
+        title: t('Save'),
+        message: t('Save your changes to {name}?', { name: name.value }),
+        detail: t('Over the original replaces the picture on disk. A copy leaves it as it is.'),
         buttons: [
-            { id: 'cancel', label: 'Cancel', cancel: true },
-            { id: 'overwrite', label: 'Over the original', danger: true },
-            { id: 'copy', label: 'Save a copy…', default: true },
+            { id: 'cancel', label: t('Cancel'), cancel: true },
+            { id: 'overwrite', label: t('Over the original'), danger: true },
+            { id: 'copy', label: t('Save a copy…'), default: true },
         ],
     })
     if (r.button === 'overwrite') await saveOver()
@@ -572,7 +583,7 @@ async function save(): Promise<void> {
 async function saveOver(): Promise<void> {
     const o = opened.value!
     const format = formatOf(o.name) ?? 'png'
-    busy.value = 'Saving…'
+    busy.value = t('Saving…')
     try {
         const blob = await render(format)
         await sdk.fsWriteBytes!(o.path, blob, { overwrite: true })
@@ -584,9 +595,9 @@ async function saveOver(): Promise<void> {
         savedVersion.value = ++version.value
         ready.value = false
         await load()
-        void ui.snack({ text: `${name.value} saved.`, timeoutMs: 4000 })
+        void ui.snack({ text: t('{name} saved.', { name: name.value }), timeoutMs: 4000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not saved', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not saved'), variant: 'danger' })
         throw err
     } finally {
         busy.value = ''
@@ -597,23 +608,23 @@ async function saveCopy(): Promise<void> {
     const o = opened.value!
     const blank = o.kind === 'blank'
     const path = await ui.saveFile({
-        title: blank ? 'Save the picture' : isShot.value ? 'Save the screenshot' : 'Save a copy',
+        title: blank ? t('Save the picture') : isShot.value ? t('Save the screenshot') : t('Save a copy'),
         startIn: blank ? undefined : isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
-        suggestedName: isNew.value ? o.name : `${stemOf(o.name)} (edited).png`,
+        suggestedName: isNew.value ? o.name : t('{name} (edited).png', { name: stemOf(o.name) }),
         filters: [
-            { label: 'PNG picture', extensions: ['png'] },
-            { label: 'JPEG picture', extensions: ['jpg', 'jpeg'] },
-            { label: 'WebP picture', extensions: ['webp'] },
-            { label: 'BMP picture', extensions: ['bmp'] },
+            { label: t('PNG picture'), extensions: ['png'] },
+            { label: t('JPEG picture'), extensions: ['jpg', 'jpeg'] },
+            { label: t('WebP picture'), extensions: ['webp'] },
+            { label: t('BMP picture'), extensions: ['bmp'] },
         ],
     })
     if (!path) throw new Error('Cancelled')
-    busy.value = 'Saving…'
+    busy.value = t('Saving…')
     try {
         const blob = await render(formatOf(path) ?? 'png')
         await sdk.fsWriteBytes!(path, blob, { overwrite: true })
         savedVersion.value = version.value
-        void ui.snack({ text: `Saved as ${path.split(/[\\/]/).pop()}.`, timeoutMs: 5000 })
+        void ui.snack({ text: t('Saved as {name}.', { name: path.split(/[\\/]/).pop() }), timeoutMs: 5000 })
         // 0.6.0: the blank picture, saved, is that file now (opened again, clean: Save saves over it from now on)
         if (blank) {
             strokes = []
@@ -626,7 +637,7 @@ async function saveCopy(): Promise<void> {
             await load()
         }
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not saved', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not saved'), variant: 'danger' })
         throw err
     } finally {
         busy.value = ''
@@ -646,19 +657,19 @@ function discardChanges(): void {
 function onSaveClick() { void save().catch(() => { /* said, or cancelled */ }) }
 
 async function onDiscardClick() {
-    if (dirty.value && !(await ui.confirm('Drop your changes and close the picture?', { title: 'Discard', okLabel: 'Discard', danger: true }))) return
+    if (dirty.value && !(await ui.confirm(t('Drop your changes and close the picture?'), { title: t('Discard'), okLabel: t('Discard'), danger: true }))) return
     discardChanges()
     if (placed) { closePicture(); return }   // 0.5.0: a placed copy stays, empty (New picture or Open a picture…)
     await win?.close()
 }
 
 // ── 0.5.0: a placed copy's own pictures ─────────────────────────────────────
-const PICTURE_FILTERS = [{ label: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
+const PICTURE_FILTERS = [{ label: words('Pictures'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'bmp'] }]
 const PICTURE_RE = /\.(png|jpe?g|webp|bmp)$/i
 /** The picture a placed copy had when it was last on screen (Reopen), and whether edits wait with it. */
 const remembered = ref<{ path: string; name: string; edited: boolean; kept: Kept } | null>(null)
-const saveTip = computed(() => opened.value?.kind === 'blank' ? 'Save the picture as a file (Ctrl+S)'
-    : isShot.value ? 'Save the screenshot as a file (Ctrl+S)' : 'Save your changes: over the original, or a copy (Ctrl+S)')
+const saveTip = computed(() => opened.value?.kind === 'blank' ? t('Save the picture as a file (Ctrl+S)')
+    : isShot.value ? t('Save the screenshot as a file (Ctrl+S)') : t('Save your changes: over the original, or a copy (Ctrl+S)'))
 
 /** Nothing open: the empty editor (the picture's URL let go, the edits gone). */
 function closePicture(): void {
@@ -687,12 +698,12 @@ function closePicture(): void {
 async function readyForAnother(): Promise<boolean> {
     if (!dirty.value) return true
     const r = await ui.messageBox({
-        title: 'Another picture',
-        message: `Save your changes to ${name.value} first?`,
+        title: t('Another picture'),
+        message: t('Save your changes to {name} first?', { name: name.value }),
         buttons: [
-            { id: 'cancel', label: 'Cancel', cancel: true },
-            { id: 'discard', label: 'Discard them', danger: true },
-            { id: 'save', label: 'Save…', default: true },
+            { id: 'cancel', label: t('Cancel'), cancel: true },
+            { id: 'discard', label: t('Discard them'), danger: true },
+            { id: 'save', label: t('Save…'), default: true },
         ],
     })
     if (r.button === 'save') { try { await save() } catch { return false } return true }
@@ -715,7 +726,7 @@ async function openPicture(o: Opened, kept?: Kept | null): Promise<void> {
 }
 
 async function onOpenClick(): Promise<void> {
-    const paths = await ui.openFiles({ title: 'Open a picture', filters: PICTURE_FILTERS, access: 'write', acceptLabel: 'Open' })
+    const paths = await ui.openFiles({ title: t('Open a picture'), filters: PICTURE_FILTERS.map(f => ({ ...f, label: t(f.label) })), access: 'write', acceptLabel: t('Open') })
     const path = paths?.[0]
     if (path) await openPicture({ kind: 'file', path, name: path.split(/[\\/]/).pop() ?? path })
 }
@@ -735,35 +746,37 @@ async function onDropped(payload: any): Promise<void> {
         const first = refs.find(r => !(r as any).isDirectory && PICTURE_RE.test(r.path))
         if (first) await openPicture({ kind: 'file', path: first.path, name: first.path.split(/[\\/]/).pop() ?? first.path })
     } catch (err: any) {
-        void ui.snack({ text: `The picture couldn't be opened: ${err?.message ?? err}`, timeoutMs: 6000 })
+        void ui.snack({ text: t('The picture couldn’t be opened: {why}', { why: err?.message ?? err }), timeoutMs: 6000 })
     }
 }
 
 // ── 0.5.0: the narrow bar's menus ───────────────────────────────────────────
 const narrow = ref(false)
-const toolIcon = computed(() => tool.value === 'hand' ? '✋' : TOOLS.find(t => t.id === tool.value)?.icon ?? '✎')
-const toolLabel = computed(() => tool.value === 'hand' ? 'Move' : TOOLS.find(t => t.id === tool.value)?.label ?? 'Pen')
-const COLOUR_NAMES: Record<string, string> = { '#e53935': 'Red', '#fb8c00': 'Orange', '#fdd835': 'Yellow', '#43a047': 'Green', '#1e88e5': 'Blue', '#000000': 'Black', '#ffffff': 'White' }
+const toolIcon = computed(() => tool.value === 'hand' ? '✋' : TOOLS.find(tl => tl.id === tool.value)?.icon ?? '✎')
+const toolLabel = computed(() => t(tool.value === 'hand' ? 'Move' : TOOLS.find(tl => tl.id === tool.value)?.label ?? 'Pen'))
+const COLOUR_WORDS: Record<string, string> = { '#e53935': words('Red'), '#fb8c00': words('Orange'), '#fdd835': words('Yellow'), '#43a047': words('Green'), '#1e88e5': words('Blue'), '#000000': words('Black'), '#ffffff': words('White') }
+/** CHANGED (0.8.0): the colours' names in GEM Layer's language. */
+const COLOUR_NAMES: Record<string, string> = Object.fromEntries(Object.entries(COLOUR_WORDS).map(([c, n]) => [c, t(n)]))
 async function pickTool(e: MouseEvent): Promise<void> {
-    const id = await ui.menu(e.currentTarget as HTMLElement, [...TOOLS.map(t => ({ id: t.id, label: `${t.icon}  ${t.label}` })), { id: 'hand', label: '✋  Move' }], { preferred: tool.value, label: 'Tool' })
+    const id = await ui.menu(e.currentTarget as HTMLElement, [...TOOLS.map(tl => ({ id: tl.id, label: `${tl.icon}  ${t(tl.label)}` })), { id: 'hand', label: `✋  ${t('Move')}` }], { preferred: tool.value, label: t('Tool') })
     if (id) tool.value = id as Tool
 }
 const NAMED_COLORS = COLORS.map(c => ({ color: c, label: COLOUR_NAMES[c] }))
 async function pickSize(e: MouseEvent): Promise<void> {
-    const id = await ui.menu(e.currentTarget as HTMLElement, SIZES.map((s, i) => ({ id: String(i), label: `${s.id}  ${s.label}` })), { preferred: String(size.value), label: 'Size' })
+    const id = await ui.menu(e.currentTarget as HTMLElement, SIZES.map((s, i) => ({ id: String(i), label: `${s.id}  ${t(s.label)}` })), { preferred: String(size.value), label: t('Size') })
     if (id !== null) size.value = Number(id)
 }
 async function moreMenu(e: MouseEvent): Promise<void> {
     const items = [
-        { id: 'copy', label: 'Copy the picture', disabled: !ready.value || !!busy.value },
-        ...(!preview ? [{ id: 'open', label: 'Open a picture…', disabled: !!busy.value }] : []),
+        { id: 'copy', label: t('Copy the picture'), disabled: !ready.value || !!busy.value },
+        ...(!preview ? [{ id: 'open', label: t('Open a picture…'), disabled: !!busy.value }] : []),
         // 0.6.0
-        ...(!preview ? [{ id: 'new', label: 'New picture', disabled: !!busy.value || (opened.value?.kind === 'blank' && !dirty.value) }] : []),
-        ...(placed && remembered.value && opened.value?.kind === 'blank' ? [{ id: 'reopen', label: `Reopen ${remembered.value.name}`, disabled: !!busy.value }] : []),
-        ...(crop.value ? [{ id: 'nocrop', label: 'Keep the whole picture (no crop)' }] : []),
-        { id: 'discard', label: placed ? 'Discard and close the picture' : 'Discard', disabled: !!busy.value || (placed && !opened.value) },
+        ...(!preview ? [{ id: 'new', label: t('New picture'), disabled: !!busy.value || (opened.value?.kind === 'blank' && !dirty.value) }] : []),
+        ...(placed && remembered.value && opened.value?.kind === 'blank' ? [{ id: 'reopen', label: t('Reopen {name}', { name: remembered.value.name }), disabled: !!busy.value }] : []),
+        ...(crop.value ? [{ id: 'nocrop', label: t('Keep the whole picture (no crop)') }] : []),
+        { id: 'discard', label: placed ? t('Discard and close the picture') : t('Discard'), disabled: !!busy.value || (placed && !opened.value) },
     ]
-    switch (await ui.menu(e.currentTarget as HTMLElement, items, { label: 'More' })) {
+    switch (await ui.menu(e.currentTarget as HTMLElement, items, { label: t('More') })) {
         case 'copy': void copy(); break
         case 'open': void onOpenClick(); break
         case 'new': void onNewClick(); break
@@ -778,11 +791,11 @@ async function moreMenu(e: MouseEvent): Promise<void> {
 const autoLabel = computed(() => {
     const pref = canRead ? sdk.text!().preferred() : ''
     const named = pref ? languages.value.find(l => l.tag === pref)?.name ?? pref : ''
-    return named ? `As in Settings (${named})` : 'Automatic (your Windows languages)'
+    return named ? t('As in Settings ({language})', { language: named }) : t('Automatic (your Windows languages)')
 })
 const readLabel = computed(() => zoneCount.value
-    ? (zoneCount.value === 1 ? 'Read the zone' : `Read the ${zoneCount.value} zones`)
-    : crop.value ? 'Read the kept part' : 'Read the whole picture')
+    ? tn('Read the zone', 'Read the {count} zones', zoneCount.value)
+    : crop.value ? t('Read the kept part') : t('Read the whole picture'))
 
 function showZones() {
     const svg = zonesEl.value
@@ -816,8 +829,8 @@ watch([textOpen, zoneCount, scale, ready], () => { void nextTick(showZones) })
 async function readText(): Promise<void> {
     if (!image || !ready.value || busy.value || !canRead) return
     if (textEdited.value && text.value.trim()
-        && !(await ui.confirm('Replace the text in the panel with the text read now?', { title: 'Read text', okLabel: 'Replace' }))) return
-    busy.value = 'Reading the text…'
+        && !(await ui.confirm(t('Replace the text in the panel with the text read now?'), { title: t('Read text'), okLabel: t('Replace') }))) return
+    busy.value = t('Reading the text…')
     try {
         const lang = language.value
         const r = await readInkText(image, strokes, look, {
@@ -828,9 +841,9 @@ async function readText(): Promise<void> {
         })
         text.value = r.text
         textEdited.value = false
-        if (!r.text) void ui.snack({ text: zones.length ? 'No text found in the zones.' : 'No text found in the picture.', timeoutMs: 5000 })
+        if (!r.text) void ui.snack({ text: zones.length ? t('No text found in the zones.') : t('No text found in the picture.'), timeoutMs: 5000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Text not read', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Text not read'), variant: 'danger' })
     } finally {
         busy.value = ''
     }
@@ -840,21 +853,21 @@ async function copyText(): Promise<void> {
     if (!text.value.trim() || busy.value) return
     try {
         await sdk.clipboardSetText!(text.value)
-        void ui.snack({ text: 'Text copied.', timeoutMs: 3000 })
+        void ui.snack({ text: t('Text copied.'), timeoutMs: 3000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not copied', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not copied'), variant: 'danger' })
     }
 }
 
 async function copyBoth(): Promise<void> {
     if (!text.value.trim() || !ready.value || busy.value) return
-    busy.value = 'Copying…'
+    busy.value = t('Copying…')
     try {
         const png = await render('png')
         await sdk.clipboardSetImage!(png, { text: text.value })
-        void ui.snack({ text: 'Copied: the picture and its text.', timeoutMs: 4000 })
+        void ui.snack({ text: t('Copied: the picture and its text.'), timeoutMs: 4000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not copied', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not copied'), variant: 'danger' })
     } finally {
         busy.value = ''
     }
@@ -864,18 +877,18 @@ async function saveText(): Promise<void> {
     const o = opened.value
     if (!text.value.trim() || !o || busy.value) return
     const path = await ui.saveFile({
-        title: 'Save the text',
+        title: t('Save the text'),
         startIn: o.kind === 'blank' ? undefined : isShot.value ? (o.saveIn || undefined) : folderOf(o.path),
         suggestedName: `${stemOf(o.name)}.txt`,
-        filters: [{ label: 'Text file', extensions: ['txt'] }],
+        filters: [{ label: t('Text file'), extensions: ['txt'] }],
     })
     if (!path) return
-    busy.value = 'Saving…'
+    busy.value = t('Saving…')
     try {
         await sdk.fsWriteText!(path, text.value.replace(/\r?\n/g, '\r\n'), { overwrite: true })
-        void ui.snack({ text: `Saved as ${path.split(/[\\/]/).pop()}.`, timeoutMs: 5000 })
+        void ui.snack({ text: t('Saved as {name}.', { name: path.split(/[\\/]/).pop() }), timeoutMs: 5000 })
     } catch (err: any) {
-        await ui.alert(String(err?.message ?? err), { title: 'Not saved', variant: 'danger' })
+        await ui.alert(String(err?.message ?? err), { title: t('Not saved'), variant: 'danger' })
     } finally {
         busy.value = ''
     }

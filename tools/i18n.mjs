@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WIDGETS = path.join(ROOT, 'widgets')
 const ENTRY_PROPS = ['name', 'displayName', 'description', 'title', 'summary', 'label', 'hint', 'placeholder', 'unit',
-    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel', 'tooltip', 'about']   // CHANGED (2026-12-29): + tooltip (a layout's name); (2026-12-30) + about (About ▸ a widget's text, translated whole)
+    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel', 'tooltip', 'about', 'reason']   // CHANGED (2026-12-29): + tooltip (a layout's name); (2026-12-30) + about (About ▸ a widget's text, translated whole), reason (a capability's or storage's, shown when GEM Layer asks)
 
 function fail(msg) { console.error(`i18n: ${msg}`); process.exit(1) }
 

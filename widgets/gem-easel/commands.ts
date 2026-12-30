@@ -4,6 +4,7 @@
 // editor has your focus: Widget.vue onCommand) and to the key pages (gestures). The user changes the keys in
 // Keyboard shortcuts. Ctrl+S is GEM Layer's own (it saves the window that has the focus): not declared here.
 
+// i18n: words (name, description)   (0.8.0: GEM Layer shows them in its language, from locales/fr.json)
 export const COMMANDS = [
     { id: 'undo', name: 'Undo', keys: ['Ctrl+Z'], description: 'Takes back the last stroke, erase or crop.' },
     { id: 'redo', name: 'Redo', keys: ['Ctrl+Y', 'Ctrl+Shift+Z'], description: 'Puts back what Undo took back.' },

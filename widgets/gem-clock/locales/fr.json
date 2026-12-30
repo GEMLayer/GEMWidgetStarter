@@ -191,6 +191,7 @@
   "Series": "Série",
   "Show seconds": "Afficher les secondes",
   "Show this day’s agenda": "Afficher l’agenda de ce jour",
+  "Shows your reminders and timers when they are due, even while GEM Layer is closed.": "Affiche vos rappels et vos minuteries à leur échéance, même quand GEM Layer est fermé.",
   "Skip": "Sauter",
   "Skip only this occurrence": "Sauter seulement cette occurrence",
   "Skipped this occurrence of “{name}”.": "Cette occurrence de « {name} » est sautée.",
