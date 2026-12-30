@@ -34,7 +34,7 @@ import { ref, computed, inject, onMounted, onBeforeUnmount, markRaw, watch, next
 import { useGemContext, type WidgetSdk } from 'gem/widgets'   // 0.4.0: GEM Layer's context (place, text scale, look)
 import ConsoleView from './ConsoleView.vue'
 import ToolbarPanel from './ToolbarPanel.vue'
-import { createConsoles, isFolderPath, samePath } from './consoles'
+import { consoleWords, createConsoles, isFolderPath, samePath } from './consoles'
 import { termLook } from './termTheme'
 
 const props = defineProps<{
@@ -44,6 +44,11 @@ const props = defineProps<{
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
 const ui = sdk.ui!()
+// NEW (0.5.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language
+const t = consoleWords(sdk)
+const i18n = sdk.i18n?.()
+const tn = (one: string, other: string, count: number, vars?: Record<string, unknown>): string =>
+    i18n ? i18n.tn(one, other, count, vars) : t(count === 1 ? one : other, { count, ...vars })
 const ctx = useGemContext()
 const context = computed<'grid' | 'sidebar' | 'toolbar'>(() => ctx.place === 'toolbar' ? 'toolbar' : ctx.place === 'grid' ? 'grid' : 'sidebar')
 const view = ref<{ focus(): void } | null>(null)
@@ -96,8 +101,10 @@ const launcherState = computed(() => [popOpen.value ? 'open' : '', anyBusy.value
 const toolTip = computed(() => {
     const n = con.tabs.value.length
     if (!n) return 'GEM Console'
-    const busy = con.tabs.value.filter(t => t.busy && !t.ended).length
-    return `GEM Console: ${n} console${n > 1 ? 's' : ''}${busy ? `, ${busy} running a command` : ''}`
+    const busy = con.tabs.value.filter(tab => tab.busy && !tab.ended).length
+    // CHANGED (0.5.0): in GEM Layer's language, its counts whole
+    const open = tn('GEM Console: {count} console', 'GEM Console: {count} consoles', n)
+    return busy ? tn('{open}, {count} running a command', '{open}, {count} running a command', busy, { open }) : open
 })
 
 function saveShell(id: string) {
@@ -130,7 +137,7 @@ function getNavState() {
 // 0.3.0: one row per shell (GEM Layer keeps them for the menus, also while GEM Console isn't on screen)
 watch(() => con.st.shells, shells => {
     if (!shells.length) return
-    ui.setActionChoices?.('open-here', shells.map(s => ({ id: s.id, label: `Open in ${s.label}`, icon: '>_' })))
+    ui.setActionChoices?.('open-here', shells.map(s => ({ id: s.id, label: t('Open in {name}', { name: s.label }), icon: '>_' })))
 }, { deep: true })
 
 const say = (text: string, ms = 5000) => void ui.snack({ id: 'gem-console', text, dedupe: 'replace', timeoutMs: ms })

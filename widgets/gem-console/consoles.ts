@@ -20,6 +20,17 @@ import { FitAddon } from '@xterm/addon-fit'
 import type { WidgetSdk, WidgetTerminal, TerminalSession, TerminalShellInfo, TerminalReason } from 'gem/widgets'
 import type { TermLook } from './termTheme'
 
+// NEW (0.5.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (sdk.i18n(); its French in
+// locales/fr.json), set by createConsoles; English until then (an older GEM Layer).
+type Vars = Record<string, unknown>
+const fill = (text: string, vars?: Vars) => vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => k in vars ? String(vars[k]) : all) : text
+let tr: (text: string, vars?: Vars) => string = fill
+/** GEM Console's words (the views use them too). */
+export function consoleWords(sdk: WidgetSdk | undefined): (text: string, vars?: Vars) => string {
+    const i18n = sdk?.i18n?.()
+    return i18n ? (text, vars) => i18n.t(text, vars) : fill
+}
+
 export type Tab = {
     key: number
     /** 0.2.0: 'output': the tool output tab (no shell: rt.session is null). */
@@ -119,15 +130,15 @@ export function oscFolder(data: string): string | null {
 
 export function reasonText(reason: TerminalReason | string, error?: string): string {
     switch (reason) {
-        case 'no-gesture': return 'Click in the console first.'
-        case 'declined': return 'GEM Console has no permission to run consoles.'
-        case 'unavailable': return error || 'Consoles aren\'t available on this computer.'
-        case 'limit': return 'Too many consoles are open. Close one first.'
-        case 'unsafe-name': return 'That folder\'s name can\'t be typed safely in this shell.'
-        case 'bad-argument': return error || 'That folder doesn\'t exist.'
-        case 'ended': return 'This console has ended.'
-        case 'busy': return 'A command is running in this console, or something is typed at its prompt.'
-        default: return error || 'The console could not do that.'
+        case 'no-gesture': return tr('Click in the console first.')
+        case 'declined': return tr('GEM Console has no permission to run consoles.')
+        case 'unavailable': return error || tr('Consoles aren’t available on this computer.')
+        case 'limit': return tr('Too many consoles are open. Close one first.')
+        case 'unsafe-name': return tr('That folder’s name can’t be typed safely in this shell.')
+        case 'bad-argument': return error || tr('That folder doesn’t exist.')
+        case 'ended': return tr('This console has ended.')
+        case 'busy': return tr('A command is running in this console, or something is typed at its prompt.')
+        default: return error || tr('The console could not do that.')
     }
 }
 
@@ -165,6 +176,7 @@ export function linksIn(text: string): Array<{ start: number; url: string }> {
 }
 
 export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
+    tr = consoleWords(sdk)   // 0.5.0
     // 0.4.4: a preview shows a sample (PREVIEW_SAMPLE) and never asks for a shell
     const inPreview = !!sdk.inPreview?.()
     const api: WidgetTerminal | null = !inPreview && typeof sdk.terminal === 'function' ? sdk.terminal() : null
@@ -200,7 +212,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
     function activateLink(e: MouseEvent, url: string) {
         if (!/^https?:\/\//i.test(url)) return
         if (!(e.ctrlKey || e.metaKey)) {
-            if (!linkHinted) { linkHinted = true; opts.notify?.('Ctrl+click a link to open it.') }
+            if (!linkHinted) { linkHinted = true; opts.notify?.(tr('Ctrl+click a link to open it.')) }
             return
         }
         opts.openLink?.(url)
@@ -346,7 +358,8 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
             tab.pending = null
             tab.pendingRun = null
             opts.onExit?.(code)
-            term.write(`\r\n\x1b[2m[The console ended${Number.isFinite(code) ? ` (exit code ${code})` : ''}. Restart it or close the tab.]\x1b[0m\r\n`)
+            const said = Number.isFinite(code) ? tr('The console ended (exit code {code}). Restart it or close the tab.', { code }) : tr('The console ended. Restart it or close the tab.')
+            term.write(`\r\n\x1b[2m[${said}]\x1b[0m\r\n`)
             touch()
         }))
         if (replay) term.write(replay, () => {
@@ -361,7 +374,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
         const text = tab.rt.term.getSelection()
         if (!text) return
         try { await sdk.clipboardSetText?.(text); tab.rt.term.clearSelection() }
-        catch { opts.notify?.('Copying needs a click or key press in the console.') }
+        catch { opts.notify?.(tr('Copying needs a click or key press in the console.')) }
     }
 
     async function init() {
@@ -377,7 +390,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
         st.shells = res.shells
         if (!res.available || !res.shells.length) {
             st.state = 'unavailable'
-            st.reason = res.reason || 'No shells were found on this computer.'
+            st.reason = res.reason || tr('No shells were found on this computer.')
             return
         }
         // This copy's live sessions (it was hidden, or GEM Layer's page reloaded): drawn again from their last output
@@ -397,15 +410,15 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
 
     /** A new tab (from a click). Resolves with the failure's text, or null. */
     async function open(shell: string | null, cwd?: string): Promise<string | null> {
-        if (inPreview) return 'Not in the preview: consoles run where Console is placed.'   // 0.4.4
-        if (!api) return 'This GEM Layer has no consoles yet.'
+        if (inPreview) return tr('Not in the preview: consoles run where Console is placed.')   // 0.4.4
+        if (!api) return tr('This GEM Layer has no consoles yet.')
         const id = shell ?? defaultShell()
-        if (!id) return 'No shells were found on this computer.'
+        if (!id) return tr('No shells were found on this computer.')
         const size = proposed()
         // Where: asked for, else where the active console is (a new tab beside it), else the pane's / the path field's
         const here = active.value && !active.value.ended ? active.value.cwd : ''
         if (st.starting) return null   // one at a time (a second click while it starts)
-        st.starting = st.shells.length ? shellLabel(id) : 'a console'
+        st.starting = st.shells.length ? shellLabel(id) : tr('a console')
         let r: Awaited<ReturnType<WidgetTerminal['open']>>
         try { r = await api.open({ shell: id, cwd: (cwd ?? (here || st.startIn)) || '', cols: size.cols, rows: size.rows }) }
         finally { st.starting = null }
@@ -515,10 +528,10 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
             const err = await open(null)
             if (err) return err
             tab = shellTarget()
-            if (!tab) return 'The console didn\'t start.'
+            if (!tab) return tr('The console didn’t start.')
         } else if (tab.key !== st.active) select(tab.key)
         if (!tab.prompted) { tab.pendingRun = line; touch(); return null }
-        if (!tab.rt.session) return 'This console has ended.'
+        if (!tab.rt.session) return tr('This console has ended.')
         const r = await tab.rt.session.run(line)
         return r.ok ? null : reasonText(r.reason, r.error)
     }
@@ -527,7 +540,7 @@ export function createConsoles(sdk: WidgetSdk, opts: ConsolesOptions = {}) {
      * 0.2.0: text shown in the "Tool output" tab (made the first time and shown then; later, a dot on it while another
      * tab is shown). Line ends become the terminal's (\r\n). Nothing reaches a shell.
      */
-    function printOutput(text: string, label = 'Tool output') {   // 0.4.4: label (the preview's sample tab)
+    function printOutput(text: string, label = tr('Tool output')) {   // 0.4.4: label (the preview's sample tab)
         let tab = tabs.value.find(t => t.kind === 'output') ?? null
         let made = false
         if (!tab) {
