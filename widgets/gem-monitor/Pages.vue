@@ -23,7 +23,8 @@ import { keep } from './keep'
 import type { WidgetSdk } from 'gem/widgets'
 
 // CHANGED (1.6.0): keep: the page shown is kept under this name across a tab switch (keep.ts)
-const props = withDefaults(defineProps<{ tick?: number; label?: string; gap?: number; keep?: string }>(), { label: 'Pages', gap: 8 })
+// CHANGED (1.11.0): no label: the Pager's own « Pages »
+const props = withDefaults(defineProps<{ tick?: number; label?: string; gap?: number; keep?: string }>(), { gap: 8 })
 const root = ref<HTMLElement | null>(null)
 const view = ref<HTMLElement | null>(null)
 const track = ref<HTMLElement | null>(null)

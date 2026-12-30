@@ -14,14 +14,16 @@ import { reactive, markRaw } from 'vue'
 import type { WidgetSdk, MonitorSample, MonitorSet, WidgetJob } from 'gem/widgets'
 import { followTree, clock, type Store } from './store'
 import { buildReport, buildCsv } from './report'
+import { t, t as tr, words } from './words'   // NEW (1.11.0); tr: where a local t is a time (mark)
 
 export const MAX_MS = 4 * 60 * 60 * 1000
 export const RECORD_ROWS = 40000
 export const DURATIONS = [
-    { ms: 5 * 60 * 1000, label: '5 minutes' },
-    { ms: 15 * 60 * 1000, label: '15 minutes' },
-    { ms: 60 * 60 * 1000, label: '1 hour' },
-    { ms: MAX_MS, label: '4 hours (the most)' },
+    // CHANGED (1.11.0): kept in English, translated where shown (t(d.label))
+    { ms: 5 * 60 * 1000, label: words('5 minutes') },
+    { ms: 15 * 60 * 1000, label: words('15 minutes') },
+    { ms: 60 * 60 * 1000, label: words('1 hour') },
+    { ms: MAX_MS, label: words('4 hours (the most)') },
 ]
 const SETS: MonitorSet[] = ['cpu', 'memory', 'gpu', 'disks', 'network', 'self']
 
@@ -69,7 +71,7 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
     let titledAt = 0
     let onScreen = true
 
-    const limitLabel = () => DURATIONS.find(d => d.ms === st.limitMs)?.label ?? clock(st.limitMs)
+    const limitLabel = () => { const d = DURATIONS.find(d => d.ms === st.limitMs); return d ? t(d.label) : clock(st.limitMs) }
     function endJob() {
         const j = job
         job = null
@@ -98,7 +100,7 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
         st.now = Date.now()
         if (job && st.now - titledAt > 5000) {
             titledAt = st.now
-            job.update({ title: `Recording ${clock(st.now - rec.startedAt)} of ${clock(st.limitMs)}` })
+            job.update({ title: t('Recording {time} of {limit}', { time: clock(st.now - rec.startedAt), limit: clock(st.limitMs) }) })
         }
         if (rec.rows.length >= RECORD_ROWS) stop('size')
     }
@@ -116,7 +118,7 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
         unlisten = store.onSample(onSample)
         timer = setTimeout(() => stop('limit'), limit)
         try {
-            job = sdk.jobs?.().ensure('recording', { title: `Recording for ${limitLabel()}`, params: { limitMs: limit } }) ?? null
+            job = sdk.jobs?.().ensure('recording', { title: t('Recording for {limit}', { limit: limitLabel() }), params: { limitMs: limit } }) ?? null
             titledAt = Date.now()
         } catch (err) {
             console.warn('[monitor] the recording job', err)
@@ -135,20 +137,20 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
         st.state = rec.rows.length ? 'done' : 'idle'
         if (st.state === 'idle') endJob()
         else if (job?.alive) {
-            job.update({ title: `Recorded ${clock(rec.endedAt - rec.startedAt)}: open GEM Monitor to save it` })
+            job.update({ title: t('Recorded {time}: open GEM Monitor to save it', { time: clock(rec.endedAt - rec.startedAt) }) })
             if (!onScreen) job.attention(true)
         }
         if (by === 'limit' || by === 'size') {
-            void ui.snack({ id: 'gem-monitor-rec', text: `The recording ended (${by === 'limit' ? 'its time was up' : 'it was full'}): save it from GEM Monitor's details.`, dedupe: 'replace', timeoutMs: 8000 })
+            void ui.snack({ id: 'gem-monitor-rec', text: by === 'limit' ? t('The recording ended (its time was up): save it from GEM Monitor’s details.') : t('The recording ended (it was full): save it from GEM Monitor’s details.'), dedupe: 'replace', timeoutMs: 8000 })
         }
     }
 
     function mark() {
         if (st.state !== 'recording' || !rec) return
         const t = Date.now() - rec.startedAt
-        rec.markers.push({ t, label: `Marker ${rec.markers.length + 1}` })
+        rec.markers.push({ t, label: tr('Marker {n}', { n: rec.markers.length + 1 }) })
         st.markers = rec.markers.length
-        void ui.snack({ id: 'gem-monitor-mark', text: `Marker ${rec.markers.length} at ${clock(t)}`, dedupe: 'replace', timeoutMs: 2500 })
+        void ui.snack({ id: 'gem-monitor-mark', text: tr('Marker {n} at {time}', { n: rec.markers.length, time: clock(t) }), dedupe: 'replace', timeoutMs: 2500 })
     }
 
     function stamp(d: Date) {
@@ -160,7 +162,7 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
     async function save(kind: 'html' | 'csv'): Promise<boolean> {
         if (!rec || st.state !== 'done' || st.saving) return false
         if (typeof sdk.fsWriteText !== 'function') {
-            void ui.snack({ id: 'gem-monitor-rec', text: 'Saving needs a newer GEM Layer.', dedupe: 'replace' })
+            void ui.snack({ id: 'gem-monitor-rec', text: t('Saving needs a newer GEM Layer.'), dedupe: 'replace' })
             return false
         }
         st.saving = true
@@ -168,19 +170,19 @@ export function createRecorder(sdk: WidgetSdk, store: Store, opts: { intervalMs:
             const name = `GEM Monitor ${stamp(new Date(rec.startedAt))}${rec.follow ? ` ${rec.follow.name.replace(/\.exe$/i, '')}` : ''}`
                 .replace(/[\\/:*?"<>|]+/g, ' ')
             const path = await ui.saveFile({
-                title: kind === 'html' ? 'Save the report' : 'Save the figures',
+                title: kind === 'html' ? t('Save the report') : t('Save the figures'),
                 suggestedName: `${name}.${kind}`,
-                filters: kind === 'html' ? [{ label: 'Web page', extensions: ['html'] }] : [{ label: 'CSV (spreadsheet)', extensions: ['csv'] }],
+                filters: kind === 'html' ? [{ label: t('Web page'), extensions: ['html'] }] : [{ label: t('CSV (spreadsheet)'), extensions: ['csv'] }],
             })
             if (!path) return false
             const text = kind === 'html' ? buildReport(rec, store.st.info) : buildCsv(rec)
             await sdk.fsWriteText(path, text, { overwrite: true, bom: kind === 'csv' })
-            void ui.snack({ id: 'gem-monitor-rec', text: kind === 'html' ? 'Report saved.' : 'Figures saved.', dedupe: 'replace', timeoutMs: 4000 })
+            void ui.snack({ id: 'gem-monitor-rec', text: kind === 'html' ? t('Report saved.') : t('Figures saved.'), dedupe: 'replace', timeoutMs: 4000 })
             // saved: nothing waits any more (the recording stays here for the other format until discarded)
             endJob()
             return true
         } catch (err) {
-            void ui.snack({ id: 'gem-monitor-rec', text: `Couldn't save it: ${(err as Error)?.message ?? err}`, dedupe: 'replace' })
+            void ui.snack({ id: 'gem-monitor-rec', text: t('Couldn’t save it: {why}', { why: (err as Error)?.message ?? err }), dedupe: 'replace' })
             return false
         } finally {
             st.saving = false

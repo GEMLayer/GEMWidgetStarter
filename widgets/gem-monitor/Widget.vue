@@ -17,14 +17,14 @@
             <Gauge :value="s?.cpu?.total ?? 0" mini :size="22" />
             <template v-if="store.st.state === 'ready'">
                 <span v-for="m in shown" :key="m" class="gm-tb-item" :class="'k-' + m">
-                    <span class="gm-tb-k">{{ LABELS[m] }}</span>
+                    <span class="gm-tb-k">{{ t(LABELS[m]) }}</span>
                     <b class="gm-tb-v">{{ valueOf(m) }}</b>
                     <CoreStrip v-if="m === 'cpu' && toolbar.cores && s?.cpu?.cores.length" :cores="s.cpu.cores" class="gm-tb-cores" />
                 </span>
             </template>
-            <span v-else-if="store.st.state === 'declined'" class="gm-tb-item gm-dim">Allow…</span>
-            <span v-if="rec.st.state === 'recording'" class="gm-tb-rec" data-gem-skin="icon-button.clock" v-gem-tooltip="`Recording: ${recClock}`"><span class="gm-rec-dot"></span>{{ recClock }}</span>
-            <span v-else-if="rec.st.state === 'done'" class="gm-tb-rec" data-gem-skin="icon-button.clock" data-gem-state="done" v-gem-tooltip="'A recording waits to be saved (click: the details)'">💾</span>
+            <span v-else-if="store.st.state === 'declined'" class="gm-tb-item gm-dim">{{ t('Allow…') }}</span>
+            <span v-if="rec.st.state === 'recording'" class="gm-tb-rec" data-gem-skin="icon-button.clock" v-gem-tooltip="t('Recording: {time}', { time: recClock })"><span class="gm-rec-dot"></span>{{ recClock }}</span>
+            <span v-else-if="rec.st.state === 'done'" class="gm-tb-rec" data-gem-skin="icon-button.clock" data-gem-state="done" v-gem-tooltip="t('A recording waits to be saved (click: the details)')">💾</span>
         </button>
         <template v-else-if="context === 'grid'">
             <TilesView :store="store" :recorder="rec" :pages="config?.view?.pages" :legacy-tiles="config?.view?.tiles" :page="config?.view?.page"
@@ -45,6 +45,7 @@ import CoreStrip from './CoreStrip.vue'
 import DetailView from './DetailView.vue'
 import TilesView, { type TileLayout } from './TilesView.vue'
 import { pct, bytes, rate, clock } from './store'
+import { setMonitorWords, t, tn, words, percent } from './words'
 import { enterLive } from './live'
 import { keep } from './keep'
 
@@ -55,6 +56,8 @@ const props = defineProps<{
 }>()
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
+// NEW (1.11.0, GEM Layer's V3): its words in GEM Layer's language for every file of this widget (words.ts)
+setMonitorWords(sdk)
 const ui = sdk.ui!()
 // CHANGED (1.2.0): the place from GEM Layer's context (was placement.context)
 const gem = useGemContext()
@@ -69,7 +72,8 @@ const toolBtn = ref<HTMLElement | null>(null)
 
 type Metric = 'cpu' | 'ram' | 'gpu' | 'disk' | 'net' | 'self'
 const METRICS: Metric[] = ['cpu', 'ram', 'gpu', 'disk', 'net', 'self']
-const LABELS: Record<Metric, string> = { cpu: 'CPU', ram: 'RAM', gpu: 'GPU', disk: 'Disk', net: 'Net', self: 'GEM' }
+// CHANGED (1.11.0): kept in English here, translated where shown (t(LABELS[m]))
+const LABELS: Record<Metric, string> = { cpu: words('CPU'), ram: words('RAM'), gpu: words('GPU'), disk: words('Disk'), net: words('Net'), self: 'GEM' }
 const SET_OF: Record<Metric, MonitorSet> = { cpu: 'cpu', ram: 'memory', gpu: 'gpu', disk: 'disks', net: 'network', self: 'self' }
 
 const toolbar = computed<{ show: Metric[]; cores: boolean }>(() => {
@@ -100,7 +104,7 @@ const showDetails = keep(sdk, 'details', false)
 function setRefresh(ms: number) {
     void settings?.set?.('intervalMs', ms)
     // 1.1.2: GEM Layer reads the graphics card once a second at most (its counters are the costly ones)
-    if (ms < 1000) void ui.snack({ id: 'gem-monitor-gpu', text: 'Every 0.5 s: the graphics card is still read once a second, the costliest reading. The rest follows the rate.', dedupe: 'replace', timeoutMs: 6000 })
+    if (ms < 1000) void ui.snack({ id: 'gem-monitor-gpu', text: t('Every 0.5 s: the graphics card is still read once a second, the costliest reading. The rest follows the rate.'), dedupe: 'replace', timeoutMs: 6000 })
 }
 
 // ── The readings ────────────────────────────────────────────────────────────
@@ -123,18 +127,18 @@ function valueOf(m: Metric): string {
         case 'gpu': return x?.gpu?.length ? pct(Math.max(...x.gpu.map(g => g.total))) : '–'
         case 'disk': return x?.disks ? rate(x.disks.reduce((a, d) => a + d.read + d.write, 0)) : '–'
         case 'net': return x?.network ? rate(x.network.reduce((a, n) => a + n.received + n.sent, 0)) : '–'
-        case 'self': return x?.self ? `${x.self.cpu.toFixed(1)}% · ${bytes(x.self.priv, 0)}` : '–'
+        case 'self': return x?.self ? `${percent(x.self.cpu, 1)} · ${bytes(x.self.priv, 0)}` : '–'
     }
 }
 // CHANGED (1.3.1): GEM Layer's tooltip (v-gem-tooltip: its text changes in place each second; the browser's title
 // flashed on each change), the figures as its detail
 const toolTip = computed(() => {
     const x = s.value
-    if (store.st.state !== 'ready' || !x) return { content: 'GEM Monitor', detail: 'Click: details · Right-click: what to show' }
+    if (store.st.state !== 'ready' || !x) return { content: 'GEM Monitor', detail: t('Click: details · Right-click: what to show') }
     const lines: string[] = []
-    if (x.cpu) lines.push(`CPU ${pct(x.cpu.total)} (${x.cpu.cores.length} cores)`)
-    if (x.memory) lines.push(`Memory ${bytes(x.memory.total - x.memory.available)} of ${bytes(x.memory.total)}`)
-    lines.push('Click: details · Right-click: what to show')
+    if (x.cpu) lines.push(tn('CPU {value} ({count} core)', 'CPU {value} ({count} cores)', x.cpu.cores.length, { value: pct(x.cpu.total) }))
+    if (x.memory) lines.push(t('Memory {used} of {total}', { used: bytes(x.memory.total - x.memory.available), total: bytes(x.memory.total) }))
+    lines.push(t('Click: details · Right-click: what to show'))
     return { content: 'GEM Monitor', detail: lines.join('\n') }
 })
 
@@ -150,10 +154,10 @@ async function configure() {
     const anchor = toolBtn.value
     if (!anchor) return
     const items = [
-        ...METRICS.map(m => ({ id: m, label: `${shown.value.includes(m) ? '✓ ' : ' '}${({ cpu: 'Processor', ram: 'Memory', gpu: 'Graphics card', disk: 'Disks', net: 'Network', self: 'GEM Layer itself' } as Record<Metric, string>)[m]}` })),
-        { id: 'cores', label: `${toolbar.value.cores ? '✓ ' : ' '}The cores, one bar each`, disabled: !shown.value.includes('cpu') },
+        ...METRICS.map(m => ({ id: m, label: `${shown.value.includes(m) ? '✓ ' : ' '}${({ cpu: t('Processor'), ram: t('Memory'), gpu: t('Graphics card'), disk: t('Disks'), net: t('Network'), self: t('GEM Layer itself') } as Record<Metric, string>)[m]}` })),
+        { id: 'cores', label: `${toolbar.value.cores ? '✓ ' : ' '}${t('The cores, one bar each')}`, disabled: !shown.value.includes('cpu') },
     ]
-    const id = await ui.menu(anchor, items, { label: 'Show in the toolbar' })
+    const id = await ui.menu(anchor, items, { label: t('Show in the toolbar') })
     if (!id) return
     if (id === 'cores') { saveView({ toolbar: { ...toolbar.value, cores: !toolbar.value.cores } }); return }
     const m = id as Metric
@@ -191,12 +195,12 @@ function toggleDetail() {
 
 function pin() {
     const h = ui.openWindow?.({
-        component: DetailView, props: windowProps(), title: 'Details', width: 600, height: 640,
+        component: DetailView, props: windowProps(), title: t('Details'), width: 600, height: 640,
         resizable: true, remember: 'detail', anchor: toolBtn.value ?? undefined,
         onClose: () => { win = null; pinned.value = false },
     })
     if (!h) {
-        void ui.snack({ id: 'gem-monitor', text: 'Click GEM Monitor\'s button, then 📌 right away to pin it.', dedupe: 'replace', timeoutMs: 5000 })
+        void ui.snack({ id: 'gem-monitor', text: t('Click GEM Monitor’s button, then 📌 right away to pin it.'), dedupe: 'replace', timeoutMs: 5000 })
         return
     }
     win = h

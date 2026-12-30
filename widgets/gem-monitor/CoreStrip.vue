@@ -5,8 +5,8 @@
 -->
 <template>
     <div class="gm-cores" :class="{ grid: columns }" :style="columns ? { gridTemplateColumns: `repeat(${columns}, 1fr)` } : undefined"
-         role="img" :aria-label="`Cores: ${cores.map(c => Math.round(c)).join(', ')} %`">
-        <div v-for="(c, i) in cores" :key="i" class="gm-core" data-gem-skin="core" v-gem-tooltip="`Core ${i}: ${Math.round(c)}%`">
+         role="img" :aria-label="t('Cores: {values}', { values: cores.map(c => percent(Math.round(c))).join(', ') })">
+        <div v-for="(c, i) in cores" :key="i" class="gm-core" data-gem-skin="core" v-gem-tooltip="t('Core {n}: {value}', { n: i, value: percent(Math.round(c)) })">
             <div class="gm-core-fill" data-gem-skin="core-fill" data-gem-skin-decor :data-gem-state="level(c) === 'ok' ? undefined : level(c)" :style="{ height: `${Math.max(4, Math.min(100, c))}%` }"></div>
             <span v-if="columns" class="gm-core-n">{{ i }}</span>
         </div>
@@ -14,6 +14,7 @@
 </template>
 
 <script setup lang="ts">
+import { t, percent } from './words'   // NEW (1.11.0)
 defineProps<{ cores: number[]; columns?: number }>()
 
 function level(v: number): string {

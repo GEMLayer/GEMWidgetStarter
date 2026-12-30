@@ -5,7 +5,7 @@
 -->
 <template>
     <svg class="gm-gauge" :class="{ mini }" :viewBox="'0 0 100 100'" :width="size" :height="size" role="img"
-         :aria-label="label ? `${label}: ${text ?? `${Math.round(clamped)}%`}` : (text ?? `${Math.round(clamped)}%`)">
+         :aria-label="label ? t('{label}: {value}', { label, value: text ?? percent(Math.round(clamped)) }) : (text ?? percent(Math.round(clamped)))">
         <defs>
             <radialGradient :id="uid + 'b'" cx="35%" cy="30%" r="80%">
                 <!-- 1.2.0 (2026-12-01): its colours are its skin's (@colours gauge, Widget.vue; monitor.css --gm-*) -->
@@ -27,7 +27,7 @@
             <line v-for="t in ticks" :key="t.v" :x1="t.x1" :y1="t.y1" :x2="t.x2" :y2="t.y2" :stroke-width="t.major ? 1.6 : .8" />
         </g>
         <text v-if="!mini && label" x="50" y="70" text-anchor="middle" class="gm-g-label">{{ label }}</text>
-        <text v-if="!mini" x="50" y="84" text-anchor="middle" class="gm-g-value">{{ text ?? `${Math.round(clamped)}%` }}</text>
+        <text v-if="!mini" x="50" y="84" text-anchor="middle" class="gm-g-value">{{ text ?? percent(Math.round(clamped)) }}</text>
         <!-- the needle -->
         <g class="gm-needle" :style="{ transform: `rotate(${angle}deg)` }">
             <polygon points="50,14 52.4,52 47.6,52" style="fill: var(--my-needle)" />
@@ -39,6 +39,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t, percent } from './words'   // NEW (1.11.0)
 
 const props = withDefaults(defineProps<{
     value: number

@@ -13,6 +13,7 @@
 import { reactive, shallowRef, markRaw } from 'vue'
 import type { WidgetSdk, WidgetMonitor, MonitorWatch, MonitorSet, MonitorSample, MonitorInfo, MonitorTree } from 'gem/widgets'
 import { sampleMonitor } from './sample'   // 1.7.1
+import { num, percent, isFrench } from './words'   // NEW (1.11.0): figures as the language writes them
 
 export const HISTORY = 120
 
@@ -234,16 +235,17 @@ export type Store = ReturnType<typeof createStore>
 
 // ── Formatting ──────────────────────────────────────────────────────────────
 
+// CHANGED (1.11.0, GEM Layer's V3): numbers and units in the language shown (« 45 % », « 1,5 Go », « 12 Mb/s »)
 export function pct(v: number | undefined | null): string {
-    return `${Math.round(Number(v) || 0)}%`
+    return percent(Math.round(Number(v) || 0))
 }
 
 export function bytes(n: number | undefined | null, digits = 1): string {
     let v = Math.max(0, Number(n) || 0)
-    const units = ['B', 'KB', 'MB', 'GB', 'TB']
+    const units = isFrench() ? ['o', 'Ko', 'Mo', 'Go', 'To'] : ['B', 'KB', 'MB', 'GB', 'TB']
     let i = 0
     while (v >= 1024 && i < units.length - 1) { v /= 1024; i++ }
-    return `${i === 0 ? Math.round(v) : v.toFixed(v >= 100 ? 0 : digits)} ${units[i]}`
+    return `${i === 0 ? num(Math.round(v)) : num(v, v >= 100 ? 0 : digits)} ${units[i]}`
 }
 
 export function rate(n: number | undefined | null): string {
@@ -252,10 +254,10 @@ export function rate(n: number | undefined | null): string {
 
 export function bits(n: number | undefined | null): string {
     let v = Math.max(0, Number(n) || 0)
-    const units = ['bps', 'Kbps', 'Mbps', 'Gbps']
+    const units = isFrench() ? ['b/s', 'kb/s', 'Mb/s', 'Gb/s'] : ['bps', 'Kbps', 'Mbps', 'Gbps']
     let i = 0
     while (v >= 1000 && i < units.length - 1) { v /= 1000; i++ }
-    return `${v.toFixed(v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`
+    return `${num(v, v >= 100 || i === 0 ? 0 : 1)} ${units[i]}`
 }
 
 /** 75 000 ms → "1:15"; an hour or more → "1:02:03". */

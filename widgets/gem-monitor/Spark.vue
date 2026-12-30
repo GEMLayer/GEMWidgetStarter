@@ -17,10 +17,10 @@
             <rect v-if="sel" class="gm-sel" :x="Math.min(sel.a, sel.b) * W" :width="Math.max(0.004, Math.abs(sel.b - sel.a)) * W" y="0" :height="H" />
         </svg>
         <div v-if="sel?.stats" class="gm-sel-stats" :class="{ right: Math.min(sel.a, sel.b) > 0.5 }" data-gem-skin="measure" @pointerdown.stop>
-            <span>min <b>{{ show(sel.stats.min) }}</b></span><span>avg <b>{{ show(sel.stats.avg) }}</b></span>
-            <span>max <b>{{ show(sel.stats.max) }}</b></span><span v-gem-tooltip="'95th percentile: what the busiest 5% of the moments reached'">p95 <b>{{ show(sel.stats.p95) }}</b></span>
+            <span>{{ t('min') }} <b>{{ show(sel.stats.min) }}</b></span><span>{{ t('avg') }} <b>{{ show(sel.stats.avg) }}</b></span>
+            <span>{{ t('max') }} <b>{{ show(sel.stats.max) }}</b></span><span v-gem-tooltip="t('95th percentile: what the busiest 5% of the moments reached')">p95 <b>{{ show(sel.stats.p95) }}</b></span>
             <span v-if="sel.stats.seconds" class="gm-dim">{{ sel.stats.seconds }}</span>
-            <button type="button" class="gm-sel-x" data-gem-skin="icon-button" v-gem-tooltip="'Clear'" aria-label="Clear the selection" @click="sel = null">×</button>
+            <button type="button" class="gm-sel-x" data-gem-skin="icon-button" v-gem-tooltip="t('Clear')" :aria-label="t('Clear the selection')" @click="sel = null">×</button>
         </div>
     </div>
 </template>
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 import { computed, ref, onBeforeUnmount } from 'vue'
 import { HISTORY } from './store'
+import { t, percent } from './words'   // NEW (1.11.0)
 
 const props = withDefaults(defineProps<{
     values: number[]
@@ -77,7 +78,7 @@ const areaPath = computed(() => {
 type Stats = { min: number; avg: number; max: number; p95: number; seconds: string }
 const el = ref<HTMLElement | null>(null)
 const sel = ref<{ a: number; b: number; stats: Stats | null } | null>(null)
-const show = (v: number) => props.format ? props.format(v) : `${v.toFixed(v < 10 ? 1 : 0)}%`
+const show = (v: number) => props.format ? props.format(v) : percent(v, v < 10 ? 1 : 0)
 
 /** The points under [a, b] (fractions of the width), as drawn now. */
 function measure(a: number, b: number): Stats | null {
@@ -94,7 +95,7 @@ function measure(a: number, b: number): Stats | null {
     return {
         min: sorted[0], max: sorted[sorted.length - 1], avg: sum / picked.length,
         p95: sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))],
-        seconds: secs ? (secs >= 60 ? `${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s` : `${Math.round(secs)} s`) : '',
+        seconds: secs ? (secs >= 60 ? t('{min} min {s} s', { min: Math.floor(secs / 60), s: Math.round(secs % 60) }) : t('{s} s', { s: Math.round(secs) })) : '',
     }
 }
 

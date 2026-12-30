@@ -10,7 +10,7 @@
         <div v-for="i in blanks" :key="'blank' + i" class="gm-row gm-row-blank" aria-hidden="true">&nbsp;</div>
         <div v-if="pages > 1" class="gm-kvp-dots" role="radiogroup" :aria-label="label">
             <button v-for="i in pages" :key="i" type="button" role="radio" class="gm-kvp-dot" data-gem-skin="page-step.small"
-                    :aria-checked="i - 1 === page" :aria-label="`${label}, part ${i} of ${pages}`" @click="page = i - 1"></button>
+                    :aria-checked="i - 1 === page" :aria-label="t('{name}, part {n} of {count}', { name: label, n: i, count: pages })" @click="page = i - 1"></button>
         </div>
     </div>
 </template>
@@ -18,6 +18,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, inject, nextTick, onMounted, type Ref } from 'vue'
 import { observeSize } from 'gem/widgets'
+import { t } from './words'   // NEW (1.11.0)
 
 const props = defineProps<{ items: any[]; keyOf: (it: any) => string | number; tick?: number; label?: string }>()
 const pageH = inject<Ref<number> | null>('gmPageH', null)
@@ -25,7 +26,7 @@ const root = ref<HTMLElement | null>(null)
 const perPage = ref(Infinity)
 const page = ref(0)
 const DOTS_H = 14
-const label = computed(() => props.label ?? 'Rows')
+const label = computed(() => props.label ?? t('Rows'))
 
 const pages = computed(() => Number.isFinite(perPage.value) ? Math.max(1, Math.ceil(props.items.length / perPage.value)) : 1)
 const shown = computed(() => {

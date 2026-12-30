@@ -7,14 +7,14 @@
 -->
 <template>
     <div class="gm-kvp" ref="root" :style="reserve">
-        <div class="gm-kv" :class="{ turns: pages > 1 }" v-gem-tooltip="pages > 1 ? 'Click: the next figures' : undefined" @click="pages > 1 && (page = (page + 1) % pages)">
+        <div class="gm-kv" :class="{ turns: pages > 1 }" v-gem-tooltip="pages > 1 ? t('Click: the next figures') : undefined" @click="pages > 1 && (page = (page + 1) % pages)">
             <template v-for="r in shown" :key="r.k"><span v-gem-tooltip="r.title">{{ r.k }}</span><b>{{ r.v }}</b></template>
             <!-- a shorter last part is filled with blank rows: every part is as tall, nothing below moves -->
             <template v-for="i in blanks" :key="'blank' + i"><span class="gm-kv-blank" aria-hidden="true">&nbsp;</span><b class="gm-kv-blank" aria-hidden="true">&nbsp;</b></template>
         </div>
-        <div v-if="pages > 1" class="gm-kvp-dots" role="radiogroup" aria-label="Figures">
+        <div v-if="pages > 1" class="gm-kvp-dots" role="radiogroup" :aria-label="t('Figures')">
             <button v-for="i in pages" :key="i" type="button" role="radio" class="gm-kvp-dot" data-gem-skin="page-step.small"
-                    :aria-checked="i - 1 === page" :aria-label="`Figures, part ${i} of ${pages}`" @click="page = i - 1"></button>
+                    :aria-checked="i - 1 === page" :aria-label="t('Figures, part {n} of {count}', { n: i, count: pages })" @click="page = i - 1"></button>
         </div>
     </div>
 </template>
@@ -22,6 +22,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, inject, nextTick, onMounted, type Ref } from 'vue'
 import { observeSize } from 'gem/widgets'
+import { t } from './words'   // NEW (1.11.0)
 
 export type KvRow = { k: string; v: string; title?: string }
 const props = defineProps<{ rows: KvRow[]; tick?: number }>()
