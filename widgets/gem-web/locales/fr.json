@@ -1,0 +1,19 @@
+{
+  "# GEM Web\n\nGEM Layer's web browser. It shows the web pages you open in GEM Navigator: type an address (or what to search for) in\nthe path bar, follow a link, open a web favorite. Back, Forward and Up work as they do for folders; the button before the\naddress says whether the connection is private and signs you out of a site.\n\nYour sign-ins in GEM Web are its own: GEM Layer's widgets don't share them.": "# GEM Web\n\nLe navigateur Web de GEM Layer. Il affiche les pages Web que vous ouvrez dans GEM Navigator : tapez une adresse (ou ce que vous cherchez) dans\nla barre de chemin, suivez un lien, ouvrez un favori Web. Précédent, Suivant et Monter fonctionnent comme pour les dossiers; le bouton devant\nl’adresse indique si la connexion est privée et vous déconnecte d’un site.\n\nVos connexions dans GEM Web lui sont propres : les widgets de GEM Layer ne les partagent pas.",
+  "An example page": "Une page d’exemple",
+  "Couldn’t open this page": "Impossible d’ouvrir cette page",
+  "gem layer skins": "skins gem layer",
+  "GEM Layer: widgets, hubs and skins": "GEM Layer : widgets, hubs et skins",
+  "GEM Web couldn’t connect to {host}. Check your internet connection.": "GEM Web n’a pas pu se connecter à {host}. Vérifiez votre connexion Internet.",
+  "GEM Web couldn’t find {host}. Check the address, or your connection.": "GEM Web n’a pas trouvé {host}. Vérifiez l’adresse, ou votre connexion.",
+  "GEM Web couldn’t open this page ({error}).": "GEM Web n’a pas pu ouvrir cette page ({error}).",
+  "GEM Web couldn’t open this page.": "GEM Web n’a pas pu ouvrir cette page.",
+  "Making a skin for GEM Navigator": "Créer un skin pour GEM Navigator",
+  "Retry": "Réessayer",
+  "Start page": "Page de départ",
+  "Themes from your wallpaper": "Des thèmes tirés de votre fond d’écran",
+  "This page can’t be shown.": "Cette page ne peut pas être affichée.",
+  "{host} can’t be reached right now.": "{host} est injoignable pour l’instant.",
+  "{host} couldn’t prove it is {host}: someone may be pretending to be it. GEM Web stopped there.": "{host} n’a pas pu prouver qu’il est bien {host} : quelqu’un se fait peut-être passer pour lui. GEM Web s’est arrêté là.",
+  "{host} took too long to answer.": "{host} a mis trop de temps à répondre."
+}

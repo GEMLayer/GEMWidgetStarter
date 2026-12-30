@@ -1,4 +1,33 @@
-import type { DriveStats, FsVolumeInfo } from 'gem/widgets'
+import type { DriveStats, FsVolumeInfo, WidgetSdk } from 'gem/widgets'
+
+// NEW (0.11.0, 2026-12-30; GEM Layer's V3): Drives' words in GEM Layer's language (sdk.i18n(); its French in
+// locales/fr.json). These functions have no SDK: Widget.vue gives them its words (setDriveWords); English until then
+// (the tests, an older GEM Layer).
+type Vars = Record<string, unknown>
+const fill = (text: string, vars?: Vars) => vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => k in vars ? String(vars[k]) : all) : text
+/** A text for the words tool, translated where it's shown. */
+const words = (english: string) => english
+
+export type DriveWords = {
+  t(text: string, vars?: Vars): string
+  /** A number with at most <digits> decimals, as the language writes it (1.5, 1,5). */
+  decimal(n: number, digits: number): string
+}
+
+export const ENGLISH_WORDS: DriveWords = { t: fill, decimal: (n, digits) => n.toFixed(digits) }
+
+let W: DriveWords = ENGLISH_WORDS
+export function setDriveWords(w: DriveWords | null | undefined): void { W = w ?? ENGLISH_WORDS }
+
+/** Drives' words from its SDK (English on an older GEM Layer). */
+export function driveWords(sdk: WidgetSdk | undefined): DriveWords {
+  const i18n = sdk?.i18n?.()
+  if (!i18n) return ENGLISH_WORDS
+  return {
+    t: (text, vars) => i18n.t(text, vars),
+    decimal: (n, digits) => i18n.formatNumber(n, { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+  }
+}
 
 export type DriveDensity = 'detailed' | 'expanded' | 'compact' | 'micro'
 
@@ -21,14 +50,14 @@ export function usagePercent(stat: DriveStats | undefined): number | null {
 
 export function formatBytes(value: number | undefined | null): string {
   if (!finiteNumber(value) || value < 0) return '—'
-  const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+  const units = [words('B'), words('KB'), words('MB'), words('GB'), words('TB'), words('PB')]
   let unit = 0
   let amount = value
   while (amount >= 1024 && unit < units.length - 1) {
     amount /= 1024
     unit++
   }
-  return `${amount.toFixed(amount >= 10 || unit === 0 ? 0 : 1)} ${units[unit]}`
+  return W.t('{n} {unit}', { n: W.decimal(amount, amount >= 10 || unit === 0 ? 0 : 1), unit: W.t(units[unit]) })   // CHANGED (0.11.0): in GEM Layer's language (1,5 To)
 }
 
 export function usageTone(percent: number | null): 'normal' | 'warning' | 'critical' | 'unknown' {
@@ -84,24 +113,26 @@ export function chooseDensity(
 // ── 0.8.0: the detailed density's lines (sdk.fsVolumeInfo) ─────────────────────────────────────────────────────────
 
 const BUS_NAMES: Record<string, string> = {
-  usb: 'USB', sata: 'SATA', nvme: 'NVMe', sd: 'SD card', mmc: 'MMC', scsi: 'SCSI', sas: 'SAS', ata: 'ATA',
-  atapi: 'ATAPI', raid: 'RAID', iscsi: 'iSCSI', virtual: 'Virtual', spaces: 'Storage Spaces', '1394': 'FireWire',
+  usb: 'USB', sata: 'SATA', nvme: 'NVMe', sd: words('SD card'), mmc: 'MMC', scsi: 'SCSI', sas: 'SAS', ata: 'ATA',
+  atapi: 'ATAPI', raid: 'RAID', iscsi: 'iSCSI', virtual: words('Virtual'), spaces: words('Storage Spaces'), '1394': 'FireWire',
   fibre: 'Fibre Channel', ufs: 'UFS',
 }
 
 /** The connector's usual name ("NVMe", "USB"); null when unknown. */
 export function busName(bus: string | null | undefined): string | null {
   if (!bus) return null
-  return BUS_NAMES[bus.toLowerCase()] ?? null
+  const name = BUS_NAMES[bus.toLowerCase()]
+  return name ? W.t(name) : null
 }
 
 /** How the drive is connected and what it is: "NVMe SSD", "USB HDD", "SATA", "SSD"; null when nothing is known. */
 export function hardwareText(info: Pick<FsVolumeInfo, 'kind' | 'device' | 'type'>): string | null {
   const kind = info.kind === 'ssd' ? 'SSD' : info.kind === 'hdd' ? 'HDD' : null
   const bus = busName(info.device?.bus)
-  if (info.type === 'network') return 'Network'
-  if (info.type === 'optical') return bus ? `${bus} optical` : 'Optical'
-  return [bus, kind].filter(Boolean).join(' ') || null
+  if (info.type === 'network') return W.t('Network')
+  if (info.type === 'optical') return bus ? W.t('{bus} optical', { bus }) : W.t('Optical')
+  // CHANGED (0.11.0): one sentence, so French can put the kind first (SSD NVMe)
+  return bus && kind ? W.t('{bus} {kind}', { bus, kind }) : bus || kind || null
 }
 
 /** The spec line: "NTFS · GPT · NVMe SSD · BitLocker" (what is known, in that order). */

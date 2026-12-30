@@ -25,6 +25,13 @@ import { NavNotice, type NavNoticeData } from '@shared/navigator-ui'
 const sdk = inject<WidgetSdk>('widgetSdk')
 const frame = ref<HTMLElement | null>(null)
 
+// NEW (0.3.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (sdk.i18n(); its French in
+// locales/fr.json). An older GEM Layer: the English, its {blanks} filled.
+// i18n: words (title)
+const i18n = sdk?.i18n?.()
+const t = (text: string, vars?: Record<string, unknown>): string =>
+    i18n ? i18n.t(text, vars) : vars ? text.replace(/\{(\w+)\}/g, (all, k: string) => k in vars ? String(vars[k]) : all) : text
+
 // 0.2.1 (2026-12-13, Guillaume: the Skins page's stage showed no page): IN A PREVIEW (Appearance's, Add widget's, the
 // Skins page's stage), no page is loaded: previews never reach the network (GEM Layer's rule: looking costs nothing),
 // and a page is a native window that can't be scaled into a stage. GEM Web draws a sketch of a page instead, its
@@ -75,7 +82,7 @@ function ensureSurface(url: string): Promise<boolean> {
         const s = await web.surface(frame.value, { url, browse: true, version: 'auto' })
         if (!s || (s as { ok?: boolean }).ok === false) {
             loading.value = false
-            showFailure(url, (s as { error?: string })?.error ?? "This page can't be shown.")
+            showFailure(url, (s as { error?: string })?.error ?? t('This page can’t be shown.'))
             return false
         }
         surface = s as WebSurface
@@ -134,7 +141,7 @@ async function applyExternalCwd(locator: string, opts?: { select?: string; step?
     const r = await surface.load(locator)
     if (!r.ok) {
         loading.value = false
-        showFailure(locator, r.error ?? "This page can't be shown.")
+        showFailure(locator, r.error ?? t('This page can’t be shown.'))
     }
 }
 
@@ -200,10 +207,10 @@ function showFailure(url: string, message: string) {
 const failureNotice = computed<NavNoticeData | null>(() => failure.value && {
     kind: 'error',
     icon: '🌐',
-    title: "Couldn't open this page",
+    title: t('Couldn’t open this page'),
     hint: failure.value.message,
     detail: failure.value.url,
-    action: { label: 'Retry', run: () => { void retry() } },
+    action: { label: t('Retry'), run: () => { void retry() } },
 })
 
 function hostOf(url: string): string {
@@ -214,18 +221,18 @@ function describeError(error: string): string {
     const host = hostOf(current)
     switch (error) {
         case 'HostNameNotResolved':
-            return `GEM Web couldn't find ${host}. Check the address, or your connection.`
+            return t('GEM Web couldn’t find {host}. Check the address, or your connection.', { host })
         case 'Disconnected': case 'CannotConnect': case 'ConnectionAborted': case 'ConnectionReset':
-            return `GEM Web couldn't connect to ${host}. Check your internet connection.`
+            return t('GEM Web couldn’t connect to {host}. Check your internet connection.', { host })
         case 'Timeout':
-            return `${host} took too long to answer.`
+            return t('{host} took too long to answer.', { host })
         case 'CertificateCommonNameIsIncorrect': case 'CertificateExpired': case 'ClientCertificateContainsErrors':
         case 'CertificateRevoked': case 'CertificateIsInvalid':
-            return `${host} couldn't prove it is ${host}: someone may be pretending to be it. GEM Web stopped there.`
+            return t('{host} couldn’t prove it is {host}: someone may be pretending to be it. GEM Web stopped there.', { host })
         case 'ServerUnreachable':
-            return `${host} can't be reached right now.`
+            return t('{host} can’t be reached right now.', { host })
         default:
-            return `GEM Web couldn't open this page${error ? ` (${error})` : ''}.`
+            return error ? t('GEM Web couldn’t open this page ({error}).', { error }) : t('GEM Web couldn’t open this page.')
     }
 }
 
@@ -243,11 +250,11 @@ async function retry() {
         <div class="loading-line" data-gem-skin="loading-line" :data-gem-state="loading ? 'loading' : undefined" aria-hidden="true"></div>
         <div v-show="!failure" ref="frame" class="page">
             <!-- 0.2.1: in a preview, a sketch of a page (a site's content: not GEM Web's skin) -->
-            <div v-if="preview" class="sample" aria-label="An example page">
+            <div v-if="preview" class="sample" :aria-label="t('An example page')">
                 <div class="sample-bar"><i class="sample-logo"></i><i class="sample-line" style="width: 22%"></i><i class="sample-line sample-right" style="width: 12%"></i></div>
-                <div class="sample-search"><span>gem layer skins</span></div>
+                <div class="sample-search"><span>{{ t('gem layer skins') }}</span></div>
                 <div v-for="r in SAMPLE_RESULTS" :key="r.title" class="sample-result">
-                    <span class="sample-title">{{ r.title }}</span>
+                    <span class="sample-title">{{ t(r.title) }}</span>
                     <i v-for="(w, i) in r.lines" :key="i" class="sample-line" :style="{ width: w + '%' }"></i>
                 </div>
             </div>

@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WIDGETS = path.join(ROOT, 'widgets')
 const ENTRY_PROPS = ['name', 'displayName', 'description', 'title', 'summary', 'label', 'hint', 'placeholder', 'unit',
-    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel', 'tooltip']   // CHANGED (2026-12-29): + tooltip (a layout's name)
+    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel', 'tooltip', 'about']   // CHANGED (2026-12-29): + tooltip (a layout's name); (2026-12-30) + about (About ▸ a widget's text, translated whole)
 
 function fail(msg) { console.error(`i18n: ${msg}`); process.exit(1) }
 
@@ -43,7 +43,7 @@ function* sources(dir) {
 
 // A quoted string whose quote is capture group <n> (its text is group n + 1)
 const q = n => `(['"\\x60])((?:\\\\.|(?!\\${n})[^\\\\])*)\\${n}`
-const unescape = s => s.replace(/\\(.)/g, (_, c) => c === 'n' ? '\n' : c === 't' ? '\t' : c)   // FIXED (2026-12-29): one pass ("\\name" stays \name)
+const unescape = s => s.replace(/\r\n?/g, '\n').replace(/\\(.)/g, (_, c) => c === 'n' ? '\n' : c === 't' ? '\t' : c)   // FIXED (2026-12-29): one pass ("\\name" stays \name); (2026-12-30) a CRLF file's line breaks are \n, as JS reads them
 const blanks = s => new Set([...String(s).matchAll(/\{(\w+)[}?]/g)].map(m => m[1]))
 
 /** The English texts of widgets/<type>/ (text -> first file). */

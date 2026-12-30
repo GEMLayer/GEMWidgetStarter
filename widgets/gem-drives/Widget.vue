@@ -14,8 +14,10 @@ import {
   chooseDensity,
   DENSITY_BOXES,
   deviceText,
+  driveWords,
   finiteNumber,
   formatBytes,
+  setDriveWords,
   specText,
   usagePercent,
   usageTone as toneForPercent,
@@ -43,6 +45,10 @@ const sdk = inject<WidgetSdk>('widgetSdk')
 const fsDriveStats = sdk?.fsDriveStats
 const lifecycle = sdk?.lifecycle?.()
 const ui = sdk?.ui?.()
+// NEW (0.11.0, 2026-12-30; GEM Layer's V3): its words in GEM Layer's language (drives.ts's too)
+const words = driveWords(sdk)
+const { t } = words
+setDriveWords(words)
 
 const drives = ref<DriveSnapshot[]>(getDrives())
 const stats = ref(new Map<string, DriveStats>())
@@ -63,24 +69,25 @@ function usageTone(drive: DriveSnapshot): 'normal' | 'warning' | 'critical' | 'u
 }
 
 function usageWidth(drive: DriveSnapshot): string {
-  return `${usagePercent(statFor(drive)) ?? 0}%`
+  return `${usagePercent(statFor(drive)) ?? 0}%`   // a CSS width
 }
 
 function capacityText(drive: DriveSnapshot): string {
   const stat = statFor(drive)
   const percent = usagePercent(stat)
-  if (!stat || percent === null || !finiteNumber(stat.free)) return 'Capacity unavailable'
-  return `${formatBytes(stat.free)} free · ${percent}% used`
+  if (!stat || percent === null || !finiteNumber(stat.free)) return t('Capacity unavailable')
+  return t('{free} free · {percent}% used', { free: formatBytes(stat.free), percent })
 }
 
 function driveDetail(drive: DriveSnapshot): string {
-  if (isEmpty(drive)) return 'No disc'
+  if (isEmpty(drive)) return t('No disc')
   const stat = statFor(drive)
-  if (stat?.error) return `Capacity unavailable: ${stat.error}`
-  if (!stat) return refreshing.value ? 'Reading capacity…' : 'Capacity unavailable'
+  if (stat?.error) return t('Capacity unavailable: {why}', { why: stat.error })
+  if (!stat) return refreshing.value ? t('Reading capacity…') : t('Capacity unavailable')
   const percent = usagePercent(stat)
-  if (percent === null || !finiteNumber(stat.free) || !finiteNumber(stat.total)) return 'Capacity unavailable'
-  return `${formatBytes(stat.free)} free of ${formatBytes(stat.total)} · ${percent}% used${drive.fsType ? ` · ${drive.fsType}` : ''}`
+  if (percent === null || !finiteNumber(stat.free) || !finiteNumber(stat.total)) return t('Capacity unavailable')
+  const space = t('{free} free of {total} · {percent}% used', { free: formatBytes(stat.free), total: formatBytes(stat.total), percent })
+  return drive.fsType ? `${space} · ${drive.fsType}` : space
 }
 
 function driveTooltip(drive: DriveSnapshot) {
@@ -88,8 +95,9 @@ function driveTooltip(drive: DriveSnapshot) {
 }
 
 function driveAriaLabel(drive: DriveSnapshot): string {
-  const action = isEmpty(drive) ? '' : '. Open drive'
-  return `${drive.display}. ${driveDetail(drive)}${action}`
+  return isEmpty(drive)
+    ? `${drive.display}. ${driveDetail(drive)}`
+    : t('{name}. {detail}. Open drive', { name: drive.display, detail: driveDetail(drive) })
 }
 
 function navTo(drive: DriveSnapshot): void {
@@ -164,13 +172,13 @@ function labelElOf(root: string): HTMLElement | null {
  */
 async function renameDrive(drive: DriveSnapshot): Promise<void> {
   if (isEmpty(drive)) return
-  if (!sdk?.fsVolumeInfo || !sdk.fsSetVolumeLabel) { snack('Renaming drives needs a newer GEM Layer.'); return }
+  if (!sdk?.fsVolumeInfo || !sdk.fsSetVolumeLabel) { snack(t('Renaming drives needs a newer GEM Layer.')); return }
   const info = await sdk.fsVolumeInfo(drive.root).catch((err: any) => {
-    snack(`Couldn't read ${drive.name}: ${err?.message ?? err}`)
+    snack(t('Couldn’t read {name}: {why}', { name: drive.name, why: err?.message ?? err }))
     return null
   })
   if (!info) return
-  if (!info.canLabel || !info.labelRules) { snack(`${drive.name} can't be renamed (a disc, a network share, or not ready).`); return }
+  if (!info.canLabel || !info.labelRules) { snack(t('{name} can’t be renamed (a disc, a network share, or not ready).', { name: drive.name })); return }
   const rules = info.labelRules
   const el = labelElOf(drive.root)
   if (!el) return
@@ -180,9 +188,12 @@ async function renameDrive(drive: DriveSnapshot): Promise<void> {
     selectAll: true,
     validate: (v: string) => {
       const s = v.trim()
-      if (s.length > rules.maxLength) return `At most ${rules.maxLength} characters on ${info.fileSystem ?? 'this file system'}.`
+      if (s.length > rules.maxLength) return info.fileSystem
+        ? t('At most {n} characters on {fs}.', { n: rules.maxLength, fs: info.fileSystem })
+        : t('At most {n} characters on this file system.', { n: rules.maxLength })
       const bad = [...s].find(c => rules.forbidden.includes(c) || c.charCodeAt(0) < 32)
-      return bad ? `A drive name can't contain ${bad.charCodeAt(0) < 32 ? 'control characters' : bad}.` : null
+      if (!bad) return null
+      return bad.charCodeAt(0) < 32 ? t('A drive name can’t contain control characters.') : t('A drive name can’t contain {char}.', { char: bad })
     },
     onCommit: async (name: string) => {
       if (name.trim() === (info.label ?? '')) return
@@ -191,8 +202,8 @@ async function renameDrive(drive: DriveSnapshot): Promise<void> {
       } catch (err: any) {
         if (err?.code === 'E_CANCELLED') return
         snack(err?.code === 'E_PERMISSION'
-          ? `${drive.name} wasn't renamed: the permission was not granted.`
-          : `${drive.name} wasn't renamed: ${err?.message ?? err}`)
+          ? t('{name} wasn’t renamed: the permission was not granted.', { name: drive.name })
+          : t('{name} wasn’t renamed: {why}', { name: drive.name, why: err?.message ?? err }))
       }
     },
   })
@@ -236,8 +247,8 @@ function deviceLine(drive: DriveSnapshot): string {
 /** "112 GB free of 931 GB". */
 function capacityOfText(drive: DriveSnapshot): string {
   const stat = statFor(drive)
-  if (!stat || !finiteNumber(stat.free) || !finiteNumber(stat.total)) return refreshing.value ? 'Reading capacity…' : 'Capacity unavailable'
-  return `${formatBytes(stat.free)} free of ${formatBytes(stat.total)}`
+  if (!stat || !finiteNumber(stat.free) || !finiteNumber(stat.total)) return refreshing.value ? t('Reading capacity…') : t('Capacity unavailable')
+  return t('{free} free of {total}', { free: formatBytes(stat.free), total: formatBytes(stat.total) })
 }
 
 /** The donut's used arc (its circle is 100 long). */
@@ -370,7 +381,7 @@ defineExpose({ onMenuItem, onCommand })
       `context-${context}`,
       `density-${density}`,
     ]"
-    aria-label="Drives"
+    :aria-label="t('Drives')"
   >
     <div v-if="!drives.length" class="empty-state">No drives found</div>
 
@@ -402,7 +413,7 @@ defineExpose({ onMenuItem, onCommand })
             class="usage-ring"
             data-gem-part="usage"
             :role="usagePercent(statFor(drive)) !== null ? 'progressbar' : undefined"
-            :aria-label="`${drive.display} space used`"
+            :aria-label="t('{name}: space used', { name: drive.display })"
             :aria-valuemin="usagePercent(statFor(drive)) !== null ? 0 : undefined"
             :aria-valuemax="usagePercent(statFor(drive)) !== null ? 100 : undefined"
             :aria-valuenow="usagePercent(statFor(drive)) ?? undefined"
@@ -443,7 +454,7 @@ defineExpose({ onMenuItem, onCommand })
             class="usage-bar"
             data-gem-part="usage"
             :role="usagePercent(statFor(drive)) !== null ? 'progressbar' : undefined"
-            :aria-label="`${drive.display} space used`"
+            :aria-label="t('{name}: space used', { name: drive.display })"
             :aria-valuemin="usagePercent(statFor(drive)) !== null ? 0 : undefined"
             :aria-valuemax="usagePercent(statFor(drive)) !== null ? 100 : undefined"
             :aria-valuenow="usagePercent(statFor(drive)) ?? undefined"
