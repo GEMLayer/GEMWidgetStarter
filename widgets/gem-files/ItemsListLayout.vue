@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t, tn } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 import { iconFor } from 'gem/widgets'
 import type { ListingEntry } from 'gem/widgets'
 
@@ -57,7 +61,7 @@ function rowState(i: number): string | undefined {
 
 <template>
   <div class="list-root" :data-icons="iconsTick" :style="{ height: totalHeight + 'px' }">
-    <div class="list-rows" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }" role="listbox" aria-multiselectable="true" aria-label="Files">
+    <div class="list-rows" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }" role="listbox" aria-multiselectable="true" :aria-label="t('Files')">
       <template v-for="i in indices" :key="keyOf(i)">
         <button
           v-if="rowAt(i)"
@@ -78,9 +82,9 @@ function rowState(i: number): string | undefined {
           <div class="icon" data-gem-skin="icon">
             <img v-if="iconIsImg(rowAt(i)!)" :src="iconOf(rowAt(i)!)" alt="" />
             <span v-else>{{ iconOf(rowAt(i)!) }}</span>
-            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Layer">↗</span>
-            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Layer`">{{ paneCountOf!(rowAt(i)!) }}</span>
-            <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
+            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" :title="t('Opens in the system’s file manager, not GEM Layer')">↗</span>
+            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="t('Opens {count} folders side by side in GEM Layer', { count: paneCountOf!(rowAt(i)!) })">{{ paneCountOf!(rowAt(i)!) }}</span>
+            <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? t('Protected system file (hidden and system)') : t('Hidden')">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
           </div>
           <div
             class="name"

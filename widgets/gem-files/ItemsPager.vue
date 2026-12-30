@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t, tn, num } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 
 /* -----------------------------------------------
    Pager (L4) — lives in the host's pane chrome (header or overlay slot)
@@ -100,31 +103,31 @@ defineExpose({ focusInput })
 </script>
 
 <template>
-  <div class="pager" :class="{ compact: !expanded }" role="navigation" aria-label="Pages">
+  <div class="pager" :class="{ compact: !expanded }" role="navigation" :aria-label="t('Pages')">
     <template v-if="expanded">
       <button class="pg pg-b" data-gem-skin="pager-button" type="button" :disabled="atStart"
-              v-gem-tooltip="{ content: `Back ${jump} pages`, detail: 'Double-click: first page' }"
+              v-gem-tooltip="{ content: tn('Back {count} page', 'Back {count} pages', jump), detail: t('Double-click: first page') }"
               @click="onJump(-1)" @dblclick="onEdge(-1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.5" y="2" width="1.6" height="8" rx=".5" /><path d="M10 2.2v7.6L4.4 6z" /></svg>
       </button>
       <button class="pg pg-a" data-gem-skin="pager-button" type="button" :disabled="atStart"
-              v-gem-tooltip="'Previous page'" @click="go(page - 1)">
+              v-gem-tooltip="t('Previous page')" @click="go(page - 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8.6 2.2v7.6L2.6 6z" /></svg>
       </button>
 
-      <label class="pg-field" data-gem-skin="pager-field" :data-gem-state="editing ? 'editing' : undefined" v-gem-tooltip="{ content: 'Page', detail: 'Type a page and press Enter · ↑/↓ or the wheel to step' }">
+      <label class="pg-field" data-gem-skin="pager-field" :data-gem-state="editing ? 'editing' : undefined" v-gem-tooltip="{ content: t('Page'), detail: t('Type a page and press Enter · ↑/↓ or the wheel to step') }">
         <input ref="inputEl" v-model="draft" class="pg-input" data-gem-skin="pager-input" type="text" inputmode="numeric"
-               :style="{ width: `${digits + 1}ch` }" aria-label="Page"
+               :style="{ width: `${digits + 1}ch` }" :aria-label="t('Page')"
                @keydown="onFieldKey" @wheel.prevent="onFieldWheel" @focus="onFocus" @blur="onBlur" />
-        <span class="pg-total">/ {{ pageCount.toLocaleString() }}</span>
+        <span class="pg-total">/ {{ num(pageCount) }}</span>
       </label>
 
       <button class="pg pg-a" data-gem-skin="pager-button" type="button" :disabled="atEnd"
-              v-gem-tooltip="'Next page'" @click="go(page + 1)">
+              v-gem-tooltip="t('Next page')" @click="go(page + 1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.4 2.2v7.6l6-3.8z" /></svg>
       </button>
       <button class="pg pg-b" data-gem-skin="pager-button" type="button" :disabled="atEnd"
-              v-gem-tooltip="{ content: `Forward ${jump} pages`, detail: 'Double-click: last page' }"
+              v-gem-tooltip="{ content: tn('Forward {count} page', 'Forward {count} pages', jump), detail: t('Double-click: last page') }"
               @click="onJump(1)" @dblclick="onEdge(1)">
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2.2v7.6L7.6 6z" /><rect x="8.9" y="2" width="1.6" height="8" rx=".5" /></svg>
       </button>

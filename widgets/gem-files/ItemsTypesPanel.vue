@@ -9,7 +9,10 @@
 // Opened with ui.openPopover, placement 'center' (0.7.2: the host draws the frame and the title bar,
 // "Items — File types", and scrolls it). It only reports the new registry (onChange): Widget.vue
 // saves it (the 'file-types' document, for the whole widget) and gives this panel all its props again.
-import { ref, computed } from 'vue'
+import { ref, computed, inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 import { customTypeId, GROUP_IDS, parseExtensions, TYPE_GROUPS, type TypeRegistry } from './quickFilter'
 
 const props = defineProps<{
@@ -114,73 +117,73 @@ const moreOf = (id: (typeof GROUP_IDS)[number]) => TYPE_GROUPS[id].exts.length -
 </script>
 
 <template>
-  <div class="itp" role="dialog" aria-label="File types" @keydown.escape.stop="close()">
-    <p class="itp-intro">The types the Filter menu's Type list offers.</p>
+  <div class="itp" role="dialog" :aria-label="t('File types')" @keydown.escape.stop="close()">
+    <p class="itp-intro">{{ t('The types the Filter menu’s Type list offers.') }}</p>
 
     <section>
-      <h3 data-gem-skin="heading">Built in <span>untick to hide from the menu</span></h3>
+      <h3 data-gem-skin="heading">{{ t('Built in') }} <span>{{ t('untick to hide from the menu') }}</span></h3>
       <div v-for="id in GROUP_IDS" :key="id" class="itp-type" data-gem-skin="type-card" :data-gem-state="registry.hidden.includes(id) ? 'off' : undefined">
         <label class="itp-type-head">
           <input type="checkbox" :checked="!registry.hidden.includes(id)" @change="toggleBuiltIn(id)" />
-          <span class="itp-name" data-gem-skin="type-name">{{ TYPE_GROUPS[id].label }}</span>
+          <span class="itp-name" data-gem-skin="type-name">{{ t(TYPE_GROUPS[id].label) }}</span>
         </label>
         <div class="itp-tags">
           <span v-for="ext in builtInExts(id)" :key="ext" class="itp-tag" data-gem-skin="tag" data-gem-state="fixed">.{{ ext }}</span>
           <button v-if="moreOf(id) > 0" type="button" class="itp-more" data-gem-skin="quiet-button" @click="openBuiltIn = openBuiltIn === id ? null : id">
-            {{ openBuiltIn === id ? 'less' : `+${moreOf(id)}` }}
+            {{ openBuiltIn === id ? t('less') : `+${moreOf(id)}` }}
           </button>
         </div>
       </div>
     </section>
 
     <section>
-      <h3 data-gem-skin="heading">Yours</h3>
-      <p v-if="!registry.custom.length" class="itp-empty">None yet: make one below.</p>
+      <h3 data-gem-skin="heading">{{ t('Yours') }}</h3>
+      <p v-if="!registry.custom.length" class="itp-empty">{{ t('None yet: make one below.') }}</p>
       <div v-for="type in registry.custom" :key="type.id" class="itp-type" data-gem-skin="type-card">
         <div class="itp-type-head">
           <span class="itp-name" data-gem-skin="type-name">{{ type.label }}</span>
-          <button type="button" class="itp-delete" data-gem-skin="quiet-button.delete" :aria-label="`Delete ${type.label}`" title="Delete this type" @click="remove(type.id)">Delete</button>
+          <button type="button" class="itp-delete" data-gem-skin="quiet-button.delete" :aria-label="t('Delete {name}', { name: type.label })" :title="t('Delete this type')" @click="remove(type.id)">{{ t('Delete') }}</button>
         </div>
         <div class="itp-field" data-gem-skin="tag-field" :data-gem-state="typeBad[type.id] ? 'bad' : undefined">
           <span v-for="(ext, i) in type.exts" :key="ext" class="itp-tag" data-gem-skin="tag">
             .{{ ext }}
             <button type="button" class="itp-tag-x" data-gem-skin="tag-remove" :disabled="type.exts.length === 1"
-                    :title="type.exts.length === 1 ? 'A type keeps one extension at least' : 'Remove'"
-                    :aria-label="`Remove .${ext}`" @click="setTypeExts(type.id, type.exts.filter((_, j) => j !== i))">×</button>
+                    :title="type.exts.length === 1 ? t('A type keeps one extension at least') : t('Remove')"
+                    :aria-label="t('Remove .{ext}', { ext })" @click="setTypeExts(type.id, type.exts.filter((_, j) => j !== i))">×</button>
           </span>
-          <input class="itp-tag-input" data-gem-skin="tag-input" type="text" placeholder="add…" :aria-label="`Add an extension to ${type.label}`"
+          <input class="itp-tag-input" data-gem-skin="tag-input" type="text" :placeholder="t('add…')" :aria-label="t('Add an extension to {name}', { name: type.label })"
                  :value="typeDrafts[type.id] ?? ''"
                  @input="onTypeDraftInput(type.id, ($event.target as HTMLInputElement).value)"
                  @keydown="onTypeDraftKey($event, type.id, type.exts)"
                  @blur="takeTypeDraft(type.id, type.exts)" />
         </div>
-        <small v-if="typeBad[type.id]" class="itp-error">Not an extension: letters and digits, like mkv or .mp4.</small>
+        <small v-if="typeBad[type.id]" class="itp-error">{{ t('Not an extension: letters and digits, like mkv or .mp4.') }}</small>
       </div>
     </section>
 
     <form class="itp-add" @submit.prevent="add">
-      <h3 data-gem-skin="heading">New type</h3>
-      <input v-model="name" class="itp-text" type="text" maxlength="40" placeholder="Name (e.g. Raw photos)" aria-label="Name of the new type" />
+      <h3 data-gem-skin="heading">{{ t('New type') }}</h3>
+      <input v-model="name" class="itp-text" type="text" maxlength="40" :placeholder="t('Name (e.g. Raw photos)')" :aria-label="t('Name of the new type')" />
       <div class="itp-field" data-gem-skin="tag-field" :data-gem-state="draftBad ? 'bad' : undefined" @click="($event.currentTarget as HTMLElement).querySelector('input')?.focus()">
         <span v-for="(ext, i) in newExts" :key="ext" class="itp-tag" data-gem-skin="tag">
           .{{ ext }}
-          <button type="button" class="itp-tag-x" data-gem-skin="tag-remove" :aria-label="`Remove .${ext}`" @click.stop="newExts = newExts.filter((_, j) => j !== i)">×</button>
+          <button type="button" class="itp-tag-x" data-gem-skin="tag-remove" :aria-label="t('Remove .{ext}', { ext })" @click.stop="newExts = newExts.filter((_, j) => j !== i)">×</button>
         </span>
-        <input v-model="draft" class="itp-tag-input" data-gem-skin="tag-input" type="text" :placeholder="newExts.length ? 'more…' : '.cr2  .nef  .arw'"
-               aria-label="Extensions: Enter, Space or a comma after each" @keydown="onDraftKey" @blur="takeDraft"
+        <input v-model="draft" class="itp-tag-input" data-gem-skin="tag-input" type="text" :placeholder="newExts.length ? t('more…') : '.cr2  .nef  .arw'"
+               :aria-label="t('Extensions: Enter, Space or a comma after each')" @keydown="onDraftKey" @blur="takeDraft"
                @input="draftBad = false" />
       </div>
       <div v-if="offered.length" class="itp-offer">
-        <span class="itp-offer-label">In this folder</span>
-        <button v-for="ext in offered" :key="ext" type="button" class="itp-chip" data-gem-skin="offer-chip" :title="`Add .${ext}`" @click="offer(ext)">+ .{{ ext }}</button>
+        <span class="itp-offer-label">{{ t('In this folder') }}</span>
+        <button v-for="ext in offered" :key="ext" type="button" class="itp-chip" data-gem-skin="offer-chip" :title="t('Add .{ext}', { ext })" @click="offer(ext)">+ .{{ ext }}</button>
       </div>
-      <small v-if="nameTaken" class="itp-error">A type has that name already.</small>
-      <small v-else-if="draftBad" class="itp-error">Not an extension: letters and digits, like mkv or .mp4.</small>
-      <small v-else-if="registry.custom.length >= MAX_TYPES" class="itp-error">That's {{ MAX_TYPES }} types: delete one first.</small>
-      <small v-else class="itp-hint">Enter, Space or a comma after each extension.</small>
+      <small v-if="nameTaken" class="itp-error">{{ t('A type has that name already.') }}</small>
+      <small v-else-if="draftBad" class="itp-error">{{ t('Not an extension: letters and digits, like mkv or .mp4.') }}</small>
+      <small v-else-if="registry.custom.length >= MAX_TYPES" class="itp-error">{{ t('That’s {max} types: delete one first.', { max: MAX_TYPES }) }}</small>
+      <small v-else class="itp-hint">{{ t('Enter, Space or a comma after each extension.') }}</small>
       <div class="itp-actions">
-        <button type="button" @click="close()">Done</button>
-        <button type="submit" class="primary" data-gem-control="button-primary" :disabled="!canAdd">Add type</button>
+        <button type="button" @click="close()">{{ t('Done') }}</button>
+        <button type="submit" class="primary" data-gem-control="button-primary" :disabled="!canAdd">{{ t('Add type') }}</button>
       </div>
     </form>
   </div>

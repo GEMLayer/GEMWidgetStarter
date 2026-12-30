@@ -74,6 +74,8 @@ import {
   listingKinds, NO_FILTER, quickFilterOf, registryOf, SHOW_LABELS, showMenuRows, SORT_COLUMNS, toggleType, TYPE_GROUPS, typeMenuRows,
   typeRefOfMenuId, typesLabel, TYPES_DOCUMENT, type QuickFilter, type TypeRegistry,
 } from './quickFilter'
+import { setFilterWords } from './quickFilter'
+import { filesWords } from './words'   // NEW (0.28.0): its words in GEM Layer's language
 import { createThumbnailLoader, thumbExtsOf, thumbFormat, thumbKey, thumbPx, wantsThumbnail, type ThumbJob } from './thumbnails'
 import { COLUMN_LABELS, OPTIONAL_COLUMNS, shownColumnsOf, toggleColumn, type ColumnFit, type OptionalCol } from './detailColumns'
 import { columnsFor, ICON_SIZES, iconSizeOf, MEDIA_SIZES, mediaIconOf, requestPx, sizedIconKey, stepIconSize, type IconSize } from './iconSizes'
@@ -81,6 +83,10 @@ import { columnsFor, ICON_SIZES, iconSizeOf, MEDIA_SIZES, mediaIconOf, requestPx
 const sdk = inject<WidgetSdk>('widgetSdk')
 if (!sdk) throw new Error('[items] widgetSdk is not provided')
 if (!sdk.ui) throw new Error('[items] widgetSdk.ui is not available')
+// NEW (0.28.0, GEM Layer's V3): what it says, in GEM Layer's language (locales/fr.json); quickFilter.ts's menus too
+const words = filesWords(sdk)
+const { t, tn } = words
+setFilterWords(words)
 // Snackbars through this instance's ui(): the host shows the widget's name with them.
 const ui = sdk.ui()
 const showSnack = ui.snack
@@ -732,8 +738,8 @@ const selection = createListSelection({
     showSnack({
       id: 'items-selection-limit',
       text: l.kind === 'range'
-        ? `Selecting ${l.count.toLocaleString()} items with one range isn't supported in this view (up to ${l.max.toLocaleString()}). Ctrl+A selects everything.`
-        : `This action handles up to ${l.max.toLocaleString()} items; ${l.count.toLocaleString()} are selected.`,
+        ? t('Selecting {count} items with one range isn’t supported in this view (up to {max}). Ctrl+A selects everything.', { count: words.num(l.count), max: words.num(l.max) })
+        : t('This action handles up to {max} items; {count} are selected.', { count: words.num(l.count), max: words.num(l.max) }),
       timeoutMs: 7000,
       dedupe: 'replace',
     })
@@ -795,11 +801,11 @@ function showSelectionTip(pending: boolean) {
   if (count === tipShown.count && pending === tipShown.pending) return   // focus moves, rows arriving
   tipShown = { count, pending }
   if (!pending && count === 0) {
-    if (selectionTip?.visible) selectionTip.update({ content: 'Nothing selected', durationMs: SELECTION_TIP_MS })
+    if (selectionTip?.visible) selectionTip.update({ content: t('Nothing selected'), durationMs: SELECTION_TIP_MS })
     return
   }
   // 0.15.1: anchored on this pane: behind a shell question (the file dialog) GEM Layer hides it, in one it shows
-  const options = { content: pending ? 'Selecting…' : `${count.toLocaleString()} selected`, anchorEl: rootEl.value ?? undefined }
+  const options = { content: pending ? t('Selecting…') : tn('{count} selected', '{count} selected', count), anchorEl: rootEl.value ?? undefined }
   if (selectionTip?.visible) selectionTip.update(options)
   else selectionTip = showZoneTip(options)
 }
@@ -1622,14 +1628,14 @@ async function openEntry(e: ListingEntry) {
     if (e.Kind === 'link' && e.LinkTarget === 'dir' && sdk?.fsLinkTarget) {
       const l = await sdk.fsLinkTarget(FullPath).catch(() => null)
       if (l?.isLink && l.targetExists === false) {
-        showSnack({ id: 'items-missing', text: `"${e.Name}" is a link to a folder that no longer exists${l.target ? ` (${l.target})` : ''}.`, timeoutMs: 6000, dedupe: 'replace' })
+        showSnack({ id: 'items-missing', text: l.target ? t('“{name}” is a link to a folder that no longer exists ({target}).', { name: e.Name, target: l.target }) : t('“{name}” is a link to a folder that no longer exists.', { name: e.Name }), timeoutMs: 6000, dedupe: 'replace' })
         return
       }
     }
     const v = await fsValidate!(FullPath)
     if (v?.ok && v.exists === false) {
       // Renamed or deleted since the listing was read.
-      showSnack({ id: 'items-missing', text: `"${e.Name}" no longer exists.`, timeoutMs: 5000, dedupe: 'replace' })
+      showSnack({ id: 'items-missing', text: t('“{name}” no longer exists.', { name: e.Name }), timeoutMs: 5000, dedupe: 'replace' })
       refresh()
       return
     }
@@ -1715,7 +1721,7 @@ async function handleRenameCommit(oldPath: string, newName: string): Promise<voi
     const missing = /not.?found|no longer exists|cannot find/i.test(String(err?.message ?? err))
     showSnack({
       id: 'items-rename',
-      text: missing ? `"${basename(oldPath)}" no longer exists.` : `Rename failed: ${err?.message ?? err}`,
+      text: missing ? t('“{name}” no longer exists.', { name: basename(oldPath) }) : t('Rename failed: {why}', { why: err?.message ?? err }),
       timeoutMs: 6000,
       dedupe: 'replace',
     })
@@ -1746,7 +1752,7 @@ async function clipboardSelection(op: 'copy' | 'cut') {
     await send(await selection.toPayload() as any)
   } catch (err: any) {
     console.error(`[items] ${op} failed:`, err?.message ?? err)
-    showSnack({ id: 'items-clipboard', text: `${op === 'copy' ? 'Copy' : 'Cut'} failed: ${err?.message ?? err}`, timeoutMs: 6000, dedupe: 'replace' })
+    showSnack({ id: 'items-clipboard', text: op === 'copy' ? t('Copy failed: {why}', { why: err?.message ?? err }) : t('Cut failed: {why}', { why: err?.message ?? err }), timeoutMs: 6000, dedupe: 'replace' })
   }
 }
 
@@ -1868,7 +1874,7 @@ const PROPERTIES_FULL_MAX = 1000
 
 function openProperties(req: { paths: string[]; count: number; folder: boolean; from?: string }): void {
   if (!ui.openWindow) {
-    showSnack({ id: 'items-props', text: 'Properties need a newer GEM Layer.', timeoutMs: 5000, dedupe: 'replace' })
+    showSnack({ id: 'items-props', text: t('Properties need a newer GEM Layer.'), timeoutMs: 5000, dedupe: 'replace' })
     return
   }
   const paths = req.paths.filter(Boolean).slice(0, PROPERTIES_FULL_MAX)
@@ -1876,7 +1882,7 @@ function openProperties(req: { paths: string[]; count: number; folder: boolean; 
   const count = Math.max(paths.length, req.count)
   // This list's own menu showed a sample: the window reads the whole selection (when small enough)
   const own = !req.from && !req.folder && count > paths.length && count <= PROPERTIES_FULL_MAX && selection.count() === count
-  const title = req.folder || count <= 1 ? (basename(paths[0]) || paths[0]) : `${count.toLocaleString()} items`
+  const title = req.folder || count <= 1 ? (basename(paths[0]) || paths[0]) : tn('{count} item', '{count} items', count)
   // 0.16.0: the window's title follows a rename made in it (retitle)
   let handle: { setTitle(t: string): void } | null = null
   handle = ui.openWindow({
@@ -1934,7 +1940,7 @@ function openTypesEditor() {
     component: ItemsTypesPanel,
     props: typesPanelProps(),
     placement: 'center',
-    title: 'File types',
+    title: t('File types'),
     maxWidth: 440,
     maxHeight: 640,
     onClose: () => { typesPanel = null },
@@ -2008,15 +2014,15 @@ function toggleFilterRow(id: string, on: boolean) {
 /** The Filter command's menu: Sort ▸, Show ▸, Type ▸ (check boxes), Clear filter. Read live while open. */
 function filterMenuRows(): any[] {
   const f = effectiveQuickFilter.value
-  const off = inDialog.value ? 'The file dialog chooses its own types' : false
-  const sortLabel = SORT_COLUMNS.find(c => c.key === sortKey.value)?.label ?? 'Name'
+  const off = inDialog.value ? t('The file dialog chooses its own types') : false
+  const sortLabel = t(SORT_COLUMNS.find(c => c.key === sortKey.value)?.label ?? 'Name')
   return [
-    { id: 'sort', label: `Sort: ${sortLabel} ${sortDir.value === 'asc' ? '↑' : '↓'}`, children: SORT_COLUMNS.map(c => c.key === sortKey.value
-      ? { id: `sort.${c.key}`, label: c.label, icon: '✓', keys: sortDir.value === 'asc' ? '↑' : '↓', tooltip: 'Choose again to reverse the order' }
-      : { id: `sort.${c.key}`, label: c.label, icon: ' ' }) },
-    { id: 'show', label: `Show: ${SHOW_LABELS[f.show]}`, disabled: off, children: showMenuRows(f) },
-    { id: 'type', label: `Type: ${typesLabel(f.types, typeRegistry.value)}`, disabled: off, children: typeMenuRows(f, typeRegistry.value, focusedExt()) },
-    ...(isFiltering(f) && !inDialog.value ? [{ type: 'separator' }, { id: 'clear', label: 'Clear filter' }] : []),
+    { id: 'sort', label: t('Sort: {column} {arrow}', { column: sortLabel, arrow: sortDir.value === 'asc' ? '↑' : '↓' }), children: SORT_COLUMNS.map(c => c.key === sortKey.value
+      ? { id: `sort.${c.key}`, label: t(c.label), icon: '✓', keys: sortDir.value === 'asc' ? '↑' : '↓', tooltip: t('Choose again to reverse the order') }
+      : { id: `sort.${c.key}`, label: t(c.label), icon: ' ' }) },
+    { id: 'show', label: t('Show: {what}', { what: t(SHOW_LABELS[f.show]) }), disabled: off, children: showMenuRows(f) },
+    { id: 'type', label: t('Type: {what}', { what: typesLabel(f.types, typeRegistry.value) }), disabled: off, children: typeMenuRows(f, typeRegistry.value, focusedExt()) },
+    ...(isFiltering(f) && !inDialog.value ? [{ type: 'separator' }, { id: 'clear', label: t('Clear filter') }] : []),
   ]
 }
 
@@ -2026,7 +2032,7 @@ function openChipMenu(part: 'show' | 'type', anchor: HTMLElement | null) {
   if (typeof ui.openMenu !== 'function') { void openFilterMenu(anchor); return }
   const menu = ui.openMenu({
     at: anchor,
-    label: part === 'type' ? 'Type' : 'Show',
+    label: part === 'type' ? t('Type') : t('Show'),
     items: () => (part === 'type'
       ? typeMenuRows(effectiveQuickFilter.value, typeRegistry.value, focusedExt())
       : showMenuRows(effectiveQuickFilter.value)) as any,
@@ -2045,7 +2051,7 @@ async function openFilterMenu(anchor: HTMLElement | null) {
   if (typeof ui.openMenu === 'function') {
     ui.openMenu({
       at: anchor,
-      label: 'Filter',
+      label: t('Filter'),
       items: () => filterMenuRows(),
       onToggle: (row, on) => toggleFilterRow(row.id, on),
       onPick: row => chooseFilter(row.id),
@@ -2058,12 +2064,12 @@ async function openFilterMenu(anchor: HTMLElement | null) {
   // GEM Layer (ui.declaredMenu); an older shell without it: the list below, as before.
   if (typeof ui.declaredMenu === 'function') {
     const parts = filterMenuParts(effectiveQuickFilter.value, typeRegistry.value, focusedExt(), { key: sortKey.value, dir: sortDir.value })
-    const choice = await ui.declaredMenu(anchor, 'filter', { slots: parts.slots, state: parts.state, states: menuStatesNow(parts.states), label: 'Filter' })
+    const choice = await ui.declaredMenu(anchor, 'filter', { slots: parts.slots, state: parts.state, states: menuStatesNow(parts.states), label: t('Filter') })
     if (choice) chooseFilter(choice)
     return
   }
   const items: WidgetMenuItem[] = []
-  const headings: Record<string, string> = { sort: 'Sort', show: 'Show', type: 'Type' }
+  const headings: Record<string, string> = { sort: t('Sort'), show: t('Show'), type: t('Type') }
   for (const group of filterEntries()) {
     if (group.separator) continue
     if (!group.children) { items.push({ id: group.id, label: group.label }); continue }
@@ -2074,7 +2080,7 @@ async function openFilterMenu(anchor: HTMLElement | null) {
       items.push({ id: child.id, label: `${mark}  ${child.label}`, disabled: !!child.disabled, title: child.title })
     }
   }
-  const choice = await ui.menu(anchor, items.slice(0, 30), { label: 'Filter' })
+  const choice = await ui.menu(anchor, items.slice(0, 30), { label: t('Filter') })
   if (choice && !choice.startsWith('~')) chooseFilter(choice)
 }
 
@@ -2187,24 +2193,24 @@ async function onDetailsHeaderMenu(ev: MouseEvent) {
   const visible = fit?.visible ?? ['name', ...shownColumns.value]
   const allFit = !fit || fit.room >= OPTIONAL_COLUMNS.length
   const items: WidgetMenuItem[] = [
-    { id: 'name', label: '☑  Name', disabled: true, title: 'Always shown' },
+    { id: 'name', label: `☑  ${t('Name')}`, disabled: true, title: t('Always shown') },
     ...OPTIONAL_COLUMNS.map(col => ({
       id: col as string,
-      label: `${visible.includes(col) ? '☑' : '☐'}  ${COLUMN_LABELS[col]}`,
-      title: visible.includes(col) ? `Hide ${COLUMN_LABELS[col]}` : `Show ${COLUMN_LABELS[col]}`,
+      label: `${visible.includes(col) ? '☑' : '☐'}  ${t(COLUMN_LABELS[col])}`,
+      title: visible.includes(col) ? t('Hide {column}', { column: t(COLUMN_LABELS[col]) }) : t('Show {column}', { column: t(COLUMN_LABELS[col]) }),
     })),
   ]
   if (!allFit) {
     const room = fit!.room
     items.push({
       id: 'room',
-      label: room === 0 ? 'No room for more columns here' : `Room for ${room} ${room === 1 ? 'column' : 'columns'} here`,
+      label: room === 0 ? t('No room for more columns here') : tn('Room for {count} column here', 'Room for {count} columns here', room),
       disabled: true,
-      title: 'Widen the pane for more. Ticking another column shows it in place of the one chosen longest ago.',
+      title: t('Widen the pane for more. Ticking another column shows it in place of the one chosen longest ago.'),
     })
   }
-  items.push({ id: 'reset-widths', label: 'Reset column widths', title: 'Back to the default widths' })
-  const choice = await ui.menu(ev, items, { label: 'Columns' })
+  items.push({ id: 'reset-widths', label: t('Reset column widths'), title: t('Back to the default widths') })
+  const choice = await ui.menu(ev, items, { label: t('Columns') })
   if (!choice || choice === 'name' || choice === 'room') return
   if (choice === 'reset-widths') { colW.value = normalizeWeights(defaultPx); return }
   const next = toggleColumn(shownColumns.value, choice as OptionalCol, visible)
@@ -2342,7 +2348,7 @@ function onRootFocusIn() {
   ctrlHintShown = true
   void showOnce('hint.items.ctrlPager', {
     id: 'items-ctrl-pager',
-    text: 'Hold Ctrl to show the page controls.',
+    text: t('Hold Ctrl to show the page controls.'),
     timeoutMs: 8000,
     dedupe: 'replace',
   })
@@ -2371,10 +2377,10 @@ watch(
     suggestedFor = path
     void showOnce('hint.items.suggestPaging', {
       id: 'items-suggest-paging',
-      text: `This folder has ${n.toLocaleString()} items. Show it in pages?`,
+      text: t('This folder has {count} items. Show it in pages?', { count: words.num(n) }),
       actions: [
-        { id: 'paged', label: 'Use pages' },
-        { id: 'single', label: 'Not now' },
+        { id: 'paged', label: t('Use pages') },
+        { id: 'single', label: t('Not now') },
       ],
       timeoutMs: 15000,
       dedupe: 'replace',
@@ -2472,41 +2478,41 @@ onBeforeUnmount(() => { if (slowReadTimer) clearTimeout(slowReadTimer) })
 
 const notice = computed<Notice | null>(() => {
   const s = listing.snapshot.value
-  if (!merged.value.rpath) return { kind: 'empty', icon: '📁', title: 'No folder to show' }
+  if (!merged.value.rpath) return { kind: 'empty', icon: '📁', title: t('No folder to show') }
   if (s.status === 'error') {
-    const askAgain = { label: 'Ask again', run: () => refresh({ user: true }) }
+    const askAgain = { label: t('Ask again'), run: () => refresh({ user: true }) }
     switch (s.error?.code) {
       case 'E_ACCESS_DENIED':
-        return { kind: 'error', icon: '🔒', title: 'Access to this folder was denied', hint: 'GEM Layer can ask for access again.', action: askAgain }
+        return { kind: 'error', icon: '🔒', title: t('Access to this folder was denied'), hint: t('GEM Layer can ask for access again.'), action: askAgain }
       case 'E_NOT_FOUND':
-        return { kind: 'error', icon: '🗂', title: 'This folder no longer exists', hint: 'It was moved, renamed or deleted.' }
+        return { kind: 'error', icon: '🗂', title: t('This folder no longer exists'), hint: t('It was moved, renamed or deleted.') }
       case 'E_NO_MEDIA':
-        return { kind: 'error', icon: '💿', title: 'No disc in this drive', hint: 'Insert one: it opens by itself.' }
+        return { kind: 'error', icon: '💿', title: t('No disc in this drive'), hint: t('Insert one: it opens by itself.') }
       case 'E_LINK_BROKEN':
-        return { kind: 'error', icon: '🔗', title: 'This link points to a folder that no longer exists' }
+        return { kind: 'error', icon: '🔗', title: t('This link points to a folder that no longer exists') }
       default:
-        return { kind: 'error', icon: '⚠', title: 'The folder could not be read', hint: s.error?.message || undefined, action: { label: 'Try again', run: () => refresh({ user: true }) } }
+        return { kind: 'error', icon: '⚠', title: t('The folder could not be read'), hint: s.error?.message || undefined, action: { label: t('Try again'), run: () => refresh({ user: true }) } }
     }
   }
   if (firstRead.value) {
     if (!slowRead.value) return null
-    return { kind: 'loading', icon: '📂', title: 'Reading the folder…', hint: s.progress ? `${s.progress.scanned.toLocaleString()} items so far` : undefined }
+    return { kind: 'loading', icon: '📂', title: t('Reading the folder…'), hint: s.progress ? tn('{count} item so far', '{count} items so far', s.progress.scanned) : undefined }
   }
   if (s.status === 'loading' || s.total > 0) return null
   // Read, and nothing shown
   if (inDialog.value && activeFilter.value?.exts?.length) {
-    return { kind: 'no-match', icon: '📂', title: 'No files of these types here', hint: 'Folders still show: open one to look inside.' }
+    return { kind: 'no-match', icon: '📂', title: t('No files of these types here'), hint: t('Folders still show: open one to look inside.') }
   }
   if (!inDialog.value && isFiltering(effectiveQuickFilter.value)) {
-    return { kind: 'no-match', icon: '⏷', title: 'Nothing here matches the filter', action: { label: 'Clear filter', run: () => setFilter(NO_FILTER) } }
+    return { kind: 'no-match', icon: '⏷', title: t('Nothing here matches the filter'), action: { label: t('Clear filter'), run: () => setFilter(NO_FILTER) } }
   }
-  return { kind: 'empty', icon: '📂', title: 'This folder is empty', hint: inDialog.value ? undefined : 'Drop files here, or right-click ▸ New.' }
+  return { kind: 'empty', icon: '📂', title: t('This folder is empty'), hint: inDialog.value ? undefined : t('Drop files here, or right-click ▸ New.') }
 })
 
 /** A folder shown for the first time, rows appearing as they are read (disk order). */
 const readingText = computed(() => {
   const s = listing.snapshot.value
-  return s.partial && s.status === 'loading' ? `Reading… ${s.total.toLocaleString()} items · unsorted` : ''
+  return s.partial && s.status === 'loading' ? tn('Reading… {count} item · unsorted', 'Reading… {count} items · unsorted', s.total) : ''
 })
 
 /* -----------------------------------------------
@@ -2551,7 +2557,7 @@ async function newFolderHere() {
     if (await revealName(basename(path), { reload: true })) void startItemRename(path)
   } catch (err: any) {
     console.error('[items] New folder failed:', err?.message ?? err)
-    showSnack({ id: 'items-new-folder', text: `New folder failed: ${err?.message ?? err}`, timeoutMs: 6000, dedupe: 'replace' })
+    showSnack({ id: 'items-new-folder', text: t('New folder failed: {why}', { why: err?.message ?? err }), timeoutMs: 6000, dedupe: 'replace' })
   }
 }
 
@@ -2610,14 +2616,14 @@ defineExpose({ applyExternalCwd, getNavState, onWidgetAction, onCommand, onMenuI
     <!-- Filter: the menus' anchor (top right), and the chip (bottom left) while a filter is on -->
     <span ref="viewAnchor" class="items-view-anchor" aria-hidden="true"></span>
     <!-- 0.17.0 (#16): one chip per part of the filter (Show, Type), each with its menu (▾) and its ✕ -->
-    <div v-if="chips.length" ref="filterChip" class="items-filter-chips" role="status" aria-label="Filter">
+    <div v-if="chips.length" ref="filterChip" class="items-filter-chips" role="status" :aria-label="t('Filter')">
       <div v-for="chip in chips" :key="chip.part" class="items-filter-chip" data-gem-skin="chip">
         <button type="button" class="items-filter-chip-open" data-gem-skin="chip-open"
-                v-gem-tooltip="{ content: chip.title, detail: chip.part === 'type' ? 'Click to choose the types (several at once).' : 'Click to change what is shown.', command: 'filter' }"
+                v-gem-tooltip="{ content: chip.title, detail: chip.part === 'type' ? t('Click to choose the types (several at once).') : t('Click to change what is shown.'), command: 'filter' }"
                 @click.stop="openChipMenu(chip.part, $event.currentTarget as HTMLElement)">
           <span data-gem-skin="chip-mark" data-gem-skin-decor aria-hidden="true">⏷</span>{{ chip.label }}
         </button>
-        <button type="button" class="items-filter-chip-clear" data-gem-skin="chip-clear" :aria-label="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`" :title="`Clear ${chip.part === 'type' ? 'the type' : 'Show'}`"
+        <button type="button" class="items-filter-chip-clear" data-gem-skin="chip-clear" :aria-label="chip.part === 'type' ? t('Clear the type') : t('Clear Show')" :title="chip.part === 'type' ? t('Clear the type') : t('Clear Show')"
                 @click.stop="setFilter(clearPart(quickFilter, chip.part))">✕</button>
       </div>
     </div>

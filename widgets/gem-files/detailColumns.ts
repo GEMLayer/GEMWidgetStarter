@@ -18,7 +18,9 @@ export type DetailWeights = Record<DetailCol, number>
 
 export const DETAIL_COLUMNS: readonly DetailCol[] = ['name', 'ext', 'size', 'mod']
 export const OPTIONAL_COLUMNS: readonly OptionalCol[] = ['ext', 'size', 'mod']
-export const COLUMN_LABELS: Record<DetailCol, string> = { name: 'Name', ext: 'Ext', size: 'Size', mod: 'Modified' }
+// CHANGED (0.28.0): the English, said where shown (t); words() marks them for npm run i18n
+const words = (english: string) => english
+export const COLUMN_LABELS: Record<DetailCol, string> = { name: words('Name'), ext: words('Ext'), size: words('Size'), mod: words('Modified') }
 
 /** The least a column can be: below this it gives way (Name never does). Also the resize handles' limit. */
 export const COMPACT_PX: Record<DetailCol, number> = { name: 96, ext: 36, size: 58, mod: 78 }

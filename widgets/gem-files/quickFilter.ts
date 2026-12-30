@@ -11,6 +11,14 @@
 // The types: five built in (each can be hidden) and the user's own (a name and its extensions),
 // kept for the whole widget in the 'file-types' document (not per folder).
 
+// i18n: words (label)   NEW (0.28.0): the types' and columns' labels kept in English, said through W where shown
+import { ENGLISH_WORDS, type FilesWords } from './words.ts'
+
+/** NEW (0.28.0): the words this module says (Widget.vue: GEM Layer's language; English otherwise, as the tests read). */
+let W: FilesWords = ENGLISH_WORDS
+export function setFilterWords(words: FilesWords) { W = words }
+const words = (english: string) => english
+
 export type ShowKinds = 'all' | 'folders' | 'files'
 export type TypeGroup = 'pictures' | 'videos' | 'music' | 'documents' | 'archives'
 /** A filter's type: a built-in group, `custom:<id>` (the user's), or `ext:<extension>` (no dot). */
@@ -44,7 +52,11 @@ export const TYPE_GROUPS: Record<TypeGroup, { label: string; exts: string[] }> =
 }
 export const GROUP_IDS = Object.keys(TYPE_GROUPS) as TypeGroup[]
 
-export const SHOW_LABELS: Record<ShowKinds, string> = { all: 'Everything', folders: 'Folders only', files: 'Hide folders' }
+// CHANGED (0.28.0): the English; showLabel() says it in GEM Layer's language
+export const SHOW_LABELS: Record<ShowKinds, string> = { all: words('Everything'), folders: words('Folders only'), files: words('Hide folders') }
+export const showLabel = (show: ShowKinds) => W.t(SHOW_LABELS[show])
+/** NEW (0.28.0): a sort column's label, said. */
+export const sortLabelOf = (c: { label: string } | undefined) => W.t(c?.label ?? 'Name')
 
 const EXT = /^[a-z0-9]{1,16}$/
 const CUSTOM_ID = /^[a-z0-9-]{1,32}$/
@@ -84,7 +96,7 @@ export function customTypeId(label: string, registry: TypeRegistry): string {
 /** The types the Filter menu offers, in order: the built-in ones not hidden, then the user's. */
 export function menuTypes(registry: TypeRegistry): Array<{ ref: TypeRef; label: string; exts: string[] }> {
   return [
-    ...GROUP_IDS.filter(id => !registry.hidden.includes(id)).map(id => ({ ref: id as TypeRef, label: TYPE_GROUPS[id].label, exts: TYPE_GROUPS[id].exts })),
+    ...GROUP_IDS.filter(id => !registry.hidden.includes(id)).map(id => ({ ref: id as TypeRef, label: W.t(TYPE_GROUPS[id].label), exts: TYPE_GROUPS[id].exts })),
     ...registry.custom.map(c => ({ ref: `custom:${c.id}` as TypeRef, label: c.label, exts: c.exts })),
   ]
 }
@@ -121,10 +133,11 @@ export function typeExts(type: TypeRef | null, registry: TypeRegistry = EMPTY_RE
 }
 
 export function typeLabel(type: TypeRef | null, registry: TypeRegistry = EMPTY_REGISTRY): string {
-  if (!type) return 'Any type'
-  if (type.startsWith('ext:')) return `.${type.slice(4)} files`
-  if (type.startsWith('custom:')) return registry.custom.find(c => `custom:${c.id}` === type)?.label ?? 'Any type'
-  return TYPE_GROUPS[type as TypeGroup]?.label ?? 'Any type'
+  if (!type) return W.t('Any type')
+  if (type.startsWith('ext:')) return W.t('.{ext} files', { ext: type.slice(4) })
+  if (type.startsWith('custom:')) return registry.custom.find(c => `custom:${c.id}` === type)?.label ?? W.t('Any type')
+  const group = TYPE_GROUPS[type as TypeGroup]
+  return group ? W.t(group.label) : W.t('Any type')
 }
 
 /** 0.17.0: the extensions a filter's types keep together (OR); undefined: any type (none, or none left). */
@@ -136,11 +149,10 @@ export function filterExts(filter: QuickFilter, registry: TypeRegistry = EMPTY_R
 
 /** "Pictures", "Pictures or Videos", "Pictures, Videos or 2 more". */
 export function typesLabel(types: readonly TypeRef[], registry: TypeRegistry = EMPTY_REGISTRY): string {
-  if (!types.length) return 'Any type'
+  if (!types.length) return W.t('Any type')
   const names = types.map(t => typeLabel(t, registry))
-  if (names.length === 1) return names[0]
-  if (names.length === 2) return `${names[0]} or ${names[1]}`
-  return names.length === 3 ? `${names[0]}, ${names[1]} or ${names[2]}` : `${names[0]}, ${names[1]} or ${names.length - 2} more`
+  if (names.length <= 3) return W.orList(names)
+  return W.tn('{a}, {b} or {count} more', '{a}, {b} or {count} more', names.length - 2, { a: names[0], b: names[1] })
 }
 
 /** The filter as it applies now: a deleted custom type is left out. */
@@ -173,22 +185,22 @@ export function listingKinds(filter: QuickFilter, dialogExts?: string[], registr
 
 /** What the filter says in one line: "Hide folders · Pictures or Videos". */
 export function chipLabel(filter: QuickFilter, registry: TypeRegistry = EMPTY_REGISTRY): string {
-  return [filter.show !== 'all' ? SHOW_LABELS[filter.show] : '', filter.types.length ? typesLabel(filter.types, registry) : '']
+  return [filter.show !== 'all' ? showLabel(filter.show) : '', filter.types.length ? typesLabel(filter.types, registry) : '']
     .filter(Boolean).join(' · ')
 }
 
 /** Every type named: "Pictures, Videos, Music or Documents" (a chip's tooltip). */
 function allTypes(types: readonly TypeRef[], registry: TypeRegistry): string {
   const names = types.map(t => typeLabel(t, registry))
-  return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`
+  return W.orList(names)
 }
 
 /** 0.17.0: the pane's chips while a filter is on: one per part (Show, Type), each with its menu and its ✕. */
 export function filterChips(filter: QuickFilter, registry: TypeRegistry = EMPTY_REGISTRY): Array<{ part: 'show' | 'type'; label: string; title: string }> {
   const chips: Array<{ part: 'show' | 'type'; label: string; title: string }> = []
-  if (filter.show !== 'all') chips.push({ part: 'show', label: SHOW_LABELS[filter.show], title: `Show: ${SHOW_LABELS[filter.show]}` })
+  if (filter.show !== 'all') chips.push({ part: 'show', label: showLabel(filter.show), title: W.t('Show: {what}', { what: showLabel(filter.show) }) })
   // The chip may shorten ("or 2 more"); its tooltip names every type
-  if (filter.types.length) chips.push({ part: 'type', label: typesLabel(filter.types, registry), title: `Type: ${allTypes(filter.types, registry)}` })
+  if (filter.types.length) chips.push({ part: 'type', label: typesLabel(filter.types, registry), title: W.t('Type: {what}', { what: allTypes(filter.types, registry) }) })
   return chips
 }
 
@@ -229,22 +241,22 @@ export function typeMenuRows(filter: QuickFilter, registry: TypeRegistry, focuse
   if (focusedExt && !exts.includes(`ext:${focusedExt}` as TypeRef)) exts.push(`ext:${focusedExt}` as TypeRef)
   for (const ref of exts) {
     rows.push({ id: typeMenuId(ref), label: typeLabel(ref), check: 'box', checked: filter.types.includes(ref),
-      tooltip: ref === `ext:${focusedExt}` && !filter.types.includes(ref) ? 'The selected file\'s type' : undefined })
+      tooltip: ref === `ext:${focusedExt}` && !filter.types.includes(ref) ? W.t('The selected file’s type') : undefined })
   }
   return [
-    ...(foldersOnly ? [{ type: 'header', label: 'Folders only: no files to choose from' }] : []),
+    ...(foldersOnly ? [{ type: 'header', label: W.t('Folders only: no files to choose from') }] : []),
     ...rows,
     { type: 'separator' },
-    { id: 'type.any', label: 'Any type', disabled: !filter.types.length },
-    { id: 'types.edit', label: 'Edit types…', icon: '✎', tooltip: 'Make your own types, delete them, or hide built-in ones' },
+    { id: 'type.any', label: W.t('Any type'), disabled: !filter.types.length },
+    { id: 'types.edit', label: W.t('Edit types…'), icon: '✎', tooltip: W.t('Make your own types, delete them, or hide built-in ones') },
   ]
 }
 
 /** 0.17.0: the rows of a Show menu (sdk.ui().openMenu): Everything / Folders only / Hide folders, as radios. */
 export function showMenuRows(filter: QuickFilter) {
   return (['all', 'folders', 'files'] as ShowKinds[]).map(show => ({
-    id: `show.${show}`, label: SHOW_LABELS[show], check: 'radio', checked: filter.show === show,
-    tooltip: show === 'files' ? 'Only files (and what the Type keeps)' : show === 'folders' ? 'Only folders (the Type is cleared)' : undefined,
+    id: `show.${show}`, label: showLabel(show), check: 'radio', checked: filter.show === show,
+    tooltip: show === 'files' ? W.t('Only files (and what the Type keeps)') : show === 'folders' ? W.t('Only folders (the Type is cleared)') : undefined,
   }))
 }
 
@@ -258,7 +270,7 @@ export function filterMenu(filter: QuickFilter, registry: TypeRegistry, focusedE
   const types = menuTypes(registry)
   const foldersOnly = filter.show === 'folders'
   const typeEntries: Array<Record<string, unknown>> = [
-    { id: 'type.any', label: 'Any type', checked: !filter.types.length, disabled: foldersOnly },
+    { id: 'type.any', label: W.t('Any type'), checked: !filter.types.length, disabled: foldersOnly },
     ...types.map(t => ({
       id: typeMenuId(t.ref),
       label: t.label,
@@ -268,21 +280,21 @@ export function filterMenu(filter: QuickFilter, registry: TypeRegistry, focusedE
     })),
   ]
   for (const ref of filter.types.filter(t => t.startsWith('ext:'))) typeEntries.push({ id: typeMenuId(ref), label: typeLabel(ref), checked: true })
-  if (focusedExt && !filter.types.includes(`ext:${focusedExt}` as TypeRef)) typeEntries.push({ id: `type.ext.${focusedExt}`, label: `.${focusedExt} files`, checked: false, disabled: foldersOnly, title: 'The selected file\'s type' })
-  typeEntries.push({ separator: true }, { id: 'types.edit', label: 'Edit types…', title: 'Make your own types, delete them, or hide built-in ones' })
+  if (focusedExt && !filter.types.includes(`ext:${focusedExt}` as TypeRef)) typeEntries.push({ id: `type.ext.${focusedExt}`, label: W.t('.{ext} files', { ext: focusedExt }), checked: false, disabled: foldersOnly, title: W.t('The selected file’s type') })
+  typeEntries.push({ separator: true }, { id: 'types.edit', label: W.t('Edit types…'), title: W.t('Make your own types, delete them, or hide built-in ones') })
   const current = sort ? SORT_COLUMNS.find(c => c.key === sort.key) : undefined
   const sortEntries = sort ? [{
     id: 'sort',
-    label: `Sort: ${current?.label ?? 'Name'} ${sort.dir === 'asc' ? '↑' : '↓'}`,
+    label: W.t('Sort: {column} {arrow}', { column: sortLabelOf(current), arrow: sort.dir === 'asc' ? '↑' : '↓' }),
     children: SORT_COLUMNS.map(c => c.key === sort.key
-      ? { id: `sort.${c.key}`, label: `${c.label} (${sort.dir === 'asc' ? 'ascending' : 'descending'})`, title: 'Choose again to reverse the order' }
-      : { id: `sort.${c.key}`, label: c.label }),
+      ? { id: `sort.${c.key}`, label: sort.dir === 'asc' ? W.t('{column} (ascending)', { column: W.t(c.label) }) : W.t('{column} (descending)', { column: W.t(c.label) }), title: W.t('Choose again to reverse the order') }
+      : { id: `sort.${c.key}`, label: W.t(c.label) }),
   }] : []
   return [
     ...sortEntries,
-    { id: 'show', label: `Show: ${SHOW_LABELS[filter.show]}`, children: (['all', 'folders', 'files'] as ShowKinds[]).map(show => ({ id: `show.${show}`, label: SHOW_LABELS[show], checked: filter.show === show })) },
-    { id: 'type', label: `Type: ${typesLabel(filter.types, registry)}`, children: typeEntries },
-    ...(isFiltering(filter) ? [{ separator: true }, { id: 'clear', label: 'Clear filter' }] : []),
+    { id: 'show', label: W.t('Show: {what}', { what: showLabel(filter.show) }), children: (['all', 'folders', 'files'] as ShowKinds[]).map(show => ({ id: `show.${show}`, label: showLabel(show), checked: filter.show === show })) },
+    { id: 'type', label: W.t('Type: {what}', { what: typesLabel(filter.types, registry) }), children: typeEntries },
+    ...(isFiltering(filter) ? [{ separator: true }, { id: 'clear', label: W.t('Clear filter') }] : []),
   ]
 }
 
@@ -298,14 +310,14 @@ export function filterMenuParts(filter: QuickFilter, registry: TypeRegistry, foc
   const foldersOnly = filter.show === 'folders'
   const current = sort ? SORT_COLUMNS.find(c => c.key === sort.key) : undefined
   const state: Record<string, FilterEntryState> = {
-    show: { label: `Show: ${SHOW_LABELS[filter.show]}` },
+    show: { label: W.t('Show: {what}', { what: showLabel(filter.show) }) },
     'show.all': { checked: filter.show === 'all' },
     'show.folders': { checked: filter.show === 'folders' },
     'show.files': { checked: filter.show === 'files' },
-    type: { label: `Type: ${typesLabel(filter.types, registry)}` },
+    type: { label: W.t('Type: {what}', { what: typesLabel(filter.types, registry) }) },
     'type.any': { checked: !filter.types.length, disabled: foldersOnly },
   }
-  if (sort) state.sort = { label: `Sort: ${current?.label ?? 'Name'} ${sort.dir === 'asc' ? '↑' : '↓'}` }
+  if (sort) state.sort = { label: W.t('Sort: {column} {arrow}', { column: sortLabelOf(current), arrow: sort.dir === 'asc' ? '↑' : '↓' }) }
 
   const typeList = menuTypes(registry).map(t => ({
     id: typeMenuId(t.ref),
@@ -316,10 +328,10 @@ export function filterMenuParts(filter: QuickFilter, registry: TypeRegistry, foc
   }))
   const focused: Array<{ id: string; label: string; checked?: boolean; disabled?: boolean; title?: string }> = []
   for (const ref of filter.types.filter(t => t.startsWith('ext:'))) focused.push({ id: typeMenuId(ref), label: typeLabel(ref), checked: true })
-  if (focusedExt && !filter.types.includes(`ext:${focusedExt}` as TypeRef)) focused.push({ id: `type.ext.${focusedExt}`, label: `.${focusedExt} files`, checked: false, disabled: foldersOnly, title: 'The selected file\'s type' })
+  if (focusedExt && !filter.types.includes(`ext:${focusedExt}` as TypeRef)) focused.push({ id: `type.ext.${focusedExt}`, label: W.t('.{ext} files', { ext: focusedExt }), checked: false, disabled: foldersOnly, title: W.t('The selected file’s type') })
   const columns = sort ? SORT_COLUMNS.map(c => c.key === sort.key
-    ? { id: `sort.${c.key}`, label: `${c.label} (${sort.dir === 'asc' ? 'ascending' : 'descending'})`, title: 'Choose again to reverse the order' }
-    : { id: `sort.${c.key}`, label: c.label }) : []
+    ? { id: `sort.${c.key}`, label: sort.dir === 'asc' ? W.t('{column} (ascending)', { column: W.t(c.label) }) : W.t('{column} (descending)', { column: W.t(c.label) }), title: W.t('Choose again to reverse the order') }
+    : { id: `sort.${c.key}`, label: W.t(c.label) }) : []
 
   return {
     state,

@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t, tn } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 import { iconFor } from 'gem/widgets'
 import type { ListingEntry } from 'gem/widgets'
 import { sizedIconKey } from './iconSizes'
@@ -144,7 +148,7 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
       :style="cellsStyle"
       role="listbox"
       aria-multiselectable="true"
-      aria-label="Files"
+      :aria-label="t('Files')"
     >
       <template v-for="i in indices" :key="keyOf(i)">
         <button
@@ -177,9 +181,9 @@ const sizerStyle = computed((): Record<string, string> => (inColumns.value
             />
             <img v-else-if="iconIsImg(rowAt(i)!)" class="sys" :src="iconOf(rowAt(i)!)" alt="" />
             <span v-else class="sys">{{ iconOf(rowAt(i)!) }}</span>
-            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Layer">↗</span>
-            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Layer`">{{ paneCountOf!(rowAt(i)!) }}</span>
-            <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
+            <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" :title="t('Opens in the system’s file manager, not GEM Layer')">↗</span>
+            <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="t('Opens {count} folders side by side in GEM Layer', { count: paneCountOf!(rowAt(i)!) })">{{ paneCountOf!(rowAt(i)!) }}</span>
+            <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? t('Protected system file (hidden and system)') : t('Hidden')">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
           </div>
           <!-- data-rename-row: the rename box covers the name, not the whole cell (2026-10-27) -->
           <div

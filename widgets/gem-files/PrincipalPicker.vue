@@ -9,7 +9,10 @@
 // 0.13.1 (H4c-4): it takes the tab's place while open (the window doesn't grow); choosing an owner, an account
 // Windows lets own it only with administrator rights is tagged "needs admin" (still allowed: Save offers "Retry as
 // administrator").
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 import type { FsPrincipal } from 'gem/widgets'
 import type { PermissionsDraft } from './permissionsDraft'
 
@@ -19,38 +22,39 @@ const { picker, query, found, searching, unreachable, pickerNote, closePicker, p
 const input = ref<HTMLInputElement | null>(null)
 onMounted(() => input.value?.focus())
 
-const TITLES = { owner: 'Choose the new owner', allow: 'Give access to', deny: 'Deny access to' } as const
+// CHANGED (0.28.0): said in GEM Layer's language (a whole word per kind: was "Domain " + "group")
+const titleOf = (p: 'owner' | 'allow' | 'deny') => p === 'owner' ? t('Choose the new owner') : p === 'allow' ? t('Give access to') : t('Deny access to')
 
 function kindOf(p: FsPrincipal): string {
-  const where = p.source === 'domain' ? 'Domain ' : ''
-  return p.kind === 'group' ? `${where}group` : p.kind === 'user' ? `${where}user` : 'Built-in'
+  const domain = p.source === 'domain'
+  return p.kind === 'group' ? (domain ? t('Domain group') : t('Group')) : p.kind === 'user' ? (domain ? t('Domain user') : t('User')) : t('Built-in')
 }
 </script>
 
 <template>
   <div class="ipp" data-gem-skin="picker" @keydown.esc.stop.prevent="closePicker">
     <div class="ipp-head">
-      <span>{{ picker ? TITLES[picker] : '' }}</span>
-      <button type="button" class="ipw-btn" @click="closePicker">Cancel</button>
+      <span>{{ picker ? titleOf(picker) : '' }}</span>
+      <button type="button" class="ipw-btn" @click="closePicker">{{ t('Cancel') }}</button>
     </div>
     <input ref="input" v-model="query" class="ipp-input" type="text" spellcheck="false"
-           placeholder="Type a name, or DOMAIN\name"
+           :placeholder="t('Type a name, or DOMAIN\\name')"
            @keydown.enter.prevent="useTyped" />
     <ul v-if="found.length" class="ipp-list">
       <li v-for="p in found" :key="p.id">
         <button type="button" class="ipp-item" data-gem-skin="pick-row" :title="p.id" @click="pick(p)">
           <span class="ipp-name">{{ p.name }}</span>
           <span v-if="picker === 'owner' && ownerNeedsAdmin(p.id)" class="ipp-admin" data-gem-skin="admin-tag"
-                title="Windows lets this account own it only with administrator rights: Save will offer to retry as administrator">needs admin</span>
+                :title="t('Windows lets this account own it only with administrator rights: Save will offer to retry as administrator')">{{ t('needs admin') }}</span>
           <span class="ipp-kind">{{ kindOf(p) }}</span>
         </button>
       </li>
     </ul>
-    <p v-if="searching" class="ipw-muted">Searching…</p>
-    <p v-else-if="query.trim() && !found.length" class="ipw-muted">No one found by that name.</p>
-    <p v-if="unreachable" class="ipw-note">The domain didn't answer in time: only this computer's accounts are listed. Type DOMAIN\name to use one anyway.</p>
+    <p v-if="searching" class="ipw-muted">{{ t('Searching…') }}</p>
+    <p v-else-if="query.trim() && !found.length" class="ipw-muted">{{ t('No one found by that name.') }}</p>
+    <p v-if="unreachable" class="ipw-note">{{ t('The domain didn’t answer in time: only this computer’s accounts are listed. Type DOMAIN\\name to use one anyway.') }}</p>
     <p v-if="pickerNote" class="ipw-error">{{ pickerNote }}</p>
-    <button v-if="query.trim()" type="button" class="ipw-btn ipp-typed" :disabled="searching" @click="useTyped">Use "{{ query.trim() }}"</button>
+    <button v-if="query.trim()" type="button" class="ipw-btn ipp-typed" :disabled="searching" @click="useTyped">{{ t('Use “{name}”', { name: query.trim() }) }}</button>
   </div>
 </template>
 

@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
+import { inject } from 'vue'
+import type { WidgetSdk } from 'gem/widgets'
+import { filesWords } from './words'
+const { t, tn } = filesWords(inject<WidgetSdk>('widgetSdk'))   // NEW (0.28.0): its words in GEM Layer's language
 import { iconFor, observeSize } from 'gem/widgets'
 import type { ListingEntry, ListingSortKey, ListingSortDir } from 'gem/widgets'
 import { COLUMN_LABELS, COMPACT_PX, DEFAULT_SHOWN, fitColumns, type DetailCol, type DetailWeights, type OptionalCol } from './detailColumns'
@@ -357,10 +361,10 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
           :key="col"
           :class="['th', `th-${col}`]"
           data-gem-skin="column-head"
-          :title="col === 'name' ? 'Right-click to choose the columns' : undefined"
+          :title="col === 'name' ? t('Right-click to choose the columns') : undefined"
           @click="onHeaderClickFiltered(col === 'mod' ? 'modified' : col, $event)"
         >
-          <span class="th-label">{{ COLUMN_LABELS[col] }}</span>
+          <span class="th-label">{{ t(COLUMN_LABELS[col]) }}</span>
           <span v-if="sortKey === (col === 'mod' ? 'modified' : col)" class="caret">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
           <span v-if="nextShown(col)" class="resize-handle" @pointerdown.stop.prevent="startResize(col, $event)" />
         </button>
@@ -386,7 +390,7 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
       />
 
       <div class="details-pad" ref="padEl" :style="{ height: totalHeight + 'px' }">
-        <div class="details-grid" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }" role="listbox" aria-multiselectable="true" aria-label="Files">
+        <div class="details-grid" :ref="bindRows" :style="{ transform: `translateY(${offsetY}px)` }" role="listbox" aria-multiselectable="true" :aria-label="t('Files')">
           <template v-for="i in indices" :key="keyOf(i)">
             <button
               v-if="rowAt(i)"
@@ -415,9 +419,9 @@ defineExpose({ detailsScrollEl, detailsRootEl, headerEl, padEl, fit })
                 <span class="icon" data-gem-skin="icon">
                   <img v-if="iconIsImg(rowAt(i)!)" :src="iconSrc(rowAt(i)!)" alt="" />
                   <span v-else>{{ iconText(rowAt(i)!) }}</span>
-                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" title="Opens in the system's file manager, not GEM Layer">↗</span>
-                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="`Opens ${paneCountOf!(rowAt(i)!)} folders side by side in GEM Layer`">{{ paneCountOf!(rowAt(i)!) }}</span>
-                  <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? 'Protected system file (hidden and system)' : 'Hidden'">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
+                  <span v-if="opensElsewhere?.(rowAt(i)!)" class="lnk-elsewhere" data-gem-skin="badge" :title="t('Opens in the system’s file manager, not GEM Layer')">↗</span>
+                  <span v-else-if="paneCountOf?.(rowAt(i)!)" class="lnk-elsewhere lnk-panes" data-gem-skin="badge" :title="t('Opens {count} folders side by side in GEM Layer', { count: paneCountOf!(rowAt(i)!) })">{{ paneCountOf!(rowAt(i)!) }}</span>
+                  <span v-if="rowAt(i)!.Hidden" class="hid-badge" data-gem-skin="hidden-badge" :data-gem-state="rowAt(i)!.System ? 'protected' : undefined" :title="rowAt(i)!.System ? t('Protected system file (hidden and system)') : t('Hidden')">{{ rowAt(i)!.System ? '🛡' : '◌' }}</span>
                 </span>
 
                 <!-- VFS state badge — only rendered when provider declares one.

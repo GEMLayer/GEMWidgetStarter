@@ -17,7 +17,7 @@
 //   in entry.ts, and in a file marked  // i18n: words (label, hint)
 //                                       the strings of the properties GEM Layer shows in your words: name,
 //                                       displayName, description, title, summary, label, hint, placeholder, unit,
-//                                       buttonLabel, keyLabel, valueLabel, submenuLabel (the marker: those you list)
+//                                       buttonLabel, keyLabel, valueLabel, submenuLabel, tooltip (the marker: those you list)
 //                                       CHANGED (2026-12-29, Guillaume): not the widget's own name (entry.ts's top
 //                                       name and displayName): a widget's name stays as it is in every language
 // A French equal to its English means "the same in French" (a brand, a code): never listed as missing.
@@ -29,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WIDGETS = path.join(ROOT, 'widgets')
 const ENTRY_PROPS = ['name', 'displayName', 'description', 'title', 'summary', 'label', 'hint', 'placeholder', 'unit',
-    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel']
+    'buttonLabel', 'keyLabel', 'valueLabel', 'submenuLabel', 'tooltip']   // CHANGED (2026-12-29): + tooltip (a layout's name)
 
 function fail(msg) { console.error(`i18n: ${msg}`); process.exit(1) }
 
@@ -43,7 +43,7 @@ function* sources(dir) {
 
 // A quoted string whose quote is capture group <n> (its text is group n + 1)
 const q = n => `(['"\\x60])((?:\\\\.|(?!\\${n})[^\\\\])*)\\${n}`
-const unescape = s => s.replace(/\\(['"\x60\\])/g, '$1').replace(/\\n/g, '\n')
+const unescape = s => s.replace(/\\(.)/g, (_, c) => c === 'n' ? '\n' : c === 't' ? '\t' : c)   // FIXED (2026-12-29): one pass ("\\name" stays \name)
 const blanks = s => new Set([...String(s).matchAll(/\{(\w+)[}?]/g)].map(m => m[1]))
 
 /** The English texts of widgets/<type>/ (text -> first file). */

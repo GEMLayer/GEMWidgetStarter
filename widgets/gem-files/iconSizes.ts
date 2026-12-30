@@ -10,7 +10,11 @@
 
 export type IconSize = 'sm' | 'md' | 'lg' | 'xl'
 export const ICON_SIZE_IDS: IconSize[] = ['sm', 'md', 'lg', 'xl']
-export const ICON_SIZE_LABELS: Record<IconSize, string> = { sm: 'Small', md: 'Medium', lg: 'Large', xl: 'Extra large' }
+// CHANGED (0.28.0): the English, said where shown (t); words() marks them for npm run i18n
+const words = (english: string) => english
+export const ICON_SIZE_LABELS: Record<IconSize, string> = { sm: words('Small'), md: words('Medium'), lg: words('Large'), xl: words('Extra large') }
+/** NEW (0.28.0): the Icons layout's sizes, each a whole label (was ICON_SIZE_LABELS + " icons": French says it the other way round). */
+export const ICON_SIZE_ICON_LABELS: Record<IconSize, string> = { sm: words('Small icons'), md: words('Medium icons'), lg: words('Large icons'), xl: words('Extra large icons') }
 
 /** Icon (px) and cell width (px) of each size; a cell holds the icon and two lines of name. */
 export const ICON_SIZES: Record<IconSize, { icon: number; cell: number }> = {
