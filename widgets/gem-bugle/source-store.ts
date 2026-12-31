@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { BUGLE_SECTIONS, type BugleSource, type DeskId, type SourceDisplay, type SourceDocument, type SourceSection } from './model'
 
 const DOCUMENT = 'sources-v1'
@@ -55,7 +56,7 @@ export async function loadSources(read?: <T = any>(name: string) => Promise<T | 
 }
 
 export async function saveSources(sources: BugleSource[], write?: (name: string, data: any) => Promise<void>, defaults?: string[]): Promise<void> {
-  if (!write) throw new Error('GEM Layer did not provide configuration storage.')
+  if (!write) throw new Error(tr('GEM Layer did not provide configuration storage.'))
   const document: SourceDocument = { version: 1, sources, ...(defaults ? { defaults } : {}) }
   await write(DOCUMENT, document)
 }

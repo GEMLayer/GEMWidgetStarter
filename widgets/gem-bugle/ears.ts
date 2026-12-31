@@ -7,6 +7,7 @@
 //   city asked of GEM Layer with a click on the ear (sdk.geolocate: Geolocation, after the reader's click, with consent).
 //   Right, the sports: from the scores the Bugle already keeps (no request of its own): the reader's teams first (a
 //   game on now, tonight's, last night's result), else a game on now or last night's first result.
+import { t as tr, time as clock, words } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { NetworkTextFetch } from './feeds'
 import { readJson, record } from './desks/desk.ts'
 import { scoreDays, type Game, type LeagueId, type ScoresDay } from './sports'
@@ -67,7 +68,7 @@ export async function fetchEarWeather(fetchText: NetworkTextFetch, place: EarPla
     temperature_unit: 'celsius', current: 'temperature_2m,weather_code,is_day', daily: 'temperature_2m_max,temperature_2m_min',
   })
   const data = record(await readJson(fetchText, `https://api.open-meteo.com/v1/forecast?${params}`, OPEN_METEO))
-  if (data.error) throw new Error('Open-Meteo couldn’t give this place’s weather.')
+  if (data.error) throw new Error(tr('Open-Meteo couldn’t give this place’s weather.'))
   const current = record(data.current), daily = record(data.daily)
   return {
     fetchedAt: now,
@@ -82,15 +83,16 @@ export async function fetchEarWeather(fetchText: NetworkTextFetch, place: EarPla
 
 /** The sky in a word or two (WMO codes, as the Weather widget reads them) */
 export function skyWord(code: number | null, isDay = true): string {
-  if (code === 0) return isDay ? 'Sunny' : 'Clear'
-  if (code === 1) return isDay ? 'Mostly sunny' : 'Mostly clear'
-  if (code === 2) return 'Partly cloudy'
-  if (code === 3) return 'Overcast'
-  if (code === 45 || code === 48) return 'Fog'
-  if (code !== null && [51, 53, 55, 56, 57].includes(code)) return 'Drizzle'
-  if (code !== null && [61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return code === 66 || code === 67 ? 'Freezing rain' : 'Rain'
-  if (code !== null && [71, 73, 75, 77, 85, 86].includes(code)) return 'Snow'
-  if (code !== null && [95, 96, 99].includes(code)) return 'Storms'
+  // CHANGED (0.29.0): in GEM Layer's language (made as it's shown)
+  if (code === 0) return isDay ? tr('Sunny') : tr('Clear')
+  if (code === 1) return isDay ? tr('Mostly sunny') : tr('Mostly clear')
+  if (code === 2) return tr('Partly cloudy')
+  if (code === 3) return tr('Overcast')
+  if (code === 45 || code === 48) return tr('Fog')
+  if (code !== null && [51, 53, 55, 56, 57].includes(code)) return tr('Drizzle')
+  if (code !== null && [61, 63, 65, 66, 67, 80, 81, 82].includes(code)) return code === 66 || code === 67 ? tr('Freezing rain') : tr('Rain')
+  if (code !== null && [71, 73, 75, 77, 85, 86].includes(code)) return tr('Snow')
+  if (code !== null && [95, 96, 99].includes(code)) return tr('Storms')
   return ''
 }
 
@@ -108,8 +110,8 @@ export function weatherEar(report: (EarReport & { place: string }) | undefined, 
   return {
     kicker: report.place,
     line: [degrees(report.temperature, unit), sky].filter(Boolean).join(' · '),
-    detail: report.high === null && report.low === null ? undefined : `High ${degrees(report.high, unit)} · low ${degrees(report.low, unit)}`,
-    title: `Weather from Open-Meteo, ${new Date(report.fetchedAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`,
+    detail: report.high === null && report.low === null ? undefined : tr('High {high} · low {low}', { high: degrees(report.high, unit), low: degrees(report.low, unit) }),
+    title: tr('Weather from Open-Meteo, {time}', { time: clock(report.fetchedAt, { hour: 'numeric', minute: '2-digit' }) }),
   }
 }
 
@@ -165,7 +167,8 @@ function plays(game: Game, teams: string[]): boolean {
     teamKey(side.short) === team || teamKey(side.name) === team || ` ${teamKey(side.full)} `.includes(` ${team} `)))
 }
 
-const LABEL: Record<LeagueId, string> = { nhl: 'NHL', mlb: 'MLB', nfl: 'NFL', nba: 'NBA', mls: 'MLS', cfl: 'CFL' }
+// 0.29.0: words (in French the NHL is « LNH », the CFL « LCF »), translated where shown
+const LABEL: Record<LeagueId, string> = { nhl: words('NHL'), mlb: words('MLB'), nfl: words('NFL'), nba: words('NBA'), mls: words('MLS'), cfl: words('CFL') }
 
 /** "Canadiens 4, Maple Leafs 2": the winner first once it's over, else away then home */
 function scoreLine(game: Game): string {
@@ -182,17 +185,18 @@ export function sportsEar(day: ScoresDay | undefined, leagues: readonly LeagueId
   const { today, yesterday } = scoreDays(now)
   const games = leagues.flatMap(id => day.boards.find(b => b.league === id)?.games ?? [])
   const mine = teams.length ? games.filter(g => plays(g, teams)) : []
-  const time = (g: Game) => g.startsAt ? new Date(g.startsAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : g.detail
+  const time = (g: Game) => g.startsAt ? clock(g.startsAt, { hour: 'numeric', minute: '2-digit' }) : g.detail && tr(g.detail)
   const live = (list: Game[]) => list.find(g => g.state === 'live')
   const final = (list: Game[], date: string) => list.find(g => g.state === 'final' && g.dateKey === date)
   const ahead = (list: Game[]) => list.find(g => g.state === 'scheduled' && g.dateKey === today)
 
-  const now_ = (g: Game): Ear => ({ kicker: `Now · ${LABEL[g.league]}`, line: scoreLine(g), lines: scoreLines(g), detail: g.detail })
-  const over = (g: Game, when: string): Ear => ({ kicker: `${when} · ${LABEL[g.league]}`, line: scoreLine(g), lines: scoreLines(g), detail: g.detail || 'Final' })
+  // CHANGED (0.29.0): in GEM Layer's language (a game's detail: its source's words, the known ones translated)
+  const now_ = (g: Game): Ear => ({ kicker: `${tr('Now')} · ${tr(LABEL[g.league])}`, line: scoreLine(g), lines: scoreLines(g), detail: g.detail && tr(g.detail) })
+  const over = (g: Game, when: string): Ear => ({ kicker: `${tr(when)} · ${tr(LABEL[g.league])}`, line: scoreLine(g), lines: scoreLines(g), detail: g.detail ? tr(g.detail) : tr('Final') })
   const tonight = (g: Game): Ear => ({
-    kicker: `${g.startsAt && new Date(g.startsAt).getHours() >= 17 ? 'Tonight' : 'Today'} · ${LABEL[g.league]}`,
-    line: `${g.away.name} at ${g.home.name}`,
-    lines: [g.away.name, `at ${g.home.name}`],
+    kicker: `${g.startsAt && new Date(g.startsAt).getHours() >= 17 ? tr('Tonight') : tr('Today')} · ${tr(LABEL[g.league])}`,
+    line: tr('{away} at {home}', { away: g.away.name, home: g.home.name }),
+    lines: [g.away.name, tr('at {home}', { home: g.home.name })],
     detail: time(g),
   })
 
@@ -200,16 +204,16 @@ export function sportsEar(day: ScoresDay | undefined, leagues: readonly LeagueId
     const g = live(mine)
     if (g) return now_(g)
     const t = final(mine, today)
-    if (t) return over(t, 'Today')
+    if (t) return over(t, words('Today'))
     const a = ahead(mine)
     if (a) return tonight(a)
     const y = final(mine, yesterday)
-    if (y) return over(y, 'Last night')
+    if (y) return over(y, words('Last night'))
   }
   const g = live(games)
   if (g) return now_(g)
   const y = final(games, yesterday) ?? final(games, today)
-  if (y) return over(y, y.dateKey === today ? 'Today' : 'Last night')
+  if (y) return over(y, y.dateKey === today ? words('Today') : words('Last night'))
   const a = ahead(games)
   return a ? tonight(a) : null
 }

@@ -1,3 +1,4 @@
+import { t as tr } from '../../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { DailyFeatureAdapter, FeatureTextFetch } from '../adapter'
 
 export type LichessDailyPuzzle = {
@@ -26,7 +27,7 @@ export function parseLichessDailyPuzzle(value: unknown, dateKey: string): Liches
   const solution = Array.isArray(puzzle.solution) ? puzzle.solution.filter((move: unknown): move is string => typeof move === 'string') : []
   const themes = Array.isArray(puzzle.themes) ? puzzle.themes.filter((theme: unknown): theme is string => typeof theme === 'string').slice(0, 12) : []
   if (typeof puzzle.id !== 'string' || typeof puzzle.fen !== 'string' || !solution.length || !solution.every(move => /^[a-h][1-8][a-h][1-8][qrbn]?$/.test(move))) {
-    throw new Error('Lichess did not provide a complete daily puzzle position.')
+    throw new Error(tr('Lichess did not provide a complete daily puzzle position.'))
   }
   return {
     kind: 'chess',
@@ -46,9 +47,9 @@ export function parseLichessDailyPuzzle(value: unknown, dateKey: string): Liches
 
 async function load(fetchText: FeatureTextFetch, dateKey: string): Promise<LichessDailyPuzzle> {
   const response = await fetchText(LICHESS_DAILY.endpoint)
-  if (!response.ok) throw new Error(`Lichess returned HTTP ${response.status}.`)
+  if (!response.ok) throw new Error(tr('Lichess returned HTTP {status}.', { status: response.status }))
   let value: unknown
-  try { value = JSON.parse(await response.text()) } catch { throw new Error('Lichess returned an unreadable daily puzzle.') }
+  try { value = JSON.parse(await response.text()) } catch { throw new Error(tr('Lichess returned an unreadable daily puzzle.')) }
   return parseLichessDailyPuzzle(value, dateKey)
 }
 

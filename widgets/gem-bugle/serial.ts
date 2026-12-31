@@ -12,6 +12,7 @@
 // readable); the day after its last, the next book on the list starts. Long paragraphs are split at sentence ends,
 // so the page flow can lay any of them over pages (flow.ts: a Bugle page never scrolls).
 
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 export type SerialBook = { id: number; title: string; author: string }
 
 /** The list, in order. December first: A Christmas Carol, which ends near Christmas at an instalment a day. */
@@ -109,7 +110,7 @@ export function piecesFromText(raw: string): SerialPiece[] {
   const text = raw.replace(/\r\n?/g, '\n')
   const start = /^\*\*\* ?START OF (?:THE|THIS) PROJECT GUTENBERG E?BOOK[^\n]*$/im.exec(text)
   const end = /^\*\*\* ?END OF (?:THE|THIS) PROJECT GUTENBERG E?BOOK[^\n]*$/im.exec(text)
-  if (!start) throw new Error('This text isn’t a Project Gutenberg book.')
+  if (!start) throw new Error(tr('This text isn’t a Project Gutenberg book.'))
   const body = text.slice(start.index + start[0].length, end && end.index > start.index ? end.index : undefined)
   const pieces: SerialPiece[] = []
   for (const block of body.split(/\n\s*\n/)) {
@@ -208,7 +209,7 @@ export function nextBook(doc: SerialDoc | undefined): number {
 /** A book made into a serial starting on <dateKey>. Throws when it has nothing to read. */
 export function makeSerial(book: number, pieces: SerialPiece[], dateKey: string, edition: SerialDoc['edition']): SerialDoc {
   const b = SERIAL_BOOKS[book]
-  if (pieces.filter(p => p.k === 'p').length < 20) throw new Error(`${b.title} couldn’t be read.`)
+  if (pieces.filter(p => p.k === 'p').length < 20) throw new Error(tr('{title} couldn’t be read.', { title: b.title }))
   return { version: 1, book, id: b.id, title: b.title, author: b.author, startedOn: dateKey, pieces, cuts: instalments(pieces), edition }
 }
 

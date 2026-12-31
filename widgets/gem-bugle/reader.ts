@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { Ref } from 'vue'
 
 // 0.6.0 (design batch C): reading a story in the Bugle, in a web surface (sdk.web()). The shelf's publishers are
@@ -47,11 +48,11 @@ export function storyKey(item: { sourceId: string; id: string }): string {
 
 export function webReasonText(reason: string): string {
   switch (reason) {
-    case 'declined': return 'You chose not to show this site’s pages in the Bugle.'
-    case 'not-allowed': return 'The Bugle may not show this site’s pages yet.'
-    case 'no-gesture': return 'The site has to be allowed right after a click.'
-    case 'bad-argument': return 'That address can’t be shown here.'
-    default: return 'The page couldn’t be shown here.'
+    case 'declined': return tr('You chose not to show this site’s pages in the Bugle.')
+    case 'not-allowed': return tr('The Bugle may not show this site’s pages yet.')
+    case 'no-gesture': return tr('The site has to be allowed right after a click.')
+    case 'bad-argument': return tr('That address can’t be shown here.')
+    default: return tr('The page couldn’t be shown here.')
   }
 }
 

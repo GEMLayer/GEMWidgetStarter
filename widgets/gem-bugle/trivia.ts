@@ -2,6 +2,7 @@
 // asked once a day and kept with the reader's answers (trivia-v1). Its data is under CC BY-SA 4.0: shown as it comes
 // (only its URL encoding undone), credited on the page and in the colophon with the licence linked. The API answers
 // one request per address every 5 seconds (response_code 5): asked again once after 6 s.
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { NetworkTextFetch } from './feeds'
 import { list, readJson, record } from './desks/desk.ts'
 import { hashText } from './daily.ts'
@@ -55,8 +56,8 @@ function arrange(kind: TriviaQuestion['kind'], right: string, wrong: string[], s
 export function parseTrivia(json: unknown, dateKey: string): TriviaQuestion[] {
   const body = record(json)
   const code = Number(body.response_code)
-  if (code === 5) throw Object.assign(new Error('The Open Trivia Database asked to wait a few seconds.'), { rate: true })
-  if (code !== 0) throw new Error(`The Open Trivia Database had no questions (code ${Number.isFinite(code) ? code : '?'}).`)
+  if (code === 5) throw Object.assign(new Error(tr('The Open Trivia Database asked to wait a few seconds.')), { rate: true })
+  if (code !== 0) throw new Error(tr('The Open Trivia Database had no questions (code {code}).', { code: Number.isFinite(code) ? code : '?' }))
   const out: TriviaQuestion[] = []
   for (const raw of list(body.results)) {
     const q = record(raw)
@@ -68,7 +69,7 @@ export function parseTrivia(json: unknown, dateKey: string): TriviaQuestion[] {
     if (!question || !right || (kind === 'multiple' && wrong.length < 1)) continue
     out.push({ category: decode(q.category) || 'General', difficulty, kind, question, ...arrange(kind, right, wrong, `${dateKey}:${question}`) })
   }
-  if (!out.length) throw new Error('The Open Trivia Database sent no questions.')
+  if (!out.length) throw new Error(tr('The Open Trivia Database sent no questions.'))
   return out
 }
 
@@ -82,7 +83,7 @@ export async function fetchTrivia(fetchText: NetworkTextFetch, dateKey: string, 
   let error: string | undefined
   for (let attempt = 0; attempt < 2 && !questions; attempt++) {
     try { questions = parseTrivia(await readJson(fetchText, TRIVIA_URL, WHO), dateKey) } catch (cause) {
-      error = (cause instanceof Error ? cause.message : 'The questions could not be read.').slice(0, 200)
+      error = (cause instanceof Error ? cause.message : tr('The questions could not be read.')).slice(0, 200)
       if (!(cause as { rate?: boolean } | null)?.rate) break
       if (attempt === 0) await wait(RATE_WAIT_MS)
     }

@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { BugleSection, BugleSource, SourceSection } from './model'
 
 const SECTIONS: BugleSection[] = ['latest', 'world', 'local', 'business', 'technology', 'science', 'culture', 'sports', 'opinion']
@@ -52,7 +53,7 @@ export function categorySection(category: string | undefined): SourceSection {
 }
 
 export function parseOpml(text: string): OpmlSubscription[] {
-  if (!/<opml\b/i.test(text) || !/<body\b/i.test(text)) throw new Error('That file is not a readable OPML subscription list.')
+  if (!/<opml\b/i.test(text) || !/<body\b/i.test(text)) throw new Error(tr('That file is not a readable OPML subscription list.'))
   const subscriptions: OpmlSubscription[] = []
   const seen = new Set<string>()
   const folders: string[] = []
@@ -84,7 +85,7 @@ export function parseOpml(text: string): OpmlSubscription[] {
     }
     if (!selfClosing) outlineStack.push(!feedUrl)
   }
-  if (!subscriptions.length) throw new Error('No RSS, Atom, or JSON feed addresses were found in that OPML file.')
+  if (!subscriptions.length) throw new Error(tr('No RSS, Atom, or JSON feed addresses were found in that OPML file.'))
   return subscriptions
 }
 

@@ -1,3 +1,4 @@
+import { t as tr, words } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { NetworkTextFetch } from './feeds'
 import { list, readJson, record } from './desks/desk.ts'
 import { localDateKey } from './daily.ts'
@@ -87,9 +88,10 @@ export function parseNhl(json: unknown, requested: string): Game[] {
     const last = String(record(g.gameOutcome).lastPeriodType ?? pd.periodType ?? '')
     let state: GameState = 'scheduled'
     let detail = ''
-    if (schedule === 'PPD') { state = 'off'; detail = 'Postponed' }
-    else if (schedule === 'CNCL') { state = 'off'; detail = 'Cancelled' }
-    else if (state0 === 'FINAL' || state0 === 'OFF') { state = 'final'; detail = last === 'OT' ? 'Final/OT' : last === 'SO' ? 'Final/SO' : 'Final' }
+    // 0.29.0: the details kept in English (saved with the scores; words(): translated where shown)
+    if (schedule === 'PPD') { state = 'off'; detail = words('Postponed') }
+    else if (schedule === 'CNCL') { state = 'off'; detail = words('Cancelled') }
+    else if (state0 === 'FINAL' || state0 === 'OFF') { state = 'final'; detail = last === 'OT' ? words('Final/OT') : last === 'SO' ? words('Final/SO') : words('Final') }
     else if (state0 === 'LIVE' || state0 === 'CRIT') {
       state = 'live'
       const n = num(pd.number) ?? num(g.period) ?? 1
@@ -131,8 +133,8 @@ export function parseMlb(json: unknown): Game[] {
     let state: GameState = 'scheduled'
     let detail = ''
     if (/postponed|cancel|suspended/i.test(detailed)) { state = 'off'; detail = detailed }
-    else if (abstract === 'Final') { state = 'final'; detail = inning && inning > (num(line.scheduledInnings) ?? 9) ? `Final/${inning}` : 'Final' }
-    else if (abstract === 'Live') { state = 'live'; detail = inning ? `${String(line.inningHalf ?? '')} ${ordinal(inning)}`.trim() : detailed || 'In progress' }
+    else if (abstract === 'Final') { state = 'final'; detail = inning && inning > (num(line.scheduledInnings) ?? 9) ? `Final/${inning}` : words('Final') }
+    else if (abstract === 'Live') { state = 'live'; detail = inning ? `${String(line.inningHalf ?? '')} ${ordinal(inning)}`.trim() : detailed || words('In progress') }
     else if (/delayed/i.test(detailed)) detail = detailed
     return settle({
       id: `mlb:${id}`, league: 'mlb', dateKey: startsAt ? localDateKey(startsAt) : String(g.officialDate ?? ''),
@@ -170,7 +172,7 @@ export function parseEspn(json: unknown, league: LeagueId): Game[] {
     let state: GameState = 'scheduled'
     let detail = ''
     if (/POSTPONED|CANCELED|CANCELLED|SUSPENDED|FORFEIT/.test(name)) { state = 'off'; detail = String(type.description ?? short) }
-    else if (type.state === 'post' || type.completed === true) { state = 'final'; detail = short || 'Final' }
+    else if (type.state === 'post' || type.completed === true) { state = 'final'; detail = short || words('Final') }
     else if (type.state === 'in') { state = 'live'; detail = short }
     const links = list(e.links).map(record)
     const link = links.find(l => list(l.rel).includes('summary')) ?? links.find(l => list(l.rel).includes('desktop')) ?? links[0]
@@ -216,11 +218,11 @@ export function parseCfl(json: unknown): Game[] {
     const clock = typeof g.clock === 'string' ? g.clock.trim() : ''
     let state: GameState = 'scheduled'
     let detail = ''
-    if (status === 'complete') { state = 'final'; detail = 'Final' }
-    else if (status === 'canceled' || status === 'cancelled') { state = 'off'; detail = 'Canceled' }
-    else if (status === 'half_time') { state = 'live'; detail = 'Halftime' }
+    if (status === 'complete') { state = 'final'; detail = words('Final') }
+    else if (status === 'canceled' || status === 'cancelled') { state = 'off'; detail = words('Canceled') }
+    else if (status === 'half_time') { state = 'live'; detail = words('Halftime') }
     else if (CFL_QUARTER[status]) { state = 'live'; detail = [CFL_QUARTER[status], clock].filter(Boolean).join(' ') }
-    else if (status === 'pre_match') detail = 'Pregame'
+    else if (status === 'pre_match') detail = words('Pregame')
     const a = cflSide(g.awaySquad), h = cflSide(g.homeSquad)
     const winner = num(g.winner)
     const hide = state === 'scheduled'
@@ -300,11 +302,11 @@ export async function fetchScores(fetchText: NetworkTextFetch, leagues: readonly
   const boards = await Promise.all(leagues.map(async (league): Promise<Board> => {
     let timer: ReturnType<typeof setTimeout> | undefined
     try {
-      const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${WHO[league]} took too long to answer.`)), BOARD_TIME) })
+      const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(tr('{who} took too long to answer.', { who: WHO[league] }))), BOARD_TIME) })
       return await Promise.race([loadBoard(fetchText, league, days, before?.boards.find(b => b.league === league)), late])
     } catch (cause) {
       const old = before?.boards.find(b => b.league === league)
-      const error = (cause instanceof Error ? cause.message : 'Could not be read.').slice(0, 200)
+      const error = (cause instanceof Error ? cause.message : tr('Could not be read.')).slice(0, 200)
       return { league, games: old ? orderGames(old.season ?? old.games, days) : [], error, ...(old?.fetchedAt ? { fetchedAt: old.fetchedAt } : {}), ...(old?.stamp ? { stamp: old.stamp, seasonFor: old.seasonFor, season: old.season } : {}) }
     } finally { clearTimeout(timer) }
   }))
@@ -324,7 +326,9 @@ export function scoresDue(day: ScoresDay | undefined, now: number): boolean {
 }
 
 export function leagueLabel(id: LeagueId): string {
-  return LEAGUES.find(l => l.id === id)?.label ?? id.toUpperCase()
+  // CHANGED (0.29.0): in GEM Layer's language (« LNH », « LCF »; ears.ts' LABEL marks the words)
+  const label = LEAGUES.find(l => l.id === id)?.label
+  return label ? tr(label) : id.toUpperCase()
 }
 
 const DOCUMENT = 'scores-v1'

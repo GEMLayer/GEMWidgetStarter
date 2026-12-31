@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { BugleItem, BugleSource, WikiDay } from './model'
 import { dedupeAndSort, normalizeFeedItems } from './classification.ts'
 import { fetchFeed, type NetworkTextFetch } from './feeds.ts'
@@ -35,7 +36,7 @@ export const EDITION_LIMIT = 400
 
 function withTime<T>(work: Promise<T>, ms: number, what: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`${what} took too long to answer.`)), ms) })
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(tr('{who} took too long to answer.', { who: what }))), ms) })
   return Promise.race([work, late]).finally(() => clearTimeout(timer))
 }
 
@@ -74,7 +75,7 @@ export async function fetchEdition(
   async function readSource(source: BugleSource): Promise<SourceOutcome> {
     try {
       const desk = deskById(source.desk)
-      if (source.desk && !desk) throw new Error('This desk is not part of this version of the Bugle.')
+      if (source.desk && !desk) throw new Error(tr('This desk is not part of this version of the Bugle.'))
       if (desk) {
         const result = await withTime(desk.load(fetchText, { ...ctx, memory: (memory[desk.id] ??= {}) }), DESK_TIME, source.title)
         if (result.kept) return { source, kept: true, ...(result.note ? { note: result.note } : {}) }
@@ -91,7 +92,7 @@ export async function fetchEdition(
       collected.push(...normalizeFeedItems(current, feed.items))
       return { source: current, count: feed.items.length }
     } catch (cause) {
-      return { source, error: (cause instanceof Error ? cause.message : 'Could not be read.').slice(0, 300) }
+      return { source, error: (cause instanceof Error ? cause.message : tr('Could not be read.')).slice(0, 300) }
     }
   }
 }

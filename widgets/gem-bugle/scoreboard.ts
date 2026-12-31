@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { FlowBlock } from './flow.ts'
 import { leagueLabel, type Game, type LeagueId, type ScoresDay } from './sports.ts'
 import { localDateKey } from './daily.ts'
@@ -57,7 +58,7 @@ export function scoreBlocks(day: ScoresDay | undefined, leagues: readonly League
     if (!leagues.includes(board.league)) continue
     const games = board.games.filter(g => g.dateKey === dateKey)
     if (!games.length) {
-      if (board.error && !board.games.length) blocks.push({ key: `note:${board.league}`, kind: 'note', text: `${leagueLabel(board.league)}: no scores this time.`, detail: board.error })
+      if (board.error && !board.games.length) blocks.push({ key: `note:${board.league}`, kind: 'note', text: tr('{league}: no scores this time.', { league: leagueLabel(board.league) }), detail: board.error })
       else quiet.push(leagueLabel(board.league))
       continue
     }
@@ -69,6 +70,6 @@ export function scoreBlocks(day: ScoresDay | undefined, leagues: readonly League
   // The notes go after the games (a failed league first, then the quiet ones)
   const notes = blocks.filter(b => b.kind === 'note')
   const rest = blocks.filter(b => b.kind !== 'note')
-  if (quiet.length) notes.push({ key: 'note:quiet', kind: 'note', text: `No games ${which === 'today' ? 'today' : 'yesterday'}: ${quiet.join(', ')}.` })
+  if (quiet.length) notes.push({ key: 'note:quiet', kind: 'note', text: which === 'today' ? tr('No games today: {leagues}.', { leagues: quiet.join(', ') }) : tr('No games yesterday: {leagues}.', { leagues: quiet.join(', ') }) })
   return [...rest, ...notes]
 }

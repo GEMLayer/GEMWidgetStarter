@@ -1,3 +1,4 @@
+import { words } from '../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { FeedItem, WikiArticle, WikiDay, WikiOnThisDay, WikiPicture } from '../model'
 import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 
@@ -100,7 +101,7 @@ export const WIKIPEDIA_DESK: Desk = {
   id: 'wikipedia',
   title: 'Wikipedia',
   publisher: 'Wikimedia Foundation',
-  description: 'In the news, today’s featured article, most read, picture of the day and on this day.',
+  description: words('In the news, today’s featured article, most read, picture of the day and on this day.'),   // 0.29.0: words, translated where shown
   siteUrl: 'https://en.wikipedia.org/wiki/Main_Page',
   endpoint: ENDPOINT,
   section: 'world',

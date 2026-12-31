@@ -1,3 +1,4 @@
+import { t as tr, words } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 export const BUGLE_SECTIONS = [
   'latest',
   'world',
@@ -84,9 +85,14 @@ export type SourceDocument = {
   defaults?: string[]
 }
 
+/** CHANGED (0.29.0, GEM Layer's V3): in GEM Layer's language (the desks' names, kept in English here). */
+const SECTION_NAMES: Record<string, string> = {
+  world: words('World'), local: words('Local'), business: words('Business'), technology: words('Technology'), science: words('Science'),
+  culture: words('Culture'), sports: words('Sports'), opinion: words('Opinion'), latest: words('Latest'), brightside: words('The Bright Side'),
+}
 export function sectionLabel(section: BugleSection): string {
-  if (section === 'brightside') return 'The Bright Side'
-  return section.charAt(0).toUpperCase() + section.slice(1)
+  const name = SECTION_NAMES[section]
+  return name ? tr(name) : section.charAt(0).toUpperCase() + section.slice(1)
 }
 
 /** 0.5.0: Wikipedia's day (desks/wikipedia.ts), for the inside page. */

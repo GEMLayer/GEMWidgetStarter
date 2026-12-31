@@ -1,3 +1,4 @@
+import { words } from '../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { FeedItem } from '../model'
 import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 
@@ -32,7 +33,7 @@ export const HACKER_NEWS_DESK: Desk = {
   id: 'hackernews',
   title: 'Hacker News',
   publisher: 'Y Combinator',
-  description: 'The technology stories readers of Hacker News are voting up.',
+  description: words('The technology stories readers of Hacker News are voting up.'),   // 0.29.0: words, translated where shown
   siteUrl: 'https://news.ycombinator.com/',
   endpoint: ENDPOINT,
   section: 'technology',

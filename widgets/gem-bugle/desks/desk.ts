@@ -1,3 +1,4 @@
+import { t as tr } from '../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { DeskId, FeedItem, SourceDisplay, SourceSection, WikiDay } from '../model'
 import type { NetworkTextFetch } from '../feeds'
 import type { Region } from '../region'
@@ -74,10 +75,10 @@ export function httpsUrl(value: unknown): string | undefined {
 export async function readJson(fetchText: NetworkTextFetch, url: string, who: string, headers?: Record<string, string>): Promise<unknown> {
   const response = await fetchText(url, headers ? { headers } : undefined)
   const body = await response.text()
-  if (!response.ok) throw new Error(`${who} answered HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}.`)
+  if (!response.ok) throw new Error(tr('{who} answered HTTP {status}.', { who, status: `${response.status}${response.statusText ? ` ${response.statusText}` : ''}` }))
   try { return JSON.parse(body) } catch {
     const first = plainText(body).slice(0, 160)
-    throw new Error(first ? `${who}: ${first}` : `${who} sent an unreadable answer.`)
+    throw new Error(first ? `${who}: ${first}` : tr('{who} sent an unreadable answer.', { who }))
   }
 }
 

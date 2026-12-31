@@ -3,6 +3,7 @@
 // kept (funnies-v1), so the page opens drawn; their pictures through GEM Layer's image cache like the stories'.
 // xkcd's interactive strips (extra_parts: they need the site's own page) and a number that's missing (404 is a joke
 // there) are passed over for the next one.
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { NetworkTextFetch } from './feeds'
 import { readJson, record } from './desks/desk.ts'
 import { hashText } from './daily.ts'
@@ -59,7 +60,7 @@ export async function fetchFunnies(fetchText: NetworkTextFetch, dateKey: string,
   let latest: Comic | undefined
   try {
     latest = parseComic(await readJson(fetchText, xkcdUrl(), WHO))
-    if (!latest) throw new Error('xkcd’s newest strip isn’t a picture today.')
+    if (!latest) throw new Error(tr('xkcd’s newest strip isn’t a picture today.'))
   } catch (cause) {
     const error = (cause instanceof Error ? cause.message : 'xkcd could not be read.').slice(0, 200)
     return { version: 1, date: before?.date ?? '', fetchedAt: before?.fetchedAt ?? 0, latest: before?.latest, classic: before?.classic, error }

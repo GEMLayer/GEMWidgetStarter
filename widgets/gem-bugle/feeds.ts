@@ -1,3 +1,4 @@
+import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { FeedDocument, FeedItem, SourceCandidate } from './model'
 
 export type NetworkTextFetch = (url: string, options?: { headers?: Record<string, string> }) => Promise<{
@@ -11,11 +12,11 @@ const FEED_TYPES = /(?:rss|atom|json|feed)/i
 
 export function normalizeWebUrl(value: string): string {
   const text = value.trim()
-  if (!text) throw new Error('Enter a website or feed address.')
+  if (!text) throw new Error(tr('Enter a website or feed address.'))
   const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`
   let url: URL
-  try { url = new URL(withScheme) } catch { throw new Error('That address is not valid.') }
-  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error('Only web addresses can be added.')
+  try { url = new URL(withScheme) } catch { throw new Error(tr('That address is not valid.')) }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new Error(tr('Only web addresses can be added.'))
   url.hash = ''
   return url.href
 }
@@ -105,13 +106,13 @@ function rssImage(parent: ParentNode, base: string, ...html: Array<string | unde
 
 function parseXmlFeed(text: string, feedUrl: string): FeedDocument {
   const xml = new DOMParser().parseFromString(text, 'application/xml')
-  if (xml.querySelector('parsererror')) throw new Error('The address did not return a readable RSS or Atom feed.')
+  if (xml.querySelector('parsererror')) throw new Error(tr('The address did not return a readable RSS or Atom feed.'))
   const root = xml.documentElement
   const isAtom = root.localName.toLowerCase() === 'feed'
   const channel = isAtom ? root : firstElement(root, ['channel']) ?? root
   const nodes = isAtom ? elements(root, 'entry') : elements(channel, 'item')
   if (!nodes.length && !['rss', 'rdf', 'feed'].includes(root.localName.toLowerCase()))
-    throw new Error('The address is not an RSS, Atom, or JSON feed.')
+    throw new Error(tr('The address is not an RSS, Atom, or JSON feed.'))
   const siteUrl = isAtom ? atomLink(channel, feedUrl) : safeUrl(firstText(channel, ['link']), feedUrl)
   const title = firstText(channel, ['title'], 180) ?? new URL(feedUrl).hostname
   const items: FeedItem[] = nodes.slice(0, 60).flatMap((node, index) => {
@@ -151,10 +152,10 @@ function record(value: unknown): Record<string, any> {
 
 function parseJsonFeed(text: string, feedUrl: string): FeedDocument {
   let parsed: unknown
-  try { parsed = JSON.parse(text) } catch { throw new Error('The address did not return valid JSON.') }
+  try { parsed = JSON.parse(text) } catch { throw new Error(tr('The address did not return valid JSON.')) }
   const data = record(parsed)
   if (typeof data.version !== 'string' || !data.version.includes('jsonfeed.org/version'))
-    throw new Error('The JSON response is not a JSON Feed.')
+    throw new Error(tr('The JSON response is not a JSON Feed.'))
   const siteUrl = safeUrl(data.home_page_url, feedUrl)
   const items: FeedItem[] = (Array.isArray(data.items) ? data.items : []).slice(0, 60).flatMap((value: unknown, index: number) => {
     const item = record(value)
@@ -186,7 +187,7 @@ function parseJsonFeed(text: string, feedUrl: string): FeedDocument {
 
 export function parseFeed(text: string, feedUrl: string): FeedDocument {
   const trimmed = text.replace(/^\uFEFF/, '').trim()
-  if (!trimmed) throw new Error('The feed is empty.')
+  if (!trimmed) throw new Error(tr('The feed is empty.'))
   return trimmed.startsWith('{') ? parseJsonFeed(trimmed, feedUrl) : parseXmlFeed(trimmed, feedUrl)
 }
 
@@ -211,7 +212,7 @@ const FEED_HEADERS = {
 
 async function requestText(fetchText: NetworkTextFetch, url: string): Promise<string> {
   const response = await fetchText(url, { headers: FEED_HEADERS })
-  if (!response.ok) throw new Error(`The site returned HTTP ${response.status}.`)
+  if (!response.ok) throw new Error(tr('The site returned HTTP {status}.', { status: response.status }))
   return response.text()
 }
 
@@ -227,7 +228,7 @@ export async function discoverSources(fetchText: NetworkTextFetch, input: string
     return [{ feed: parseFeed(body, url) }]
   } catch {
     const links = discoverFeedLinks(body, url)
-    if (!links.length) throw new Error('No RSS, Atom, or JSON feeds were advertised by that page.')
+    if (!links.length) throw new Error(tr('No RSS, Atom, or JSON feeds were advertised by that page.'))
     const candidates: SourceCandidate[] = []
     const failures: string[] = []
     for (const link of links.slice(0, 8)) {
@@ -237,7 +238,7 @@ export async function discoverSources(fetchText: NetworkTextFetch, input: string
         failures.push(error instanceof Error ? error.message : String(error))
       }
     }
-    if (!candidates.length) throw new Error(failures[0] ?? 'The advertised feeds could not be read.')
+    if (!candidates.length) throw new Error(failures[0] ?? tr('The advertised feeds could not be read.'))
     return candidates
   }
 }

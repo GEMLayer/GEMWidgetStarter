@@ -13,6 +13,7 @@
 // API, so the Bugle's own engine (its opponent) never touches these games.
 //
 // Plain functions, no Vue and no SDK: tested in Node, and ready to move into a shared chess library with the board.
+import { t as tr, tn } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { Chess } from 'chess.js'
 import type { Side } from './chess-play'
 
@@ -66,7 +67,7 @@ export function parsePlaying(json: unknown): LichessGame[] {
       ...(/^[a-h][1-8][a-h][1-8]/.test(lm) ? { last: { from: lm.slice(0, 2), to: lm.slice(2, 4) } } : {}),
       myTurn: g.isMyTurn === true,
       ...(secondsLeft !== undefined ? { secondsLeft } : {}),
-      opponent: str(o.username) || (o.ai ? `Stockfish level ${o.ai}` : 'Anonymous'),
+      opponent: str(o.username) || (o.ai ? tr('Stockfish level {level}', { level: o.ai }) : tr('Anonymous')),
       ...(typeof o.rating === 'number' ? { rating: o.rating } : {}),
       rated: g.rated === true,
       url: `https://lichess.org/${id}${color === 'b' ? '/black' : ''}`,
@@ -83,21 +84,21 @@ export class LichessSignedOut extends Error {}
 /** The reader's games now. Throws LichessSignedOut on 401 (the sign-in revoked or expired), else an Error saying why. */
 export async function fetchGames(fetch: Fetch, now = Date.now()): Promise<LichessDoc> {
   const r = await fetch('https://lichess.org/api/account/playing?nb=50', { headers: AUTH })
-  if (r.status === 401) throw new LichessSignedOut('Lichess no longer accepts this sign-in: sign in again.')
-  if (r.status === 429) throw new Error('Lichess asks to wait a minute.')
-  if (!r.ok) throw new Error(`Lichess answered ${r.status}.`)
+  if (r.status === 401) throw new LichessSignedOut(tr('Lichess no longer accepts this sign-in: sign in again.'))
+  if (r.status === 429) throw new Error(tr('Lichess asks to wait a minute.'))
+  if (!r.ok) throw new Error(tr('Lichess answered {status}.', { status: r.status }))
   return { version: 1, fetchedAt: now, games: parsePlaying(JSON.parse(await r.text())) }
 }
 
 /** The reader's move (UCI) in a game. Null when Lichess took it, else why not. */
 export async function sendMove(fetch: Fetch, gameId: string, uci: string): Promise<string | null> {
-  if (!/^[A-Za-z0-9]{8}$/.test(gameId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return 'Not a move.'
+  if (!/^[A-Za-z0-9]{8}$/.test(gameId) || !/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) return tr('Not a move.')
   const r = await fetch(`https://lichess.org/api/board/game/${gameId}/move/${uci}`, { method: 'POST', headers: AUTH })
   if (r.ok) return null
-  if (r.status === 401) return 'Lichess no longer accepts this sign-in: sign in again.'
+  if (r.status === 401) return tr('Lichess no longer accepts this sign-in: sign in again.')
   let said = ''
   try { said = str(rec(JSON.parse(await r.text())).error) } catch { /* not JSON */ }
-  return said ? `Lichess: ${said}` : `Lichess refused the move (${r.status}).`
+  return said ? tr('Lichess: {said}', { said }) : tr('Lichess refused the move ({status}).', { status: r.status })
 }
 
 /**
@@ -126,15 +127,15 @@ export async function loadPosition(fetch: Fetch, gameId: string): Promise<{ fen:
 export function timeLeft(seconds: number | undefined): string {
   if (seconds === undefined) return ''
   const h = seconds / 3600
-  if (h >= 48) return `${Math.floor(h / 24)} days to move`
-  if (h >= 2) return `${Math.floor(h)} hours to move`
-  return `${Math.max(1, Math.floor(seconds / 60))} minutes to move`
+  if (h >= 48) return tn('{count} day to move', '{count} days to move', Math.floor(h / 24))
+  if (h >= 2) return tn('{count} hour to move', '{count} hours to move', Math.floor(h))
+  return tn('{count} minute to move', '{count} minutes to move', Math.max(1, Math.floor(seconds / 60)))
 }
 
 /** The front page's line: "Your move in 2 Lichess games"; none when it isn't the reader's move anywhere */
 export function yourMoveLine(doc: LichessDoc | undefined): string | null {
   const n = doc?.games.filter(g => g.myTurn).length ?? 0
-  return n ? `Your move in ${n === 1 ? 'a Lichess game' : `${n} Lichess games`}` : null
+  return n ? tn('Your move in a Lichess game', 'Your move in {count} Lichess games', n) : null
 }
 
 export function lichessDue(doc: LichessDoc | undefined, chessOpen: boolean, now = Date.now()): boolean {

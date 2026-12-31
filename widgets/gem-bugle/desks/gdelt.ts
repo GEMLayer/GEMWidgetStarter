@@ -1,3 +1,4 @@
+import { t as tr, words } from '../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { FeedItem } from '../model'
 import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 
@@ -48,9 +49,9 @@ export function parseGdelt(value: unknown, home: string): FeedItem[] {
 
 export const GDELT_DESK: Desk = {
   id: 'gdelt',
-  title: 'The world’s press (GDELT)',
+  title: words('The world’s press (GDELT)'),   // 0.29.0: words, translated where shown
   publisher: 'The GDELT Project',
-  description: 'What outlets around the world published in the last day, to see which stories matter most.',
+  description: words('What outlets around the world published in the last day, to see which stories matter most.'),
   siteUrl: 'https://www.gdeltproject.org/',
   endpoint: ENDPOINT,
   section: 'auto',
@@ -61,8 +62,8 @@ export const GDELT_DESK: Desk = {
     const lastAt = typeof memory.lastAt === 'number' ? memory.lastAt : 0
     const waitUntil = typeof memory.waitUntil === 'number' ? memory.waitUntil : 0
     const at = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-    if (ctx.now < waitUntil) return { items: [], kept: true, note: `GDELT asked to wait; next try after ${at(waitUntil)}.` }
-    if (memory.country === home && ctx.now - lastAt < EVERY) return { items: [], kept: true, note: `Asked at ${at(lastAt)}; next after ${at(lastAt + EVERY)}.` }
+    if (ctx.now < waitUntil) return { items: [], kept: true, note: tr('GDELT asked to wait; next try after {time}.', { time: at(waitUntil) }) }
+    if (memory.country === home && ctx.now - lastAt < EVERY) return { items: [], kept: true, note: tr('Asked at {time}; next after {next}.', { time: at(lastAt), next: at(lastAt + EVERY) }) }
     memory.lastAt = ctx.now
     memory.country = home
     try {
@@ -71,7 +72,7 @@ export const GDELT_DESK: Desk = {
       const status = (cause as { status?: unknown }).status
       if (status === 429 || /\b429\b/.test(String((cause as Error)?.message))) {
         memory.waitUntil = ctx.now + AFTER_REFUSAL
-        return { items: [], kept: true, note: `GDELT asked to wait (too many requests); next try after ${at(ctx.now + AFTER_REFUSAL)}.` }
+        return { items: [], kept: true, note: tr('GDELT asked to wait (too many requests); next try after {time}.', { time: at(ctx.now + AFTER_REFUSAL) }) }
       }
       throw cause
     }

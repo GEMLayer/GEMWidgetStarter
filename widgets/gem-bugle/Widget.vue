@@ -2,6 +2,7 @@
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { turnPageCurl, type Turning } from './page-curl'
 import { observeSize, useGemContext, type WidgetSdk, type WidgetWorker } from 'gem/widgets'
+import { setBugleWords } from './words'   // NEW (0.29.0, GEM Layer's V3)
 import FrontPage from './components/FrontPage.vue'
 import InsidePage from './components/InsidePage.vue'
 import SectionPage from './components/SectionPage.vue'
@@ -64,6 +65,8 @@ const props = defineProps<{
 }>()
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.29.0, GEM Layer's V3): its words in GEM Layer's language, for every file of this widget (words.ts)
+setBugleWords(sdk)
 const settings = sdk?.settings?.()
 const lifecycle = sdk?.lifecycle?.()
 const ui = sdk?.ui?.()
