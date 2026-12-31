@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import type { BugleItem } from '../model'
 
 defineProps<{
@@ -27,7 +28,7 @@ function sources(event: MouseEvent): void {
         <strong>GEM Bugle</strong>
         <span>{{ dateLabel }}</span>
       </button>
-      <button class="compact-refresh" type="button" :disabled="refreshing" @click="emit('refresh')" :aria-label="refreshing ? 'Refreshing sources' : 'Refresh sources'">
+      <button class="compact-refresh" type="button" :disabled="refreshing" @click="emit('refresh')" :aria-label="refreshing ? t('Refreshing sources') : t('Refresh sources')">
         {{ refreshing ? '···' : '↻' }}
       </button>
     </header>
@@ -38,7 +39,7 @@ function sources(event: MouseEvent): void {
       </button>
     </div>
     <button v-else class="compact-empty-action" type="button" @click="sources">
-      {{ sourceCount ? 'No headlines yet · check the sources' : 'Add a newspaper source' }}
+      {{ sourceCount ? t('No headlines yet · check the sources') : t('Add a newspaper source') }}
     </button>
   </section>
 </template>

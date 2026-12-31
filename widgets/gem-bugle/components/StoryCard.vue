@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { date, t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, inject } from 'vue'
 import StoryPicture from './StoryPicture.vue'
 import { sectionLabel } from '../model'
@@ -25,13 +26,13 @@ const mark = computed(() => {
 
 
 const when = computed(() => props.story.lead.publishedAt
-  ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(props.story.lead.publishedAt)
+  ? date(props.story.lead.publishedAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })   // 0.29.2: GEM Layer's language
   : '')
 const coverage = computed(() => {
   const others = props.story.outlets.length - 1
   if (others <= 0) return ''
   const named = props.story.outlets.slice(1, 3).join(', ')
-  return others <= 2 ? `Also in ${named}` : `Also in ${named} and ${others - 2} more`
+  return others <= 2 ? t('Also in {names}', { names: named }) : t('Also in {names} and {count} more', { names: named, count: others - 2 })
 })
 </script>
 
@@ -43,12 +44,12 @@ const coverage = computed(() => {
     data-gem-skin="story"
     :data-gem-state="states(mark === 'read' && 'read')"
     :data-gem-key="story.id"
-    :aria-label="`Open ${story.lead.title} from ${story.outlets[0]}`"
+    :aria-label="t('Open {title} from {outlet}', { title: story.lead.title, outlet: story.outlets[0] })"
     @click="emit('open', story)"
   >
     <StoryPicture v-if="picture" :picture="picture" />
     <span class="article-source">
-      <span v-if="mark === 'fresh'" class="fresh-mark">New · </span><span v-if="story.section !== 'latest'" class="story-kicker">{{ sectionLabel(story.section) }} · </span>{{ story.outlets[0] }}<span v-if="when"> · {{ when }}</span>
+      <span v-if="mark === 'fresh'" class="fresh-mark">{{ t('New') }} · </span><span v-if="story.section !== 'latest'" class="story-kicker">{{ sectionLabel(story.section) }} · </span>{{ story.outlets[0] }}<span v-if="when"> · {{ when }}</span>
     </span>
     <strong>{{ story.lead.title }}</strong>
     <span v-if="story.lead.summary" class="article-summary">{{ story.lead.summary }}</span>

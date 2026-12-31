@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { inject } from 'vue'
 import type { Picture } from '../images'
 import { VIEW_PICTURE, type ViewPicture } from '../viewer'
@@ -20,6 +21,6 @@ function open(event: MouseEvent): void {
 <template>
   <figure v-if="picture.state !== 'none'" class="story-picture" :class="[`picture-${picture.state}`, { 'picture-opens': !!view && !!picture.src }]" data-gem-skin="story-picture" :data-gem-state="picture.state === 'loading' || picture.state === 'failed' ? picture.state : undefined">
     <img v-if="picture.src" :src="picture.src" :alt="alt ?? ''" :style="picture.position ? { objectPosition: picture.position } : undefined" data-gem-skin="story-photo" @click="open">
-    <figcaption v-else>{{ picture.state === 'loading' ? 'Loading picture…' : 'Picture unavailable' }}</figcaption>
+    <figcaption v-else>{{ picture.state === 'loading' ? t('Loading picture…') : t('Picture unavailable') }}</figcaption>
   </figure>
 </template>

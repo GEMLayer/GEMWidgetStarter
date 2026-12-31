@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, tn } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref } from 'vue'
 import { useMomentWhen } from '../motion'
 import { LENGTH, TRIES, dailyWord, isWord, letterMarks, puzzleNumber, score, type Mark, type TypesetDay } from '../typeset'
@@ -31,9 +32,9 @@ const rows = computed(() => Array.from({ length: TRIES }, (_, r) => {
 }))
 
 const status = computed(() => {
-  if (won.value) return played.value.length === 1 ? 'Set in one. Remarkable.' : `Set in ${played.value.length}. Well done.`
-  if (over.value) return `The word was ${answer.value.toUpperCase()}. A new one tomorrow.`
-  return notice.value || `${TRIES - played.value.length} ${TRIES - played.value.length === 1 ? 'try' : 'tries'} left.`
+  if (won.value) return played.value.length === 1 ? t('Set in one. Remarkable.') : t('Set in {count}. Well done.', { count: played.value.length })
+  if (over.value) return t('The word was {word}. A new one tomorrow.', { word: answer.value.toUpperCase() })
+  return notice.value || tn('{count} try left.', '{count} tries left.', TRIES - played.value.length)
 })
 
 function key(k: string): void {
@@ -46,8 +47,8 @@ function key(k: string): void {
 
 function submit(): void {
   const word = typing.value
-  if (word.length < LENGTH) return refuse('Five letters, please.')
-  if (!isWord(word)) return refuse('Not in the Bugle’s dictionary.')
+  if (word.length < LENGTH) return refuse(t('Five letters, please.'))
+  if (!isWord(word)) return refuse(t('Not in the Bugle’s dictionary.'))
   emit('update:day', { date: props.dateKey, guesses: [...played.value, word] })
   typing.value = ''
 }
@@ -68,10 +69,10 @@ function onKeydown(event: KeyboardEvent): void {
 <template>
   <section class="typeset-card" tabindex="0" aria-labelledby="bugle-typeset-title" data-gem-skin="typeset" ref="cardEl" @keydown="onKeydown">
     <header>
-      <span class="section-kicker" data-gem-skin="kicker">The daily word · No. {{ puzzleNumber(dateKey) }}</span>
+      <span class="section-kicker" data-gem-skin="kicker">{{ t('The daily word · No. {n}', { n: puzzleNumber(dateKey) }) }}</span>
       <h2 id="bugle-typeset-title">Typeset</h2>
     </header>
-    <div class="typeset-grid" role="grid" aria-label="Your guesses">
+    <div class="typeset-grid" role="grid" :aria-label="t('Your guesses')">
       <div v-for="(row, r) in rows" :key="r" class="typeset-row" :class="{ current: row.current, shake: row.current && shake }" role="row" @animationend="shake = false">
         <span
           v-for="(letter, i) in row.letters"
@@ -87,14 +88,14 @@ function onKeydown(event: KeyboardEvent): void {
     </div>
     <p class="typeset-status" aria-live="polite">{{ status }}</p>
     <!-- 0.9.0 (Guillaume: the colours were unexpected): what each mark means -->
-    <ul class="typeset-legend" aria-label="What the colours mean">
-      <li><span class="typeset-tile tile-correct" data-gem-skin="typeset-tile" data-gem-state="correct">A</span> Right letter, right place</li>
-      <li><span class="typeset-tile tile-present" data-gem-skin="typeset-tile" data-gem-state="present">B</span> In the word, elsewhere</li>
-      <li><span class="typeset-tile tile-absent" data-gem-skin="typeset-tile" data-gem-state="wrong">C</span> Not in the word</li>
+    <ul class="typeset-legend" :aria-label="t('What the colours mean')">
+      <li><span class="typeset-tile tile-correct" data-gem-skin="typeset-tile" data-gem-state="correct">A</span> {{ t('Right letter, right place') }}</li>
+      <li><span class="typeset-tile tile-present" data-gem-skin="typeset-tile" data-gem-state="present">B</span> {{ t('In the word, elsewhere') }}</li>
+      <li><span class="typeset-tile tile-absent" data-gem-skin="typeset-tile" data-gem-state="wrong">C</span> {{ t('Not in the word') }}</li>
     </ul>
-    <div class="typeset-keys" aria-label="Letters">
+    <div class="typeset-keys" :aria-label="t('Letters')">
       <div v-for="(line, l) in ROWS" :key="l" class="typeset-keyrow">
-        <button v-if="l === 2" type="button" class="typeset-key wide" data-gem-skin="typeset-key" :disabled="over" @click="key('enter')">Set</button>
+        <button v-if="l === 2" type="button" class="typeset-key wide" data-gem-skin="typeset-key" :disabled="over" @click="key('enter')">{{ t('Set') }}</button>
         <button
           v-for="ch in line.split('')"
           :key="ch"
@@ -106,7 +107,7 @@ function onKeydown(event: KeyboardEvent): void {
           :disabled="over"
           @click="key(ch)"
         >{{ ch.toUpperCase() }}</button>
-        <button v-if="l === 2" type="button" class="typeset-key wide" data-gem-skin="typeset-key" :disabled="over" aria-label="Erase" @click="key('back')">⌫</button>
+        <button v-if="l === 2" type="button" class="typeset-key wide" data-gem-skin="typeset-key" :disabled="over" :aria-label="t('Erase')" @click="key('back')">⌫</button>
       </div>
     </div>
   </section>

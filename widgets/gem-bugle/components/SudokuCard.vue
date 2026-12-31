@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref } from 'vue'
 import type { Sudoku } from '../daily'
 import { useMomentWhen } from '../motion'
@@ -32,12 +33,12 @@ function clear(): void {
   <section class="sudoku-card" aria-labelledby="bugle-sudoku-title">
     <div class="sudoku-heading">
       <div>
-        <span class="section-kicker" data-gem-skin="kicker">Daily diversion</span>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('Daily diversion') }}</span>
         <h2 id="bugle-sudoku-title">Sudoku</h2>
       </div>
-      <button type="button" @click="clear">Clear pencil</button>
+      <button type="button" @click="clear">{{ t('Clear pencil') }}</button>
     </div>
-    <div class="sudoku-grid" role="group" aria-label="Daily Sudoku grid" data-gem-skin="sudoku" ref="gridEl">
+    <div class="sudoku-grid" role="group" :aria-label="t('Daily Sudoku grid')" data-gem-skin="sudoku" ref="gridEl">
       <template v-for="(given, index) in sudoku.puzzle" :key="index">
         <span v-if="given" class="sudoku-cell sudoku-given" data-gem-skin="sudoku-cell" data-gem-state="given">{{ given }}</span>
         <input
@@ -53,7 +54,7 @@ function clear(): void {
       </template>
     </div>
     <p class="sudoku-status" aria-live="polite">
-      {{ correct ? 'Solved — splendid work.' : complete ? 'Not quite. The press desk found an error.' : `${sudoku.clues} clues · one solution` }}
+      {{ correct ? t('Solved — splendid work.') : complete ? t('Not quite. The press desk found an error.') : t('{count} clues · one solution', { count: sudoku.clues }) }}
     </p>
   </section>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import StoryCard from './StoryCard.vue'
 import ArticleCard from './ArticleCard.vue'
 import FitList from './FitList.vue'
@@ -20,7 +21,7 @@ const emit = defineEmits<{
 
 <template>
   <section class="news-desk sports-news" data-gem-skin="news-desk">
-    <h2>Sports</h2>
+    <h2>{{ t('Sports') }}</h2>
     <template v-if="stories.length">
       <StoryCard :story="stories[0]" size="second" :picture="picture(stories[0].lead.imageUrl, 720)" @open="emit('open', $event.lead)" />
       <FitList class="desk-more sports-more">
@@ -28,6 +29,6 @@ const emit = defineEmits<{
         <ArticleCard v-for="story in stories.slice(4)" :key="story.id" :item="story.lead" compact @open="emit('open', $event)" />
       </FitList>
     </template>
-    <p v-else class="sports-empty">No sports stories in this edition. A sports feed can be added from Sources on the front page.</p>
+    <p v-else class="sports-empty">{{ t('No sports stories in this edition. A sports feed can be added from Sources on the front page.') }}</p>
   </section>
 </template>

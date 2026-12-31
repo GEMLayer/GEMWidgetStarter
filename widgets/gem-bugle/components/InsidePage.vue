@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed } from 'vue'
 import StoryPicture from './StoryPicture.vue'
 import FitList from './FitList.vue'
@@ -29,19 +30,19 @@ const mostRead = computed(() => props.wiki?.mostRead.slice(0, 6) ?? [])
   <div class="inside-page">
     <div class="inside-col">
       <section class="bright-side" data-gem-skin="bright-side" aria-labelledby="bright-side-title">
-        <span class="section-kicker" data-gem-skin="kicker">Good news, every day</span>
-        <h2 id="bright-side-title">The Bright Side</h2>
-        <button v-if="bright" class="bright-story" type="button" :aria-label="`Open ${bright.item.title}`" @click="emit('open', bright.item)">
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('Good news, every day') }}</span>
+        <h2 id="bright-side-title">{{ t('The Bright Side') }}</h2>
+        <button v-if="bright" class="bright-story" type="button" :aria-label="t('Open {title}', { title: bright.item.title })" @click="emit('open', bright.item)">
           <StoryPicture :picture="picture(bright.item.imageUrl, 640)" />
           <span class="article-source">{{ bright.item.outlet ?? bright.item.sourceTitle }}</span>
           <strong>{{ bright.item.title }}</strong>
           <span v-if="bright.item.summary" class="article-summary">{{ bright.item.summary }}</span>
         </button>
-        <p v-else class="bright-empty">The good-news desks are quiet today. Tomorrow’s paper will have one.</p>
+        <p v-else class="bright-empty">{{ t('The good-news desks are quiet today. Tomorrow’s paper will have one.') }}</p>
       </section>
 
       <section v-if="wiki?.onThisDay.length" class="wiki-box wiki-onthisday wiki-fill" data-gem-skin="wiki-box">
-        <span class="section-kicker" data-gem-skin="kicker">On this day</span>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('On this day') }}</span>
         <FitList tag="ul">
           <li v-for="event in wiki.onThisDay" :key="`${event.year}:${event.text}`">
             <button type="button" class="wiki-line" :disabled="!event.url" @click="event.url && emit('openUrl', event.url, event.text)">
@@ -54,7 +55,7 @@ const mostRead = computed(() => props.wiki?.mostRead.slice(0, 6) ?? [])
 
     <div class="inside-col">
       <section v-if="wiki?.featured" class="wiki-box wiki-featured" data-gem-skin="wiki-box">
-        <span class="section-kicker" data-gem-skin="kicker">From Wikipedia · today’s featured article</span>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('From Wikipedia · today’s featured article') }}</span>
         <button type="button" class="wiki-link" @click="emit('openUrl', wiki.featured.url, wiki.featured.title)">
           <StoryPicture class="wiki-thumb" :picture="picture(wiki.featured.imageUrl, 320)" />
           <strong>{{ wiki.featured.title }}</strong>
@@ -63,7 +64,7 @@ const mostRead = computed(() => props.wiki?.mostRead.slice(0, 6) ?? [])
       </section>
 
       <section v-if="wiki?.picture" class="wiki-box wiki-picture" data-gem-skin="wiki-box">
-        <span class="section-kicker" data-gem-skin="kicker">Picture of the day</span>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('Picture of the day') }}</span>
         <button type="button" class="wiki-link" @click="emit('openUrl', wiki.picture.url, wiki.picture.title)">
           <StoryPicture :picture="picture(wiki.picture.imageUrl, 900)" :alt="wiki.picture.description ?? wiki.picture.title" />
           <span v-if="wiki.picture.description" class="article-summary">{{ wiki.picture.description }}</span>
@@ -72,7 +73,7 @@ const mostRead = computed(() => props.wiki?.mostRead.slice(0, 6) ?? [])
       </section>
 
       <section v-if="mostRead.length" class="wiki-box wiki-mostread wiki-fill" data-gem-skin="wiki-box">
-        <span class="section-kicker" data-gem-skin="kicker">Most read on Wikipedia yesterday</span>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('Most read on Wikipedia yesterday') }}</span>
         <FitList tag="ol">
           <li v-for="article in mostRead" :key="article.url">
             <button type="button" class="wiki-line" @click="emit('openUrl', article.url, article.title)">

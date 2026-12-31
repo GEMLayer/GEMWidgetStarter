@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import type { Ear } from '../ears'
 
 defineProps<{
@@ -51,10 +52,10 @@ function sources(event: MouseEvent): void {
           <span v-if="rightEar.detail" class="ear-detail">{{ rightEar.detail }}</span>
         </button>
         <button class="masthead-action" data-gem-skin="link" type="button" :disabled="refreshing" @click="emit('refresh')">
-          {{ refreshing ? 'Printing…' : 'Refresh' }}
+          {{ refreshing ? t('Printing…') : t('Refresh') }}
         </button>
       </div>
     </div>
-    <p class="masthead-motto">A personal daily paper · assembled locally</p>
+    <p class="masthead-motto">{{ t('A personal daily paper · assembled locally') }}</p>
   </header>
 </template>

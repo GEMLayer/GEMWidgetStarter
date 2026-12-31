@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, time, words } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { useFlowSheet } from '../flow-vue'
 import { gamesPerRow, scoreBlocks, type ScoreBlock, type ScoreDayChoice, type ScoreSheet } from '../scoreboard'
@@ -34,7 +35,8 @@ const emit = defineEmits<{
 }>()
 
 const MAX_PAGES = 4
-const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+// 0.29.2: in GEM Layer's language
+const clock = { format: (at: number) => time(at, { hour: 'numeric', minute: '2-digit' }) }
 const live = computed(() => liveGames(props.scores))
 const updated = computed(() => props.scores ? clock.format(props.scores.fetchedAt) : '')
 
@@ -56,26 +58,27 @@ const shown = computed<Array<{ block: ScoreBlock; continued?: boolean }>>(() =>
   props.mode === 'measure' ? measured.value.map((block: ScoreBlock) => ({ block })) : (props.blocks ?? []))
 
 function status(game: Game): string {
-  if (game.state === 'scheduled') return game.detail || (game.startsAt ? clock.format(game.startsAt) : 'Today')
-  return game.detail
+  // 0.29.2: a game's detail as its source wrote it, the known words (sports.ts) translated
+  if (game.state === 'scheduled') return game.detail ? t(game.detail) : game.startsAt ? clock.format(game.startsAt) : t('Today')
+  return t(game.detail)
 }
-const matchup = (game: Game) => `${game.away.full} at ${game.home.full}`
+const matchup = (game: Game) => t('{away} at {home}', { away: game.away.full, home: game.home.full })
 function openGame(game: Game): void {
   if (game.url) emit('openUrl', game.url, matchup(game))
 }
 
 const footer = computed(() => [
-  (props.pageCount ?? 1) > 1 ? `Page ${props.pageNumber ?? 1} of ${props.pageCount}` : '',
-  props.dropped && props.pageNumber === props.pageCount ? 'more games than these pages hold' : '',
-  'Scores: NHL, MLB, ESPN',
+  (props.pageCount ?? 1) > 1 ? t('Page {n} of {count}', { n: props.pageNumber ?? 1, count: props.pageCount }) : '',
+  props.dropped && props.pageNumber === props.pageCount ? t('more games than these pages hold') : '',
+  t('Scores: {sources}', { sources: [t(words('NHL')), 'MLB', 'ESPN', t(words('CFL'))].join(', ') }),
 ].filter(Boolean).join(' · '))
 </script>
 
 <template>
-  <section class="scoreboard" data-gem-skin="scoreboard" :aria-label="pageCount && pageCount > 1 ? `Scores, page ${pageNumber} of ${pageCount}` : 'Scores'">
+  <section class="scoreboard" data-gem-skin="scoreboard" :aria-label="pageCount && pageCount > 1 ? t('Scores, page {n} of {count}', { n: pageNumber, count: pageCount }) : t('Scores')">
     <header class="scoreboard-head">
-      <h2>Scores</h2>
-      <div class="score-day-switch" role="radiogroup" aria-label="Which day" data-gem-skin="score-day-switch">
+      <h2>{{ t('Scores') }}</h2>
+      <div class="score-day-switch" role="radiogroup" :aria-label="t('Which day')" data-gem-skin="score-day-switch">
         <button
           v-for="choice in (['today', 'yesterday'] as const)"
           :key="choice"
@@ -85,26 +88,26 @@ const footer = computed(() => [
           data-gem-skin="score-day"
           :tabindex="mode === 'measure' ? -1 : undefined"
           @click="emit('update:day', choice)"
-        >{{ choice === 'today' ? 'Today' : 'Yesterday' }}</button>
+        >{{ choice === 'today' ? t('Today') : t('Yesterday') }}</button>
       </div>
       <!-- 0.20.1 (Guillaume): the reader's teams, picked here (their game is the sports ear's first) -->
-      <button type="button" class="score-teams" data-gem-skin="link" :tabindex="mode === 'measure' ? -1 : undefined" @click="emit('teams', $event.currentTarget as HTMLElement)">Your teams</button>
+      <button type="button" class="score-teams" data-gem-skin="link" :tabindex="mode === 'measure' ? -1 : undefined" @click="emit('teams', $event.currentTarget as HTMLElement)">{{ t('Your teams') }}</button>
       <span class="section-kicker" data-gem-skin="kicker">
-        <template v-if="loading && !scores">Fetching…</template>
-        <template v-else-if="scores">Updated {{ updated }}<template v-if="live"> · {{ live }} on now</template></template>
+        <template v-if="loading && !scores">{{ t('Fetching…') }}</template>
+        <template v-else-if="scores">{{ t('Updated {time}', { time: updated }) }}<template v-if="live"> · {{ t('{count} on now', { count: live }) }}</template></template>
       </span>
     </header>
 
     <p v-if="!leagues.length" class="sports-empty">
-      Scores are off.
-      <button v-if="canOpenSettings" type="button" class="text-button" @click="emit('openSettings', 'scoresNhl')">Choose leagues</button>
+      {{ t('Scores are off.') }}
+      <button v-if="canOpenSettings" type="button" class="text-button" @click="emit('openSettings', 'scoresNhl')">{{ t('Choose leagues') }}</button>
     </p>
 
     <div v-else ref="area" class="scoreboard-leagues">
       <template v-for="{ block, continued } in shown" :key="`${block.key}${continued ? ':cont' : ''}`">
         <h3 v-if="block.kind === 'league'" class="league-head" data-gem-skin="league-head" :data-flow-key="block.key" :data-gem-state="block.stale ? 'stale' : undefined">
-          {{ block.label }}<span v-if="continued" class="league-cont"> · continued</span>
-          <span v-if="block.stale" v-gem-tooltip="{ content: 'Not updated', detail: block.stale }" class="league-stale">as of the last update</span>
+          {{ block.label }}<span v-if="continued" class="league-cont"> · {{ t('continued') }}</span>
+          <span v-if="block.stale" v-gem-tooltip="{ content: t('Not updated'), detail: block.stale }" class="league-stale">{{ t('as of the last update') }}</span>
         </h3>
         <ul v-else-if="block.kind === 'row'" class="games" :data-flow-key="block.key" :style="{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }">
           <li v-for="game in block.games" :key="game.id">
@@ -131,10 +134,10 @@ const footer = computed(() => [
             </button>
           </li>
         </ul>
-        <p v-else-if="block.detail" class="sports-quiet" :data-flow-key="block.key" v-gem-tooltip="{ content: 'Didn’t answer', detail: block.detail }">{{ block.text }}</p>
+        <p v-else-if="block.detail" class="sports-quiet" :data-flow-key="block.key" v-gem-tooltip="{ content: t('Didn’t answer'), detail: block.detail }">{{ block.text }}</p>
         <p v-else class="sports-quiet" :data-flow-key="block.key">{{ block.text }}</p>
       </template>
-      <p v-if="scores && !shown.length && mode === 'show'" class="sports-quiet">Nothing to show.</p>
+      <p v-if="scores && !shown.length && mode === 'show'" class="sports-quiet">{{ t('Nothing to show.') }}</p>
     </div>
 
     <p class="scoreboard-credit">{{ footer }}</p>

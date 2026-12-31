@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { WebSurface, WidgetWeb } from 'gem/widgets'
 import type { BugleItem } from '../model'
@@ -54,23 +55,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="article-reader" data-gem-skin="reader" :data-gem-state="state" aria-label="Story">
+  <section class="article-reader" data-gem-skin="reader" :data-gem-state="state" :aria-label="t('Story')">
     <header class="reader-bar" data-gem-skin="reader-bar">
-      <button type="button" class="reader-back" @click="emit('close')">‹ Back to the paper</button>
+      <button type="button" class="reader-back" @click="emit('close')">‹ {{ t('Back to the paper') }}</button>
       <div class="reader-title">
         <span class="article-source">{{ item.outlet ?? item.sourceTitle }}</span>
         <strong>{{ item.title }}</strong>
       </div>
       <div class="reader-actions">
-        <button type="button" class="reader-clip" :aria-pressed="!!clipped" :data-gem-state="clipped ? 'on' : undefined" @click="emit('clip')">{{ clipped ? 'Clipped ✓' : 'Clip' }}</button>
-        <button type="button" class="reader-browser" @click="emit('browser', address)">Open in browser</button>
+        <button type="button" class="reader-clip" :aria-pressed="!!clipped" :data-gem-state="clipped ? 'on' : undefined" @click="emit('clip')">{{ clipped ? t('Clipped ✓') : t('Clip') }}</button>
+        <button type="button" class="reader-browser" @click="emit('browser', address)">{{ t('Open in browser') }}</button>
       </div>
     </header>
     <div ref="frame" class="reader-frame" data-gem-skin="reader-frame">
-      <p v-if="state === 'opening'" class="reader-note">Opening the page…</p>
+      <p v-if="state === 'opening'" class="reader-note">{{ t('Opening the page…') }}</p>
       <div v-else-if="state === 'failed'" class="reader-note">
         <p>{{ problem }}</p>
-        <button type="button" @click="emit('browser', item.url)">Open it in your browser</button>
+        <button type="button" @click="emit('browser', item.url)">{{ t('Open it in your browser') }}</button>
       </div>
     </div>
   </section>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import StoryCard from './StoryCard.vue'
 import ArticleCard from './ArticleCard.vue'
 import FitList from './FitList.vue'
@@ -16,7 +17,7 @@ const emit = defineEmits<{ (event: 'open', item: BugleItem): void }>()
 <template>
   <div class="section-page" :class="{ 'section-alone': groups.length === 1 }">
     <section v-for="group in groups" :key="group.section" class="news-desk" data-gem-skin="news-desk">
-      <h2 data-gem-skin="section-head">{{ group.section === 'brightside' ? 'More good news' : sectionLabel(group.section) }}</h2>
+      <h2 data-gem-skin="section-head">{{ group.section === 'brightside' ? t('More good news') : sectionLabel(group.section) }}</h2>
       <StoryCard :story="group.stories[0]" size="second" :picture="picture(group.stories[0].lead.imageUrl, 560)" @open="emit('open', $event.lead)" />
       <FitList class="desk-more">
         <StoryCard v-for="story in group.stories.slice(1, 3)" :key="story.id" :story="story" size="brief" @open="emit('open', $event.lead)" />

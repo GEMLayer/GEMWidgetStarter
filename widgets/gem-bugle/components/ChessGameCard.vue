@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, words } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import ChessBoard from './ChessBoard.vue'
 import { inCheck, outcome, play, replay, START, type ChessGame, type Side } from '../chess-play'
@@ -17,7 +18,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (event: 'update:game', value: ChessGame): void }>()
 
-const ALL_LEVELS = [{ value: 1, label: 'Casual' }, { value: 2, label: 'Club player' }, { value: 3, label: 'Strong' }, { value: 4, label: 'Expert' }] as const
+// 0.29.2: words, t(label) where shown
+const ALL_LEVELS = [{ value: 1, label: words('Casual') }, { value: 2, label: words('Club player') }, { value: 3, label: words('Strong') }, { value: 4, label: words('Expert') }] as const
 const LEVELS = computed(() => ALL_LEVELS.filter(l => props.strong || l.value <= 2))
 /** A saved game at a level this GEM Layer can't offer plays at Club player */
 const level = computed<ChessGame['level']>(() => props.strong ? props.game.level : (Math.min(props.game.level, 2) as 1 | 2))
@@ -30,13 +32,13 @@ const over = computed(() => outcome(position.value.fen))
 const toMove = computed(() => position.value.fen.split(' ')[1] as Side)
 const status = computed(() => {
   const o = over.value
-  if (o === 'checkmate') return toMove.value === props.game.player ? 'Checkmate. The Bugle wins this one.' : 'Checkmate. You win!'
-  if (o === 'stalemate') return 'Stalemate: a draw.'
-  if (o === 'draw') return 'A draw.'
-  if (thinking.value) return 'The Bugle is thinking…'
+  if (o === 'checkmate') return toMove.value === props.game.player ? t('Checkmate. The Bugle wins this one.') : t('Checkmate. You win!')
+  if (o === 'stalemate') return t('Stalemate: a draw.')
+  if (o === 'draw') return t('A draw.')
+  if (thinking.value) return t('The Bugle is thinking…')
   if (thinkingFailed.value) return thinkingFailed.value
-  const check = inCheck(position.value.fen) ? 'Check. ' : ''
-  return toMove.value === props.game.player ? `${check}Your move.` : `${check}The Bugle’s move.`
+  const check = inCheck(position.value.fen) ? `${t('Check.')} ` : ''
+  return toMove.value === props.game.player ? `${check}${t('Your move.')}` : `${check}${t('The Bugle’s move.')}`
 })
 
 function update(patch: Partial<ChessGame>): void {
@@ -66,7 +68,7 @@ function reply(): void {
     } catch (cause) {
       if (ask !== asked) return
       thinking.value = false
-      thinkingFailed.value = 'The Bugle couldn’t find a move. Take back, or try again with a new game.'
+      thinkingFailed.value = t('The Bugle couldn’t find a move. Take back, or try again with a new game.')
       console.warn('[gem-bugle] the engine', cause)
     }
   }, 30)
@@ -98,12 +100,12 @@ onBeforeUnmount(() => { clearTimeout(timer); asked++ })
   <section class="chess-card chess-game" aria-labelledby="bugle-game-title" data-gem-skin="chess-card">
     <header>
       <div>
-        <span class="section-kicker" data-gem-skin="kicker">A game against the Bugle</span>
-        <h2 id="bugle-game-title">Chess</h2>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('A game against the Bugle') }}</span>
+        <h2 id="bugle-game-title">{{ t('Chess') }}</h2>
       </div>
-      <label class="chess-level">Opponent
+      <label class="chess-level">{{ t('Opponent') }}
         <select :value="level" :disabled="thinking" @change="update({ level: Math.min(4, Math.max(1, Number(($event.target as HTMLSelectElement).value) || 1)) as ChessGame['level'] })">
-          <option v-for="l in LEVELS" :key="l.value" :value="l.value">{{ l.label }}</option>
+          <option v-for="l in LEVELS" :key="l.value" :value="l.value">{{ t(l.label) }}</option>
         </select>
       </label>
     </header>
@@ -117,9 +119,9 @@ onBeforeUnmount(() => { clearTimeout(timer); asked++ })
     />
     <p class="chess-status" aria-live="polite">{{ status }}</p>
     <div class="chess-actions">
-      <button type="button" :disabled="thinking || !game.moves.length" @click="takeBack">Take back</button>
-      <button type="button" :disabled="thinking" @click="newGame('w')">New game as White</button>
-      <button type="button" :disabled="thinking" @click="newGame('b')">New game as Black</button>
+      <button type="button" :disabled="thinking || !game.moves.length" @click="takeBack">{{ t('Take back') }}</button>
+      <button type="button" :disabled="thinking" @click="newGame('w')">{{ t('New game as White') }}</button>
+      <button type="button" :disabled="thinking" @click="newGame('b')">{{ t('New game as Black') }}</button>
     </div>
   </section>
 </template>

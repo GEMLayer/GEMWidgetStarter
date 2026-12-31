@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, tn } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref, watch } from 'vue'
 import ChessBoard from './ChessBoard.vue'
 import { useMomentWhen } from '../motion'
@@ -32,15 +33,15 @@ function move(from: string, to: string): void {
   if (solved.value) return
   const verdict = judge(position.value.fen, from, to, props.puzzle.solution[props.progress] ?? '').verdict
   if (verdict === 'illegal') return
-  if (verdict === 'wrong') { feedback.value = 'Not this one. Look again.'; return }
+  if (verdict === 'wrong') { feedback.value = t('Not this one. Look again.'); return }
   if (verdict === 'mate') {
     emit('update:progress', props.puzzle.solution.length)
-    feedback.value = 'Checkmate — another way to win it.'
+    feedback.value = t('Checkmate — another way to win it.')
     return
   }
   const next = Math.min(props.puzzle.solution.length, props.progress + 2)
   emit('update:progress', next)
-  feedback.value = next >= props.puzzle.solution.length ? 'Solved — a fine combination.' : 'Right. The reply is on the board.'
+  feedback.value = next >= props.puzzle.solution.length ? t('Solved — a fine combination.') : t('Right. The reply is on the board.')
 }
 </script>
 
@@ -48,13 +49,13 @@ function move(from: string, to: string): void {
   <section class="chess-card" aria-labelledby="bugle-chess-title" data-gem-skin="chess-card" ref="cardEl">
     <header>
       <div>
-        <span class="section-kicker" data-gem-skin="kicker">From Lichess</span>
-        <h2 id="bugle-chess-title">Daily chess</h2>
+        <span class="section-kicker" data-gem-skin="kicker">{{ t('From Lichess') }}</span>
+        <h2 id="bugle-chess-title">{{ t('Daily chess') }}</h2>
       </div>
-      <button type="button" @click="emit('open')">Open original</button>
+      <button type="button" @click="emit('open')">{{ t('Open original') }}</button>
     </header>
     <div class="chess-meta">
-      <span><b>{{ side === 'w' ? 'White' : 'Black' }} to play</b> · {{ moves === 1 ? 'one move' : `${moves} moves` }}</span>
+      <span><b>{{ side === 'w' ? t('White to play') : t('Black to play') }}</b> · {{ tn('one move', '{count} moves', moves) }}</span>
       <span v-if="puzzle.rating">Rated {{ puzzle.rating }}</span>
       <span v-if="theme">{{ theme }}</span>
     </div>
@@ -66,6 +67,6 @@ function move(from: string, to: string): void {
       :check="inCheck(position.fen)"
       @move="move"
     />
-    <p class="chess-status" aria-live="polite">{{ solved ? (feedback || 'Solved — a fine combination.') : feedback || 'Choose a piece, then where it goes.' }}</p>
+    <p class="chess-status" aria-live="polite">{{ solved ? (feedback || t('Solved — a fine combination.')) : feedback || t('Choose a piece, then where it goes.') }}</p>
   </section>
 </template>

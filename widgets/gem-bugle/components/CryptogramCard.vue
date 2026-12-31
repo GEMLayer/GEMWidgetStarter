@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, tn } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref } from 'vue'
 import { useMomentWhen } from '../motion'
 import { dailyCryptogram, solved, type CryptogramDay } from '../cryptogram'
@@ -82,15 +83,15 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 const status = computed(() => done.value
-  ? `Solved${today.value.hints.length ? ` with ${today.value.hints.length} ${today.value.hints.length === 1 ? 'hint' : 'hints'}` : ''}: an old saying.`
+  ? (today.value.hints.length ? tn('Solved with {count} hint: an old saying.', 'Solved with {count} hints: an old saying.', today.value.hints.length) : t('Solved: an old saying.'))
   : selected.value ? `What does ${selected.value} stand for? Type a letter.` : 'Choose a letter of the code, then type what it stands for.')
 </script>
 
 <template>
   <section class="cryptogram-card" tabindex="0" aria-labelledby="bugle-cryptogram-title" data-gem-skin="cryptogram" ref="cardEl" @keydown="onKeydown">
     <header>
-      <span class="section-kicker" data-gem-skin="kicker">An old saying, in code</span>
-      <h2 id="bugle-cryptogram-title">Cryptogram</h2>
+      <span class="section-kicker" data-gem-skin="kicker">{{ t('An old saying, in code') }}</span>
+      <h2 id="bugle-cryptogram-title">{{ t('Cryptogram') }}</h2>
     </header>
     <div class="cryptogram-text">
       <span v-for="(word, w) in words" :key="w" class="cryptogram-word">
@@ -115,8 +116,8 @@ const status = computed(() => done.value
     </div>
     <p class="typeset-status" aria-live="polite">{{ status }}</p>
     <div class="chess-actions">
-      <button type="button" :disabled="done" @click="hint">A hint</button>
-      <button type="button" :disabled="done || !selected || !today.guesses[selected]" @click="clear">Clear this letter</button>
+      <button type="button" :disabled="done" @click="hint">{{ t('A hint') }}</button>
+      <button type="button" :disabled="done || !selected || !today.guesses[selected]" @click="clear">{{ t('Clear this letter') }}</button>
     </div>
   </section>
 </template>

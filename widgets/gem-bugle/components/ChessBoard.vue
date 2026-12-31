@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref, watch } from 'vue'
 import { squares, targets, type Side } from '../chess-play'
 
@@ -48,7 +49,7 @@ function choose(square: string, color?: Side): void {
 </script>
 
 <template>
-  <div class="chess-board" role="grid" data-gem-skin="chess-board" :aria-label="`Chess board, seen from ${orientation === 'w' ? 'White' : 'Black'}`">
+  <div class="chess-board" role="grid" data-gem-skin="chess-board" :aria-label="orientation === 'w' ? t('Chess board, seen from White') : t('Chess board, seen from Black')">
     <button
       v-for="cell in cells"
       :key="cell.square"

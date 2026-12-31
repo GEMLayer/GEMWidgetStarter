@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref } from 'vue'
 import type { PictureOf } from '../images'
 
@@ -32,14 +33,14 @@ const actual = ref(false)
         v-if="shown"
         :src="shown"
         :alt="alt ?? ''"
-        v-gem-tooltip="actual ? 'Fit to the window' : 'Actual size'"
+        v-gem-tooltip="actual ? t('Fit to the window') : t('Actual size')"
         @click="actual = !actual"
       >
-      <span v-else class="viewer-note">{{ large.state === 'failed' ? 'The picture is unavailable.' : 'Loading the picture…' }}</span>
+      <span v-else class="viewer-note">{{ large.state === 'failed' ? t('The picture is unavailable.') : t('Loading the picture…') }}</span>
     </div>
     <figcaption v-if="caption || large.state === 'loading'" class="viewer-caption">
       <span v-if="caption">{{ caption }}</span>
-      <small v-if="large.state === 'loading' && shown">Loading a larger copy…</small>
+      <small v-if="large.state === 'loading' && shown">{{ t('Loading a larger copy…') }}</small>
     </figcaption>
   </figure>
 </template>

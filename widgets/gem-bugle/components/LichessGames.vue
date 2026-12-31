@@ -6,6 +6,7 @@
   play: no help of any kind here (the Bugle's engine plays only its own game).
 -->
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref, watch } from 'vue'
 import ChessBoard from './ChessBoard.vue'
 import { inCheck, play, playUci, type Played } from '../chess-play'
@@ -74,7 +75,7 @@ async function sendPending(): Promise<void> {
     if (refused) { note.value = refused; return }
     board.value = { fen: m.fen, last: { from: m.from, to: m.to } }
     pending.value = null
-    note.value = `Sent ${m.san}. Their move now.`
+    note.value = t('Sent {move}. Their move now.', { move: m.san })
     emit('refresh')
   } finally {
     sending.value = false
@@ -85,18 +86,18 @@ const shown = computed(() => pending.value ? { fen: pending.value.fen, last: { f
 </script>
 
 <template>
-  <section class="lichess-games" aria-label="Your Lichess games">
+  <section class="lichess-games" :aria-label="t('Your Lichess games')">
     <header class="lichess-games-head">
-      <h3>Your correspondence games</h3>
-      <button type="button" class="lichess-link" :disabled="busy" @click="emit('refresh')">{{ busy ? 'Checking…' : 'Check now' }}</button>
+      <h3>{{ t('Your correspondence games') }}</h3>
+      <button type="button" class="lichess-link" :disabled="busy" @click="emit('refresh')">{{ busy ? t('Checking…') : t('Check now') }}</button>
     </header>
     <p v-if="error" class="lichess-note">{{ error }}</p>
-    <p v-else-if="doc && !games.length" class="lichess-note">No correspondence game under way. Start one on lichess.org: it shows here.</p>
+    <p v-else-if="doc && !games.length" class="lichess-note">{{ t('No correspondence game under way. Start one on lichess.org: it shows here.') }}</p>
     <ul v-if="games.length" class="lichess-list">
       <li v-for="g in games" :key="g.id">
         <button type="button" class="lichess-row" :class="{ open: g.id === openId, mine: g.myTurn }" :aria-expanded="g.id === openId" @click="openGame(g)">
           <span class="lichess-who">vs {{ g.opponent }}<small v-if="g.rating"> ({{ g.rating }})</small></span>
-          <span class="lichess-turn">{{ g.myTurn ? 'Your move' : 'Their move' }}<small v-if="g.myTurn && g.secondsLeft !== undefined"> · {{ timeLeft(g.secondsLeft) }}</small></span>
+          <span class="lichess-turn">{{ g.myTurn ? t('Your move') : t('Their move') }}<small v-if="g.myTurn && g.secondsLeft !== undefined"> · {{ timeLeft(g.secondsLeft) }}</small></span>
         </button>
         <div v-if="g.id === openId && shown" class="lichess-play">
           <ChessBoard
@@ -107,16 +108,16 @@ const shown = computed(() => pending.value ? { fen: pending.value.fen, last: { f
             :check="inCheck(shown.fen)"
             @move="choose"
           />
-          <div v-if="pending" class="lichess-send" role="group" aria-label="Your move">
+          <div v-if="pending" class="lichess-send" role="group" :aria-label="t('Your move')">
             <template v-if="promoting">
-              <span>Promote to</span>
-              <button v-for="p in (['q', 'r', 'b', 'n'] as const)" :key="p" type="button" :aria-pressed="pending.uci.endsWith(p)" @click="promote(p)">{{ { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[p] }}</button>
+              <span>{{ t('Promote to') }}</span>
+              <button v-for="p in (['q', 'r', 'b', 'n'] as const)" :key="p" type="button" :aria-pressed="pending.uci.endsWith(p)" @click="promote(p)">{{ t({ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[p]) }}</button>
             </template>
-            <button type="button" class="lichess-primary" :disabled="sending" @click="sendPending">{{ sending ? 'Sending…' : `Send ${pending.san}` }}</button>
-            <button type="button" :disabled="sending" @click="pending = null">Undo</button>
+            <button type="button" class="lichess-primary" :disabled="sending" @click="sendPending">{{ sending ? t('Sending…') : t('Send {move}', { move: pending.san }) }}</button>
+            <button type="button" :disabled="sending" @click="pending = null">{{ t('Undo') }}</button>
           </div>
-          <p class="lichess-note" aria-live="polite">{{ note || (g.myTurn ? 'Choose your move, then send it.' : 'Waiting for their move.') }}
-            · <button type="button" class="lichess-link" @click="emit('open', g.url)">On lichess.org</button></p>
+          <p class="lichess-note" aria-live="polite">{{ note || (g.myTurn ? t('Choose your move, then send it.') : t('Waiting for their move.')) }}
+            · <button type="button" class="lichess-link" @click="emit('open', g.url)">{{ t('On lichess.org') }}</button></p>
         </div>
       </li>
     </ul>

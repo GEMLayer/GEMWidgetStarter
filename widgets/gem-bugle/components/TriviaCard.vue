@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref, watch } from 'vue'
 import { triviaScore, type TriviaDay } from '../trivia'
 
@@ -51,19 +52,19 @@ function dotState(i: number): string {
 <template>
   <section class="trivia-card" aria-labelledby="bugle-trivia-title" data-gem-skin="trivia">
     <header>
-      <span class="section-kicker" data-gem-skin="kicker">Ten questions</span>
-      <h2 id="bugle-trivia-title">Trivia</h2>
-      <p v-if="score.total" class="trivia-score" aria-live="polite">{{ score.right }} of {{ score.answered }} right<template v-if="score.answered < score.total"> · {{ score.total - score.answered }} to go</template></p>
+      <span class="section-kicker" data-gem-skin="kicker">{{ t('Ten questions') }}</span>
+      <h2 id="bugle-trivia-title">{{ t('Trivia') }}</h2>
+      <p v-if="score.total" class="trivia-score" aria-live="polite">{{ t('{right} of {answered} right', { right: score.right, answered: score.answered }) }}<template v-if="score.answered < score.total"> · {{ t('{count} to go', { count: score.total - score.answered }) }}</template></p>
     </header>
     <template v-if="current">
-      <ol class="trivia-dots" aria-label="The questions">
+      <ol class="trivia-dots" :aria-label="t('The questions')">
         <li v-for="(q, i) in questions" :key="i">
-          <button type="button" class="trivia-dot" :class="[`dot-${dotState(i)}`, { 'dot-here': i === at }]" :aria-current="i === at ? 'step' : undefined" :aria-label="`Question ${i + 1}`" data-gem-skin="trivia-dot" :data-gem-state="dotState(i) === 'right' ? 'correct' : dotState(i) === 'wrong' ? 'wrong' : undefined" @click="at = i">{{ i + 1 }}</button>
+          <button type="button" class="trivia-dot" :class="[`dot-${dotState(i)}`, { 'dot-here': i === at }]" :aria-current="i === at ? 'step' : undefined" :aria-label="t('Question {n}', { n: i + 1 })" data-gem-skin="trivia-dot" :data-gem-state="dotState(i) === 'right' ? 'correct' : dotState(i) === 'wrong' ? 'wrong' : undefined" @click="at = i">{{ i + 1 }}</button>
         </li>
       </ol>
       <p class="trivia-meta">{{ current.category }} · {{ current.difficulty }}</p>
       <p class="trivia-question">{{ current.question }}</p>
-      <div class="trivia-answers" role="group" :aria-label="`Answers to question ${at + 1}`">
+      <div class="trivia-answers" role="group" :aria-label="t('Answers to question {n}', { n: at + 1 })">
         <button
           v-for="(answer, i) in current.answers"
           :key="i"
@@ -76,17 +77,17 @@ function dotState(i: number): string {
           @click="choose(i)"
         ><span class="trivia-mark" aria-hidden="true">{{ answerState(i) === 'right' ? '✓' : answerState(i) === 'wrong' ? '✗' : '' }}</span>{{ answer }}</button>
       </div>
-      <p class="typeset-status" aria-live="polite">{{ picked == null ? '' : picked === current.correct ? 'Right!' : `Not quite: ${current.answers[current.correct]}.` }}</p>
+      <p class="typeset-status" aria-live="polite">{{ picked == null ? '' : picked === current.correct ? t('Right!') : t('Not quite: {answer}.', { answer: current.answers[current.correct] }) }}</p>
       <div class="chess-actions">
-        <button type="button" :disabled="at === 0" @click="go(-1)">Previous</button>
-        <button type="button" :disabled="at >= questions.length - 1" @click="go(1)">Next</button>
+        <button type="button" :disabled="at === 0" @click="go(-1)">{{ t('Previous') }}</button>
+        <button type="button" :disabled="at >= questions.length - 1" @click="go(1)">{{ t('Next') }}</button>
       </div>
     </template>
-    <p v-else-if="loading" class="funnies-note">Fetching today’s questions…</p>
+    <p v-else-if="loading" class="funnies-note">{{ t('Fetching today’s questions…') }}</p>
     <p v-else class="funnies-note">
-      {{ day?.error ?? 'Today’s questions haven’t been fetched yet.' }}
-      <button type="button" @click="emit('retry')">Try again</button>
+      {{ day?.error ?? t('Today’s questions haven’t been fetched yet.') }}
+      <button type="button" @click="emit('retry')">{{ t('Try again') }}</button>
     </p>
-    <p class="trivia-credit">Questions from the <a href="https://opentdb.com/" @click.prevent="emit('open-url', 'https://opentdb.com/', 'Open Trivia Database')">Open Trivia Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" @click.prevent="emit('open-url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')">CC BY-SA 4.0</a></p>
+    <p class="trivia-credit">{{ t('Questions from the') }} <a href="https://opentdb.com/" @click.prevent="emit('open-url', 'https://opentdb.com/', 'Open Trivia Database')">Open Trivia Database</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" @click.prevent="emit('open-url', 'https://creativecommons.org/licenses/by-sa/4.0/', 'CC BY-SA 4.0')">CC BY-SA 4.0</a></p>
   </section>
 </template>

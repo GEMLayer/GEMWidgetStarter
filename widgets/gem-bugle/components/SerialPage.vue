@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t, tn } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, inject, ref } from 'vue'
 import { useFlowSheet, type FlowSheet } from '../flow-vue'
 import type { FlowBlock } from '../flow'
@@ -71,12 +72,12 @@ function openPicture(event: MouseEvent, piece: SerialPiece): void {
     <div v-for="(column, c) in shownColumns" :key="c" :ref="c === 0 ? setArea : undefined" class="news-desk desk-col serial-col">
       <template v-for="slot in column" :key="slot.block.key">
         <header v-if="slot.block.kind === 'title'" class="serial-title" :data-flow-key="slot.block.key">
-          <span class="section-kicker" data-gem-skin="kicker">The daily serial</span>
+          <span class="section-kicker" data-gem-skin="kicker">{{ t('The daily serial') }}</span>
           <h2>{{ doc?.title }}</h2>
-          <p class="serial-byline">by {{ doc?.author }} · Instalment {{ index + 1 }} of {{ count }}<template v-if="index < today"> · from {{ today - index === 1 ? 'yesterday' : `${today - index} days ago` }}</template></p>
+          <p class="serial-byline">{{ t('by {author}', { author: doc?.author }) }} · {{ t('Instalment {n} of {count}', { n: index + 1, count }) }}<template v-if="index < today"> · {{ today - index === 1 ? t('from yesterday') : tn('from {count} day ago', 'from {count} days ago', today - index) }}</template></p>
           <p class="chess-actions serial-nav">
-            <button type="button" :disabled="index <= 0" @click="emit('show', index - 1)">Instalment {{ index }}</button>
-            <button v-if="index < today" type="button" @click="emit('show', today)">Today’s instalment</button>
+            <button type="button" :disabled="index <= 0" @click="emit('show', index - 1)">{{ t('Instalment {n}', { n: index }) }}</button>
+            <button v-if="index < today" type="button" @click="emit('show', today)">{{ t('Today’s instalment') }}</button>
           </p>
         </header>
         <template v-else-if="slot.block.kind === 'piece'">
@@ -84,16 +85,16 @@ function openPicture(event: MouseEvent, piece: SerialPiece): void {
           <figure v-else-if="slot.block.piece.k === 'img'" class="serial-picture" :data-flow-key="slot.block.key" data-gem-skin="story-picture" :data-gem-state="['loading', 'failed'].includes(picture(slot.block.piece.src, 640).state) ? picture(slot.block.piece.src, 640).state : undefined">
             <div class="serial-picture-frame">
               <img v-if="picture(slot.block.piece.src, 640).src" data-gem-skin="story-photo" :src="picture(slot.block.piece.src, 640).src" :alt="slot.block.piece.t" :class="{ 'picture-opens': !!view }" @click="openPicture($event, slot.block.piece)">
-              <span v-else class="funnies-wait">{{ picture(slot.block.piece.src, 640).state === 'loading' ? 'Loading the illustration…' : 'Illustration unavailable' }}</span>
+              <span v-else class="funnies-wait">{{ picture(slot.block.piece.src, 640).state === 'loading' ? t('Loading the illustration…') : t('Illustration unavailable') }}</span>
             </div>
             <figcaption v-if="slot.block.piece.t">{{ slot.block.piece.t }}</figcaption>
           </figure>
           <p v-else class="serial-p" :class="{ 'serial-cont': slot.block.piece.k === 'c' }" :data-flow-key="slot.block.key">{{ slot.block.piece.t }}</p>
         </template>
         <p v-else-if="slot.block.kind === 'end' && doc" class="serial-credit" :data-flow-key="slot.block.key">
-          <template v-if="index === count - 1">The end. The next book starts tomorrow. </template><template v-else-if="index < today">Continued in instalment {{ index + 2 }}. </template><template v-else>To be continued tomorrow. </template>
+          <template v-if="index === count - 1">{{ t('The end. The next book starts tomorrow.') }} </template><template v-else-if="index < today">{{ t('Continued in instalment {n}.', { n: index + 2 }) }} </template><template v-else>{{ t('To be continued tomorrow.') }} </template>
           Public domain, from Project Gutenberg’s eBook #{{ doc.id }} ·
-          <a :href="`https://www.gutenberg.org/ebooks/${doc.id}`" @click.prevent="emit('open-url', `https://www.gutenberg.org/ebooks/${doc.id}`, doc.title)">About this book</a>
+          <a :href="`https://www.gutenberg.org/ebooks/${doc.id}`" @click.prevent="emit('open-url', `https://www.gutenberg.org/ebooks/${doc.id}`, doc.title)">{{ t('About this book') }}</a>
         </p>
       </template>
     </div>

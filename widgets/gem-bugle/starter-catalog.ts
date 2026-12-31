@@ -1,3 +1,4 @@
+// i18n: words (description)   (NEW 0.29.2, GEM Layer's V3: the words tool reads the descriptions; StarterShelf shows t(description))
 import type { SourceDisplay, SourceSection } from './model'
 
 export type StarterSource = {

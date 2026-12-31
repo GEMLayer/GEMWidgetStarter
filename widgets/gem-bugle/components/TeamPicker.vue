@@ -5,6 +5,7 @@
   the settings by hand (a city, an abbreviation) stay as they are.
 -->
 <script setup lang="ts">
+import { t, tn } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, ref } from 'vue'
 import { LEAGUES, type LeagueId } from '../sports'
 import { TEAMS } from '../teams'
@@ -45,11 +46,11 @@ function clear() {
 
 <template>
   <div class="source-manager team-picker">
-    <p>Their game comes first beside the nameplate: on now, tonight, or last night’s result. Pick as many as you follow.</p>
-    <input v-model="query" type="search" placeholder="A team or a city" aria-label="Find a team" autofocus>
+    <p>{{ t('Their game comes first beside the nameplate: on now, tonight, or last night’s result. Pick as many as you follow.') }}</p>
+    <input v-model="query" type="search" :placeholder="t('A team or a city')" :aria-label="t('Find a team')" autofocus>
     <div class="team-groups">
       <section v-for="group in groups" :key="group.league.id" class="team-group">
-        <h3>{{ group.league.label }}<small v-if="!leagues.includes(group.league.id)"> · off in the scores</small></h3>
+        <h3>{{ t(group.league.label) }}<small v-if="!leagues.includes(group.league.id)"> · {{ t('off in the scores') }}</small></h3>
         <div class="team-list">
           <button
             v-for="team in group.teams"
@@ -61,11 +62,11 @@ function clear() {
           ><span aria-hidden="true">{{ keys.has(teamKey(team)) ? '★' : '☆' }}</span>{{ team }}</button>
         </div>
       </section>
-      <p v-if="!groups.length">No team by that name.</p>
+      <p v-if="!groups.length">{{ t('No team by that name.') }}</p>
     </div>
     <footer class="team-footer">
-      <span>{{ picked.length ? `Following ${picked.length}` : 'No team yet' }}<template v-if="typed.length"> (from the settings: {{ typed.join(', ') }})</template></span>
-      <button v-if="picked.length" type="button" @click="clear">Clear</button>
+      <span>{{ picked.length ? t('Following {count}', { count: picked.length }) : t('No team yet') }}<template v-if="typed.length"> {{ t('(from the settings: {names})', { names: typed.join(', ') }) }}</template></span>
+      <button v-if="picked.length" type="button" @click="clear">{{ t('Clear') }}</button>
     </footer>
   </div>
 </template>

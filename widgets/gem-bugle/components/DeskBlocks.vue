@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import StoryCard from './StoryCard.vue'
 import ArticleCard from './ArticleCard.vue'
 import type { DeskBlock } from '../deskflow'
@@ -22,7 +23,7 @@ const emit = defineEmits<{
 <template>
   <template v-for="{ block, continued } in column" :key="`${block.key}${continued ? ':cont' : ''}`">
     <h2 v-if="block.kind === 'head'" class="desk-head" data-gem-skin="section-head" :data-flow-key="block.key">
-      {{ block.label }}<span v-if="continued" class="desk-cont"> · continued</span>
+      {{ block.label }}<span v-if="continued" class="desk-cont"> · {{ t('continued') }}</span>
     </h2>
     <div v-else-if="block.kind === 'lead'" class="flow-block" :data-flow-key="block.key">
       <StoryCard :story="block.story" size="second" :picture="picture(block.story.lead.imageUrl, 560)" @open="emit('open', $event.lead)" />
@@ -35,7 +36,7 @@ const emit = defineEmits<{
     </div>
     <div v-else class="flow-block clip-block" :data-flow-key="block.key">
       <ArticleCard :item="block.clip.item" @open="emit('open', $event)" />
-      <button type="button" class="clip-remove" data-gem-skin="link" :tabindex="measuring ? -1 : undefined" @click="emit('unclip', block.clip.item)">Unclip</button>
+      <button type="button" class="clip-remove" data-gem-skin="link" :tabindex="measuring ? -1 : undefined" @click="emit('unclip', block.clip.item)">{{ t('Unclip') }}</button>
     </div>
   </template>
 </template>

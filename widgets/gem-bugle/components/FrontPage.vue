@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed } from 'vue'
 import Masthead from './Masthead.vue'
 import StoryCard from './StoryCard.vue'
@@ -71,8 +72,8 @@ function openSources(event: MouseEvent): void {
       <div class="front-seconds">
         <StoryCard v-for="story in seconds" :key="story.id" :story="story" size="second" :picture="picture(story.lead.imageUrl, 480)" @open="emit('open', $event.lead)" />
       </div>
-      <section v-if="briefs.length" class="brief-column" aria-label="More headlines">
-        <h2 data-gem-skin="section-head">More headlines</h2>
+      <section v-if="briefs.length" class="brief-column" :aria-label="t('More headlines')">
+        <h2 data-gem-skin="section-head">{{ t('More headlines') }}</h2>
         <FitList>
           <ArticleCard v-for="story in briefs" :key="story.id" :item="story.lead" compact @open="emit('open', $event)" />
         </FitList>
@@ -80,13 +81,13 @@ function openSources(event: MouseEvent): void {
     </div>
     <section v-else class="empty-edition">
       <span class="empty-ornament">☞</span>
-      <h2>{{ refreshing ? 'The presses are running' : 'Nothing printed yet' }}</h2>
-      <p v-if="refreshing">The first edition is being gathered from today’s sources.</p>
-      <p v-else>The sources didn’t answer. Check them, or try again in a moment.</p>
-      <button v-if="!refreshing" type="button" @click="openSources">Open the sources</button>
+      <h2>{{ refreshing ? t('The presses are running') : t('Nothing printed yet') }}</h2>
+      <p v-if="refreshing">{{ t('The first edition is being gathered from today’s sources.') }}</p>
+      <p v-else>{{ t('The sources didn’t answer. Check them, or try again in a moment.') }}</p>
+      <button v-if="!refreshing" type="button" @click="openSources">{{ t('Open the sources') }}</button>
     </section>
-    <p v-if="errors.length && lead" v-gem-tooltip="{ content: 'Sources that didn’t answer', detail: failedDetail }" class="edition-notice" data-gem-skin="notice">
-      {{ errors.length === 1 ? errors[0] : `${errors.length} sources didn’t answer${reason}: ${failed.join(', ')}. Their last stories are kept.` }}
+    <p v-if="errors.length && lead" v-gem-tooltip="{ content: t('Sources that didn’t answer'), detail: failedDetail }" class="edition-notice" data-gem-skin="notice">
+      {{ errors.length === 1 ? errors[0] : t('{count} sources didn’t answer{reason}: {names}. Their last stories are kept.', { count: errors.length, reason, names: failed.join(', ') }) }}
     </p>
   </div>
 </template>

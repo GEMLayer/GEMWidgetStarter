@@ -5,6 +5,7 @@
   name shows, with Sign out (revoked at Lichess). The Lichess games themselves come next (the design's E2).
 -->
 <script setup lang="ts">
+import { around, t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { inject, onMounted, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 
@@ -28,11 +29,11 @@ async function look(): Promise<void> {
       // Revoked at Lichess (or expired): forgotten here too
       await sdk?.secrets?.().delete(LICHESS)
       account.value = null
-      note.value = 'Lichess no longer accepts this sign-in: sign in again.'
+      note.value = t('Lichess no longer accepts this sign-in: sign in again.')
       emit('change', false)
       return
     }
-    if (!r.ok) { note.value = `Lichess answered ${r.status}.`; return }
+    if (!r.ok) { note.value = t('Lichess answered {status}.', { status: r.status }); return }
     const me = JSON.parse(await r.text()) as { username?: string }
     account.value = typeof me.username === 'string' ? me.username : '?'
   } catch (cause) {
@@ -45,11 +46,11 @@ async function look(): Promise<void> {
 async function signIn(): Promise<void> {
   if (!sdk?.signIn || busy.value) return
   busy.value = true
-  note.value = 'Sign in on lichess.org in your browser, then come back here.'
+  note.value = t('Sign in on lichess.org in your browser, then come back here.')
   try {
     const r = await sdk.signIn(LICHESS)
     if (r.ok) { await look(); emit('change', true) }
-    else note.value = r.reason === 'declined' ? '' : r.reason === 'timeout' ? 'The sign-in took too long: try again.' : (r.error ?? 'The sign-in didn’t work.')
+    else note.value = r.reason === 'declined' ? '' : r.reason === 'timeout' ? t('The sign-in took too long: try again.') : (r.error ?? t('The sign-in didn’t work.'))
   } finally {
     busy.value = false
   }
@@ -60,7 +61,7 @@ async function signOut(): Promise<void> {
   try {
     await sdk?.secrets?.().delete(LICHESS)
     account.value = null
-    note.value = 'Signed out of Lichess.'
+    note.value = t('Signed out of Lichess.')
     emit('change', false)
   } finally {
     busy.value = false
@@ -73,12 +74,12 @@ onMounted(look)
 <template>
   <p v-if="sdk?.signIn && known" class="lichess-account" aria-live="polite">
     <template v-if="account">
-      Signed in to Lichess as <strong>{{ account }}</strong> ·
-      <button type="button" class="lichess-link" :disabled="busy" @click="signOut">Sign out</button>
+      {{ around(t('Signed in to Lichess as {name}'), 'name')[0] }}<strong>{{ account }}</strong>{{ around(t('Signed in to Lichess as {name}'), 'name')[1] }} ·
+      <button type="button" class="lichess-link" :disabled="busy" @click="signOut">{{ t('Sign out') }}</button>
     </template>
     <template v-else>
-      Your Lichess account:
-      <button type="button" class="lichess-link" :disabled="busy" @click="signIn">{{ busy ? 'Waiting for Lichess…' : 'Sign in' }}</button>
+      {{ t('Your Lichess account:') }}
+      <button type="button" class="lichess-link" :disabled="busy" @click="signIn">{{ busy ? t('Waiting for Lichess…') : t('Sign in') }}</button>
     </template>
     <small v-if="note" class="lichess-note">{{ note }}</small>
   </p>

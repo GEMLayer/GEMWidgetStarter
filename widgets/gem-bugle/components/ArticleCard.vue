@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { date, t } from '../words'   // NEW (0.29.2, GEM Layer's V3)
 import { computed, inject } from 'vue'
 import type { BugleItem } from '../model'
 import { storyKey, type BugleMarks } from '../reader'
@@ -12,7 +13,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ (event: 'open', item: BugleItem): void }>()
 const when = computed(() => props.item.publishedAt
-  ? new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(props.item.publishedAt)
+  ? date(props.item.publishedAt, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })   // 0.29.2: GEM Layer's language
   : '')
 // 0.6.0: read (opened before) or fresh (new since the Bugle last opened); the outlet a desk gathered it from (GDELT)
 const marks = inject<BugleMarks | undefined>('bugleMarks', undefined)
@@ -30,10 +31,10 @@ const mark = computed(() => {
     data-gem-skin="headline"
     :data-gem-state="states(mark === 'read' && 'read')"
     :data-gem-key="`${item.sourceId}:${item.id}`"
-    :aria-label="`Open ${item.title} from ${item.outlet ?? item.sourceTitle}`"
+    :aria-label="t('Open {title} from {outlet}', { title: item.title, outlet: item.outlet ?? item.sourceTitle })"
     @click="emit('open', item)"
   >
-    <span class="article-source"><span v-if="mark === 'fresh'" class="fresh-mark">New · </span>{{ item.outlet ?? item.sourceTitle }}<span v-if="when"> · {{ when }}</span></span>
+    <span class="article-source"><span v-if="mark === 'fresh'" class="fresh-mark">{{ t('New') }} · </span>{{ item.outlet ?? item.sourceTitle }}<span v-if="when"> · {{ when }}</span></span>
     <strong>{{ item.title }}</strong>
     <span v-if="!compact && item.display === 'summary' && item.summary" class="article-summary">{{ item.summary }}</span>
     <span v-if="item.author && lead" class="article-byline">By {{ item.author }}</span>
