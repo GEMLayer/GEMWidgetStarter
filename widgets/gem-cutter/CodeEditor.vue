@@ -18,25 +18,26 @@
              closes (the others keep their widths while you close several), Tab rows 1–3, the rest under ▾ -->
         <div v-if="!single && s.openTabs.length" class="gcut-tabbar">
             <gem-tab-strip class="gcut-tabs" :items="tabItems" :active-id="s.active" variant="header" overflow="wrap"
-                           :max-rows="s.tabRows" closable reorderable label="Open files" close-tip="Close"
+                           :max-rows="s.tabRows" closable reorderable :label="tr('Open files')" :close-tip="tr('Close')"
                            @activate="(p: string) => project.open(p)" @close="(p: string) => project.closeTab(p)"
                            @reorder="(order: string[]) => project.reorderTabs(order)"
                            @menu="(p: string, e: MouseEvent) => tabMenu(e, p)" @overflow="(ids: string[]) => hidden = ids" />
         </div>
         <div v-if="s.active && s.conflicts.includes(s.active)" class="gcut-conflict" data-gem-skin="notice">
-            <span>{{ s.active }} changed on disk while you edited it here.</span>
-            <button type="button" @click="project.keepMine(s.active)">Keep mine</button>
-            <button type="button" @click="project.takeDisk(s.active)">Take the disk's</button>
+            <span>{{ tr('{file} changed on disk while you edited it here.', { file: s.active }) }}</span>
+            <button type="button" @click="project.keepMine(s.active)">{{ tr('Keep mine') }}</button>
+            <button type="button" @click="project.takeDisk(s.active)">{{ tr("Take the disk's") }}</button>
         </div>
         <div v-show="activeIsText" ref="host" class="gcut-cm" @contextmenu="editorMenu" />
         <!-- 0.2.9: TypeScript busy with the packages' types (the page may pause a moment while it checks) -->
         <div v-if="s.typesNote && activeIsText" class="gcut-ts-busy" role="status"><span class="gcut-spin" />{{ s.typesNote }}</div>
-        <div v-if="s.active && !activeIsText" class="gcut-empty">{{ s.active }}: a picture or a font (not edited here).</div>
-        <div v-if="!s.active" class="gcut-empty">Open a file from the Explorer.</div>
+        <div v-if="s.active && !activeIsText" class="gcut-empty">{{ tr('{file}: a picture or a font (not edited here).', { file: s.active }) }}</div>
+        <div v-if="!s.active" class="gcut-empty">{{ tr('Open a file from the Explorer.') }}</div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t as tr } from './words'   // NEW (0.10.1, GEM Layer's V3)
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { textPx, type TabItem } from 'gem/widgets'
 import type { WidgetSdk } from 'gem/widgets'
@@ -193,11 +194,11 @@ async function formatFile(path: string, say: boolean) {
     const live = path === shown && view ? view : null
     const text = live ? live.state.doc.toString() : f.text
     if (s.formatter === 'prettier') {
-        if (!pretty.available()) { if (say) props.project.say('Prettier needs GEM Layer 2026-11-08 or later.', false); return }
+        if (!pretty.available()) { if (say) props.project.say(tr('Prettier needs GEM Layer 2026-11-08 or later.'), false); return }
         const r = await pretty.format(path, text)
-        if (!r) { if (say) props.project.say(`Prettier doesn't format ${path}.`, false); return }
+        if (!r) { if (say) props.project.say(tr("Prettier doesn't format {file}.", { file: path }), false); return }
         if ('error' in r) {
-            if (say) props.project.say(`${path}: not formatted: ${r.error}${r.line ? ` (line ${r.line})` : ''}`, false)
+            if (say) props.project.say(r.line ? tr('{file}: not formatted: {error} (line {line})', { file: path, error: r.error, line: r.line }) : tr('{file}: not formatted: {error}', { file: path, error: r.error }), false)
             else props.project.log('warn', `${path}: not formatted by Prettier: ${r.error}${r.line ? ` (line ${r.line})` : ''}`)
             return
         }
@@ -209,13 +210,13 @@ async function formatFile(path: string, say: boolean) {
             s.textRev++
         } else if (change) return
         prettierDone(props.project, path)
-        if (say) props.project.say(change ? `${path} formatted (Prettier).` : `${path}: already formatted.`)
+        if (say) props.project.say(change ? tr('{file} formatted (Prettier).', { file: path }) : tr('{what}: already formatted.', { what: path }))
         return
     }
     if (!TS_FILE.test(path)) return
     const edits = await lang.format(path, text)
-    if (!edits) { if (say) props.project.say('Formatting needs TypeScript (GEM Layer 2026-11-08 or later).', false); return }
-    if (!edits.length) { if (say) props.project.say(`${path}: already formatted.`); return }
+    if (!edits) { if (say) props.project.say(tr('Formatting needs TypeScript (GEM Layer 2026-11-08 or later).'), false); return }
+    if (!edits.length) { if (say) props.project.say(tr('{what}: already formatted.', { what: path })); return }
     if (live && view === live && live.state.doc.toString() === text) {
         live.dispatch({ changes: edits.map(e => ({ from: e.from, to: e.to, insert: e.text })), userEvent: 'input.format' })
     } else if (props.project.file(path)?.text === text) {
@@ -225,7 +226,7 @@ async function formatFile(path: string, say: boolean) {
         props.project.setText(path, out)
         s.textRev++
     }
-    if (say) props.project.say(`${path} formatted.`)
+    if (say) props.project.say(tr('{file} formatted.', { file: path }))
 }
 
 // 0.2.1: TypeScript's problems in the file shown, a moment after typing stops
@@ -387,16 +388,16 @@ async function tabMenu(e: MouseEvent, path: string) {
     const full = pr.pathOf(path)
     const t = pr.orderedTabs()
     const items = [
-        { id: 'close', label: 'Close', disabled: pinned, title: pinned ? 'Unpin it first' : undefined },
-        { id: 'others', label: 'Close others', disabled: t.length < 2 },
-        { id: 'right', label: 'Close to the right', disabled: t.indexOf(path) === t.length - 1 },
-        { id: 'saved', label: 'Close saved' },
-        { id: 'pin', label: pinned ? 'Unpin' : 'Pin' },
-        { id: 'copy', label: 'Copy path', disabled: !full },
-        { id: 'copy-rel', label: 'Copy relative path' },
-        { id: 'folder', label: 'Show in folder', disabled: !full, title: 'In GEM Layer\'s explorer' },
-        { id: 'explorer', label: 'Show in the Explorer' },
-        ...[1, 2, 3].map(n => ({ id: `rows:${n}`, label: `${s.tabRows === n ? '✓ ' : ''}Tab rows: ${n}` })),
+        { id: 'close', label: tr('Close'), disabled: pinned, title: pinned ? tr('Unpin it first') : undefined },
+        { id: 'others', label: tr('Close others'), disabled: t.length < 2 },
+        { id: 'right', label: tr('Close to the right'), disabled: t.indexOf(path) === t.length - 1 },
+        { id: 'saved', label: tr('Close saved') },
+        { id: 'pin', label: pinned ? tr('Unpin') : tr('Pin') },
+        { id: 'copy', label: tr('Copy path'), disabled: !full },
+        { id: 'copy-rel', label: tr('Copy relative path') },
+        { id: 'folder', label: tr('Show in folder'), disabled: !full, title: tr("In GEM Layer's explorer") },
+        { id: 'explorer', label: tr('Show in the Explorer') },
+        ...[1, 2, 3].map(n => ({ id: `rows:${n}`, label: `${s.tabRows === n ? '✓ ' : ''}${tr('Tab rows: {n}', { n })}` })),
     ]
     const id = await ui.menu(e, items, { label: path.split('/').pop() })
     if (!id) return
@@ -422,44 +423,44 @@ async function editorMenu(e: MouseEvent) {
     const empty = sel.empty
     const items = [
         ...(TS_FILE.test(shown) && lang.on ? [
-            { id: 'go-to-definition', label: 'Go to definition' },
-            { id: 'find-references', label: 'Find references' },
-            { id: 'rename-symbol', label: 'Rename symbol…' },
+            { id: 'go-to-definition', label: tr('Go to definition') },
+            { id: 'find-references', label: tr('Find references') },
+            { id: 'rename-symbol', label: tr('Rename symbol…') },
         ] : []),
         // 0.2.12: Format document by the formatter chosen (TypeScript, or Prettier: CSS, Markdown, JSON… too)
         ...(formats(shown) ? [
-            { id: 'format-document', label: `Format document (${s.formatter === 'prettier' ? 'Prettier' : 'TypeScript'})` },
-            { id: 'format-on-save', label: `${s.formatOnSave ? '✓ ' : ''}Format on save` },
+            { id: 'format-document', label: tr('Format document ({formatter})', { formatter: s.formatter === 'prettier' ? 'Prettier' : 'TypeScript' }) },
+            { id: 'format-on-save', label: `${s.formatOnSave ? '✓ ' : ''}${tr('Format on save')}` },
         ] : []),
         ...(pretty.available() && (SUPPORTED.test(shown)) ? [
-            { id: 'use-prettier', label: `${s.formatter === 'prettier' ? '✓ ' : ''}Format with Prettier`, title: 'Prettier formats (Format document, Format on save) instead of TypeScript; .prettierrc is read' },
+            { id: 'use-prettier', label: `${s.formatter === 'prettier' ? '✓ ' : ''}${tr('Format with Prettier')}`, title: tr('Prettier formats (Format document, Format on save) instead of TypeScript; .prettierrc is read') },
         ] : []),
-        { id: 'cut', label: 'Cut', disabled: empty },
-        { id: 'copy', label: 'Copy', disabled: empty },
-        { id: 'paste', label: 'Paste' },
-        { id: 'select-all', label: 'Select all' },
-        { id: 'indent-more', label: 'Indent' },
-        { id: 'indent-less', label: 'Unindent' },
-        { id: 'comment', label: 'Toggle comment' },
-        { id: 'duplicate-line', label: 'Duplicate line' },
-        { id: 'line-up', label: 'Move line up' },
-        { id: 'line-down', label: 'Move line down' },
-        { id: 'go-to-line', label: 'Go to line…' },
-        { id: 'find', label: 'Find' },
-        { id: 'replace', label: 'Replace' },
+        { id: 'cut', label: tr('Cut'), disabled: empty },
+        { id: 'copy', label: tr('Copy'), disabled: empty },
+        { id: 'paste', label: tr('Paste') },
+        { id: 'select-all', label: tr('Select all') },
+        { id: 'indent-more', label: tr('Indent') },
+        { id: 'indent-less', label: tr('Unindent') },
+        { id: 'comment', label: tr('Toggle comment') },
+        { id: 'duplicate-line', label: tr('Duplicate line') },
+        { id: 'line-up', label: tr('Move line up') },
+        { id: 'line-down', label: tr('Move line down') },
+        { id: 'go-to-line', label: tr('Go to line…') },
+        { id: 'find', label: tr('Find') },
+        { id: 'replace', label: tr('Replace') },
     ]
-    const id = await ui.menu(e, items, { label: 'Editor' })
+    const id = await ui.menu(e, items, { label: tr('Editor') })
     if (!id) return
     if (id === 'format-on-save') {
         s.formatOnSave = !s.formatOnSave
-        props.project.say(!s.formatOnSave ? 'Format on save: off.' : s.formatter === 'prettier'
-            ? 'Format on save: on (Prettier formats every file it knows: .ts, .js, .vue, .css, .md, .json…).'
-            : 'Format on save: on (TypeScript formats .ts, .js and a .vue file\'s scripts).')
+        props.project.say(!s.formatOnSave ? tr('Format on save: off.') : s.formatter === 'prettier'
+            ? tr('Format on save: on (Prettier formats every file it knows: .ts, .js, .vue, .css, .md, .json…).')
+            : tr("Format on save: on (TypeScript formats .ts, .js and a .vue file's scripts)."))
         return
     }
     if (id === 'use-prettier') {
         s.formatter = s.formatter === 'prettier' ? 'typescript' : 'prettier'
-        props.project.say(s.formatter === 'prettier' ? 'Prettier formats now (Format document, Format on save).' : 'TypeScript formats now (Format document, Format on save).')
+        props.project.say(s.formatter === 'prettier' ? tr('Prettier formats now (Format document, Format on save).') : tr('TypeScript formats now (Format document, Format on save).'))
         return
     }
     if (id === 'cut' || id === 'copy') {
@@ -473,7 +474,7 @@ async function editorMenu(e: MouseEvent) {
         // The page may read the clipboard's text (the user's own click); else Ctrl+V
         let text: string | null = null
         try { text = await navigator.clipboard.readText() } catch { text = null }
-        if (text === null) { props.project.say('Paste with Ctrl+V (the clipboard can\'t be read from here).', false); v.focus(); return }
+        if (text === null) { props.project.say(tr("Paste with Ctrl+V (the clipboard can't be read from here)."), false); v.focus(); return }
         v.dispatch(v.state.replaceSelection(text), { userEvent: 'input.paste', scrollIntoView: true })
         v.focus()
         return

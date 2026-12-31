@@ -19,34 +19,34 @@
     <div class="gcut-preview">
         <div class="gcut-pv-bar">
             <!-- 0.2.18 (2026-11-14, Guillaume): the label is the group's tooltip: the buttons fit a narrow part -->
-            <span class="gcut-pv-places" role="group" aria-label="Real placement"
-                  v-gem-tooltip="{ content: 'Real placement', detail: 'Where GEM Layer runs the preview: as it would be placed by a user.' }">
+            <span class="gcut-pv-places" role="group" :aria-label="t('Real placement')"
+                  v-gem-tooltip="{ content: t('Real placement'), detail: t('Where GEM Layer runs the preview: as it would be placed by a user.') }">
                 <!-- 0.5.3 (2026-11-15, Guillaume): the placements its entry.ts doesn't declare are greyed -->
                 <button v-for="c in CONTEXTS" :key="c" type="button" class="gcut-seg" :class="{ off: !!allowed && !allowed.includes(c) }" :aria-pressed="o.context === c"
                         :aria-disabled="!!allowed && !allowed.includes(c)"
-                        v-gem-tooltip="allowed && !allowed.includes(c) ? { content: `Not declared: ${c}`, detail: notDeclaredTip(c) } : undefined"
+                        v-gem-tooltip="allowed && !allowed.includes(c) ? { content: t('Not declared: {placement}', { placement: c }), detail: notDeclaredTip(c) } : undefined"
                         @click="setContext(c)">{{ c }}</button>
             </span>
             <span class="gcut-grow" />
-            <button v-if="o.context !== 'grid'" type="button" class="gcut-ib" :aria-pressed="simOpen" title="Simulate the space it gets" @click="simOpen = !simOpen">⇕</button>
-            <button v-if="o.context === 'grid' && (o.gridCols || o.gridRows || o.gridCol || o.gridRow)" type="button" class="gcut-ib" title="The whole hub" @click="setOpt({ gridCols: undefined, gridRows: undefined, gridCol: undefined, gridRow: undefined })">⤢</button>
-            <button type="button" class="gcut-ib" title="In a window of its own" :disabled="!s.build" @click="openWindow">⧉</button>
+            <button v-if="o.context !== 'grid'" type="button" class="gcut-ib" :aria-pressed="simOpen" :title="t('Simulate the space it gets')" @click="simOpen = !simOpen">⇕</button>
+            <button v-if="o.context === 'grid' && (o.gridCols || o.gridRows || o.gridCol || o.gridRow)" type="button" class="gcut-ib" :title="t('The whole hub')" @click="setOpt({ gridCols: undefined, gridRows: undefined, gridCol: undefined, gridRow: undefined })">⤢</button>
+            <button type="button" class="gcut-ib" :title="t('In a window of its own')" :disabled="!s.build" @click="openWindow">⧉</button>
         </div>
         <div v-if="simOpen && o.context === 'sidebar'" class="gcut-pv-sim">
-            <label>Height <input type="range" :min="minH" :max="maxH" step="5" :value="curH" @input="setOpt({ height: num($event) })"><b>{{ curH }} px</b></label>
-            <label>Smallest <input type="range" min="40" max="600" step="5" :value="minH" @input="setOpt({ minHeight: Math.min(num($event), maxH) })"><b>{{ minH }}</b></label>
-            <label>Largest <input type="range" min="60" max="1200" step="5" :value="maxH" @input="setOpt({ maxHeight: Math.max(num($event), minH) })"><b>{{ maxH }}</b></label>
+            <label>{{ t('Height') }} <input type="range" :min="minH" :max="maxH" step="5" :value="curH" @input="setOpt({ height: num($event) })"><b>{{ curH }} px</b></label>
+            <label>{{ t('Smallest') }} <input type="range" min="40" max="600" step="5" :value="minH" @input="setOpt({ minHeight: Math.min(num($event), maxH) })"><b>{{ minH }}</b></label>
+            <label>{{ t('Largest') }} <input type="range" min="60" max="1200" step="5" :value="maxH" @input="setOpt({ maxHeight: Math.max(num($event), minH) })"><b>{{ maxH }}</b></label>
             <span class="gcut-pv-sim-btns">
-                <button type="button" class="gcut-btn" @click="setOpt({ height: minH })">Squeeze to min</button>
-                <button type="button" class="gcut-btn" @click="setOpt({ height: maxH })">Stretch to max</button>
+                <button type="button" class="gcut-btn" @click="setOpt({ height: minH })">{{ t('Squeeze to min') }}</button>
+                <button type="button" class="gcut-btn" @click="setOpt({ height: maxH })">{{ t('Stretch to max') }}</button>
             </span>
         </div>
         <div v-else-if="simOpen && o.context === 'toolbar'" class="gcut-pv-sim">
-            <label>Width <input type="range" min="36" max="600" step="4" :value="o.width ?? 200" @input="setOpt({ width: num($event) })"><b>{{ o.width ? `${o.width} px` : 'auto' }}</b></label>
-            <span class="gcut-pv-sim-btns"><button type="button" class="gcut-btn" :disabled="!o.width" @click="setOpt({ width: undefined })">As wide as it wants</button></span>
+            <label>{{ t('Width') }} <input type="range" min="36" max="600" step="4" :value="o.width ?? 200" @input="setOpt({ width: num($event) })"><b>{{ o.width ? `${o.width} px` : t('auto') }}</b></label>
+            <span class="gcut-pv-sim-btns"><button type="button" class="gcut-btn" :disabled="!o.width" @click="setOpt({ width: undefined })">{{ t('As wide as it wants') }}</button></span>
         </div>
         <div v-if="s.build && s.errors.length" class="gcut-pv-banner" data-gem-skin="notice">
-            Showing the last build that worked ({{ new Date(s.lastOkAt).toLocaleTimeString() }}) · {{ s.errors.length }} problem{{ s.errors.length === 1 ? '' : 's' }}
+            {{ t('Showing the last build that worked ({time})', { time: time(s.lastOkAt) }) }} · {{ tn('{count} problem', '{count} problems', s.errors.length) }}
         </div>
         <div ref="area" class="gcut-pv-area" :class="{ sized: o.context === 'grid' }">
             <!-- 0.1.10: in grid, this box is a whole hub (its columns and rows, Settings ▸ Layout): the widget takes
@@ -55,19 +55,20 @@
                 <span v-for="i in hub.columns * hub.rows" :key="i" />
             </div>
             <div ref="frame" class="gcut-pv-frame" :style="frameStyle">
-                <span v-if="!s.build" class="gcut-empty">{{ s.building ? 'Building…' : 'Run the project to see it here.' }}</span>
-                <span v-else-if="allowed && !allowed.length" class="gcut-empty">This widget runs in a window only: ⧉ opens it.</span>
+                <span v-if="!s.build" class="gcut-empty">{{ s.building ? t('Building…') : t('Run the project to see it here.') }}</span>
+                <span v-else-if="allowed && !allowed.length" class="gcut-empty">{{ t('This widget runs in a window only: ⧉ opens it.') }}</span>
             </div>
             <template v-if="o.context === 'grid' && s.build">
-                <span class="gcut-pv-grip" :style="gripStyle" title="Drag: the cells it takes in a hub" @pointerdown="startGrip" />
-                <span class="gcut-pv-grip gcut-pv-move" :style="moveStyle" title="Drag: where it sits in the hub" @pointerdown="startMove">✥</span>
-                <span class="gcut-pv-size">{{ span.c }} × {{ span.r }} cells of {{ hub.columns }} × {{ hub.rows }} · {{ frameSize.w }} × {{ frameSize.h }} px here</span>
+                <span class="gcut-pv-grip" :style="gripStyle" :title="t('Drag: the cells it takes in a hub')" @pointerdown="startGrip" />
+                <span class="gcut-pv-grip gcut-pv-move" :style="moveStyle" :title="t('Drag: where it sits in the hub')" @pointerdown="startMove">✥</span>
+                <span class="gcut-pv-size">{{ t('{cols} × {rows} cells of {hubCols} × {hubRows} · {w} × {h} px here', { cols: span.c, rows: span.r, hubCols: hub.columns, hubRows: hub.rows, w: frameSize.w, h: frameSize.h }) }}</span>
             </template>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t, tn, time } from './words'   // NEW (0.10.1, GEM Layer's V3; the placements' names stay: entry.ts' words)
 import { computed, inject, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { observeSize } from 'gem/widgets'
 import type { DevPreviewContext, DevPreviewHandle, WidgetSdk } from 'gem/widgets'
@@ -178,8 +179,8 @@ let shownFor = ''
 const allowed = ref<DevPreviewContext[] | null>(null)
 function notDeclaredTip(c: DevPreviewContext): string {
     if (c !== 'grid' && allowed.value?.includes('grid') && !allowed.value.some(x => x !== 'grid'))
-        return `Its entry.ts doesn't declare contexts.${c}, or it's an explorer (explorers work in panes only).`
-    return `Its entry.ts doesn't declare contexts.${c}.`
+        return t("Its entry.ts doesn't declare contexts.{placement}, or it's an explorer (explorers work in panes only).", { placement: c })
+    return t("Its entry.ts doesn't declare contexts.{placement}.", { placement: c })
 }
 /** After a build: which placements it declares; the one chosen, if not among them: the first that is (said in Output). */
 async function refreshAllowed() {
@@ -248,7 +249,7 @@ watch(() => [o.value.context, curH.value, o.value.width] as const, () => {
 })
 async function openWindow() {
     // Its title on the window and its card (0.1.5): the playground's result, or the project's preview
-    const r = await props.project.dev?.openWindow(s.id, { title: s.id.startsWith('pg-') ? 'Result' : 'Preview' })
+    const r = await props.project.dev?.openWindow(s.id, { title: s.id.startsWith('pg-') ? t('Result') : t('Preview') })
     if (r && !r.ok) props.project.log('warn', r.error)
 }
 

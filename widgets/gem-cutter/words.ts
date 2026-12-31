@@ -57,8 +57,8 @@ export function date(d: Date | number, opts?: Intl.DateTimeFormatOptions): strin
 export function dateTime(d: Date | number): string {
   return i18n ? i18n.formatDateTime(d) : new Date(d).toLocaleString()
 }
-export function time(d: Date | number): string {
-  return i18n ? i18n.formatTime(d) : new Date(d).toLocaleTimeString()
+export function time(d: Date | number, opts?: Intl.DateTimeFormatOptions): string {   // opts: 0.10.1
+  return i18n ? i18n.formatTime(d, opts) : new Date(d).toLocaleTimeString(undefined, opts)
 }
 
 /**

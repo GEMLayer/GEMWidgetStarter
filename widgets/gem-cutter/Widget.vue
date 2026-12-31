@@ -17,7 +17,7 @@
 -->
 <template>
     <div v-if="where === 'toolbar'" class="gcut-tb">
-        <button ref="tbBtn" type="button" class="gcut-tb-btn" data-gem-skin="toolbar-button" :data-gem-state="popOpen ? 'open' : undefined" title="GEM Cutter's playground: a line of code, run at once" @click="openPop">⚒</button>
+        <button ref="tbBtn" type="button" class="gcut-tb-btn" data-gem-skin="toolbar-button" :data-gem-state="popOpen ? 'open' : undefined" :title="tr('GEM Cutter\'s playground: a line of code, run at once')" @click="openPop">⚒</button>
         <span ref="tbHost" class="gcut-tb-host" aria-hidden="true" />
     </div>
     <div v-else-if="where === 'sidebar'" class="gcut-pop gcut-play-wrap">
@@ -27,17 +27,17 @@
         <header class="gcut-bar">
             <span class="gcut-logo">⚒</span>
             <strong>GEM Cutter</strong>
-            <button ref="newBtn" type="button" class="gcut-btn" :disabled="s.loading" title="A new project, in an empty folder you pick or make" @click="newMenu">New ▾</button>
-            <button type="button" class="gcut-btn" :disabled="s.loading" @click="openFolder">Open a folder…</button>
-            <button v-if="s.id && !s.folder" type="button" class="gcut-btn" @click="project.saveToFolder()">Save to a folder…</button>
-            <label class="gcut-check" title="Run again after each save and each change on disk">
-                <input v-model="s.liveReload" type="checkbox"> Live reload
+            <button ref="newBtn" type="button" class="gcut-btn" :disabled="s.loading" :title="tr('A new project, in an empty folder you pick or make')" @click="newMenu">{{ tr('New') }} ▾</button>
+            <button type="button" class="gcut-btn" :disabled="s.loading" @click="openFolder">{{ tr('Open a folder…') }}</button>
+            <button v-if="s.id && !s.folder" type="button" class="gcut-btn" @click="project.saveToFolder()">{{ tr('Save to a folder…') }}</button>
+            <label class="gcut-check" :title="tr('Run again after each save and each change on disk')">
+                <input v-model="s.liveReload" type="checkbox"> {{ tr('Live reload') }}
             </label>
             <span class="gcut-grow" />
-            <button type="button" class="gcut-btn" :disabled="!s.id" title="The project's files in one .zip archive (for an AI, or to share)" @click="project.exportZip()">Export .zip…</button>
-            <button type="button" class="gcut-btn" :disabled="!s.id" title="The problems and the console, to paste in a chat" @click="copy('problems')">Copy problems</button>
-            <button ref="widgetBtn" type="button" class="gcut-btn" :disabled="!s.id || s.installing" title="Install, update or uninstall this widget" @click="widgetMenu">{{ s.installing ? 'Installing…' : 'Widget ▾' }}</button>
-            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="!s.id || s.building" @click="project.run()">{{ s.building ? 'Building…' : '▶ Run' }}</button>
+            <button type="button" class="gcut-btn" :disabled="!s.id" :title="tr('The project\'s files in one .zip archive (for an AI, or to share)')" @click="project.exportZip()">{{ tr('Export .zip…') }}</button>
+            <button type="button" class="gcut-btn" :disabled="!s.id" :title="tr('The problems and the console, to paste in a chat')" @click="copy('problems')">{{ tr('Copy problems') }}</button>
+            <button ref="widgetBtn" type="button" class="gcut-btn" :disabled="!s.id || s.installing" :title="tr('Install, update or uninstall this widget')" @click="widgetMenu">{{ s.installing ? tr('Installing…') : tr('Widget') + ' ▾' }}</button>
+            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="!s.id || s.building" @click="project.run()">{{ s.building ? tr('Building…') : '▶ ' + tr('Run') }}</button>
         </header>
         <div v-if="s.status" class="gcut-status" :class="{ bad: !s.statusOk }">{{ s.status }}</div>
 
@@ -46,13 +46,13 @@
                 <input v-if="renaming === p.id" ref="renameBox" v-model="renameText" class="gcut-page-name"
                        @keydown.enter="finishRename" @keydown.esc="renaming = ''" @blur="finishRename">
                 <button v-else type="button" class="gcut-page" data-gem-skin="page-tab" :aria-current="p.id === layout.page ? 'page' : undefined"
-                        title="Double-click to rename; right-click for more" @click="change({ ...layout, page: p.id })"
-                        @dblclick="startRename(p.id)" @contextmenu.prevent="pageMenu($event, p.id)">{{ pageName(layout, p) }}<span v-if="dirtyPage === p.id" class="gcut-dirty" title="Files not saved">●</span></button>
+                        :title="tr('Double-click to rename; right-click for more')" @click="change({ ...layout, page: p.id })"
+                        @dblclick="startRename(p.id)" @contextmenu.prevent="pageMenu($event, p.id)">{{ pageName(layout, p) }}<span v-if="dirtyPage === p.id" class="gcut-dirty" :title="tr('Files not saved')">●</span></button>
             </template>
-            <button type="button" class="gcut-page gcut-page-add" data-gem-skin="page-tab" title="A new page" :disabled="layout.pages.length >= MAX_PAGES" @click="change(addPage(layout))">＋</button>
+            <button type="button" class="gcut-page gcut-page-add" data-gem-skin="page-tab" :title="tr('A new page')" :disabled="layout.pages.length >= MAX_PAGES" @click="change(addPage(layout))">＋</button>
             <span class="gcut-grow" />
-            <button ref="partBtn" type="button" class="gcut-btn" @click="partMenu">＋ Part</button>
-            <button v-if="!narrow" type="button" class="gcut-btn" :aria-pressed="arranging" title="Move and resize the tiles of this page" @click="arranging = !arranging">✎ {{ arranging ? 'Done' : 'Arrange' }}</button>
+            <button ref="partBtn" type="button" class="gcut-btn" @click="partMenu">＋ {{ tr('Part') }}</button>
+            <button v-if="!narrow" type="button" class="gcut-btn" :aria-pressed="arranging" :title="tr('Move and resize the tiles of this page')" @click="arranging = !arranging">✎ {{ arranging ? tr('Done') : tr('Arrange') }}</button>
         </nav>
 
         <TileGrid class="gcut-main" :project="project" :layout="layout" :arranging="arranging && !narrow" :narrow="narrow" @change="change" />
@@ -70,7 +70,7 @@ import { createPlayground, playStoreInit, isSfc, type Playground as PlaygroundAp
 import type { WidgetSdk, WidgetPlacement } from 'gem/widgets'
 // 0.7.1: where it is and its size are GEM Layer's context (useGemContext), not the placement prop
 import { useGemContext } from 'gem/widgets'
-import { setCutterWords } from './words'   // NEW (0.10.0, GEM Layer's V3)
+import { setCutterWords, t as tr, tn } from './words'   // NEW (0.10.0, GEM Layer's V3; tr, tn: 0.10.1)
 import { createProject, projectIdOf, type Project, type Session } from './project'
 import { TEMPLATES, templateFiles, type TemplateKind } from './templates'
 import TileGrid from './TileGrid.vue'
@@ -140,7 +140,7 @@ provide('gfPreviewOpts', {
 // Open as a project… (the IDE's Playground part): an empty folder, New project's empty widget with this try
 provide('gfPlayAsProject', async () => {
     // 0.2.14: GEM Layer checks the folder is empty before it can be chosen (require; older GEM Layer: createAt says so)
-    const folder = await sdk.ui?.().pickFolder({ title: 'Your try as a project: an empty folder for it (its name is the project\'s)', access: 'write', acceptLabel: 'Make the project here', require: { empty: true } })
+    const folder = await sdk.ui?.().pickFolder({ title: tr("Your try as a project: an empty folder for it (its name is the project's)"), access: 'write', acceptLabel: tr('Make the project here'), require: { empty: true } })
     if (!folder || !(await leaveProject())) return
     const name = folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || 'My widget'
     const id = projectIdOf(name)
@@ -149,7 +149,7 @@ provide('gfPlayAsProject', async () => {
     const files = templateFiles('empty', id, name).map(f => f.path === 'entry.ts'
         ? { ...f, text: f.text.replace('capabilities: [],', `capabilities: ${caps},`) }
         : own.has(f.path) ? { ...f, text: own.get(f.path)! } : f)
-    if (await project.createAt(folder, files)) project.say(`${name}: your try is its Widget.vue (widget ${id}).`)
+    if (await project.createAt(folder, files)) project.say(tr('{name}: your try is its Widget.vue (widget {id}).', { name, id }))
 })
 
 // The toolbar: ⚒ opens the popover. A script runs in a 1 px preview out of sight (it remounts on each run); a Vue
@@ -181,7 +181,7 @@ async function tbRun() {
     }
 }
 async function tbWindow() {
-    const r = await play.project.dev?.openWindow(play.id, { title: 'Result' })
+    const r = await play.project.dev?.openWindow(play.id, { title: tr('Result') })
     if (r && !r.ok) play.project.log('warn', r.error)
 }
 
@@ -192,11 +192,11 @@ function openFullPlay() {
     const ui = sdk.ui?.()
     if (fullWin?.open) { fullWin.show(); return }
     fullWin = ui?.openWindow?.({
-        component: Playground, props: { play, size: 'full' }, title: 'Playground',
+        component: Playground, props: { play, size: 'full' }, title: tr('Playground'),
         width: 960, height: 640, resizable: true, remember: 'cutter-playground',
         onClose: () => { fullWin = null },
     }) ?? null
-    if (!fullWin) play.project.log('warn', 'The window could not open (an older GEM Layer, or not right after your click).')
+    if (!fullWin) play.project.log('warn', tr('The window could not open (an older GEM Layer, or not right after your click).'))
 }
 provide('gfPlayExpand', openFullPlay)
 
@@ -207,10 +207,10 @@ sdk.ui?.().setDraft?.({
     label: () => s.name,
     dirty: () => project.dirtyPaths().length > 0,
     save: async () => {
-        if (!s.folder) throw new Error('a sample in memory: use Save to a folder… in GEM Cutter first (or Keep for later)')
+        if (!s.folder) throw new Error(tr('a sample in memory: use Save to a folder… in GEM Cutter first (or Keep for later)'))
         await project.saveAll()
         const left = project.dirtyPaths()
-        if (left.length) throw new Error(`not saved: ${left.join(', ')}`)
+        if (left.length) throw new Error(tr('not saved: {files}', { files: left.join(', ') }))
     },
     discard: () => project.discardAll(),
     keepable: () => {
@@ -253,8 +253,8 @@ function finishRename() {
 }
 async function pageMenu(e: MouseEvent, id: string) {
     const id2 = await sdk.ui?.().menu(e, [
-        { id: 'rename', label: 'Rename' },
-        { id: 'remove', label: 'Remove the page', disabled: layout.value.pages.length < 2, title: 'Its parts leave the layout: ＋ Part brings them back' },
+        { id: 'rename', label: tr('Rename') },
+        { id: 'remove', label: tr('Remove the page'), disabled: layout.value.pages.length < 2, title: tr('Its parts leave the layout: ＋ Part brings them back') },
     ])
     if (id2 === 'rename') void startRename(id)
     else if (id2 === 'remove') change(removePage(layout.value, id))
@@ -278,15 +278,15 @@ async function partMenu() {
             const here = at?.page.id === l.page
             return {
                 id: pid,
-                label: here ? `✓ ${partTitle(pid)}` : at ? `✓ ${partTitle(pid)} (on ${pageName(l, at.page)})` : PART_TITLES[k],
-                title: here ? 'On this page' : at ? 'On another page: pick it to move it here' : 'Not placed: pick it to add it here',
-                ...(k === 'terminal' && terminals && !terminals.length ? { disabled: true, title: sdk.parts ? 'No widget you have provides a terminal (GEM Console does)' : 'This GEM Layer can\'t show another widget\'s terminal' } : {}),
+                label: here ? `✓ ${partTitle(pid)}` : at ? `✓ ${tr('{part} (on {page})', { part: partTitle(pid), page: pageName(l, at.page) })}` : tr(PART_TITLES[k]),
+                title: here ? tr('On this page') : at ? tr('On another page: pick it to move it here') : tr('Not placed: pick it to add it here'),
+                ...(k === 'terminal' && terminals && !terminals.length ? { disabled: true, title: sdk.parts ? tr('No widget you have provides a terminal (GEM Console does)') : tr("This GEM Layer can't show another widget's terminal") } : {}),
             }
         })
-        if (MULTI.includes(k) && placed.has(k)) rows.push({ id: `new:${k}`, label: `＋ Another ${PART_TITLES[k].toLowerCase()}`, title: 'One more on this page, with its own placement', disabled: !newPartId(l, k) } as any)
+        if (MULTI.includes(k) && placed.has(k)) rows.push({ id: `new:${k}`, label: `＋ ${tr('Another {part}', { part: tr(PART_TITLES[k]).toLocaleLowerCase() })}`, title: tr('One more on this page, with its own placement'), disabled: !newPartId(l, k) } as any)
         return rows
     })
-    const id = partBtn.value ? await sdk.ui?.().menu(partBtn.value, items, { label: 'Parts' }) : null
+    const id = partBtn.value ? await sdk.ui?.().menu(partBtn.value, items, { label: tr('Parts') }) : null
     if (!id) return
     if (id.startsWith('new:')) {
         const nid = newPartId(l, id.slice(4) as any)
@@ -305,13 +305,13 @@ async function leaveProject(): Promise<boolean> {
     const dirty = project.dirtyPaths()
     if (!dirty.length) return true
     const r = await sdk.ui?.().messageBox({
-        title: `${s.name}: save your changes?`,
-        message: dirty.length === 1 ? `${dirty[0]} has changes not saved.` : `${dirty.length} files have changes not saved.`,
+        title: tr('{name}: save your changes?', { name: s.name }),
+        message: dirty.length === 1 ? tr('{file} has changes not saved.', { file: dirty[0] }) : tr('{count} files have changes not saved.', { count: dirty.length }),
         variant: 'warning',
         buttons: [
-            { id: 'cancel', label: 'Cancel', cancel: true },
-            { id: 'discard', label: 'Don\'t save', danger: true },
-            { id: 'save', label: s.folder ? 'Save' : 'Save to a folder…', default: true },
+            { id: 'cancel', label: tr('Cancel'), cancel: true },
+            { id: 'discard', label: tr("Don't save"), danger: true },
+            { id: 'save', label: s.folder ? tr('Save') : tr('Save to a folder…'), default: true },
         ],
     })
     if (!r || !r.button || r.button === 'cancel') return false
@@ -322,7 +322,7 @@ async function leaveProject(): Promise<boolean> {
 }
 
 async function openFolder() {
-    const folder = await sdk.ui?.().pickFolder({ title: 'Open a widget project (its folder)', access: 'write', acceptLabel: 'Open' })
+    const folder = await sdk.ui?.().pickFolder({ title: tr('Open a widget project (its folder)'), access: 'write', acceptLabel: tr('Open') })
     if (folder && await leaveProject()) await project.openFolder(folder)
 }
 
@@ -330,21 +330,23 @@ async function openFolder() {
 const newBtn = ref<HTMLElement | null>(null)
 async function newMenu() {
     if (!newBtn.value) return
-    const id = await sdk.ui?.().menu(newBtn.value, TEMPLATES.map(t => ({ id: t.kind, label: t.label, title: t.title })), { label: 'New project' })
+    const id = await sdk.ui?.().menu(newBtn.value, TEMPLATES.map(t => ({ id: t.kind, label: tr(t.label), title: tr(t.title) })), { label: tr('New project') })
     if (id) await newProject(id as TemplateKind)
 }
 async function newProject(kind: TemplateKind) {
     const t = TEMPLATES.find(x => x.kind === kind)!
     const folder = await sdk.ui?.().pickFolder({
-        title: `${t.label.replace('…', '')}: an empty folder for it (New folder makes one; its name is the project's)`,
-        access: 'write', acceptLabel: 'Make the project here',
+        title: tr("{template}: an empty folder for it (New folder makes one; its name is the project's)", { template: tr(t.label).replace('…', '') }),
+        access: 'write', acceptLabel: tr('Make the project here'),
         require: { empty: true },   // 0.2.14: GEM Layer greys the button until the folder chosen is empty
     })
     if (!folder || !(await leaveProject())) return
-    const name = folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || t.name
+    const name = folder.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || tr(t.name)
     const id = projectIdOf(name)
-    if (id === 'gem-cutter' || id === 'forge' || id.startsWith('dev-')) { project.say(`"${name}": pick another name (${id} is GEM Layer's).`, false); return }
-    if (await project.createAt(folder, templateFiles(kind, id, name))) project.say(`${name}: made from the ${kind === 'clock' ? 'clock sample' : 'empty widget'} (widget ${id}). AGENTS.md is the guide for your AI.`)
+    if (id === 'gem-cutter' || id === 'forge' || id.startsWith('dev-')) { project.say(tr("“{name}”: pick another name ({id} is GEM Layer's).", { name, id }), false); return }
+    if (await project.createAt(folder, templateFiles(kind, id, name))) project.say(kind === 'clock'
+        ? tr('{name}: made from the clock sample (widget {id}). AGENTS.md is the guide for your AI.', { name, id })
+        : tr('{name}: made from the empty widget (widget {id}). AGENTS.md is the guide for your AI.', { name, id }))
 }
 
 // Widget ▾: Install / Update / Uninstall (each asked by GEM Layer)
@@ -356,16 +358,16 @@ async function widgetMenu() {
     await project.refreshInstalled()
     const w = s.widgetId
     const items = !w
-        ? [{ id: 'none', label: 'entry.ts has no id: nothing to install', disabled: true }]
+        ? [{ id: 'none', label: tr('entry.ts has no id: nothing to install'), disabled: true }]
         : s.installed === 'builtin'
-            ? [{ id: 'none', label: `${w} comes with GEM Layer: change the id in entry.ts`, disabled: true }]
+            ? [{ id: 'none', label: tr('{id} comes with GEM Layer: change the id in entry.ts', { id: w }), disabled: true }]
             : [
                 s.installed === 'yours'
-                    ? { id: 'install', label: `Update ${w}`, title: 'Installs this version in place of yours (GEM Layer asks first)' }
-                    : { id: 'install', label: `Install as ${w}`, title: 'Your widget, in Add widget (GEM Layer asks first)' },
-                { id: 'uninstall', label: `Uninstall ${w}`, disabled: s.installed !== 'yours', title: s.installed === 'yours' ? 'Removed from GEM Layer; the project folder stays' : 'Not installed' },
+                    ? { id: 'install', label: tr('Update {id}', { id: w }), title: tr('Installs this version in place of yours (GEM Layer asks first)') }
+                    : { id: 'install', label: tr('Install as {id}', { id: w }), title: tr('Your widget, in Add widget (GEM Layer asks first)') },
+                { id: 'uninstall', label: tr('Uninstall {id}', { id: w }), disabled: s.installed !== 'yours', title: s.installed === 'yours' ? tr('Removed from GEM Layer; the project folder stays') : tr('Not installed') },
             ]
-    const id = await ui.menu(widgetBtn.value, items, { label: 'Widget' })
+    const id = await ui.menu(widgetBtn.value, items, { label: tr('Widget') })
     if (id === 'install') await project.install()
     else if (id === 'uninstall') await project.uninstall()
 }
@@ -375,16 +377,16 @@ async function onWidgetAction(msg: { payload?: { actionId?: string; args?: { pat
     if (msg?.payload?.actionId !== 'open-project') return
     const folder = msg.payload.args?.paths?.[0] || msg.payload.tokens?.dir || ''
     if (!folder) return
-    if (folder === s.folder) { project.say(`${s.name} is already open.`); return }
+    if (folder === s.folder) { project.say(tr('{name} is already open.', { name: s.name })); return }
     if (await leaveProject()) await project.openFolder(folder)
 }
 
 async function copy(what: 'files' | 'problems') {
     try {
         await sdk.clipboardSetText?.(project.asText(what))
-        project.say(what === 'files' ? 'The project\'s files are on the clipboard: paste them in a chat with your AI.' : 'The problems and the console are on the clipboard.')
+        project.say(what === 'files' ? tr("The project's files are on the clipboard: paste them in a chat with your AI.") : tr('The problems and the console are on the clipboard.'))
     } catch (err) {
-        project.say(`Not copied: ${String((err as Error)?.message ?? err)}`, false)
+        project.say(tr('Not copied: {error}', { error: String((err as Error)?.message ?? err) }), false)
     }
 }
 
@@ -446,9 +448,9 @@ async function onMenuItem(m: { itemId?: string; ref?: string }) {
     const isFile = m.itemId === 'new-file'
     // 0.1.9: the suggestion is already free (the user's naming pattern: "Untitled (2).vue"); a taken name typed gets it too
     const suggested = await project.freeNameIn(dir, isFile ? 'Untitled.vue' : 'components', !isFile)
-    const name = await sdk.ui?.().prompt(isFile ? `A new file in ${dir || s.name}:` : `A new folder in ${dir || s.name}:`, {
-        title: isFile ? 'New file' : 'New folder', value: suggested,
-        validate: v => project.checkName(v), okLabel: 'Make it',
+    const name = await sdk.ui?.().prompt(isFile ? tr('A new file in {folder}:', { folder: dir || s.name }) : tr('A new folder in {folder}:', { folder: dir || s.name }), {
+        title: isFile ? tr('New file') : tr('New folder'), value: suggested,
+        validate: v => project.checkName(v), okLabel: tr('Make it'),
     })
     if (!name) return
     if (isFile) await project.createFile(dir, name)
@@ -461,22 +463,26 @@ async function formatWithPrettier(paths: string[]) {
     const pretty = prettyFor(project)
     const under = (p: string) => paths.some(r => p === r || p.startsWith(`${r}/`))
     const files = s.files.filter(f => f.base64 === undefined && under(f.path) && SUPPORTED.test(f.path) && !f.path.startsWith('node_modules/') && !f.path.startsWith('__cutter__/'))
-    if (!files.length) { project.say('Nothing Prettier formats there.', false); return }
+    if (!files.length) { project.say(tr('Nothing Prettier formats there.'), false); return }
     const texts: Record<string, string> = {}
     const failed: string[] = []
     for (const f of files) {
         const r = await pretty.format(f.path, f.text)
-        if (!r) { if (!pretty.available()) { project.say('Prettier needs GEM Layer 2026-11-08 or later.', false); return } continue }
+        if (!r) { if (!pretty.available()) { project.say(tr('Prettier needs GEM Layer 2026-11-08 or later.'), false); return } continue }
         if ('error' in r) { failed.push(f.path); project.log('warn', `${f.path}: not formatted by Prettier: ${r.error}${r.line ? ` (line ${r.line})` : ''}`); continue }
         if (r.text !== f.text) texts[f.path] = r.text
         prettierDone(project, f.path)
     }
     const n = Object.keys(texts).length
     if (n) project.setTexts(texts)
-    const one = files.length === 1 ? files[0].path : `${files.length} files`
+    // CHANGED (0.10.1): in GEM Layer's language
+    const one = files.length === 1 ? files[0].path : tn('{count} file', '{count} files', files.length)
     project.say(failed.length
-        ? `Prettier: ${n} formatted, ${failed.length} not (they don't parse: Output says where).`
-        : n ? `${one}: ${n === 1 && files.length === 1 ? 'formatted' : `${n} formatted`} by Prettier (not saved yet).` : `${one}: already formatted.`, !failed.length)
+        ? tr("Prettier: {done} formatted, {failed} not (they don't parse: Output says where).", { done: n, failed: failed.length })
+        : n ? (n === 1 && files.length === 1
+            ? tr('{what}: formatted by Prettier (not saved yet).', { what: one })
+            : tr('{what}: {count} formatted by Prettier (not saved yet).', { what: one, count: n }))
+            : tr('{what}: already formatted.', { what: one }), !failed.length)
 }
 
 // ── Go to file, Find in files (0.1.11) ──────────────────────────────────────────────────────────────────────────
@@ -490,7 +496,7 @@ function goToFile() {
     if (!ui || !s.files.length) return
     quick?.close()
     quick = ui.openPopover({
-        anchor: anchor ?? (partBtn.value as HTMLElement), component: QuickOpen, placement: 'center', title: 'Go to file', maxWidth: 560,
+        anchor: anchor ?? (partBtn.value as HTMLElement), component: QuickOpen, placement: 'center', title: tr('Go to file'), maxWidth: 560,
         props: {
             files: s.files.map(f => f.path), recent: s.recent,
             onPick: (p: string) => { quick?.close(); quick = null; project.open(p) },
@@ -533,9 +539,9 @@ async function renameAsk(rel: string) {
     if (!ui || !project.file(rel)) return
     const old = rel.split('/').pop()!
     const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : ''
-    const name = await ui.prompt(`A new name for ${old}:`, {
-        title: 'Rename', value: old, okLabel: 'Rename',
-        validate: v => project.checkName(v) ?? (v.trim() !== old && project.file((dir ? `${dir}/` : '') + v.trim()) ? 'A file of that name is already there.' : null),
+    const name = await ui.prompt(tr('A new name for {file}:', { file: old }), {
+        title: tr('Rename'), value: old, okLabel: tr('Rename'),
+        validate: v => project.checkName(v) ?? (v.trim() !== old && project.file((dir ? `${dir}/` : '') + v.trim()) ? tr('A file of that name is already there.') : null),
     })
     if (!name || name.trim() === old) return
     const to = (dir ? `${dir}/` : '') + name.trim()
@@ -543,13 +549,15 @@ async function renameAsk(rel: string) {
     if (!plan.length) { await project.renameFile(rel, name); return }
     const n = plan.reduce((a, e) => a + e.count, 0)
     const r = await ui.messageBox({
-        title: `Rename ${old} to ${name.trim()}`,
-        message: `${n} reference${n === 1 ? '' : 's'} to it in ${plan.length} file${plan.length === 1 ? '' : 's'}: ${plan.map(e => e.path).slice(0, 4).join(', ')}${plan.length > 4 ? '…' : ''}.`,
-        detail: 'Update them (smart rename: the imports keep working), or rename the file only.',
+        title: tr('Rename {old} to {new}', { old, new: name.trim() }),
+        message: tr('{references} to it in {files}: {list}.', {
+            references: tn('{count} reference', '{count} references', n), files: tn('{count} file', '{count} files', plan.length),
+            list: `${plan.map(e => e.path).slice(0, 4).join(', ')}${plan.length > 4 ? '…' : ''}` }),
+        detail: tr('Update them (smart rename: the imports keep working), or rename the file only.'),
         buttons: [
-            { id: 'cancel', label: 'Cancel', cancel: true },
-            { id: 'only', label: 'Rename only' },
-            { id: 'all', label: 'Rename and update', default: true },
+            { id: 'cancel', label: tr('Cancel'), cancel: true },
+            { id: 'only', label: tr('Rename only') },
+            { id: 'all', label: tr('Rename and update'), default: true },
         ],
     })
     if (!r?.button || r.button === 'cancel') return

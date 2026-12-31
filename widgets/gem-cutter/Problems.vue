@@ -12,68 +12,69 @@
     <div class="gcut-problems">
     <div class="gcut-ptools">
         <template v-if="s.checked.running">
-            <span class="gcut-busy"><span class="gcut-spin" />Checking {{ s.checked.done + 1 }} / {{ s.checked.total }}…</span>
-            <button type="button" class="gcut-ib" title="Stop checking" @click="clearChecked(project)">Stop</button>
+            <span class="gcut-busy"><span class="gcut-spin" />{{ t('Checking {done} / {total}…', { done: s.checked.done + 1, total: s.checked.total }) }}</span>
+            <button type="button" class="gcut-ib" :title="t('Stop checking')" @click="clearChecked(project)">{{ t('Stop') }}</button>
         </template>
-        <button v-else type="button" class="gcut-ib" title="Checks every .ts / .js / .vue file of the project" @click="checkAll(project)">✓ Check all files</button>
-        <button type="button" class="gcut-ib" title="Which checks Check all files runs" @click="chooseChecks($event)">Checks ▾</button>
+        <button v-else type="button" class="gcut-ib" :title="t('Checks every .ts / .js / .vue file of the project')" @click="checkAll(project)">✓ {{ t('Check all files') }}</button>
+        <button type="button" class="gcut-ib" :title="t('Which checks Check all files runs')" @click="chooseChecks($event)">{{ t('Checks') }} ▾</button>
         <!-- 0.4.0: ESLint -->
         <button v-if="canLint" type="button" class="gcut-ib" :disabled="s.checked.running || s.eslint.state === 'running'"
-                v-gem-tooltip="{ content: 'Lint', detail: 'The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Layer asks you once.' }"
-                @click="lintAll(project)">◆ Lint</button>
-        <label v-if="canLint" class="gcut-ib gcut-plint" v-gem-tooltip="{ content: 'Lint on save', detail: 'ESLint checks each file you save (its problems in All files).' }">
-            <input v-model="s.lintOnSave" type="checkbox"> on save
+                v-gem-tooltip="{ content: t('Lint'), detail: t('The project\'s own ESLint on every file (as saved). It runs the project\'s code: GEM Layer asks you once.') }"
+                @click="lintAll(project)">◆ {{ t('Lint') }}</button>
+        <label v-if="canLint" class="gcut-ib gcut-plint" v-gem-tooltip="{ content: t('Lint on save'), detail: t('ESLint checks each file you save (its problems in All files).') }">
+            <input v-model="s.lintOnSave" type="checkbox"> {{ t('on save') }}
         </label>
         <button v-if="s.eslint.state === 'missing' || s.eslint.state === 'no-config'" type="button" class="gcut-ib" :disabled="s.pkg.busy"
-                v-gem-tooltip="{ content: 'Set up ESLint', detail: s.eslint.note || 'Adds ESLint to the project (npm, devDependencies) and writes a basic eslint.config.mjs (asked first).' }"
-                @click="project.setupEslint()">Set up ESLint</button>
+                v-gem-tooltip="{ content: t('Set up ESLint'), detail: s.eslint.note || t('Adds ESLint to the project (npm, devDependencies) and writes a basic eslint.config.mjs (asked first).') }"
+                @click="project.setupEslint()">{{ t('Set up ESLint') }}</button>
         <span v-else-if="s.eslint.state === 'running'" class="gcut-busy"><span class="gcut-spin" />ESLint…</span>
-        <span v-else-if="s.eslint.state === 'needs-grant' || s.eslint.state === 'failed'" class="gcut-pskip" v-gem-tooltip="s.eslint.note">ESLint: {{ s.eslint.state === 'needs-grant' ? 'not allowed yet' : 'didn\'t run' }}</span>
-        <span v-if="s.checkSkip.length" class="gcut-pskip" :title="`Left out of Check all (the Explorer's right-click ▸ Include in Check all):\n${s.checkSkip.join('\n')}`">{{ s.checkSkip.length }} left out</span>
+        <span v-else-if="s.eslint.state === 'needs-grant' || s.eslint.state === 'failed'" class="gcut-pskip" v-gem-tooltip="s.eslint.note">{{ s.eslint.state === 'needs-grant' ? t('ESLint: not allowed yet') : t("ESLint: didn't run") }}</span>
+        <span v-if="s.checkSkip.length" class="gcut-pskip" :title="`${t('Left out of Check all (the Explorer\'s right-click ▸ Include in Check all):')}\n${s.checkSkip.join('\n')}`">{{ t('{count} left out', { count: s.checkSkip.length }) }}</span>
         <span class="gcut-pgrow" />
-        <button v-if="!s.checked.running && s.checked.at" type="button" class="gcut-ib" title="Clear the All files list" @click="clearChecked(project)">Clear</button>
+        <button v-if="!s.checked.running && s.checked.at" type="button" class="gcut-ib" :title="t('Clear the All files list')" @click="clearChecked(project)">{{ t('Clear') }}</button>
     </div>
     <div class="gcut-list">
-        <div v-if="!errs.length && !warns.length && !stale && !typed.length && !s.checked.files.length && !s.checked.running" class="gcut-empty">{{ s.build || s.lastOkAt ? 'No problems.' : 'Run the project to see its problems.' }}</div>
+        <div v-if="!errs.length && !warns.length && !stale && !typed.length && !s.checked.files.length && !s.checked.running" class="gcut-empty">{{ s.build || s.lastOkAt ? t('No problems.') : t('Run the project to see its problems.') }}</div>
         <div v-for="(p, i) in errs" :key="'e' + i" class="gcut-prob" data-gem-skin="row" :class="'err'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">✘</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
-            <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="t('npm: add {name} to the project (GEM Layer asks first)', { name: pkgOf(p) })" @click.stop="project.addPackage(pkgOf(p)!)">＋ {{ t('Add {name}', { name: pkgOf(p) }) }}</button>
+            <button type="button" class="gcut-ib gcut-pcopy" :title="t('Copy this problem')" @click.stop="copy([p])">⧉</button>
         </div>
         <div v-for="(p, i) in warns" :key="'w' + i" class="gcut-prob" data-gem-skin="row" :class="'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">▲</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
-            <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="t('npm: add {name} to the project (GEM Layer asks first)', { name: pkgOf(p) })" @click.stop="project.addPackage(pkgOf(p)!)">＋ {{ t('Add {name}', { name: pkgOf(p) }) }}</button>
+            <button type="button" class="gcut-ib gcut-pcopy" :title="t('Copy this problem')" @click.stop="copy([p])">⧉</button>
         </div>
-        <div v-if="stale" class="gcut-prob-head" title="Run (or save) to build again">{{ stale }} problem{{ stale === 1 ? '' : 's' }} from the last run hidden: {{ stale === 1 ? 'its file was' : 'their files were' }} edited since (Run or save to check again).</div>
+        <div v-if="stale" class="gcut-prob-head" :title="t('Run (or save) to build again')">{{ tn('{count} problem from the last run hidden: its file was edited since (Run or save to check again).', '{count} problems from the last run hidden: their files were edited since (Run or save to check again).', stale) }}</div>
         <p v-for="(n, i) in s.notes" :key="'n' + i" class="gcut-note">{{ n }}</p>
-        <div v-if="s.types === 'loading'" class="gcut-prob-head">TypeScript is loading (once per GEM Layer run)…</div>
+        <div v-if="s.types === 'loading'" class="gcut-prob-head">{{ t('TypeScript is loading (once per GEM Layer run)…') }}</div>
         <div v-if="s.typesNote" class="gcut-prob-head gcut-busy"><span class="gcut-spin" />{{ s.typesNote }}</div>
         <template v-if="typed.length">
-            <div class="gcut-prob-head">As you type (TypeScript): {{ s.typeProblems.path }}</div>
+            <div class="gcut-prob-head">{{ t('As you type (TypeScript): {file}', { file: s.typeProblems.path }) }}</div>
         <div v-for="(p, i) in typed" :key="'t' + i" class="gcut-prob" data-gem-skin="row" :class="p.rule === 'error' ? 'err' : 'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
             <span class="gcut-pi">{{ p.rule === 'error' ? '✘' : '▲' }}</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ where(p) }}</span>
-            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
-            <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
+            <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="t('npm: add {name} to the project (GEM Layer asks first)', { name: pkgOf(p) })" @click.stop="project.addPackage(pkgOf(p)!)">＋ {{ t('Add {name}', { name: pkgOf(p) }) }}</button>
+            <button type="button" class="gcut-ib gcut-pcopy" :title="t('Copy this problem')" @click.stop="copy([p])">⧉</button>
         </div>
         </template>
         <template v-if="s.checked.files.length">
-            <div class="gcut-prob-head">All files ({{ s.checked.files.length }} with problems, {{ when }})</div>
+            <div class="gcut-prob-head">{{ t('All files ({count} with problems, {time})', { count: s.checked.files.length, time: when }) }}</div>
             <template v-for="f in s.checked.files" :key="'f' + f.path">
                 <div class="gcut-pfile" :title="f.path">{{ f.path }} <span class="gcut-pcount">{{ f.items.length }}</span></div>
                 <div v-for="(p, i) in f.items" :key="f.path + i" class="gcut-prob" data-gem-skin="row" :class="p.rule === 'error' ? 'err' : 'warn'" role="button" tabindex="0" @click="go(p)" @keydown.enter="go(p)" @contextmenu.prevent="menu($event, p)">
                     <span class="gcut-pi">{{ p.rule === 'error' ? '✘' : '▲' }}</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ p.line }}:{{ p.column }}</span>
-                    <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="`npm: add ${pkgOf(p)} to the project (GEM Layer asks first)`" @click.stop="project.addPackage(pkgOf(p)!)">＋ Add {{ pkgOf(p) }}</button>
-                    <button type="button" class="gcut-ib gcut-pcopy" title="Copy this problem" @click.stop="copy([p])">⧉</button>
+                    <button v-if="pkgOf(p)" type="button" class="gcut-ib gcut-padd" :disabled="s.pkg.busy" :title="t('npm: add {name} to the project (GEM Layer asks first)', { name: pkgOf(p) })" @click.stop="project.addPackage(pkgOf(p)!)">＋ {{ t('Add {name}', { name: pkgOf(p) }) }}</button>
+                    <button type="button" class="gcut-ib gcut-pcopy" :title="t('Copy this problem')" @click.stop="copy([p])">⧉</button>
                 </div>
             </template>
         </template>
-        <div v-else-if="s.checked.at && !s.checked.running" class="gcut-prob-head">All files: no problems ({{ when }}).</div>
+        <div v-else-if="s.checked.at && !s.checked.running" class="gcut-prob-head">{{ t('All files: no problems ({time}).', { time: when }) }}</div>
     </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t, tn, time } from './words'   // NEW (0.10.1, GEM Layer's V3)
 import { computed, inject } from 'vue'
 import type { DevProblem, WidgetSdk } from 'gem/widgets'
 import { packageOf, type Project } from './project'
@@ -116,26 +117,26 @@ const line = (p: DevProblem) => (where(p) ? `${where(p)}: ${p.text}` : p.text)
 async function copy(list: DevProblem[]) {
     try {
         await sdk.clipboardSetText?.(list.map(line).join('\n'))
-        props.project.say(list.length === 1 ? 'Problem copied.' : `${list.length} problems copied.`)
+        props.project.say(list.length === 1 ? t('Problem copied.') : t('{count} problems copied.', { count: list.length }))
     } catch (err) {
-        props.project.say(`Not copied: ${String((err as Error)?.message ?? err)}`, false)
+        props.project.say(t('Not copied: {error}', { error: String((err as Error)?.message ?? err) }), false)
     }
 }
 async function menu(e: MouseEvent, p: DevProblem) {
     const all = [...errs.value, ...warns.value, ...typed.value, ...s.checked.files.flatMap(f => f.items)]
-    const id = await sdk.ui?.().menu(e, [{ id: 'copy', label: 'Copy' }, { id: 'all', label: `Copy all (${all.length})` }], { label: 'Problem' })
+    const id = await sdk.ui?.().menu(e, [{ id: 'copy', label: t('Copy') }, { id: 'all', label: t('Copy all ({count})', { count: all.length }) }], { label: t('Problem') })
     if (id === 'copy') void copy([p])
     else if (id === 'all') void copy(all)
 }
 
 // 0.2.10: when the list was made; which checks run (ESLint, Prettier: shown, not yet chosen)
-const when = computed(() => (s.checked.at ? new Date(s.checked.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''))
+const when = computed(() => (s.checked.at ? time(s.checked.at, { hour: '2-digit', minute: '2-digit' }) : ''))   // 0.10.1: as GEM Layer's language writes it
 async function chooseChecks(e: MouseEvent) {
     const items = CHECKS.map(c => {
         const why = c.unavailable(props.project)
-        return { id: c.id, label: `${s.checks.includes(c.id) && !why ? '✓ ' : '　'}${c.label}${why ? ' (coming)' : ''}`, disabled: !!why, title: why ?? undefined }
+        return { id: c.id, label: `${s.checks.includes(c.id) && !why ? '✓ ' : '　'}${t(c.label)}${why ? ` ${t('(coming)')}` : ''}`, disabled: !!why, title: why ?? undefined }
     })
-    const id = await sdk.ui?.().menu(e, items, { label: 'Checks' })
+    const id = await sdk.ui?.().menu(e, items, { label: t('Checks') })
     if (!id) return
     s.checks = s.checks.includes(id) ? s.checks.filter(c => c !== id) : [...s.checks, id]
 }

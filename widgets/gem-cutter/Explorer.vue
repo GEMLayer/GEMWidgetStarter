@@ -20,12 +20,12 @@
 -->
 <template>
     <div ref="rootEl" class="gcut-explorer" :class="{ dragging: !!dragging }">
-        <div class="gcut-ex-head" :class="{ live: !!project.state.folder, drop: dropAt === '' }" title="New file, new folder… (a click or a right-click)"
+        <div class="gcut-ex-head" :class="{ live: !!project.state.folder, drop: dropAt === '' }" :title="t('New file, new folder… (a click or a right-click)')"
              @click="headMenu($event)" @contextmenu.prevent="headMenu($event)">
-            <span class="gcut-proj">{{ project.state.name || 'No project' }}</span>
-            <span v-if="project.state.watching" class="gcut-dot" title="GEM Cutter watches this folder: what an AI or another editor writes there reloads it." />
+            <span class="gcut-proj">{{ project.state.name || t('No project') }}</span>
+            <span v-if="project.state.watching" class="gcut-dot" :title="t('GEM Cutter watches this folder: what an AI or another editor writes there reloads it.')" />
         </div>
-        <div v-if="!rows.length" class="gcut-empty">New ▾ makes a project; Open a folder… opens one.</div>
+        <div v-if="!rows.length" class="gcut-empty">{{ t('New ▾ makes a project; Open a folder… opens one.') }}</div>
         <button v-for="r in rows" :key="r.key" type="button"
                 class="gcut-row" data-gem-skin="row" :class="{ dir: r.dir, flash: r.path === flashed }" :data-row="r.path"
                 :data-gem-state="[r.path === project.state.active && 'open', r.dir && dropAt === r.path && 'drop'].filter(Boolean).join(' ') || undefined"
@@ -37,18 +37,19 @@
                 @click="onRowClick($event, r)"
                 @contextmenu.prevent="onRowMenu($event, r)">
             <span class="gcut-ico">{{ r.dir ? (folded.has(r.path) ? '▸' : '▾') : icon(r.name) }}</span>
-            <span class="gcut-name" :class="{ 'gcut-skipped': isSkipped(project, r.path), 'gcut-lib': isLibRow(r) }">{{ r.path === SHARED_DIR ? 'Shared libraries' : r.name }}</span>
+            <span class="gcut-name" :class="{ 'gcut-skipped': isSkipped(project, r.path), 'gcut-lib': isLibRow(r) }">{{ r.path === SHARED_DIR ? t('Shared libraries') : r.name }}</span>
             <span v-if="libraryOf(r)" class="gcut-dim gcut-lib-ver">{{ libraryOf(r)!.version }}</span>
             <!-- 0.2.13: left out of Check all (this one; what's in a folder left out is dimmed) -->
-            <span v-if="project.state.checkSkip.includes(r.path)" class="gcut-skip" title="Left out of Check all (right-click ▸ Include in Check all)">⊘</span>
-            <span v-if="!r.dir && project.state.conflicts.includes(r.path)" class="gcut-warn" title="Changed on disk while you edited it">⚠</span>
-            <span v-else-if="!r.dir && project.isDirty(r.path)" class="gcut-dirty" title="Not saved">●</span>
+            <span v-if="project.state.checkSkip.includes(r.path)" class="gcut-skip" :title="t('Left out of Check all (right-click ▸ Include in Check all)')">⊘</span>
+            <span v-if="!r.dir && project.state.conflicts.includes(r.path)" class="gcut-warn" :title="t('Changed on disk while you edited it')">⚠</span>
+            <span v-else-if="!r.dir && project.isDirty(r.path)" class="gcut-dirty" :title="t('Not saved')">●</span>
         </button>
         <div v-if="project.state.folder" class="gcut-ex-foot" :title="project.state.folder">{{ project.state.folder }}</div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t } from './words'   // NEW (0.10.1, GEM Layer's V3)
 import { computed, inject, nextTick, reactive, ref, watch } from 'vue'
 import type { TooltipOptions, WidgetSdk } from 'gem/widgets'
 import { SHARED, type Project } from './project'
@@ -147,10 +148,10 @@ async function headMenu(e: MouseEvent) {
     const pr = props.project
     if (!pr.state.folder) return
     const id = await sdk.ui?.().menu(e.currentTarget as HTMLElement, [
-        { id: 'new-file', label: 'New file…' },
-        { id: 'new-folder', label: 'New folder…' },
-        { id: 'folder', label: 'Show in folder', title: 'In GEM Layer\'s explorer' },
-        { id: 'copy', label: 'Copy path' },
+        { id: 'new-file', label: t('New file…') },
+        { id: 'new-folder', label: t('New folder…') },
+        { id: 'folder', label: t('Show in folder'), title: t("In GEM Layer's explorer") },
+        { id: 'copy', label: t('Copy path') },
     ], { label: pr.state.name })
     if (!id) return
     if (id === 'folder') await sdk.reveal?.(pr.state.folder)
@@ -189,13 +190,13 @@ const isLibRow = (r: Row) => r.path === SHARED_DIR || !!libraryOf(r)
 /** 0.3.1: GEM Layer's tooltips (easier to read than the browser's title): the path; a library's details. */
 function tipOf(r: Row): TooltipOptions | string {
     const ws = props.project.state.workspace
-    if (r.path === SHARED_DIR) return { content: 'Shared libraries', detail: `The workspace's libraries (${ws}${ws.includes('\\') ? '\\' : '/'}shared), imported as @shared/<name> and built into each widget that uses them.` }
+    if (r.path === SHARED_DIR) return { content: t('Shared libraries'), detail: t("The workspace's libraries ({folder}), imported as @shared/<name> and built into each widget that uses them.", { folder: `${ws}${ws.includes('\\') ? '\\' : '/'}shared` }) }
     const lib = libraryOf(r)
     if (!lib) return r.path
     const users = props.project.state.libraryUsers[lib.name]
-    const used = users === 'finding' ? 'Finding the widgets that use it…'
-        : Array.isArray(users) ? (users.length ? `Used by ${users.join(', ')}.` : 'No widget of the workspace uses it.')
-            : 'Finding the widgets that use it…'
+    const used = users === 'finding' ? t('Finding the widgets that use it…')
+        : Array.isArray(users) ? (users.length ? t('Used by {widgets}.', { widgets: users.join(', ') }) : t('No widget of the workspace uses it.'))
+            : t('Finding the widgets that use it…')
     return { content: `${lib.name} ${lib.version}`, detail: [lib.description, used].filter(Boolean).join(' ') }
 }
 function onRowEnter(r: Row) {
