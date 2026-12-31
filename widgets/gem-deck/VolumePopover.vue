@@ -2,6 +2,7 @@
 // The volume slider, in the shell's popover (sdk.ui().openPopover, 2026-10-23): never clipped
 // by the player's place, closed by a click elsewhere, Esc, or the 🔊 button again.
 // useVolumePopover.ts opens it and keeps `volume` current (handle.update).
+import { t as tr, percent } from './words'   // NEW (1.14.1, GEM Layer's V3)
 const props = defineProps<{
   volume: number
   onInput: (value: number) => void
@@ -20,17 +21,17 @@ const props = defineProps<{
       :min="0"
       :max="1"
       :step="0.01"
-      aria-label="Volume"
-      :value-text="`${Math.round(volume * 100)} %`"
+      :aria-label="tr('Volume')"
+      :value-text="percent(Math.round(volume * 100))"
       :model-value="volume"
       @update:model-value="onInput"
     />
-    <span class="vol-pct">{{ Math.round(volume * 100) }}%</span>
+    <span class="vol-pct">{{ percent(Math.round(volume * 100)) }}</span>
     <button
       v-if="onMute"
       class="vol-mute"
       type="button"
-      v-gem-tooltip="volume > 0 ? 'Mute' : 'Unmute'"
+      v-gem-tooltip="volume > 0 ? tr('Mute') : tr('Unmute')"
       @click="onMute()"
     >
       {{ volume > 0 ? '🔇' : '🔊' }}

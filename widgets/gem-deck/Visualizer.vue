@@ -12,6 +12,7 @@
 // there. The handle is kept in a lifecycle cell (the copy's, across leaving and coming back).
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 'gem/widgets'
+import { t as tr, words } from './words'   // NEW (1.14.1, GEM Layer's V3)
 
 // NEW (1.13.0, Guillaume): the looks are GEM Layer's list (sdk.visualizations()): GEM Layer's, then the user's own
 // (the .gemviz files they added: Appearance ▸ Visualizations), read again at each click and menu; right-click lists
@@ -19,16 +20,18 @@ import type { WidgetSdk, MediaVisual, MediaVisualization, MediaWallpaper } from 
 // NEW (1.9.0): grow: it fills the room it is given (GEM Deck's window: the bigger the window, the bigger the picture)
 const props = defineProps<{ playing: boolean; title?: string; pos?: number; len?: number; grow?: boolean }>()
 
-type Look = { id: string; name: string }
-const CLASSIC: Look = { id: 'classic', name: 'Bars (GEM Deck)' }
+// CHANGED (1.14.1): names kept in English (words()) and shown translated (lookLabel); the user's own (mine) as named
+type Look = { id: string; name: string; mine?: boolean }
+const CLASSIC: Look = { id: 'classic', name: words('Bars (GEM Deck)') }
 // Before GEM Layer's list (older shells: GEM Layer's five)
 const FIRST_LOOKS: Look[] = [
-    CLASSIC, { id: 'bars', name: 'Bars' }, { id: 'scope', name: 'Scope' }, { id: 'rings', name: 'Rings' },
-    { id: 'tunnel', name: 'Tunnel' }, { id: 'cover-glow', name: 'Cover glow' },
+    CLASSIC, { id: 'bars', name: words('Bars') }, { id: 'scope', name: words('Scope') }, { id: 'rings', name: words('Rings') },
+    { id: 'tunnel', name: words('Tunnel') }, { id: 'cover-glow', name: words('Cover glow') },
 ]
 const looks = ref<Look[]>(FIRST_LOOKS)
 const look = ref<string>('classic')
-const lookName = computed(() => looks.value.find(l => l.id === look.value)?.name ?? look.value)
+const lookLabel = (l: Look) => l.mine ? tr('{name} (yours)', { name: l.name }) : tr(l.name)
+const lookName = computed(() => { const l = looks.value.find(x => x.id === look.value); return l ? lookLabel(l) : look.value })
 let drawing: MediaVisualization | null = null
 
 const sdk = inject<WidgetSdk>('widgetSdk')
@@ -168,7 +171,7 @@ async function readLooks(): Promise<Look[]> {
     if (!sdk?.visualizations) return looks.value
     try {
         const list = await sdk.visualizations()
-        looks.value = [CLASSIC, ...list.map(v => ({ id: v.id, name: v.mine ? `${v.name} (yours)` : v.name }))]
+        looks.value = [CLASSIC, ...list.map(v => ({ id: v.id, name: v.name, mine: !!v.mine }))]
     } catch { /* the list as it was */ }
     return looks.value
 }
@@ -202,9 +205,9 @@ async function onMenu(e: MouseEvent) {
     const list = await readLooks()
     // 1.13.0: every look (flat menus hold 30: the first 27)
     const id = await sdk.ui().menu(e, [
-        on ? { id: 'wall-off', label: 'Off the wallpaper' } : { id: 'wall-on', label: 'On the wallpaper' },
-        { id: 'next', label: 'Next look' },
-        ...list.slice(0, 27).map(l => ({ id: `look:${l.id}`, label: `${l.id === look.value ? '✓ ' : ''}${l.name}`.slice(0, 80) })),
+        on ? { id: 'wall-off', label: tr('Off the wallpaper') } : { id: 'wall-on', label: tr('On the wallpaper') },
+        { id: 'next', label: tr('Next look') },
+        ...list.slice(0, 27).map(l => ({ id: `look:${l.id}`, label: `${l.id === look.value ? '✓ ' : ''}${lookLabel(l)}`.slice(0, 80) })),
     ])
     if (id === 'wall-on') putOnWallpaper()
     else if (id === 'wall-off') { wallpaper.value?.stop(); wallpaper.value = null }
@@ -232,7 +235,7 @@ onBeforeUnmount(stopAll)
 <template>
   <!-- The bars: a skin styles the strip (its height, background) and the bars' colours (custom properties) -->
   <div ref="box" class="deck-viz" :class="{ gem: look !== 'classic', grow }" data-gem-skin="visualizer" role="button" tabindex="0"
-       :aria-label="`Visualization: ${lookName}. Click for the next one`" v-gem-tooltip="{ content: lookName, detail: 'Click for the next visualization · Right-click: on the wallpaper' }"
+       :aria-label="tr('Visualization: {name}. Click for the next one', { name: lookName })" v-gem-tooltip="{ content: lookName, detail: tr('Click for the next visualization · Right-click: on the wallpaper') }"
        @click="nextLook" @keydown.enter.prevent="nextLook" @keydown.space.prevent="nextLook" @contextmenu.prevent.stop="onMenu">
     <canvas ref="canvas" class="deck-viz-canvas"></canvas>
     <span ref="probe" class="deck-viz-probe"></span>

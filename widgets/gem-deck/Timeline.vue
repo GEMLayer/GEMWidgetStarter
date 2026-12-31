@@ -12,6 +12,7 @@
 // printed scale's numbers, which follow the track's length (a skin's own text can't):
 //   band-mark   a minute's number at its place ("0", "1", "2"…: every 1, 2, 5, 10, 15, 30 or 60 minutes, 7 at most)
 //   band-unit   "MIN", at the right
+import { t as tr } from './words'   // NEW (1.14.1, GEM Layer's V3)
 import { ref, computed } from 'vue'
 import { useGemContext } from 'gem/widgets'
 import type { TooltipOptions } from 'gem/widgets'
@@ -52,7 +53,7 @@ const marks = computed(() => {
     :class="{ scaled }"
     data-gem-skin="band"
     role="slider"
-    aria-label="Position in the track"
+    :aria-label="tr('Position in the track')"
     :aria-valuemin="0"
     :aria-valuemax="Math.round(duration || 0)"
     :aria-valuenow="Math.round(currentTime || 0)"

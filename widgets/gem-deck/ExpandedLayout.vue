@@ -4,6 +4,7 @@ import { startRename, useGemContext } from 'gem/widgets'
 import type { GemScrollAreaRef, TooltipOptions } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 import { reasonText } from './usePlaylist'
+import { t as tr, tn, percent, queueTitle } from './words'   // NEW (1.14.1, GEM Layer's V3); tr: t is the track in the template
 import { useVolumePopover } from './useVolumePopover'
 import Timeline from './Timeline.vue'   // 1.3.0: the timeline drawn from the widget's own elements
 import Visualizer from './Visualizer.vue'   // NEW (1.7.0): the music's bars
@@ -18,7 +19,7 @@ function rowTip(t: Track) {
   const secs = t.duration || (isCurrent ? props.duration : 0)
   const lines: string[] = []
   if (secs) lines.push(fmtTime(secs))
-  if (t.missing) lines.push(`Can't be played: ${reasonText(t.missingReason)}`, 'Double-click to try again')
+  if (t.missing) lines.push(tr("Can't be played: {why}", { why: reasonText(t.missingReason) }), tr('Double-click to try again'))
   return lines.length ? { content: t.name, detail: lines.join('\n') } : t.name
 }
 
@@ -101,12 +102,15 @@ const isPressing = ref(false)
 // reels. Its look and motion are the skin's (the reels turn with the value playing, the packs follow progress); its
 // size and places are this layout's (a real cassette's proportions).
 const ctx = useGemContext()
+/** NEW (1.14.1): the cassette label's name: the queue's (its default in the language shown), else « Mixtape ». */
+const tapeName = computed(() => props.queueName ? queueTitle(props.queueName) : tr('Mixtape'))
 // CHANGED (1.6.1, Guillaume): in every width (the sidebar's too), scaled down to fit (the bay's width: its CSS)
 const cassetteLine = computed(() => {
   const n = props.queue.length
   const secs = props.queue.reduce((sum, t) => sum + (t.duration || 0), 0)
   const mins = Math.round(secs / 60)
-  return `${n} track${n === 1 ? '' : 's'}${mins ? ` · ${mins} min` : ''}`
+  const tracks = tn('{count} track', '{count} tracks', n)
+  return mins ? `${tracks} · ${tr('{count} min', { count: mins })}` : tracks
 })
 
 // Narrow classes: two fixed control rows (transport, then the rest) instead of clipping.
@@ -114,7 +118,7 @@ const compact = computed(() => ['narrow', 'ultra', 'micro'].includes(props.layou
 // NEW (1.7.0): the bars under the controls, where there's room for them
 
 const playTooltip = computed((): TooltipOptions => {
-  const head = props.isPlaying ? 'Pause' : 'Play'
+  const head = props.isPlaying ? tr('Pause') : tr('Play')
   const name = props.current?.name
   const timeLine = `${fmtTime(props.currentTime)} / ${fmtTime(props.duration || 0)}`
   return name
@@ -136,8 +140,8 @@ function onBeginRename() {
   const head = labelTitleEl.value ?? queueHeadEl.value?.querySelector<HTMLElement>('.gem-fold-header') ?? queueHeadEl.value
   if (!head) return
   void startRename(head, {
-    value: props.queueName,
-    validate: (v) => v.trim() ? null : 'A name is needed.',
+    value: queueTitle(props.queueName),   // 1.14.1: the default name as shown
+    validate: (v) => v.trim() ? null : tr('A name is needed.'),
     onCommit: (name) => emit('rename-queue', name),
   })
 }
@@ -254,7 +258,7 @@ defineExpose({ controlsEl, queueEl })
           class="btn narrow"
           data-gem-skin="button.speed"
           type="button"
-          v-gem-tooltip="{ content: 'Playback speed', detail: 'Left-click to increase · Right-click to decrease' }"
+          v-gem-tooltip="{ content: tr('Playback speed'), detail: tr('Left-click to increase · Right-click to decrease') }"
           @click="emit('adjust-speed', 0.1)"
           @contextmenu.prevent.stop="emit('adjust-speed', -0.1)"
         >
@@ -267,7 +271,7 @@ defineExpose({ controlsEl, queueEl })
           data-gem-skin="button.shuffle"
           :data-gem-state="shuffle ? 'on' : undefined"
           type="button"
-          v-gem-tooltip="{ content: shuffle ? 'Shuffle: On' : 'Shuffle: Off', detail: 'Randomises playback order' }"
+          v-gem-tooltip="{ content: shuffle ? tr('Shuffle: On') : tr('Shuffle: Off'), detail: tr('Randomises playback order') }"
           @click="emit('toggle-shuffle')"
         >
           🔀
@@ -279,7 +283,7 @@ defineExpose({ controlsEl, queueEl })
           data-gem-skin="button.repeat"
           :data-gem-state="repeat !== 'off' ? 'on' : undefined"
           type="button"
-          v-gem-tooltip="{ content: repeat === 'off' ? 'Repeat: Off' : repeat === 'all' ? 'Repeat: All' : 'Repeat: One', detail: 'Click to cycle: Off → All → One' }"
+          v-gem-tooltip="{ content: repeat === 'off' ? tr('Repeat: Off') : repeat === 'all' ? tr('Repeat: All') : tr('Repeat: One'), detail: tr('Click to cycle: Off → All → One') }"
           @click="emit('toggle-repeat')"
         >
           {{ repeat === 'one' ? '🔂' : '🔁' }}
@@ -292,7 +296,7 @@ defineExpose({ controlsEl, queueEl })
           :data-gem-state="volPop.open.value ? 'on' : undefined"
           type="button"
           :aria-expanded="volPop.open.value ? 'true' : 'false'"
-          v-gem-tooltip="{ content: `Volume: ${Math.round(volume * 100)}%`, detail: 'Click to open volume slider' }"
+          v-gem-tooltip="{ content: tr('Volume: {value}', { value: percent(Math.round(volume * 100)) }), detail: tr('Click to open volume slider') }"
           @click="volPop.toggle"
         >
           {{ volumeIcon }}
@@ -304,7 +308,7 @@ defineExpose({ controlsEl, queueEl })
           class="btn narrow"
           data-gem-skin="button.window"
           type="button"
-          v-gem-tooltip="{ content: 'Open in a window', detail: 'GEM Deck moves into a window of its own; closing it brings it back' }"
+          v-gem-tooltip="{ content: tr('Open in a window'), detail: tr('GEM Deck moves into a window of its own; closing it brings it back') }"
           @click="emit('pop-out')"
         >
           ⧉
@@ -335,13 +339,13 @@ defineExpose({ controlsEl, queueEl })
          left, ➕ 💾 at the right; the head and the tools' row under it aren't shown -->
     <template v-if="ctx.variant.cassette === 'shown'">
     <div class="cassette-bay">
-      <div class="cassette" data-gem-skin="cassette" role="group" :aria-label="`Queue: ${queueName || 'Mixtape'}`">
+      <div class="cassette" data-gem-skin="cassette" role="group" :aria-label="tr('Queue: {name}', { name: tapeName })">
         <div class="cassette-label" data-gem-skin="cassette-label" role="button" tabindex="0" :aria-expanded="showQueue ? 'true' : 'false'"
-             v-gem-tooltip="{ content: queueName || 'Mixtape', detail: showQueue ? 'Double-click to fold the list' : 'Double-click to show the list' }"
+             v-gem-tooltip="{ content: tapeName, detail: showQueue ? tr('Double-click to fold the list') : tr('Double-click to show the list') }"
              @dblclick="onLabelDblClick" @keydown.enter.self.prevent="emit('toggle-queue')" @keydown.space.self.prevent="emit('toggle-queue')">
-          <span ref="labelTitleEl" class="label-title" data-gem-skin="label-title" data-gem-skin-decor>{{ queueName || 'Mixtape' }}</span>
+          <span ref="labelTitleEl" class="label-title" data-gem-skin="label-title" data-gem-skin-decor>{{ tapeName }}</span>
           <span class="label-line" data-gem-skin="label-line" data-gem-skin-decor>{{ cassetteLine }}</span>
-          <button v-if="queue.length" class="icon-btn cassette-btn cassette-rename" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="'Rename the playlist'" @click.stop="onBeginRename">✎</button>
+          <button v-if="queue.length" class="icon-btn cassette-btn cassette-rename" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="tr('Rename the playlist')" @click.stop="onBeginRename">✎</button>
         </div>
         <div class="cassette-window" data-gem-skin="cassette-window" aria-hidden="true">
           <span class="tape left" data-gem-skin="tape.left" data-gem-skin-decor></span>
@@ -349,9 +353,9 @@ defineExpose({ controlsEl, queueEl })
           <span class="reel left" data-gem-skin="reel.left" data-gem-skin-decor></span>
           <span class="reel right" data-gem-skin="reel.right" data-gem-skin-decor></span>
         </div>
-        <button v-if="queue.length" class="icon-btn cassette-btn cassette-clear" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="'Clear the queue'" @click="emit('clear-queue')">🗑</button>
-        <button class="icon-btn cassette-btn cassette-add" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="{ content: 'Add to the queue', detail: 'Audio files and playlists' }" @click.stop.prevent="emit('click-pick')">➕</button>
-        <button v-if="queue.length" class="icon-btn cassette-btn cassette-save" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="{ content: 'Save playlist to file', detail: 'M3U8: opens in other players too' }" @click="emit('save-playlist')">💾</button>
+        <button v-if="queue.length" class="icon-btn cassette-btn cassette-clear" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="tr('Clear the queue')" @click="emit('clear-queue')">🗑</button>
+        <button class="icon-btn cassette-btn cassette-add" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="{ content: tr('Add to the queue'), detail: tr('Audio files and playlists') }" @click.stop.prevent="emit('click-pick')">➕</button>
+        <button v-if="queue.length" class="icon-btn cassette-btn cassette-save" data-gem-skin="icon-button.cassette" type="button" v-gem-tooltip="{ content: tr('Save playlist to file'), detail: tr('M3U8: opens in other players too') }" @click="emit('save-playlist')">💾</button>
       </div>
     </div>
     </template>
@@ -360,14 +364,14 @@ defineExpose({ controlsEl, queueEl })
          list, ✎ renames; a long name scrolls instead of pushing anything out. -->
     <div v-if="queue.length && ctx.variant.cassette !== 'shown'" ref="queueHeadEl" class="queue-head" data-gem-skin="queue-head" data-rename-row>
       <gem-fold-header
-        :label="queueName"
+        :label="queueTitle(queueName)"
         :status="String(queue.length)"
         :folded="!showQueue"
-        :hint="showQueue ? 'Double-click to fold the list' : 'Double-click to show the list'"
+        :hint="showQueue ? tr('Double-click to fold the list') : tr('Double-click to show the list')"
         @update:folded="emit('toggle-queue')"
       >
         <template #actions>
-          <button class="icon-btn qh-edit" data-gem-skin="icon-button" type="button" v-gem-tooltip="'Rename the playlist'" @click.stop="onBeginRename">✎</button>
+          <button class="icon-btn qh-edit" data-gem-skin="icon-button" type="button" v-gem-tooltip="tr('Rename the playlist')" @click.stop="onBeginRename">✎</button>
         </template>
       </gem-fold-header>
     </div>
@@ -375,11 +379,11 @@ defineExpose({ controlsEl, queueEl })
     <!-- Under the head: 🗑 on the left, ➕ 💾 on the right -->
     <div v-if="queue.length && ctx.variant.cassette !== 'shown'" class="queue-tools">
       <div class="qt-side qt-left">
-        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="'Clear the queue'" @click="emit('clear-queue')">🗑</button>
+        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="tr('Clear the queue')" @click="emit('clear-queue')">🗑</button>
       </div>
       <div class="qt-side qt-right">
-        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="{ content: 'Add to the queue', detail: 'Audio files and playlists' }" @click.stop.prevent="emit('click-pick')">➕</button>
-        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="{ content: 'Save playlist to file', detail: 'M3U8: opens in other players too' }" @click="emit('save-playlist')">💾</button>
+        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="{ content: tr('Add to the queue'), detail: tr('Audio files and playlists') }" @click.stop.prevent="emit('click-pick')">➕</button>
+        <button class="icon-btn" data-gem-skin="icon-button" type="button" v-gem-tooltip="{ content: tr('Save playlist to file'), detail: tr('M3U8: opens in other players too') }" @click="emit('save-playlist')">💾</button>
       </div>
     </div>
 
@@ -392,7 +396,7 @@ defineExpose({ controlsEl, queueEl })
     >
     <template #head>
         <div class="row header" data-gem-skin="row.head">
-            <span>#</span><span>Title</span><span class="dur">Length</span><span class="act"></span>
+            <span>#</span><span>{{ tr('Title') }}</span><span class="dur">{{ tr('Length') }}</span><span class="act"></span>
         </div>
     </template>
 
@@ -432,7 +436,7 @@ defineExpose({ controlsEl, queueEl })
         <template v-else>
             {{ t.name }}
         </template>
-        <span v-if="t.missing" class="skip-tag">[missing]</span>
+        <span v-if="t.missing" class="skip-tag">{{ tr('[missing]') }}</span>
         </span>
 
         <!-- Narrowest lists (no ✕ column): a ✕ over the title's end, on hover / selection -->
@@ -441,7 +445,7 @@ defineExpose({ controlsEl, queueEl })
             class="icon-btn row-x"
             data-gem-skin="icon-button.remove"
             type="button"
-            v-gem-tooltip="{ content: 'Remove from queue', detail: 'Or select it and press the key shown.', command: 'remove-track' }"
+            v-gem-tooltip="{ content: tr('Remove from queue'), detail: tr('Or select it and press the key shown.'), command: 'remove-track' }"
             @click.stop="emit('remove-at', i)"
             @pointerdown.stop
         >
@@ -463,7 +467,7 @@ defineExpose({ controlsEl, queueEl })
             class="icon-btn"
             data-gem-skin="icon-button.remove"
             type="button"
-            v-gem-tooltip="'Remove from queue'"
+            v-gem-tooltip="tr('Remove from queue')"
             @click.stop="emit('remove-at', i)"
         >
             ✕
@@ -473,8 +477,8 @@ defineExpose({ controlsEl, queueEl })
     </gem-scroll-area>
     <!-- Empty State -->
     <div v-if="queue.length === 0" class="empty" data-gem-skin="note">
-      <p>Drop audio files here or</p>
-      <button class="btn" data-gem-skin="button" type="button" @click.stop.prevent="emit('click-pick')">Add files…</button>
+      <p>{{ tr('Drop audio files here or') }}</p>
+      <button class="btn" data-gem-skin="button" type="button" @click.stop.prevent="emit('click-pick')">{{ tr('Add files…') }}</button>
     </div>
   </div>
 </template>

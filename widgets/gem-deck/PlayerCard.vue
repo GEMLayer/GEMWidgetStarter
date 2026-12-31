@@ -9,10 +9,12 @@
 -->
 <script setup lang="ts">
 import { ref, computed, inject, onMounted, onBeforeUnmount } from 'vue'
+import { setDeckWords, t as tr } from './words'   // NEW (1.14.1, GEM Layer's V3)
 import type { WidgetSdk } from 'gem/widgets'
 import type { Track } from './usePlayerState'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+setDeckWords(sdk)   // NEW (1.14.1): this card can show with no GEM Deck open (its own SDK)
 if (!sdk?.audio || !sdk.lifecycle) throw new Error('[gem-deck] card: widgetSdk is not available')
 
 const life = sdk.lifecycle()
@@ -26,7 +28,7 @@ const playing = ref(!music.paused)
 const time = ref(music.currentTime || 0)
 const duration = ref(Number.isFinite(music.duration) ? music.duration : 0)
 
-const title = computed(() => queue.value[currentIndex.value]?.name || 'Nothing playing')
+const title = computed(() => queue.value[currentIndex.value]?.name || tr('Nothing playing'))
 const progress = computed(() => duration.value > 0 ? Math.min(100, (time.value / duration.value) * 100) : 0)
 
 function sync() {
@@ -74,12 +76,12 @@ onBeforeUnmount(() => {
   <div class="pc">
     <div class="pc-track" v-gem-tooltip="title">{{ title }}</div>
     <div class="pc-row">
-      <button class="pc-btn" aria-label="Previous track" v-gem-tooltip="'Previous'" @click="move('prev')">⏮</button>
-      <button class="pc-btn pc-btn--main" :aria-label="playing ? 'Pause' : 'Play'" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">
+      <button class="pc-btn" :aria-label="tr('Previous track')" v-gem-tooltip="tr('Previous')" @click="move('prev')">⏮</button>
+      <button class="pc-btn pc-btn--main" :aria-label="playing ? tr('Pause') : tr('Play')" v-gem-tooltip="playing ? tr('Pause') : tr('Play')" @click="toggle">
         {{ playing ? '⏸' : '▶' }}
       </button>
-      <button class="pc-btn" aria-label="Next track" v-gem-tooltip="'Next'" @click="move('next')">⏭</button>
-      <span class="pc-state">{{ playing ? 'Playing' : 'Paused' }}</span>
+      <button class="pc-btn" :aria-label="tr('Next track')" v-gem-tooltip="tr('Next')" @click="move('next')">⏭</button>
+      <span class="pc-state">{{ playing ? tr('Playing') : tr('Paused') }}</span>
     </div>
     <div class="pc-bar" aria-hidden="true"><div class="pc-fill" :style="{ width: progress + '%' }"></div></div>
   </div>

@@ -7,6 +7,7 @@
 //   radio-dial                  the glass (its states: dragging)
 //   radio-band.top / .middle / .bottom   three printed bands (empty: a skin prints them with its decorations' text)
 //   radio-needle                the needle (its place: the widget's)
+import { t as tr } from './words'   // NEW (1.14.1, GEM Layer's V3)
 import { ref } from 'vue'
 import type { TooltipOptions } from 'gem/widgets'
 import { useSeek } from './useSeek'
@@ -27,7 +28,7 @@ const { dragging, fraction, valueText, onPointerDown, onPointerMove, onPointerUp
     class="radio-dial"
     data-gem-skin="radio-dial"
     role="slider"
-    aria-label="Position in the track"
+    :aria-label="tr('Position in the track')"
     :aria-valuemin="0"
     :aria-valuemax="Math.round(duration || 0)"
     :aria-valuenow="Math.round(currentTime || 0)"

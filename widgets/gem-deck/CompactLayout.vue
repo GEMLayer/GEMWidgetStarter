@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t as tr, percent } from './words'   // NEW (1.14.1, GEM Layer's V3)
 import { computed } from 'vue'
 import { useGemContext } from 'gem/widgets'
 import type { TooltipOptions } from 'gem/widgets'
@@ -52,12 +53,12 @@ const volPop = useVolumePopover({
   >
     <!-- Title strip with volume button at right -->
     <div class="compact-title" data-gem-skin="strip" v-gem-tooltip="playTooltip">
-      <span class="title-text">{{ current?.name || 'No track' }}</span>
+      <span class="title-text">{{ current?.name || tr('No track') }}</span>
       <button
         class="btn vol-in-title"
         data-gem-skin="button.volume"
         :data-gem-state="volume === 0 || volPop.open.value ? 'on' : undefined"
-        v-gem-tooltip="{ content: `Volume: ${Math.round(volume * 100)}%`, detail: 'Click to open volume slider' }"
+        v-gem-tooltip="{ content: tr('Volume: {value}', { value: percent(Math.round(volume * 100)) }), detail: tr('Click to open volume slider') }"
         :aria-expanded="volPop.open.value ? 'true' : 'false'"
         @click.stop="volPop.toggle"
       >
@@ -74,13 +75,13 @@ const volPop = useVolumePopover({
     <div class="compact-controls" :class="{ three: canPopOut }">
       <!-- The play-pause command (entry.ts): a click runs it as Space does; the tooltip shows its keys -->
       <button class="btn" data-gem-skin="button.play" :data-gem-state="isPlaying ? 'on' : undefined"
-              v-gem-command="{ id: 'play-pause', content: isPlaying ? 'Pause' : 'Play', detail: current?.name }" :disabled="!hasTracks">
+              v-gem-command="{ id: 'play-pause', content: isPlaying ? tr('Pause') : tr('Play'), detail: current?.name }" :disabled="!hasTracks">
         <span v-if="isPlaying">⏸</span><span v-else>▶</span>
       </button>
-      <button class="btn" data-gem-skin="button.add" v-gem-tooltip="'Add files to the queue'" @click="emit('click-pick')">+</button>
+      <button class="btn" data-gem-skin="button.add" v-gem-tooltip="tr('Add files to the queue')" @click="emit('click-pick')">+</button>
       <!-- NEW (1.9.0): into a window of its own -->
       <button v-if="canPopOut" class="btn" data-gem-skin="button.window"
-              v-gem-tooltip="{ content: 'Open in a window', detail: 'GEM Deck moves into a window of its own; closing it brings it back' }" @click="emit('pop-out')">⧉</button>
+              v-gem-tooltip="{ content: tr('Open in a window'), detail: tr('GEM Deck moves into a window of its own; closing it brings it back') }" @click="emit('pop-out')">⧉</button>
     </div>
   </div>
 </template>
