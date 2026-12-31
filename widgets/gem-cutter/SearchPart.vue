@@ -8,14 +8,14 @@
 <template>
     <div class="gcut-search">
         <div class="gcut-search-bar">
-            <input ref="box" v-model="q" class="gcut-search-in" spellcheck="false" placeholder="Find in files…" @keydown.enter="run(true)">
-            <button type="button" class="gcut-ib" :aria-pressed="!!o.caseSensitive" title="Match case" @click="o.caseSensitive = !o.caseSensitive">Aa</button>
-            <button type="button" class="gcut-ib" :aria-pressed="!!o.word" title="Whole words" @click="o.word = !o.word">W</button>
-            <button type="button" class="gcut-ib" :aria-pressed="!!o.regex" title="A regular expression" @click="o.regex = !o.regex">.*</button>
+            <input ref="box" v-model="q" class="gcut-search-in" spellcheck="false" :placeholder="t('Find in files…')" @keydown.enter="run(true)">
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.caseSensitive" :title="t('Match case')" @click="o.caseSensitive = !o.caseSensitive">Aa</button>
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.word" :title="t('Whole words')" @click="o.word = !o.word">W</button>
+            <button type="button" class="gcut-ib" :aria-pressed="!!o.regex" :title="t('A regular expression')" @click="o.regex = !o.regex">.*</button>
         </div>
         <div class="gcut-search-bar">
-            <input v-model="rep" class="gcut-search-in" spellcheck="false" placeholder="Replace with…">
-            <button type="button" class="gcut-btn" :disabled="!total || !q" title="In every file listed (unsaved until you save)" @click="replaceAll">Replace all</button>
+            <input v-model="rep" class="gcut-search-in" spellcheck="false" :placeholder="t('Replace with…')">
+            <button type="button" class="gcut-btn" :disabled="!total || !q" :title="t('In every file listed (unsaved until you save)')" @click="replaceAll">{{ t('Replace all') }}</button>
         </div>
         <div class="gcut-dim gcut-search-sum">{{ summary }}</div>
         <div class="gcut-list gcut-search-list">
@@ -37,6 +37,7 @@
 </template>
 
 <script setup lang="ts">
+import { t, tn } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { TEXT_FILE, type Project } from './project'
 
@@ -51,8 +52,11 @@ const error = ref('')
 type Hit = { line: number; column: number; before: string; match: string; after: string }
 const results = ref<{ path: string; hits: Hit[] }[]>([])
 const total = computed(() => results.value.reduce((n, f) => n + f.hits.length, 0))
-const summary = computed(() => error.value || (!q.value ? 'Type to search the project\'s files.'
-    : `${total.value}${total.value >= LIMIT ? '+' : ''} result${total.value === 1 ? '' : 's'} in ${results.value.length} file${results.value.length === 1 ? '' : 's'}`))
+// CHANGED (0.10.0): in GEM Layer's language
+const summary = computed(() => error.value || (!q.value ? t("Type to search the project's files.")
+    : t('{results} in {files}', {
+        results: tn('{count} result', '{count} results', total.value, { count: `${total.value}${total.value >= LIMIT ? '+' : ''}` }),
+        files: tn('{count} file', '{count} files', results.value.length) })))
 const LIMIT = 2000
 
 // Asked to search (Ctrl+Shift+F): the box gets the focus, with the editor's selection when there is one
@@ -71,7 +75,7 @@ function pattern(): RegExp | null {
         error.value = ''
         return new RegExp(src, o.caseSensitive ? 'g' : 'gi')
     } catch (err) {
-        error.value = `Not a regular expression: ${String((err as Error)?.message ?? err)}`
+        error.value = t('Not a regular expression: {error}', { error: String((err as Error)?.message ?? err) })
         return null
     }
 }

@@ -10,12 +10,12 @@
         <template v-if="narrow">
             <!-- 0.6.4: GEM Layer's tab strip; the problems' count is the tab's note -->
             <gem-tab-strip class="gcut-narrow-tabs" :items="narrowTabs" :active-id="narrowPart" variant="header" overflow="scroll"
-                           activation="auto" label="Parts" @activate="(k: string) => narrowPart = k as PartId"
+                           activation="auto" :label="tr('Parts')" @activate="(k: string) => narrowPart = k as PartId"
                            @menu="(k: string, e: MouseEvent) => partMenu(e, k as PartId)" />
             <section v-if="narrowPart" class="gcut-tile gcut-narrow-tile" data-gem-skin="tile">
                 <component :is="components[kindOf(narrowPart)]" :key="narrowPart" :project="project" v-bind="extra(narrowPart)" />
             </section>
-            <div v-else class="gcut-empty">This page is empty: ＋ Part adds one.</div>
+            <div v-else class="gcut-empty">{{ tr('This page is empty: ＋ Part adds one.') }}</div>
         </template>
         <div v-else ref="gridEl" class="gcut-grid" :style="gridStyle">
             <section v-for="t in page.tiles" :key="t.id" class="gcut-tile" data-gem-skin="tile" v-bind="grid.item(t.id)">
@@ -26,20 +26,21 @@
                         {{ partTitle(k) }}<span v-if="k === 'problems' && errors" class="gcut-count" data-gem-skin="count">{{ errors }}</span>
                     </button>
                     <span class="gcut-grow" />
-                    <button type="button" class="gcut-more" data-gem-skin="tile-more" title="Detach, attach, move, close" @pointerdown.stop @click="partMenu($event, t.active)">⋯</button>
+                    <button type="button" class="gcut-more" data-gem-skin="tile-more" :title="tr('Detach, attach, move, close')" @pointerdown.stop @click="partMenu($event, t.active)">⋯</button>
                 </div>
                 <div class="gcut-tile-body">
                     <component :is="components[kindOf(t.active)]" :key="t.active" :project="project" v-bind="extra(t.active)" />
                     <div v-if="arranging" class="gcut-arrange-cover" />
                 </div>
-                <span v-if="arranging" class="gcut-resize" title="Resize" @pointerdown.stop="grid.resize($event, t.id)" />
+                <span v-if="arranging" class="gcut-resize" :title="tr('Resize')" @pointerdown.stop="grid.resize($event, t.id)" />
             </section>
-            <div v-if="!page.tiles.length" class="gcut-empty gcut-page-empty">This page is empty: ＋ Part adds one.</div>
+            <div v-if="!page.tiles.length" class="gcut-empty gcut-page-empty">{{ tr('This page is empty: ＋ Part adds one.') }}</div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t as tr } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { computed, inject, ref, watch, type Component } from 'vue'
 import { observeSize, useGridArrange } from 'gem/widgets'
 import type { WidgetSdk, TabItem } from 'gem/widgets'
@@ -101,11 +102,11 @@ async function partMenu(e: MouseEvent, kind: PartId) {
     if (!at) return
     const others = at.page.tiles.filter(t => t.id !== at.tile.id)
     const items = [
-        { id: 'detach', label: 'Detach (its own tile)', disabled: at.tile.parts.length < 2 },
-        ...others.map(t => ({ id: `attach:${t.id}`, label: `Attach to ${t.parts.map(partTitle).join(' + ')}` })),
-        ...l.pages.filter(p => p.id !== at.page.id).map(p => ({ id: `page:${p.id}`, label: `Move to page ${pageName(l, p)}` })),
-        ...(kindOf(kind) === 'preview' ? [{ id: 'another', label: 'Another preview here', disabled: !newPartId(l, 'preview'), title: 'A second preview on this page (each has its own placement)' }] : []),
-        { id: 'close', label: `Close ${partTitle(kind)}` },
+        { id: 'detach', label: tr('Detach (its own tile)'), disabled: at.tile.parts.length < 2 },
+        ...others.map(t => ({ id: `attach:${t.id}`, label: tr('Attach to {parts}', { parts: t.parts.map(partTitle).join(' + ') }) })),
+        ...l.pages.filter(p => p.id !== at.page.id).map(p => ({ id: `page:${p.id}`, label: tr('Move to page {page}', { page: pageName(l, p) }) })),
+        ...(kindOf(kind) === 'preview' ? [{ id: 'another', label: tr('Another preview here'), disabled: !newPartId(l, 'preview'), title: tr('A second preview on this page (each has its own placement)') }] : []),
+        { id: 'close', label: tr('Close {part}', { part: partTitle(kind) }) },
     ]
     const id = await ui.menu(e, items, { label: partTitle(kind) })
     if (!id) return

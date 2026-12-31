@@ -10,6 +10,7 @@
 // It is a project in memory (project.ts) of its own: id pg-<this copy>, run as dev-pg-<…> (a dev identity: what
 // it is allowed lasts while GEM Layer runs). Its permissions: the ones ticked (Allowed ▾), declared in its entry.ts.
 // Kept with the lifecycle: the code (the project's snapshot), the permissions and the history (store).
+import { t, words } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import type { WidgetSdk, DevProblem } from 'gem/widgets'
 import { createProject, type BuildFile, type Project } from './project'
 
@@ -18,10 +19,10 @@ export type PlayStore = { caps: string[]; history: string[] }
 export const playStoreInit = (): PlayStore => ({ caps: [], history: [] })
 
 export const SNIPPETS: { id: string; label: string; code: string }[] = [
-    { id: 'math', label: 'An expression', code: '[1, 2, 3].map(n => n * n)' },
+    { id: 'math', label: words('An expression'), code: '[1, 2, 3].map(n => n * n)' },
     { id: 'log', label: 'Lines of script', code: "const now = new Date()\nconsole.log('Today is', now.toLocaleDateString([], { weekday: 'long' }))\nconsole.log('GEM Layer runs on', sdk.platform?.() ?? 'an older shell')" },
     {
-        id: 'ui', label: 'A small UI (a Vue file)',
+        id: 'ui', label: words('A small UI (a Vue file)'),   // 0.10.0: words, t(label) where shown
         code: `<template>
     <div class="box">
         <button type="button" @click="n++">Clicked {{ n }} times</button>
@@ -79,7 +80,7 @@ export default {
     Component: Snippet,
     displayName: 'Playground',
     contexts: { grid: {}, sidebar: {}, toolbar: {} },
-    capabilities: ${JSON.stringify(declared.map(cap => ({ cap, reason: 'You allowed it in GEM Cutter\'s playground (Allowed ▾).' })))},
+    capabilities: ${JSON.stringify(declared.map(cap => ({ cap, reason: t("You allowed it in GEM Cutter's playground (Allowed ▾).") })))},
 }
 `
 }

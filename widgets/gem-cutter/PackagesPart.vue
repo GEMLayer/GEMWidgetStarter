@@ -11,28 +11,28 @@
 -->
 <template>
     <div class="gcut-pkgs">
-        <div v-if="!project.state.folder" class="gcut-empty">Packages need a project folder (New ▾ or Open a folder…).</div>
+        <div v-if="!project.state.folder" class="gcut-empty">{{ t('Packages need a project folder (New ▾ or Open a folder…).') }}</div>
         <template v-else>
             <div class="gcut-dim gcut-pkgs-node">{{ nodeLine }}</div>
-            <div v-if="project.state.workspace" class="gcut-dim gcut-pkgs-node" :title="project.state.workspace">The workspace's packages (the package.json of {{ project.state.workspace }}): its widgets share them.</div>
+            <div v-if="project.state.workspace" class="gcut-dim gcut-pkgs-node" :title="project.state.workspace">{{ t("The workspace's packages (the package.json of {folder}): its widgets share them.", { folder: project.state.workspace }) }}</div>
             <div class="gcut-search-bar">
-                <input v-model="names" class="gcut-search-in" spellcheck="false" placeholder="date-fns   or   chart.js@4   (several: spaces)"
+                <input v-model="names" class="gcut-search-in" spellcheck="false" :placeholder="t('date-fns   or   chart.js@4   (several: spaces)')"
                        :disabled="pkg.busy || !npmOk" @keydown.enter="add">
-                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !names.trim()" @click="add">Add</button>
+                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !names.trim()" @click="add">{{ t('Add') }}</button>
             </div>
             <div class="gcut-list gcut-pkgs-list">
-                <div v-if="!deps.length" class="gcut-empty">No package yet. Add one above; then import it in your code: <code>import {{ '{' }} format {{ '}' }} from 'date-fns'</code>.</div>
+                <div v-if="!deps.length" class="gcut-empty">{{ around(t('No package yet. Add one above; then import it in your code: {code}.'), 'code')[0] }}<code>import {{ '{' }} format {{ '}' }} from 'date-fns'</code>{{ around(t('No package yet. Add one above; then import it in your code: {code}.'), 'code')[1] }}</div>
                 <div v-for="d in deps" :key="d.name" class="gcut-pkg-row" data-gem-skin="row">
                     <b>{{ d.name }}</b><span class="gcut-dim">{{ d.range }}</span><span v-if="d.dev" class="gcut-dim">(dev)</span>
                     <span class="gcut-grow" />
-                    <button type="button" class="gcut-ib" title="Remove it (npm uninstall)" :disabled="pkg.busy || !npmOk" @click="remove(d.name)">✕</button>
+                    <button type="button" class="gcut-ib" :title="t('Remove it (npm uninstall)')" :disabled="pkg.busy || !npmOk" @click="remove(d.name)">✕</button>
                 </div>
             </div>
             <div class="gcut-search-bar">
-                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !deps.length" title="npm install: what package.json lists" @click="installAll">Install all</button>
+                <button type="button" class="gcut-btn" :disabled="pkg.busy || !npmOk || !deps.length" :title="t('npm install: what package.json lists')" @click="installAll">{{ t('Install all') }}</button>
                 <span class="gcut-grow" />
                 <span class="gcut-dim">{{ pkg.busy ? `${pkg.doing}… ${elapsed} s` : '' }}</span>
-                <button v-if="pkg.busy" type="button" class="gcut-btn" title="Stop npm now" @click="project.cancelPackages()">Cancel</button>
+                <button v-if="pkg.busy" type="button" class="gcut-btn" :title="t('Stop npm now')" @click="project.cancelPackages()">{{ t('Cancel') }}</button>
             </div>
             <!-- a bar that moves while npm works (it can stay quiet for a while) -->
             <div v-if="pkg.busy" class="gcut-pkgs-bar" role="progressbar" :aria-label="pkg.doing"><span /></div>
@@ -42,6 +42,7 @@
 </template>
 
 <script setup lang="ts">
+import { around, t } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Project } from './project'
 
@@ -52,13 +53,13 @@ const elapsed = ref(0)
 let tick = 0
 const node = ref<{ ok: boolean; node?: string; npm?: string; error?: string } | null>(null)
 const npmOk = computed(() => !!node.value?.ok)
-const nodeLine = computed(() => !node.value ? 'Looking for Node.js…'
-    : node.value.ok ? `npm ${node.value.npm} (Node.js ${node.value.node}): packages come from the npm registry; their install scripts never run.`
-        : node.value.error ?? 'Node.js was not found.')
+const nodeLine = computed(() => !node.value ? t('Looking for Node.js…')
+    : node.value.ok ? t('npm {npm} (Node.js {node}): packages come from the npm registry; their install scripts never run.', { npm: node.value.npm, node: node.value.node })
+        : node.value.error ?? t('Node.js was not found.'))
 
 onMounted(async () => {
     const dev = props.project.dev
-    if (!dev?.packages) { node.value = { ok: false, error: 'This GEM Layer has no npm packages yet.' }; return }
+    if (!dev?.packages) { node.value = { ok: false, error: t('This GEM Layer has no npm packages yet.') }; return }
     const r = await dev.packages('version')
     node.value = r.ok ? { ok: true, node: r.node, npm: r.npm } : { ok: false, error: r.error }
 })

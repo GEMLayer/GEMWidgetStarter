@@ -3,6 +3,7 @@
 // GEM CUTTER 0.1: ITS KEYS. GEM Layer hides shortcut combos from widget code (Ctrl / Alt + a key, F-keys): the editor's
 // own keymap never sees them, so each is a command here (the user can change them in Keyboard shortcuts), run while
 // GEM Cutter has the focus, typing included (whileTyping). Widget.vue's onCommand runs them on the editor or the project.
+// i18n: words (name, description)   (NEW 0.10.0, GEM Layer's V3: the words tool reads these; GEM Layer shows them in French)
 // Ctrl+S and Alt+Up are GEM Layer's too (Save the page, Up one folder): entry.ts claims them (keyboard.claims, with
 // Develop), so they are GEM Cutter's while you type in it, and the shell's everywhere else (GEM Layer 2026-11-07).
 export const COMMANDS = [

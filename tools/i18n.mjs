@@ -56,7 +56,9 @@ export function widgetTexts(dir) {
     const note = (k, f) => { if (k && !k.includes('${') && !keys.has(k)) keys.set(k, path.relative(dir, f).split(path.sep).join('/')) }
     // NEW (2026-12-30): its files, then the shared libraries' it imports
     const own = [...sources(dir)]
-    const libs = new Set(own.flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/(?:@shared\/|\bshared\/)([\w-]+)/g)].map(m => m[1])))
+    // CHANGED (2026-12-31): only what an import names (`from '@shared/x'`, `import('../../shared/x/…')`): a path in a
+    // comment or a string (GEM Cutter's) isn't an import
+    const libs = new Set(own.flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/\b(?:from|import)\s*\(?\s*['"](?:@shared\/|(?:\.\.\/)+shared\/)([\w-]+)/g)].map(m => m[1])))
     const files = [...own, ...[...libs].flatMap(lib => { const d = path.join(ROOT, 'shared', lib); return fs.existsSync(d) ? [...sources(d)] : [] })]
     for (const f of files) {
         const raw = fs.readFileSync(f, 'utf8')

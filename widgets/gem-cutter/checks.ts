@@ -6,6 +6,7 @@
 // 0.2.12: Prettier (formatting: pretty.ts) is one of them; ESLint (the project's own, through Node) is next. A file
 // or a folder is checked from the Explorer's right-click (Check: its entries replace the list's), and can be left
 // out of Check all (Leave out of Check all: kept with the project).
+import { num, t, tn, words } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import type { DevProblem } from 'gem/widgets'
 import type { Project } from './project'
 import { languageFor, TS_FILE } from './lang'
@@ -32,15 +33,15 @@ let eslintFound: Map<string, DevProblem[]> | null = null
 export const CHECKS: Check[] = [
     {
         id: 'typescript',
-        label: 'TypeScript (types, syntax)',
-        unavailable: p => (p.dev?.language ? null : 'This GEM Layer has no TypeScript.'),
+        label: words('TypeScript (types, syntax)'),   // 0.10.0: words, t(label) where shown
+        unavailable: p => (p.dev?.language ? null : t('This GEM Layer has no TypeScript.')),
         handles: path => TS_FILE.test(path),
         run: (p, path) => languageFor(p).problemsOfFile(path),
     },
     {
         id: 'prettier',
-        label: 'Prettier (formatting)',
-        unavailable: p => (prettyFor(p).available() ? null : 'This GEM Layer has no Prettier (GEM Layer 2026-11-08 or later).'),
+        label: words('Prettier (formatting)'),
+        unavailable: p => (prettyFor(p).available() ? null : t('This GEM Layer has no Prettier (GEM Layer 2026-11-08 or later).')),
         handles: path => SUPPORTED.test(path),
         run: (p, path) => prettyFor(p).problemsOfFile(path),
     },
@@ -48,8 +49,8 @@ export const CHECKS: Check[] = [
         // 0.4.0: the project's own ESLint (its folder's, or its workspace's), run by GEM Layer's Node tools on the saved
         // files (one run for the whole check)
         id: 'eslint',
-        label: 'ESLint (the project\'s rules, saved files)',
-        unavailable: p => (p.dev?.lint ? (p.state.folder ? null : 'ESLint needs a project folder.') : 'This GEM Layer can\'t run ESLint (GEM Layer 2026-11-15 or later).'),
+        label: words("ESLint (the project's rules, saved files)"),
+        unavailable: p => (p.dev?.lint ? (p.state.folder ? null : t('ESLint needs a project folder.')) : t("This GEM Layer can't run ESLint (GEM Layer 2026-11-15 or later).")),
         handles: path => TS_FILE.test(path),
         prepare: async (p, paths) => { eslintFound = await p.lint(paths, true) },
         run: async (_p, path) => eslintFound?.get(path) ?? [],
@@ -102,8 +103,8 @@ async function runChecks(project: Project, paths: string[], merge: boolean, only
     const s = project.state
     const run = ++running
     const chosen = chosenChecks(project, only)
-    if (!chosen.length) { project.say('No check to run: choose one in Problems ▸ Checks ▾.', false); return }
-    if (!paths.length) { project.say('Nothing to check there (no file the chosen checks look at).', false); return }
+    if (!chosen.length) { project.say(t('No check to run: choose one in Problems ▸ Checks ▾.'), false); return }
+    if (!paths.length) { project.say(t('Nothing to check there (no file the chosen checks look at).'), false); return }
     const kept = merge ? s.checked.files.filter(f => !paths.includes(f.path)) : []
     const started = Date.now()
     s.checked = { running: true, done: 0, total: paths.length, at: 0, files: kept }
@@ -114,7 +115,7 @@ async function runChecks(project: Project, paths: string[], merge: boolean, only
     // ESLint alone (Lint) that didn't run: said, nothing listed as "no problems"
     if (only?.length === 1 && only[0] === 'eslint' && s.eslint.state !== 'ready') {
         s.checked = { running: false, done: 0, total: 0, at: kept.length ? Date.now() : 0, files: kept }
-        project.say(s.eslint.note || 'ESLint didn\'t run.', false)
+        project.say(s.eslint.note || t("ESLint didn't run."), false)
         return
     }
     const files: { path: string; items: DevProblem[] }[] = []
@@ -140,10 +141,13 @@ async function runChecks(project: Project, paths: string[], merge: boolean, only
     s.checked = { running: false, done: paths.length, total: paths.length, at: Date.now(), files: all }
     const n = files.reduce((a, f) => a + f.items.length, 0)
     const errors = files.reduce((a, f) => a + f.items.filter(p => p.rule === 'error').length, 0)
-    const what = paths.length === 1 ? paths[0] : `${paths.length} files`
+    // CHANGED (0.10.0): in GEM Layer's language
+    const what = paths.length === 1 ? paths[0] : tn('{count} file', '{count} files', paths.length)
     project.say(n
-        ? `Checked ${what} in ${((Date.now() - started) / 1000).toFixed(1)} s: ${errors} error${errors === 1 ? '' : 's'}, ${n - errors} warning${n - errors === 1 ? '' : 's'} (Problems ▸ All files).`
-        : `Checked ${what}: no problems.`, errors === 0)
+        ? t('Checked {what} in {seconds} s: {errors}, {warnings} (Problems ▸ All files).', {
+            what, seconds: num((Date.now() - started) / 1000, 1),
+            errors: tn('{count} error', '{count} errors', errors), warnings: tn('{count} warning', '{count} warnings', n - errors) })
+        : t('Checked {what}: no problems.', { what }), errors === 0)
 }
 
 /** Stops a Check all under way, or clears its list. */
@@ -160,8 +164,12 @@ export function setSkipped(project: Project, paths: string[], skip: boolean) {
     s.checkSkip = skip ? [...rest, ...paths].sort() : rest
     if (skip) s.checked.files = s.checked.files.filter(f => !isSkipped(project, f.path))
     const above = skip ? undefined : rest.find(p => paths.some(r => r.startsWith(`${p}/`)))
-    if (above) { project.say(`${above} is left out of Check all, with everything in it: include that folder instead.`, false); return }
+    if (above) { project.say(t('{folder} is left out of Check all, with everything in it: include that folder instead.', { folder: above }), false); return }
+    // CHANGED (0.10.0): in GEM Layer's language
+    const what = paths.length === 1 ? paths[0] : tn('{count} item', '{count} items', paths.length)
     project.say(skip
-        ? `${paths.length === 1 ? paths[0] : `${paths.length} items`} left out of Check all (right-click ▸ Include in Check all brings ${paths.length === 1 ? 'it' : 'them'} back).`
-        : `${paths.length === 1 ? paths[0] : `${paths.length} items`} back in Check all.`)
+        ? (paths.length === 1
+            ? t('{what} left out of Check all (right-click ▸ Include in Check all brings it back).', { what })
+            : t('{what} left out of Check all (right-click ▸ Include in Check all brings them back).', { what }))
+        : t('{what} back in Check all.', { what }))
 }

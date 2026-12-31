@@ -11,6 +11,7 @@
 //   - npm's output (Packages: install, add, remove, a library's rebuild) also goes to its Tool output tab when
 //     "npm output here too" is ticked (remembered). Output and Packages keep theirs.
 // GEM Cutter never reads what the terminal shows (v1).
+import { t } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { reactive } from 'vue'
 import type { PartProvider, TerminalPartHandle, WidgetSdk } from 'gem/widgets'
 import type { Project } from './project'
@@ -57,7 +58,7 @@ export function createCutterTerminal(sdk: WidgetSdk, project: Project) {
         const parts = sdk.parts?.()
         if (!parts) {
             st.state = 'no-api'
-            st.note = 'This GEM Layer can\'t show another widget\'s terminal (GEM Layer 2026-11-15 or later).'
+            st.note = t("This GEM Layer can't show another widget's terminal (GEM Layer 2026-11-15 or later).")
             return
         }
         if (!handle) st.state = 'loading'

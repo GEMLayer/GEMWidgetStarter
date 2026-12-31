@@ -9,13 +9,13 @@
 <template>
     <div class="gcut-play" :class="size">
         <div class="gcut-play-bar">
-            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="s.building" title="Run it (F5)" @click="play.run()">{{ s.building ? '…' : '▶ Run' }}</button>
-            <button ref="triesBtn" type="button" class="gcut-btn" title="Examples and your last tries" @click="triesMenu">Tries ▾</button>
-            <button ref="capsBtn" type="button" class="gcut-btn" :title="`What it may use: ${play.store.caps.join(', ') || 'nothing yet'}`" @click="capsMenu">Allowed ▾</button>
+            <button type="button" class="gcut-run" data-gem-skin="run" :disabled="s.building" :title="t('Run it (F5)')" @click="play.run()">{{ s.building ? '…' : '▶ ' + t('Run') }}</button>
+            <button ref="triesBtn" type="button" class="gcut-btn" :title="t('Examples and your last tries')" @click="triesMenu">{{ t('Tries') }} ▾</button>
+            <button ref="capsBtn" type="button" class="gcut-btn" :title="t('What it may use: {caps}', { caps: play.store.caps.join(', ') || t('nothing yet') })" @click="capsMenu">{{ t('Allowed') }} ▾</button>
             <span class="gcut-grow" />
-            <button type="button" class="gcut-ib" title="Clear the console" @click="s.logs = []">⌫</button>
-            <button v-if="size === 'side' && expand" type="button" class="gcut-ib" title="The whole playground in a window" @click="expand?.()">⤢</button>
-            <button v-if="size === 'full' && asProject" type="button" class="gcut-btn" title="A real project from this try, in a folder you pick" @click="asProject?.()">Open as a project…</button>
+            <button type="button" class="gcut-ib" :title="t('Clear the console')" @click="s.logs = []">⌫</button>
+            <button v-if="size === 'side' && expand" type="button" class="gcut-ib" :title="t('The whole playground in a window')" @click="expand?.()">⤢</button>
+            <button v-if="size === 'full' && asProject" type="button" class="gcut-btn" :title="t('A real project from this try, in a folder you pick')" @click="asProject?.()">{{ t('Open as a project…') }}</button>
         </div>
         <div class="gcut-play-main">
             <div class="gcut-play-code"><CodeEditor :project="play.project" single /></div>
@@ -23,9 +23,9 @@
                 <div class="gcut-play-result"><PreviewPart :project="play.project" /></div>
                 <div ref="box" class="gcut-list gcut-out gcut-play-out">
                     <button v-for="(p, i) in s.errors" :key="'e' + i" type="button" class="gcut-prob err" data-gem-skin="row" @click="go(p)">
-                        <span class="gcut-pi">✘</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">line {{ p.line }}</span>
+                        <span class="gcut-pi">✘</span><span class="gcut-pt">{{ p.text }}</span><span class="gcut-pw">{{ t('line {line}', { line: p.line }) }}</span>
                     </button>
-                    <div v-if="!s.logs.length && !s.errors.length" class="gcut-empty">What it prints shows here. A single expression is printed: try <code>1 + 1</code>.</div>
+                    <div v-if="!s.logs.length && !s.errors.length" class="gcut-empty">{{ around(t('What it prints shows here. A single expression is printed: try {code}.'), 'code')[0] }}<code>1 + 1</code>{{ around(t('What it prints shows here. A single expression is printed: try {code}.'), 'code')[1] }}</div>
                     <div v-for="(l, i) in s.logs" :key="i" class="gcut-log" :class="l.level">{{ l.text }}</div>
                 </div>
             </div>
@@ -34,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { around, t } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { inject, nextTick, onMounted, ref, watch } from 'vue'
 import type { WidgetSdk, DevProblem } from 'gem/widgets'
 import CodeEditor from './CodeEditor.vue'
@@ -58,10 +59,10 @@ async function triesMenu() {
     if (!triesBtn.value) return
     const first = (c: string) => c.trim().split('\n')[0].slice(0, 60) + (c.includes('\n') ? ' …' : '')
     const items = [
-        ...SNIPPETS.map(x => ({ id: `ex:${x.id}`, label: `Example: ${x.label}` })),
+        ...SNIPPETS.map(x => ({ id: `ex:${x.id}`, label: t('Example: {name}', { name: t(x.label) }) })),
         ...play.store.history.map((h, i) => ({ id: `h:${i}`, label: first(h), title: h.slice(0, 200) })),
     ]
-    const id = await sdk.ui?.().menu(triesBtn.value, items, { label: 'Tries' })
+    const id = await sdk.ui?.().menu(triesBtn.value, items, { label: t('Tries') })
     if (!id) return
     const text = id.startsWith('ex:') ? SNIPPETS.find(x => `ex:${x.id}` === id)?.code : play.store.history[Number(id.slice(2))]
     if (text !== undefined) play.setCode(text)
@@ -71,8 +72,8 @@ const capsBtn = ref<HTMLElement | null>(null)
 async function capsMenu() {
     if (!capsBtn.value) return
     const id = await sdk.ui?.().menu(capsBtn.value, PLAY_CAPS.map(c => ({
-        id: c, label: `${play.store.caps.includes(c) ? '✓' : '  '} ${c}`, title: 'Declared on the next run; GEM Layer asks you at its first use',
-    })), { label: 'Allowed' })
+        id: c, label: `${play.store.caps.includes(c) ? '✓' : '  '} ${c}`, title: t('Declared on the next run; GEM Layer asks you at its first use'),
+    })), { label: t('Allowed') })
     if (id) play.toggleCap(id)
 }
 

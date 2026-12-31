@@ -7,14 +7,16 @@
 // Both carry the guide for AIs: AGENTS.md (the SDK's rules), widgets-sdk.d.ts (the starter's typings, as GEM Cutter was
 // built with them) and a tsconfig.json pointing 'gem/widgets' at it (editors and AIs read the types; GEM Cutter's
 // build leaves these three out: buildFilesOf, project.ts).
+import { words } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import SDK_TYPINGS from '../../types/widgets-sdk.d.ts?raw'
 import { CLOCK, type SampleFile } from './samples'
 
 export type TemplateKind = 'empty' | 'clock'
 
 export const TEMPLATES: { kind: TemplateKind; label: string; title: string; name: string }[] = [
-    { kind: 'empty', label: 'Empty widget…', title: 'A widget with only the boilerplate: entry.ts and Widget.vue', name: 'My widget' },
-    { kind: 'clock', label: 'Clock sample…', title: 'The clock: shows more as its box grows (a good first try)', name: 'Clock' },
+    // CHANGED (0.10.0, GEM Layer's V3): in English (words), shown translated (the files written stay English)
+    { kind: 'empty', label: words('Empty widget…'), title: words('A widget with only the boilerplate: entry.ts and Widget.vue'), name: words('My widget') },
+    { kind: 'clock', label: words('Clock sample…'), title: words('The clock: shows more as its box grows (a good first try)'), name: words('Clock') },
 ]
 
 /** Files of the guide (never sent to the build). */

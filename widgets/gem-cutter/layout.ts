@@ -15,6 +15,7 @@
 //   - parts have ids: the kind ('code') or, for a part that can be there several times (Preview), kind:n
 //     ('preview:2'): a small preview on Code and a big one on its own page. Each preview keeps its options
 //     (previews[id]: its placement and the simulated sizes).
+import { t, words } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { gridSnapshot, gridFirstFree } from 'gem/widgets'
 import type { GridRect, DevPreviewContext } from 'gem/widgets'
 
@@ -23,7 +24,10 @@ import type { GridRect, DevPreviewContext } from 'gem/widgets'
 // a terminal another widget provides (GEM Console's: GEM Layer's 'shell.terminal' point, TerminalTile.vue)
 export type PartKind = 'explorer' | 'code' | 'preview' | 'problems' | 'output' | 'playground' | 'search' | 'packages' | 'terminal'
 export const PARTS: PartKind[] = ['explorer', 'code', 'preview', 'problems', 'output', 'terminal', 'search', 'packages', 'playground']
-export const PART_TITLES: Record<PartKind, string> = { explorer: 'Explorer', code: 'Code', preview: 'Preview', problems: 'Problems', output: 'Output', playground: 'Playground', search: 'Search', packages: 'Packages', terminal: 'Terminal' }
+// CHANGED (0.10.0, GEM Layer's V3): in English (words), shown translated: partTitle(), t(PART_TITLES[k])
+export const PART_TITLES: Record<PartKind, string> = { explorer: words('Explorer'), code: words('Code'), preview: words('Preview'), problems: words('Problems'), output: words('Output'), playground: words('Playground'), search: words('Search'), packages: words('Packages'), terminal: words('Terminal') }
+/** NEW (0.10.0): the first two pages' names, saved in English, shown translated (pageName). */
+export const DEFAULT_PAGES = [words('Code'), words('Preview')]
 /** Kinds a page can hold several of (each its own id). */
 export const MULTI: PartKind[] = ['preview']
 /** A part in the layout: its kind, or kind:n for another one of a MULTI kind. */
@@ -32,7 +36,7 @@ export type PartId = string
 export const kindOf = (id: PartId): PartKind => id.split(':')[0] as PartKind
 export function partTitle(id: PartId): string {
     const [k, n] = id.split(':')
-    return `${PART_TITLES[k as PartKind] ?? k}${n ? ` ${n}` : ''}`
+    return `${PART_TITLES[k as PartKind] ? t(PART_TITLES[k as PartKind]) : k}${n ? ` ${n}` : ''}`
 }
 const validId = (id: unknown): id is PartId => {
     if (typeof id !== 'string') return false
@@ -73,14 +77,14 @@ const r = (col: number, row: number, colSpan: number, rowSpan: number): GridRect
 /** The usual pages: Code (Explorer | Code | Preview over Problems + Output) and Preview (big, with the console). */
 export function usualLayout(): Layout {
     const code: Page = {
-        id: newId('p'), name: 'Code', tiles: [
+        id: newId('p'), name: DEFAULT_PAGES[0], tiles: [
             { id: newId('t'), rect: r(0, 0, 4, 12), parts: ['explorer'], active: 'explorer' },
             { id: newId('t'), rect: r(4, 0, 12, 12), parts: ['code'], active: 'code' },
             { id: newId('t'), rect: r(16, 0, 8, 6), parts: ['preview'], active: 'preview' },
             { id: newId('t'), rect: r(16, 6, 8, 6), parts: ['problems', 'output'], active: 'problems' },
         ],
     }
-    return { v: 2, pages: [code, { id: newId('p'), name: 'Preview', tiles: [] }], page: code.id, previews: {} }
+    return { v: 2, pages: [code, { id: newId('p'), name: DEFAULT_PAGES[1], tiles: [] }], page: code.id, previews: {} }
 }
 
 /** A saved layout, checked (it comes from the view): odd entries dropped, each part once at most. */
@@ -228,4 +232,8 @@ export function removePage(l: Layout, pageId: string): Layout {
     const pages = l.pages.filter(p => p.id !== pageId)
     return { ...l, pages, page: l.page === pageId ? pages[Math.max(0, i - 1)].id : l.page }
 }
-export const pageName = (l: Layout, p: Page) => p.name || `Page ${l.pages.indexOf(p) + 1}`
+/**
+ * CHANGED (0.10.0, GEM Layer's V3): in GEM Layer's language: the first pages' names as saved (English: DEFAULT_PAGES)
+ * translated, a page with no name « Page 2 »; a name the user gave stays as written.
+ */
+export const pageName = (l: Layout, p: Page) => (p.name ? (DEFAULT_PAGES.includes(p.name) ? t(p.name) : p.name) : t('Page {n}', { n: l.pages.indexOf(p) + 1 }))

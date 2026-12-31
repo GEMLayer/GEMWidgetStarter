@@ -70,6 +70,7 @@ import { createPlayground, playStoreInit, isSfc, type Playground as PlaygroundAp
 import type { WidgetSdk, WidgetPlacement } from 'gem/widgets'
 // 0.7.1: where it is and its size are GEM Layer's context (useGemContext), not the placement prop
 import { useGemContext } from 'gem/widgets'
+import { setCutterWords } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { createProject, projectIdOf, type Project, type Session } from './project'
 import { TEMPLATES, templateFiles, type TemplateKind } from './templates'
 import TileGrid from './TileGrid.vue'
@@ -85,6 +86,8 @@ import {
 const props = defineProps<{ sourceId: string; placement?: WidgetPlacement; config?: { view?: Record<string, unknown> } }>()
 const ctx = useGemContext()
 const sdk = inject<WidgetSdk>('widgetSdk')!
+// NEW (0.10.0, GEM Layer's V3): its words in GEM Layer's language, for every file of this widget (words.ts)
+setCutterWords(sdk)
 
 // ── The project: kept while this copy lives (a resource), its snapshot kept while it's away (data) ─────────────────
 const life = sdk.lifecycle?.()

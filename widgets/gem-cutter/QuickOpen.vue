@@ -7,7 +7,7 @@
 -->
 <template>
     <div class="gcut-pop gcut-quick">
-        <input ref="box" v-model="q" class="gcut-pop-in gcut-quick-in" spellcheck="false" placeholder="A file's name or path…"
+        <input ref="box" v-model="q" class="gcut-pop-in gcut-quick-in" spellcheck="false" :placeholder="tr('A file\'s name or path…')"
                @keydown="onKey">
         <div class="gcut-list gcut-quick-list">
             <button v-for="(r, i) in shown" :key="r.path" type="button" class="gcut-quick-row" data-gem-skin="row" :aria-selected="i === at"
@@ -15,12 +15,13 @@
                 <span class="gcut-quick-name"><template v-for="(c, j) in r.parts" :key="j"><b v-if="c.hit">{{ c.t }}</b><template v-else>{{ c.t }}</template></template></span>
                 <span class="gcut-dim gcut-quick-dir">{{ r.dir }}</span>
             </button>
-            <div v-if="!shown.length" class="gcut-empty">No file matches.</div>
+            <div v-if="!shown.length" class="gcut-empty">{{ tr('No file matches.') }}</div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t as tr } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{ files: string[]; recent: string[]; onPick: (path: string) => void; onCancel: () => void }>()

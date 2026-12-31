@@ -3,14 +3,15 @@
 <!-- 0.2.5: a project file's place in a line (a stack's "Widget.vue:14:9") is a link: a click opens it there. -->
 <template>
     <div ref="box" class="gcut-list gcut-out">
-        <div v-if="!s.logs.length" class="gcut-empty">What your widget writes with console.log shows here.</div>
+        <div v-if="!s.logs.length" class="gcut-empty">{{ t('What your widget writes with console.log shows here.') }}</div>
         <div v-for="(l, i) in s.logs" :key="i" class="gcut-log" :class="l.level"><span class="gcut-time">{{ l.time }}</span><template
-            v-for="(part, j) in pieces(l.text)" :key="j"><button v-if="part.at" type="button" class="gcut-out-link" data-gem-skin="link" :title="`Open ${part.at.path} at line ${part.at.line}`"
+            v-for="(part, j) in pieces(l.text)" :key="j"><button v-if="part.at" type="button" class="gcut-out-link" data-gem-skin="link" :title="t('Open {path} at line {line}', { path: part.at.path, line: part.at.line })"
             @click="open(part.at!)">{{ part.text }}</button><template v-else>{{ part.text }}</template></template></div>
     </div>
 </template>
 
 <script setup lang="ts">
+import { t } from './words'   // NEW (0.10.0, GEM Layer's V3)
 import { ref, watch, nextTick } from 'vue'
 import type { Project } from './project'
 
