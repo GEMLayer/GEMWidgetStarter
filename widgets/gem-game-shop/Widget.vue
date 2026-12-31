@@ -36,7 +36,7 @@ import { filePortFor, findSteamId, SCAN_STAGES, scanGames, type AppsPort, type S
 import type { AppsAnswer } from './scan-worker'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, scanTitle, type ScanBegin, type ScanMessage, type ScanProgressNote } from './scan-job'
 import { isSortMode, SORT_MODES, sortGames, type SortMode } from './sort'
-import { setShopWords } from './words.ts'   // NEW (0.31.0, GEM Layer's V3)
+import { around, setShopWords, t, tn } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; t, tn: 0.31.1)
 import { useGameArt, type ArtJob } from './useGameArt'
 import { gameTag, pickNote, pickScore } from './shelf-labels'
 
@@ -145,7 +145,7 @@ async function refreshOwned(force = false): Promise<string> {
     const steamId = off ? off.value : await findSteamId(filePortFor(sdk, `game-library:${props.sourceId ?? 'default'}:owned`), settingsNow)
     if (run !== ownedRun) return ''
     if (!steamId) {
-        ownedNote.value = "Steam's account on this computer wasn't found (Steam ▸ config ▸ loginusers.vdf): sign in to Steam once."
+        ownedNote.value = t("Steam's account on this computer wasn't found (Steam ▸ config ▸ loginusers.vdf): sign in to Steam once.")
         return ownedNote.value
     }
     if (!force && !ownedDue(ownedDoc.value, steamId)) return ''
@@ -155,12 +155,15 @@ async function refreshOwned(force = false): Promise<string> {
         const changed = JSON.stringify(next.games) !== JSON.stringify(ownedDoc.value.games)
         ownedDoc.value = next
         void sdk.configWrite?.(OWNED_DOC, next)
-        ownedNote.value = next.note ?? ''
+        // CHANGED (0.31.1): the note is kept in English (steam-owned.ts), shown translated
+        ownedNote.value = next.note ? t(next.note) : ''
         if (changed) await rescan()
         const waiting = result.value?.scan.notInstalled ?? 0
-        return next.note ?? `Steam lists ${next.games.length} games you own${waiting ? `, ${waiting} not installed` : ''}.`
+        return ownedNote.value || (waiting
+            ? tn('Steam lists {count} game you own, {waiting} not installed.', 'Steam lists {count} games you own, {waiting} not installed.', next.games.length, { waiting })
+            : tn('Steam lists {count} game you own.', 'Steam lists {count} games you own.', next.games.length))
     } catch (e) {
-        ownedNote.value = `Steam Web API: ${e instanceof Error ? e.message : String(e)}`
+        ownedNote.value = t('Steam Web API: {error}', { error: e instanceof Error ? e.message : String(e) })
         return ownedNote.value
     }
 }
@@ -267,7 +270,7 @@ async function installedPrograms(): Promise<AppsAnswer> {
     if (!installed) return null
     try {
         const r = await installed.list()
-        return r.ok ? { apps: r.apps } : { error: r.reason === 'declined' ? 'not allowed (Rockstar, EA, Ubisoft and Battle.net games are found there)' : (r.error ?? r.reason) }
+        return r.ok ? { apps: r.apps } : { error: r.reason === 'declined' ? t('not allowed (Rockstar, EA, Ubisoft and Battle.net games are found there)') : (r.error ?? r.reason) }
     } catch (e) { return { error: e instanceof Error ? e.message : String(e) } }
 }
 
@@ -277,7 +280,7 @@ async function installedPrograms(): Promise<AppsAnswer> {
  * running (started before this copy was mounted) is followed instead of starting over.
  */
 async function rescan(follow = false) {
-    if (!sdk?.openListing || !sdk.fsReadText) { scanError.value = 'GEM Layer gave this widget no file reading.'; return }
+    if (!sdk?.openListing || !sdk.fsReadText) { scanError.value = t('GEM Layer gave this widget no file reading.'); return }
     const revision = ++scanRevision
     scanning.value = true
     scanError.value = ''
@@ -425,10 +428,10 @@ async function lookUp(force = false) {
         return
     }
     let job: WidgetJob
-    try { job = jobs.ensure(LOOKUP_JOB, { title: 'Game details', params }) } catch (e) { console.warn('[game-library] no background job for the look-up', e); return }
+    try { job = jobs.ensure(LOOKUP_JOB, { title: t('Game details'), params }) } catch (e) { console.warn('[game-library] no background job for the look-up', e); return }
     if (!job.worker) {
         job.end()
-        onlineNote.value = 'Online details need a newer GEM Layer (one that runs work off its page).'
+        onlineNote.value = t('Online details need a newer GEM Layer (one that runs work off its page).')
         return
     }
     follow()
@@ -450,10 +453,10 @@ function follow(): void {
         else if (m.t === 'progress') lookUpProgress.value = m.total ? { done: m.done, total: m.total, force: m.force } : null
         else if (m.t === 'outcome') {
             const o = m.outcome
-            if (o.error) onlineNote.value = `Online details stopped: ${o.error}`
-            else if (o.sgdbError) onlineNote.value = `SteamGridDB: ${o.sgdbError} Check the key in the Game Shop's settings.`
-            else if (o.igdbError) onlineNote.value = `IGDB: ${o.igdbError} Check the Twitch app in the Game Shop's settings.`
-            if (m.force && !m.stopped && !o.error && !unmounted) snack(`Looked up ${o.asked} ${o.asked === 1 ? 'game' : 'games'} again.`)
+            if (o.error) onlineNote.value = t('Online details stopped: {error}', { error: o.error })
+            else if (o.sgdbError) onlineNote.value = t("SteamGridDB: {error} Check the key in the Game Shop's settings.", { error: o.sgdbError })
+            else if (o.igdbError) onlineNote.value = t("IGDB: {error} Check the Twitch app in the Game Shop's settings.", { error: o.igdbError })
+            if (m.force && !m.stopped && !o.error && !unmounted) snack(tn('Looked up {count} game again.', 'Looked up {count} games again.', o.asked))
         } else if (m.t === 'finished') ended()
     })
     // Stopped from its card (or ended another way): no message comes, its end is seen here
@@ -478,18 +481,19 @@ function ended(): void {
 function stopLookUp() {
     sdk?.jobs?.().current(LOOKUP_JOB)?.end()
     ended()
-    snack('Stopped looking up details. The rest will be looked up at the next start.')
+    snack(t('Stopped looking up details. The rest will be looked up at the next start.'))
 }
 
 /** "Look up details again" (settings, menu): says so at once, then runs in the background. Returns what it said. */
 function lookUpNow(): string {
     const say = (text: string) => { snack(text); return text }
-    if (!online.value) return say('Turn on "Look up details online" first (the Game Shop\'s settings).')
-    if (!sdk?.networkFetch) return say('GEM Layer gave this widget no network access.')
+    if (!online.value) return say(t('Turn on “Look up details online” first (the Game Shop\'s settings).'))
+    if (!sdk?.networkFetch) return say(t('GEM Layer gave this widget no network access.'))
     const count = result.value?.scan.games.length ?? 0
-    if (!count) return say('No games to look up yet.')
+    if (!count) return say(t('No games to look up yet.'))
     void lookUp(true)
-    return say(`Looking up ${count} ${count === 1 ? 'game' : 'games'} again (about ${Math.max(1, Math.round(count * 2 * 1.8 / 60))} min)…`)
+    const minutes = Math.max(1, Math.round(count * 2 * 1.8 / 60))
+    return say(tn('Looking up {count} game again (about {minutes} min)…', 'Looking up {count} games again (about {minutes} min)…', count, { minutes }))
 }
 
 /** The Game Shop is on screen (GEM Layer's key box opens only for a widget the user can see). */
@@ -500,18 +504,18 @@ function onScreen(): boolean {
 
 /** The user's free SteamGridDB key, typed into GEM Layer's own box (the widget never sees it). */
 async function connectSgdb() {
-    if (!sdk?.secrets) { snack("GEM Layer can't keep a key for this widget."); return }
-    if (!onScreen()) { snack('Open the Game Shop, then right-click it ▸ Connect SteamGridDB… (the key box opens over the Game Shop).'); return }
+    if (!sdk?.secrets) { snack(t("GEM Layer can't keep a key for this widget.")); return }
+    if (!onScreen()) { snack(t('Open the Game Shop, then right-click it ▸ Connect SteamGridDB… (the key box opens over the Game Shop).')); return }
     try {
-        const { saved } = await sdk.secrets().prompt({ name: SGDB_SECRET, label: 'SteamGridDB API key (steamgriddb.com ▸ Preferences ▸ API)', hosts: [...SGDB_HOSTS] })
+        const { saved } = await sdk.secrets().prompt({ name: SGDB_SECRET, label: t('SteamGridDB API key (steamgriddb.com ▸ Preferences ▸ API)'), hosts: [...SGDB_HOSTS] })
         if (!saved) return
         await refreshSgdb()
-        snack('SteamGridDB is connected: looking for covers.')
+        snack(t('SteamGridDB is connected: looking for covers.'))
         // The games SteamGridDB was asked for without a key are due again
         catchUpSgdb(true)
         void lookUp()
     } catch (e) {
-        snack(`The key wasn't saved: ${e instanceof Error ? e.message : String(e)}`)
+        snack(t("The key wasn't saved: {error}", { error: e instanceof Error ? e.message : String(e) }))
     }
 }
 
@@ -520,8 +524,8 @@ async function sgdbKeyChanged() {
     const keySet = await refreshSgdb()
     if (keySet === null) return
     const removed = catchUpSgdb(keySet)
-    if (keySet) { snack('SteamGridDB is connected: looking for covers.'); void lookUp() }
-    else if (removed) snack(`The SteamGridDB key is forgotten, and the pictures it found for ${removed} ${removed === 1 ? 'game' : 'games'}.`)
+    if (keySet) { snack(t('SteamGridDB is connected: looking for covers.')); void lookUp() }
+    else if (removed) snack(tn('The SteamGridDB key is forgotten, and the pictures it found for {count} game.', 'The SteamGridDB key is forgotten, and the pictures it found for {count} games.', removed))
 }
 
 /** Forgets the key and the pictures SteamGridDB gave (Steam's own pictures stay: they need no key). */
@@ -532,9 +536,9 @@ async function forgetSgdb() {
     let deleted = false
     try { deleted = !!(await sdk?.secrets?.().delete(SGDB_SECRET)) } catch { /* already gone */ }
     await refreshSgdb()
-    snack(deleted || removed
-        ? `The SteamGridDB key is forgotten${removed ? `, and the pictures it found for ${removed} ${removed === 1 ? 'game' : 'games'}` : ''}.`
-        : 'There was no SteamGridDB key to forget.')
+    snack(removed
+        ? tn('The SteamGridDB key is forgotten, and the pictures it found for {count} game.', 'The SteamGridDB key is forgotten, and the pictures it found for {count} games.', removed)
+        : deleted ? t('The SteamGridDB key is forgotten.') : t('There was no SteamGridDB key to forget.'))
 }
 
 /** The genres or the description written here (null: back to Steam's). */
@@ -551,13 +555,13 @@ function openReviews(game: GameItem, steam = false) {
         ? d.metacriticUrl ?? `https://www.metacritic.com/search/${encodeURIComponent(game.title)}/`
         : appId ? `https://store.steampowered.com/app/${appId}/#app_reviews_hash` : ''
     if (!url || !sdk?.openUrl) return
-    void sdk.openUrl(url, { title: !steam && d?.metacritic ? `${game.title} on Metacritic` : `${game.title}'s Steam reviews` })
+    void sdk.openUrl(url, { title: !steam && d?.metacritic ? t('{title} on Metacritic', { title: game.title }) : t("{title}'s Steam reviews", { title: game.title }) })
 }
 
 /** 0.11.0: the rating box with IGDB's score only: its page on IGDB. */
 function openIgdb(game: GameItem) {
     const url = detailsOf(game.id)?.igdbUrl
-    if (url && sdk?.openUrl) void sdk.openUrl(url, { title: `${game.title} on IGDB` })
+    if (url && sdk?.openUrl) void sdk.openUrl(url, { title: t('{title} on IGDB', { title: game.title }) })
 }
 
 // ── The boxes ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -608,7 +612,7 @@ function wantPickCovers(ids: string[]) {
     art.want(ids.map((id): ArtJob => ({ key: `pick:${id}`, sources: [igdbImage(id, 'cover_big')], size: 'pick' })))
 }
 async function searchForLink(query: string, platform: number): Promise<IgdbGame[]> {
-    if (!sdk?.networkFetch) throw new Error('GEM Layer gave this widget no network access.')
+    if (!sdk?.networkFetch) throw new Error(t('GEM Layer gave this widget no network access.'))
     return searchIgdb(igdbSession(sdk as unknown as FetchPort), query, platform, 16)
 }
 /** The game's details asked again now (after a link is made or taken off), as the look-up would. */
@@ -626,7 +630,7 @@ async function lookUpOne(gameId: string) {
             saveDetailsSoon()
         },
     })
-    if (outcome.error || outcome.igdbError) snack(`Its details weren't looked up: ${outcome.error ?? outcome.igdbError}`)
+    if (outcome.error || outcome.igdbError) snack(t("Its details weren't looked up: {error}", { error: outcome.error ?? outcome.igdbError }))
 }
 /** Links the box to IGDB's game: what was guessed goes, that game's details come. */
 function linkTo(gameId: string, chosen: IgdbGame) {
@@ -636,7 +640,7 @@ function linkTo(gameId: string, chosen: IgdbGame) {
     details.value = { ...details.value, games: rest }
     saveDetailsSoon()
     linkingId.value = null
-    snack(`Linked to ${chosen.name}: looking up its details…`)
+    snack(t('Linked to {name}: looking up its details…', { name: chosen.name }))
     void lookUpOne(gameId)
 }
 function unlink(gameId: string) {
@@ -646,7 +650,7 @@ function unlink(gameId: string) {
     details.value = { ...details.value, games: rest }
     saveDetailsSoon()
     linkingId.value = null
-    snack('Back to automatic: looking up its details again…')
+    snack(t('Back to automatic: looking up its details again…'))
     void lookUpOne(gameId)
 }
 
@@ -699,36 +703,37 @@ const sorted = computed(() => sortGames(games.value, sortMode.value, ratingOf))
 const storeShelves = computed<LibraryShelf<GameItem>[]>(() => STORES
     .map(store => {
         const items = sorted.value.filter(g => g.releases.some(r => r.store === store))
-        return { id: `store-${store}`, title: STORE_LABELS[store], note: `${items.length} ${items.length === 1 ? 'game' : 'games'}`, items }
+        // CHANGED (0.31.1): the titles and notes in GEM Layer's language (a shelf is found by its id, never its title)
+        return { id: `store-${store}`, title: t(STORE_LABELS[store]), note: tn('{count} game', '{count} games', items.length), items }
     })
     .filter(shelf => shelf.items.length))
 /** Continue playing (0.10.0: the installed games only; it was "Recently played"). */
 const recentShelf = computed<LibraryShelf<GameItem> | null>(() => {
     const items = recentlyPlayed(games.value, 12, true)
-    return items.length ? { id: 'recent', title: 'Continue playing', note: `${items.length} ${items.length === 1 ? 'game' : 'games'}`, items } : null
+    return items.length ? { id: 'recent', title: t('Continue playing'), note: tn('{count} game', '{count} games', items.length), items } : null
 })
 /** 0.10.0: the games owned and not installed (shrink-wrapped). */
 const notInstalledShelf = computed<LibraryShelf<GameItem> | null>(() => {
     const items = sorted.value.filter(g => !isInstalled(g))
-    return items.length ? { id: 'not-installed', title: 'Not installed', note: `${items.length} ${items.length === 1 ? 'game' : 'games'}`, items } : null
+    return items.length ? { id: 'not-installed', title: t('Not installed'), note: tn('{count} game', '{count} games', items.length), items } : null
 })
-const allShelf = computed<LibraryShelf<GameItem>>(() => ({ id: 'all', title: 'All games', note: `${games.value.length} games`, items: sorted.value }))
+const allShelf = computed<LibraryShelf<GameItem>>(() => ({ id: 'all', title: t('All games'), note: tn('{count} game', '{count} games', games.value.length), items: sorted.value }))
 /** A rack per genre Steam gave (0.4.0), the biggest first, the games without one on "Other games". */
 const genreShelves = computed<LibraryShelf<GameItem>[]>(() => {
     const byGenre = new Map<string, GameItem[]>()
     for (const game of sorted.value) for (const genre of game.genres) byGenre.set(genre, [...(byGenre.get(genre) ?? []), game])
     if (!byGenre.size) return []
     const shelves = [...byGenre].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
-        .map(([genre, items]) => ({ id: `genre-${genre.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}`, title: genre, note: `${items.length} ${items.length === 1 ? 'game' : 'games'}`, items }))
+        .map(([genre, items]) => ({ id: `genre-${genre.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}`, title: t(genre), note: tn('{count} game', '{count} games', items.length), items }))   // 0.31.1: genres stay English in the data (genre-words.ts), shown translated
     const other = sorted.value.filter(g => !g.genres.length)
-    return other.length ? [...shelves, { id: 'genre-other', title: 'Other games', note: `${other.length} ${other.length === 1 ? 'game' : 'games'}`, items: other }] : shelves
+    return other.length ? [...shelves, { id: 'genre-other', title: t('Other games'), note: tn('{count} game', '{count} games', other.length), items: other }] : shelves
 })
 /** The aisle: the genres once known (the stores move to its head), else the stores. */
 const floorShelves = computed(() => genreShelves.value.length ? genreShelves.value : storeShelves.value)
 const featured = computed(() => [recentShelf.value, allShelf.value, notInstalledShelf.value, ...(genreShelves.value.length ? storeShelves.value : [])]
     .filter((s): s is LibraryShelf<GameItem> => !!s))
 const classicShelves = computed(() => query.value.trim()
-    ? [{ id: 'results', title: 'Found', note: `${matches.value.length} ${matches.value.length === 1 ? 'game' : 'games'}`, items: matches.value }]
+    ? [{ id: 'results', title: t('Found'), note: tn('{count} game', '{count} games', matches.value.length), items: matches.value }]
     : [...(recentShelf.value ? [recentShelf.value] : []), ...genreShelves.value, ...storeShelves.value, ...(notInstalledShelf.value ? [notInstalledShelf.value] : [])])
 
 // ── The shop floor ───────────────────────────────────────────────────────────────────────────────────────────
@@ -742,7 +747,7 @@ function setDisplayMode(mode: DisplayMode) {
 }
 const rackId = ref<string | null>(null)
 const activeRack = computed(() => {
-    if (query.value.trim()) return { id: 'results', title: 'Found', note: `${matches.value.length} ${matches.value.length === 1 ? 'game' : 'games'}`, items: matches.value }
+    if (query.value.trim()) return { id: 'results', title: t('Found'), note: tn('{count} game', '{count} games', matches.value.length), items: matches.value }
     return [...featured.value, ...floorShelves.value].find(s => s.id === rackId.value) ?? null
 })
 // ── ▦ Genres (0.7.0, as the Video Club's): the shop opens the rack's department, the shelves scroll to it ───────
@@ -750,11 +755,11 @@ const browse = ref<HTMLElement | null>(null)
 const menu = ref<{ close: () => void; open: (tab?: string) => void } | null>(null)
 const jumpGroups = computed(() => displayMode.value === 'shop'
     ? [
-        { label: 'Genres', shelves: genreShelves.value },
-        { label: 'At the front', shelves: [recentShelf.value, allShelf.value, notInstalledShelf.value].filter((s): s is LibraryShelf<GameItem> => !!s) },
-        { label: 'Stores', shelves: storeShelves.value },
+        { label: t('Genres'), shelves: genreShelves.value },
+        { label: t('At the front'), shelves: [recentShelf.value, allShelf.value, notInstalledShelf.value].filter((s): s is LibraryShelf<GameItem> => !!s) },
+        { label: t('Stores'), shelves: storeShelves.value },
     ].filter(g => g.shelves.length)
-    : [{ label: 'Shelves', shelves: classicShelves.value }])
+    : [{ label: t('Shelves'), shelves: classicShelves.value }])
 /** What the list shows: the open rack in the shop ('' on the floor), the last shelf jumped to in Shelves. */
 const shelfJump = ref('')
 const genreJump = computed(() => (displayMode.value === 'shop' ? rackId.value ?? '' : shelfJump.value))
@@ -779,7 +784,7 @@ const shelfStrip = (items: GameItem[]) => {
     return sortMode.value === 'title' ? titleRange(items) : sortMode.value === 'year' ? yearRange(items) : undefined
 }
 
-const caption = (game: GameItem) => game.releases.map(r => STORE_LABELS[r.store]).filter((s, i, all) => all.indexOf(s) === i).join(' · ')
+const caption = (game: GameItem) => game.releases.map(r => t(STORE_LABELS[r.store])).filter((s, i, all) => all.indexOf(s) === i).join(' · ')
 
 // ── Opening and playing ──────────────────────────────────────────────────────────────────────────────────────
 const openId = ref<string | null>(null)
@@ -848,14 +853,16 @@ function play(game: GameItem, release: GameRelease | undefined = playableRelease
     if (!release) {
         const owned = installableRelease(game)
         if (owned) install(game, owned)
-        else snack(`${game.title} isn't installed.`)
+        else snack(t("{title} isn't installed.", { title: game.title }))
         return
     }
     const launching = launchRelease(sdk as unknown as LaunchPort, release)   // started first, in the click's task
     showLaunch(game)
     void launching.then(outcome => {
         if (!outcome.ok) { snack(outcome.message); return }
-        snack(outcome.via.kind === 'link' || outcome.via.kind === 'command' ? `Starting ${game.title} with ${outcome.via.launcher}…` : `Starting ${game.title}…`)
+        snack(outcome.via.kind === 'link' || outcome.via.kind === 'command'
+            ? t('Starting {title} with {launcher}…', { title: game.title, launcher: outcome.via.launcher })
+            : t('Starting {title}…', { title: game.title }))
         if (release.store !== 'steam') {         // Steam keeps its own "last played"
             doc.value = { ...doc.value, played: { ...doc.value.played, [game.id]: Date.now() } }
             void saveDoc(sdk ?? {}, doc.value)
@@ -868,7 +875,9 @@ function install(game: GameItem, release: GameRelease) {
     const way = release.install
     if (!way) return
     const opening = launchRelease(sdk as unknown as LaunchPort, { ...release, installed: true, launches: [way] })
-    void opening.then(outcome => snack(outcome.ok ? `${way.kind === 'link' ? way.launcher : 'The store'} opens its install window for ${game.title}.` : outcome.message))
+    void opening.then(outcome => snack(!outcome.ok ? outcome.message : way.kind === 'link'
+        ? t('{launcher} opens its install window for {title}.', { launcher: way.launcher, title: game.title })
+        : t('The store opens its install window for {title}.', { title: game.title })))
 }
 
 function prefer(game: GameItem, store: StoreId) {
@@ -877,24 +886,24 @@ function prefer(game: GameItem, store: StoreId) {
 }
 
 function reveal(path: string) {
-    void sdk?.reveal?.(path).then(r => { if (!r.ok && r.reason === 'not-found') snack('That folder is gone.') })
+    void sdk?.reveal?.(path).then(r => { if (!r.ok && r.reason === 'not-found') snack(t('That folder is gone.')) })
 }
 
 async function addGame() {
     const files = await sdk?.ui?.().openFiles({
-        title: 'Add a game',
-        filters: [{ label: 'Games and shortcuts', extensions: ['exe', 'lnk', 'url'] }],
+        title: t('Add a game'),
+        filters: [{ label: t('Games and shortcuts'), extensions: ['exe', 'lnk', 'url'] }],
         multiple: true,
-        acceptLabel: 'Add to the library',
+        acceptLabel: t('Add to the library'),
     })
     if (!files?.length) return
     const known = new Set(doc.value.manual.map(m => m.path.toLowerCase()))
     const added = files.filter(f => !known.has(f.toLowerCase())).map(path => ({ path, title: titleFromExe(path) }))
-    if (!added.length) { snack('Already in the library.'); return }
+    if (!added.length) { snack(t('Already in the library.')); return }
     doc.value = { ...doc.value, manual: [...doc.value.manual, ...added] }
     await saveDoc(sdk ?? {}, doc.value)
     await rescan()
-    snack(added.length === 1 ? `${added[0].title} is on the shelf.` : `${added.length} games are on the shelf.`)
+    snack(added.length === 1 ? t('{title} is on the shelf.', { title: added[0].title }) : t('{count} games are on the shelf.', { count: added.length }))
 }
 
 async function removeGame(game: GameItem) {
@@ -919,7 +928,7 @@ function onBoxMenu(game: GameItem, event: MouseEvent) {
         context: 'game.box',
         ref: game.id,
         states,
-        submenus: { 'play-with': installed.map(r => ({ id: `use.${r.store}`, label: STORE_LABELS[r.store], checked: r === main })) },
+        submenus: { 'play-with': installed.map(r => ({ id: `use.${r.store}`, label: t(STORE_LABELS[r.store]), checked: r === main })) },
         widgetConfig: props.config,
     })
 }
@@ -955,7 +964,7 @@ async function onMenuItem(m: WidgetMenuItemMessage) {
             const links = (sdk as unknown as LaunchPort | undefined)?.appLinks?.()
             if (!steam || !links) break
             const r = await links.open(`steam://store/${steam.storeId}`)
-            if (!r.ok && r.reason !== 'declined') snack(`Steam's store page didn't open${r.error ? `: ${r.error}` : '.'}`)
+            if (!r.ok && r.reason !== 'declined') snack(r.error ? t("Steam's store page didn't open: {error}", { error: r.error }) : t("Steam's store page didn't open."))
             break
         }
         case 'remove': if (game) await removeGame(game); break
@@ -992,7 +1001,7 @@ onMounted(async () => {
         settings?.onAction('rescan', async () => {
             await rescan()
             await refreshOwned(true)
-            return { message: scanError.value ? `It failed: ${scanError.value}` : foundText.value || 'No games found.' }
+            return { message: scanError.value ? t('It failed: {error}', { error: scanError.value }) : foundText.value || t('No games found.') }
         }),
         // Answers at once (the look-up goes on in the background): the settings page shows "Working…" until it does
         settings?.onAction('lookUp', () => ({ message: lookUpNow() })),
@@ -1016,7 +1025,7 @@ onMounted(async () => {
         if (key === 'online') { if (online.value) void lookUp(); void rescan().then(() => refreshOwned()); return }
         if (key === 'sgdbKey') { void sgdbKeyChanged(); return }
         if (key === 'steamKey') { void refreshOwned(true); return }
-        if (key === 'igdbApp') { void refreshIgdb().then(() => { if (igdbConnected.value) { snack('IGDB is connected: looking up your games there.'); void lookUp() } }); return }
+        if (key === 'igdbApp') { void refreshIgdb().then(() => { if (igdbConnected.value) { snack(t('IGDB is connected: looking up your games there.')); void lookUp() } }); return }
         if (key === 'owned') { void rescan().then(() => refreshOwned()); return }
         void rescan()
     }))
@@ -1039,11 +1048,24 @@ onBeforeUnmount(() => {
 
 const found = computed(() => result.value?.scan.found)
 const warnings = computed(() => result.value?.scan.warnings ?? [])
+/**
+ * NEW (0.31.1): ⚙'s "Steam: <b>12</b> games you own, 3 not installed.", around its bold count (French puts it where its
+ * order wants; {n} is left as is by tn and cut out here)
+ */
+const ownedLine = computed(() => {
+    const count = ownedDoc.value.games.length
+    const waiting = result.value?.scan.notInstalled ?? 0
+    return around(waiting
+        ? tn('Steam: {n} game you own, {waiting} not installed (shrink-wrapped).', 'Steam: {n} games you own, {waiting} not installed (shrink-wrapped).', count, { n: '{n}', waiting })
+        : tn('Steam: {n} game you own.', 'Steam: {n} games you own.', count, { n: '{n}' }), 'n')
+})
 /** "8 on Steam · 9 on Epic · 1 on Rockstar Games · 2 of yours" */
 const foundText = computed(() => {
     const f = found.value as Partial<Record<StoreId, number>> | undefined
     if (!f) return ''
-    return STORES.filter(s => f[s]).map(s => (s === 'manual' ? `${f[s]} of yours` : `${f[s]} on ${STORE_LABELS[s].replace(/ Games$/, '')}`)).join(' · ')
+    return STORES.filter(s => f[s]).map(s => (s === 'manual'
+        ? tn('{count} of yours', '{count} of yours', f[s]!)
+        : t('{count} on {store}', { count: f[s], store: STORE_LABELS[s].replace(/ Games$/, '') }))).join(' · ')
 })
 </script>
 
@@ -1052,84 +1074,84 @@ const foundText = computed(() => {
     ref="root"
     class="game-library gem-library-surface"
     :class="[{ sidebar: gem.place === 'sidebar' }, narrowClasses(gem.box.width)]"
-    aria-label="GEM Game Shop"
+    :aria-label="t('GEM Game Shop')"
   >
     <i class="glu-wall" data-gem-skin="wall" aria-hidden="true"></i>
     <header class="gl-topbar" data-gem-skin="bar">
-      <nav class="gl-nav" aria-label="Shop navigation">
-        <button type="button" class="gl-icon-button" :disabled="!openId && !query && !rackId" aria-label="Back" v-gem-tooltip="'Back'" @click="back">←</button>
+      <nav class="gl-nav" :aria-label="t('Shop navigation')">
+        <button type="button" class="gl-icon-button" :disabled="!openId && !query && !rackId" :aria-label="t('Back')" v-gem-tooltip="t('Back')" @click="back">←</button>
         <ShopLogo class="gl-brand-logo" />
       </nav>
       <div class="gl-search" data-gem-skin="search" role="search">
         <span aria-hidden="true">⌕</span>
-        <input ref="searchInput" v-model="query" type="text" inputmode="search" autocomplete="off" :spellcheck="false" placeholder="Find a game" aria-label="Find a game" />
-        <button v-if="query" type="button" aria-label="Clear search" @click="query = ''">×</button>
+        <input ref="searchInput" v-model="query" type="text" inputmode="search" autocomplete="off" :spellcheck="false" :placeholder="t('Find a game')" :aria-label="t('Find a game')" />
+        <button v-if="query" type="button" :aria-label="t('Clear search')" @click="query = ''">×</button>
       </div>
       <div class="gl-tools">
-        <label v-if="games.length" class="glu-picker" data-gem-skin="picker" v-gem-tooltip="displayMode === 'shop' ? 'Go to a rack' : 'Go to a shelf'">
+        <label v-if="games.length" class="glu-picker" data-gem-skin="picker" v-gem-tooltip="displayMode === 'shop' ? t('Go to a rack') : t('Go to a shelf')">
           <span aria-hidden="true">▦</span>
-          <select :value="genreJump" aria-label="Go to a genre" @change="jumpTo(($event.target as HTMLSelectElement).value)">
-            <option value="">Genres</option>
+          <select :value="genreJump" :aria-label="t('Go to a genre')" @change="jumpTo(($event.target as HTMLSelectElement).value)">
+            <option value="">{{ t('Genres') }}</option>
             <optgroup v-for="group in jumpGroups" :key="group.label" :label="group.label">
               <option v-for="shelf in group.shelves" :key="shelf.id" :value="shelf.id">{{ shelf.title }}</option>
             </optgroup>
           </select>
         </label>
-        <label class="glu-picker gl-sort" data-gem-skin="picker" v-gem-tooltip="'Sort the games'">
+        <label class="glu-picker gl-sort" data-gem-skin="picker" v-gem-tooltip="t('Sort the games')">
           <span aria-hidden="true">⇅</span>
-          <select :value="sortMode" aria-label="Sort the games" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
-            <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ mode.label }}</option>
+          <select :value="sortMode" :aria-label="t('Sort the games')" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
+            <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ t(mode.label) }}</option>
           </select>
         </label>
-        <LibraryMenu ref="menu" label="Game Shop settings" :tabs="[{ id: 'display', label: 'Display', icon: '◫' }, { id: 'library', label: 'Library', icon: '▦' }]">
+        <LibraryMenu ref="menu" :label="t('Game Shop settings')" :tabs="[{ id: 'display', label: t('Display'), icon: '◫' }, { id: 'library', label: t('Library'), icon: '▦' }]">
           <template #default="{ tab, close }">
             <template v-if="tab === 'display'">
-              <p class="glu-menu-label">Look</p>
-              <div class="glu-choices" role="radiogroup" aria-label="The Game Shop's look">
+              <p class="glu-menu-label">{{ t('Look') }}</p>
+              <div class="glu-choices" role="radiogroup" :aria-label="t('The Game Shop\'s look')">
                 <button type="button" role="radio" data-gem-skin="choice" data-gem-skin-kind="button" :aria-checked="displayMode === 'shop'" @click="setDisplayMode('shop'); close()">
-                  <span aria-hidden="true">⌂</span><b>Game shop</b><small>Walk the aisle of racks, by genre and by store, and open a box at the counter.</small>
+                  <span aria-hidden="true">⌂</span><b>{{ t('Game shop') }}</b><small>{{ t('Walk the aisle of racks, by genre and by store, and open a box at the counter.') }}</small>
                 </button>
                 <button type="button" role="radio" data-gem-skin="choice" data-gem-skin-kind="button" :aria-checked="displayMode === 'shelves'" @click="setDisplayMode('shelves'); close()">
-                  <span aria-hidden="true">▤</span><b>Shelves</b><small>Scroll shelves of boxes: recently played, each genre, each store.</small>
+                  <span aria-hidden="true">▤</span><b>{{ t('Shelves') }}</b><small>{{ t('Scroll shelves of boxes: recently played, each genre, each store.') }}</small>
                 </button>
               </div>
             </template>
             <template v-else>
-              <div class="glu-menu-heading"><p class="glu-menu-label">Game folders</p><small>{{ folders.length }}</small></div>
+              <div class="glu-menu-heading"><p class="glu-menu-label">{{ t('Game folders') }}</p><small>{{ folders.length }}</small></div>
               <ul v-if="folders.length" class="glu-menu-list">
                 <li v-for="folder in sharedFolders" :key="folder" v-gem-tooltip="folder" class="fixed">
                   <span><b>{{ folderName(folder) }}</b><small>{{ folder }}</small></span>
                 </li>
-                <li v-for="folder in localOnly" :key="`own:${folder}`" v-gem-tooltip="`${folder}: added in this Game Shop before 0.7.1. Add it on the settings page to keep it, or remove it here.`">
-                  <span><b>{{ folderName(folder) }} · this Game Shop only</b><small>{{ folder }}</small></span>
-                  <button type="button" :aria-label="`Remove ${folderName(folder)}`" @click="dropOwnFolder(folder)">×</button>
+                <li v-for="folder in localOnly" :key="`own:${folder}`" v-gem-tooltip="t('{folder}: added in this Game Shop before 0.7.1. Add it on the settings page to keep it, or remove it here.', { folder })">
+                  <span><b>{{ t('{folder} · this Game Shop only', { folder: folderName(folder) }) }}</b><small>{{ folder }}</small></span>
+                  <button type="button" :aria-label="t('Remove {folder}', { folder: folderName(folder) })" @click="dropOwnFolder(folder)">×</button>
                 </li>
               </ul>
-              <p v-else class="glu-menu-empty">No folders of yours. Steam, Epic and GOG Galaxy's usual folders are searched anyway.</p>
-              <p class="glu-menu-status">Every Game Shop shares these. Add or remove them on the Game Shop's page in GEM Layer's settings (the widget's menu ▸ Configure).</p>
-              <p v-if="warnings.length" class="glu-menu-note" v-gem-tooltip="warnings.join('\n')">{{ warnings.length }} {{ warnings.length === 1 ? 'warning' : 'warnings' }}: {{ warnings[0] }}</p>
-              <button class="glu-menu-add" type="button" :disabled="!sdk?.ui" @click="close(); addGame()"><span aria-hidden="true">＋</span>Add a game (an exe or a shortcut)</button>
-              <button class="glu-menu-quiet" type="button" :disabled="scanning" @click="rescan()"><span aria-hidden="true">↻</span>{{ scanning ? 'Looking…' : 'Look for games again' }}</button>
-              <p v-if="found" class="glu-menu-status">{{ foundText || 'No games found yet.' }}</p>
+              <p v-else class="glu-menu-empty">{{ t("No folders of yours. Steam, Epic and GOG Galaxy's usual folders are searched anyway.") }}</p>
+              <p class="glu-menu-status">{{ t("Every Game Shop shares these. Add or remove them on the Game Shop's page in GEM Layer's settings (the widget's menu ▸ Configure).") }}</p>
+              <p v-if="warnings.length" class="glu-menu-note" v-gem-tooltip="warnings.join('\n')">{{ tn('{count} warning: {first}', '{count} warnings: {first}', warnings.length, { first: warnings[0] }) }}</p>
+              <button class="glu-menu-add" type="button" :disabled="!sdk?.ui" @click="close(); addGame()"><span aria-hidden="true">＋</span>{{ t('Add a game (an exe or a shortcut)') }}</button>
+              <button class="glu-menu-quiet" type="button" :disabled="scanning" @click="rescan()"><span aria-hidden="true">↻</span>{{ scanning ? t('Looking…') : t('Look for games again') }}</button>
+              <p v-if="found" class="glu-menu-status">{{ foundText || t('No games found yet.') }}</p>
 
-              <div class="glu-menu-heading ruled"><p class="glu-menu-label">Online details</p><small>{{ !online ? 'off' : lookingUp ? '…' : '✓' }}</small></div>
+              <div class="glu-menu-heading ruled"><p class="glu-menu-label">{{ t('Online details') }}</p><small>{{ !online ? t('off') : lookingUp ? '…' : '✓' }}</small></div>
               <p class="glu-menu-status">
-                <template v-if="!online">Turned off in GEM Layer's settings (the Game Shop's page).</template>
-                <template v-else-if="lookingUp && lookUpProgress">Looking up <b>{{ lookUpProgress.done }} of {{ lookUpProgress.total }}</b> games…</template>
-                <template v-else>Descriptions, genres, reviews and screenshots from Steam's store.</template>
+                <template v-if="!online">{{ t("Turned off in GEM Layer's settings (the Game Shop's page).") }}</template>
+                <template v-else-if="lookingUp && lookUpProgress">{{ around(t('Looking up {progress} games…'), 'progress')[0] }}<b>{{ t('{done} of {total}', { done: lookUpProgress.done, total: lookUpProgress.total }) }}</b>{{ around(t('Looking up {progress} games…'), 'progress')[1] }}</template>
+                <template v-else>{{ t("Descriptions, genres, reviews and screenshots from Steam's store.") }}</template>
               </p>
-              <p class="glu-menu-status">{{ sgdbConnected ? 'SteamGridDB is connected: covers for the games without art.' : 'Covers for the games without art (Epic, GOG, yours) come from SteamGridDB, with a free key.' }}</p>
-              <p class="glu-menu-status">{{ igdbConnected ? 'IGDB is connected: ratings, and the details of the games Steam doesn\'t sell.' : 'IGDB adds ratings, and the details of the games Steam doesn\'t sell: give it a free Twitch app on the Game Shop\'s page in GEM Layer\'s settings.' }}</p>
+              <p class="glu-menu-status">{{ sgdbConnected ? t('SteamGridDB is connected: covers for the games without art.') : t('Covers for the games without art (Epic, GOG, yours) come from SteamGridDB, with a free key.') }}</p>
+              <p class="glu-menu-status">{{ igdbConnected ? t('IGDB is connected: ratings, and the details of the games Steam doesn\'t sell.') : t('IGDB adds ratings, and the details of the games Steam doesn\'t sell: give it a free Twitch app on the Game Shop\'s page in GEM Layer\'s settings.') }}</p>
               <div class="glu-menu-actions">
-                <button type="button" :disabled="!online || !sdk?.secrets" @click="close(); connectSgdb()">{{ sgdbConnected ? 'Replace key' : 'Connect SteamGridDB' }}</button>
-                <button v-if="sgdbConnected" type="button" @click="forgetSgdb()">Forget key</button>
-                <button type="button" class="wide" :disabled="!online || !games.length" @click="lookUpNow()">Look up details again</button>
+                <button type="button" :disabled="!online || !sdk?.secrets" @click="close(); connectSgdb()">{{ sgdbConnected ? t('Replace key') : t('Connect SteamGridDB') }}</button>
+                <button v-if="sgdbConnected" type="button" @click="forgetSgdb()">{{ t('Forget key') }}</button>
+                <button type="button" class="wide" :disabled="!online || !games.length" @click="lookUpNow()">{{ t('Look up details again') }}</button>
               </div>
               <p v-if="onlineNote" class="glu-menu-note">{{ onlineNote }}</p>
               <p v-if="online" class="glu-menu-status">
-                <template v-if="!ownedOn">The Steam games you haven't installed are hidden (GEM Layer's settings).</template>
-                <template v-else-if="steamKeySet && ownedDoc.games.length">Steam: <b>{{ ownedDoc.games.length }}</b> games you own<template v-if="result?.scan.notInstalled">, {{ result.scan.notInstalled }} not installed (shrink-wrapped)</template>.<template v-if="steamKeyProvided"> Read with GEM Layer's key.</template></template>
-                <template v-else-if="!steamKeySet">The Steam games you own but haven't installed, with your play time: add your Steam Web API key on the Game Shop's page in GEM Layer's settings.</template>
+                <template v-if="!ownedOn">{{ t("The Steam games you haven't installed are hidden (GEM Layer's settings).") }}</template>
+                <template v-else-if="steamKeySet && ownedDoc.games.length">{{ ownedLine[0] }}<b>{{ ownedDoc.games.length }}</b>{{ ownedLine[1] }}<template v-if="steamKeyProvided"> {{ t("Read with GEM Layer's key.") }}</template></template>
+                <template v-else-if="!steamKeySet">{{ t("The Steam games you own but haven't installed, with your play time: add your Steam Web API key on the Game Shop's page in GEM Layer's settings.") }}</template>
               </p>
               <p v-if="online && ownedOn && ownedNote" class="glu-menu-note">{{ ownedNote }}</p>
             </template>
@@ -1140,25 +1162,25 @@ const foundText = computed(() => {
     <!-- 0.28.1: the strip hangs from a zero-height holder right under the header: at the top of the shelves, taking no
          room (it was at the foot, over the aisle's scroll handle) -->
     <div class="gl-activity-rail">
-    <div v-if="scanning && games.length" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>{{ scanProgress?.store ? `Looking in ${scanProgress.store}…` : 'Looking for games…' }}<b v-if="scanProgress" class="gl-activity-count">{{ scanProgress.stage }} of {{ scanProgress.stages }}</b></div>
-    <div v-else-if="stocking" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>Stocking shelves…<b class="gl-activity-count">{{ art.remaining.value }} to go</b></div>
+    <div v-if="scanning && games.length" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>{{ scanProgress?.store ? t('Looking in {store}…', { store: t(scanProgress.store) }) : t('Looking for games…') }}<b v-if="scanProgress" class="gl-activity-count">{{ t('{done} of {total}', { done: scanProgress.stage, total: scanProgress.stages }) }}</b></div>
+    <div v-else-if="stocking" class="gl-activity" role="status" aria-live="polite"><span aria-hidden="true">◌</span>{{ t('Stocking shelves…') }}<b class="gl-activity-count">{{ t('{count} to go', { count: art.remaining.value }) }}</b></div>
     <div v-else-if="lookingUp && lookUpProgress" class="gl-activity" role="status" aria-live="polite">
-      <span aria-hidden="true">◌</span>Looking up covers and details…<b class="gl-activity-count">{{ lookUpProgress.done }} of {{ lookUpProgress.total }}</b>
-      <button type="button" v-gem-tooltip="'Stops after the games it\'s on; the rest is looked up at the next start'" @click="stopLookUp()">Stop</button>
+      <span aria-hidden="true">◌</span>{{ t('Looking up covers and details…') }}<b class="gl-activity-count">{{ t('{done} of {total}', { done: lookUpProgress.done, total: lookUpProgress.total }) }}</b>
+      <button type="button" v-gem-tooltip="t('Stops after the games it\'s on; the rest is looked up at the next start')" @click="stopLookUp()">{{ t('Stop') }}</button>
     </div>
     <div v-else-if="onlineNote" class="gl-activity gl-activity-note" role="status">
       <span aria-hidden="true">!</span>{{ onlineNote }}
-      <button type="button" @click="onlineNote = ''; lookUp()">Try again</button>
+      <button type="button" @click="onlineNote = ''; lookUp()">{{ t('Try again') }}</button>
     </div>
     </div>
 
     <main ref="browse" class="gl-browse" @wheel.stop @click.capture="notePick" @contextmenu="onShopMenu">
-      <div v-if="scanning && !games.length" class="gl-empty"><span aria-hidden="true">◌</span><strong>Stocking the shelves</strong><p>{{ scanProgress?.store ? `Looking in ${scanProgress.store}…` : 'Looking in Steam, Epic and your game folders…' }}</p></div>
+      <div v-if="scanning && !games.length" class="gl-empty"><span aria-hidden="true">◌</span><strong>{{ t('Stocking the shelves') }}</strong><p>{{ scanProgress?.store ? t('Looking in {store}…', { store: t(scanProgress.store) }) : t('Looking in Steam, Epic and your game folders…') }}</p></div>
       <div v-else-if="!games.length" class="gl-empty">
         <span aria-hidden="true">▣</span>
-        <strong>{{ scanError ? 'Could not look for games' : 'No games found' }}</strong>
-        <p>{{ scanError || 'Install a game with Steam or Epic, add a game folder in the Game Shop\'s settings, or add a game yourself.' }}</p>
-        <button type="button" @click="addGame">Add a game…</button>
+        <strong>{{ scanError ? t('Could not look for games') : t('No games found') }}</strong>
+        <p>{{ scanError || t('Install a game with Steam or Epic, add a game folder in the Game Shop\'s settings, or add a game yourself.') }}</p>
+        <button type="button" @click="addGame">{{ t('Add a game…') }}</button>
         <p v-if="warnings.length" class="gl-warnings">{{ warnings.join(' · ') }}</p>
       </div>
       <template v-else-if="displayMode === 'shop'">
@@ -1169,8 +1191,8 @@ const foundText = computed(() => {
           :selected-id="openId ?? undefined"
           variant="bigbox"
           items-noun="games"
-          :set-count="n => `${n} ${n === 1 ? 'game' : 'games'}`"
-          :row-count="row => `${row.total} ${row.total === 1 ? 'game' : 'games'}`"
+          :set-count="n => tn('{count} game', '{count} games', n)"
+          :row-count="row => tn('{count} game', '{count} games', row.total)"
           :caption="caption"
           :tag-for="shelfTag"
           :pick-for="shelfPick"
@@ -1182,7 +1204,7 @@ const foundText = computed(() => {
           <template #intro>
             <p>{{ foundText }}</p>
             <h1 class="gl-wordmark-logo"><ShopLogo size="sign" /></h1>
-            <span>Browse the aisle, step closer to a rack, or press ▶ on a box to play.</span>
+            <span>{{ t('Browse the aisle, step closer to a rack, or press ▶ on a box to play.') }}</span>
           </template>
           <template #marks="{ item }"><GameMarks :game="item" :launching="launchingId === item.id" :badge="badgeOf(item)" @play="play" /></template>
         </LibraryFloor>
@@ -1217,7 +1239,7 @@ const foundText = computed(() => {
       :logo-url="logoUrl"
       :shot-urls="shotUrls"
       :launching="launchingId === openGame.id"
-      :quip="openQuip?.text"
+      :quip="openQuip ? t(openQuip.text) : undefined"
       :can-reveal="!!sdk?.reveal"
       @close="openId = null"
       @play="release => openGame && play(openGame, release)"
