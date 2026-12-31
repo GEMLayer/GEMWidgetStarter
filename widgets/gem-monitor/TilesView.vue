@@ -124,6 +124,7 @@ import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
 import { pct, bytes, rate, clock, followTree, cpuTempOf, gpuTempOf, type Store } from './store'
+import { percent } from './words'   // NEW (1.11.1): its figures as the others (its words: part 3)
 import type { Recorder } from './recorder'
 import InlineMenu from './InlineMenu.vue'
 import { useInlineMenu, type InlineMenuItem } from './inlineMenu'
@@ -485,8 +486,8 @@ function gaugeValue(k: TileKind): number {
     return s.value?.self?.cpu ?? 0
 }
 function gaugeText(k: TileKind): string {
-    if (k === 'self') return `${(s.value?.self?.cpu ?? 0).toFixed(1)}%`
-    if (k === 'follow') return store.st.follow ? `${(ft.value?.cpu ?? 0).toFixed(1)}%` : '–'
+    if (k === 'self') return percent(s.value?.self?.cpu ?? 0, 1)
+    if (k === 'follow') return store.st.follow ? percent(ft.value?.cpu ?? 0, 1) : '–'
     return pct(gaugeValue(k))
 }
 function tileSub(k: TileKind): string {
@@ -560,9 +561,9 @@ function graphText(k: TileKind, narrow = false): string {
         case 'ram-graph': return pct(ramPct())
         case 'gpu-graph': return pct(gpuPct())
         case 'disk': return x?.disks ? io(x.disks.reduce((a, d) => a + d.read, 0), x.disks.reduce((a, d) => a + d.write, 0)) : ''
-        case 'self-graph': return x?.self ? `${x.self.cpu.toFixed(1)}%` : ''
+        case 'self-graph': return x?.self ? percent(x.self.cpu, 1) : ''
         case 'self-mem': return x?.self ? bytes(x.self.priv) : ''
-        case 'follow-graph': return store.st.follow ? `${followName().slice(0, 14)} ${(ft.value?.cpu ?? 0).toFixed(1)}%` : '–'
+        case 'follow-graph': return store.st.follow ? `${followName().slice(0, 14)} ${percent(ft.value?.cpu ?? 0, 1)}` : '–'
         case 'temp-graph': {
             const c = cpuTempOf(x), g = gpuTempOf(x)
             if (narrow) return c ? `${Math.round(c.celsius)} °C` : g ? `${Math.round(g.celsius)} °C` : '–'
@@ -578,7 +579,7 @@ function graphInfo(k: TileKind): string {
         case 'cpu-graph': return info ? `${info.cpuName} · ${info.logicalCores} threads · kernel ${pct(x?.cpu?.kernel)}` : ''
         case 'ram-graph': return x?.memory ? `${bytes(x.memory.total - x.memory.available)} of ${bytes(x.memory.total)} · commit ${bytes(x.memory.committed)}` : ''
         case 'gpu-graph': return x?.gpu?.length ? x.gpu.map(g => `${g.name} · ${bytes(g.dedicated)}`).join(' / ') : (info?.gpus.join(' / ') ?? '')
-        case 'disk': return x?.disks?.length ? x.disks.map(d => `${d.name} ${Math.round(d.active)}%`).join(' · ') : ''
+        case 'disk': return x?.disks?.length ? x.disks.map(d => `${d.name} ${percent(Math.round(d.active))}`).join(' · ') : ''
         case 'net': return x?.network?.length ? x.network.map(n => n.name).join(' · ') : ''
         case 'self-graph': return x?.self ? `${x.self.count} processes · ${x.self.threads} threads` : ''
         case 'self-mem': return x?.self ? `working set ${bytes(x.self.ws)}` : ''
@@ -587,7 +588,7 @@ function graphInfo(k: TileKind): string {
             if (!f) return 'Follow a program: ☰, Processes, ◎'
             if (f.gone) return `${f.name} ended`
             const t = ft.value
-            return t ? `${f.name} · ${bytes(t.priv)} · GPU ${t.gpu.toFixed(0)}% (dashed)${t.count > 1 ? ` · ${t.count} processes` : ''}` : f.name
+            return t ? `${f.name} · ${bytes(t.priv)} · GPU ${percent(t.gpu, 0)} (dashed)${t.count > 1 ? ` · ${t.count} processes` : ''}` : f.name
         }
         case 'temp-graph': {
             const c = cpuTempOf(x), g = gpuTempOf(x)
