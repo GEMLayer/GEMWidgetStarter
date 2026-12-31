@@ -4,6 +4,7 @@
 // score, developers, publishers and screenshots (appdetails), and the Steam app id of a game found elsewhere
 // (storesearch: many Epic, GOG and hand-added games are on Steam too, so they get the same details).
 // Steam allows about 200 store requests in 5 minutes: one every 1.8 s, one at a time.
+import { t, tn } from '../words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { createPaced, type FetchPort, type PacedSession } from './paced.ts'
 import { titleKey } from '../games.ts'
 
@@ -124,13 +125,13 @@ export async function steamDetails(session: PacedSession, appId: string): Promis
  * Under 10 reviews: "3 user reviews" (score 0).
  */
 export function reviewWords(positive: number, total: number): { desc: string; score: number } {
-  if (total < 10) return { desc: `${total} user review${total === 1 ? '' : 's'}`, score: 0 }
+  if (total < 10) return { desc: tn('{count} user review', '{count} user reviews', total), score: 0 }   // 0.31.0: Steam's words (as its store says them in French), translated
   const share = positive / total
-  if (share >= 0.8) return total >= 500 && share >= 0.95 ? { desc: 'Overwhelmingly Positive', score: 9 } : total >= 50 ? { desc: 'Very Positive', score: 8 } : { desc: 'Positive', score: 7 }
-  if (share >= 0.7) return { desc: 'Mostly Positive', score: 6 }
-  if (share >= 0.4) return { desc: 'Mixed', score: 5 }
-  if (share >= 0.2) return { desc: 'Mostly Negative', score: 4 }
-  return total >= 500 ? { desc: 'Overwhelmingly Negative', score: 1 } : total >= 50 ? { desc: 'Very Negative', score: 2 } : { desc: 'Negative', score: 3 }
+  if (share >= 0.8) return total >= 500 && share >= 0.95 ? { desc: t('Overwhelmingly Positive'), score: 9 } : total >= 50 ? { desc: t('Very Positive'), score: 8 } : { desc: t('Positive'), score: 7 }
+  if (share >= 0.7) return { desc: t('Mostly Positive'), score: 6 }
+  if (share >= 0.4) return { desc: t('Mixed'), score: 5 }
+  if (share >= 0.2) return { desc: t('Mostly Negative'), score: 4 }
+  return total >= 500 ? { desc: t('Overwhelmingly Negative'), score: 1 } : total >= 50 ? { desc: t('Very Negative'), score: 2 } : { desc: t('Negative'), score: 3 }
 }
 
 /**

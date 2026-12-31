@@ -36,6 +36,7 @@ import { filePortFor, findSteamId, SCAN_STAGES, scanGames, type AppsPort, type S
 import type { AppsAnswer } from './scan-worker'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, scanTitle, type ScanBegin, type ScanMessage, type ScanProgressNote } from './scan-job'
 import { isSortMode, SORT_MODES, sortGames, type SortMode } from './sort'
+import { setShopWords } from './words.ts'   // NEW (0.31.0, GEM Layer's V3)
 import { useGameArt, type ArtJob } from './useGameArt'
 import { gameTag, pickNote, pickScore } from './shelf-labels'
 
@@ -48,6 +49,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (e: 'event', value: { type: string; payload: unknown }): void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.31.0): its words in GEM Layer's language, for every file of this widget (words.ts)
+setShopWords(sdk)
 // GEM Layer's sweep (2026-12-05): the place and the narrow layouts from GEM Layer's context (were placement.context and
 // container queries; library-ui's narrow.ts)
 const gem = useGemContext()

@@ -9,6 +9,7 @@
 //         launch code; GEM Layer's part G). Older GEM Layers: skipped, the next way is tried.
 // Both need the user's own click or key press in the widget (the shell's gesture rule): call play() straight from
 // the click handler, before any await.
+import { t, words } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { GameLaunch, GameRelease } from './games.ts'
 
 /** The part of GEM Layer this needs (the SDK's openPath, and app links once they land). */
@@ -29,15 +30,17 @@ export type LaunchOutcome =
   /** Nothing could start it: why, said plainly for a snackbar. */
   | { ok: false; reason: 'no-way' | 'not-installed' | 'declined' | 'failed'; message: string }
 
+const say = (reason: string | undefined) => REASONS[reason ?? ''] ? t(REASONS[reason ?? '']) : undefined
 const REASONS: Record<string, string> = {
-  'no-gesture': 'GEM Layer only starts games right after a click or a key press in the Game Library.',
-  'not-on-screen': 'The Game Library has to be on screen to start a game.',
-  declined: 'Not allowed: you can change it in Settings ▸ Security ▸ Permissions.',
+  // CHANGED (0.31.0): in English (words), translated where they're said (say)
+  'no-gesture': words('GEM Layer only starts games right after a click or a key press in the Game Library.'),
+  'not-on-screen': words('The Game Library has to be on screen to start a game.'),
+  declined: words('Not allowed: you can change it in Settings ▸ Security ▸ Permissions.'),
 }
 
 /** Starts the release: the first way that works. Never throws. */
 export async function launchRelease(port: LaunchPort, release: GameRelease): Promise<LaunchOutcome> {
-  if (!release.installed) return { ok: false, reason: 'not-installed', message: `${release.title} isn't installed.` }
+  if (!release.installed) return { ok: false, reason: 'not-installed', message: t("{title} isn't installed.", { title: release.title }) }
   const missing: string[] = []
   let failure: LaunchOutcome | null = null
   for (const launch of release.launches) {
@@ -49,11 +52,11 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
         if (r.ok) return { ok: true, via: launch }
         // The shell's reason and words, in the console for diagnosis (the query part left out, as the shell logs it)
         console.warn(`[game-library] ${launch.uri.split('?')[0]}: not opened (${r.reason ?? 'no reason'})`, r.error ?? '')
-        if (r.reason === 'not-registered') { failure = { ok: false, reason: 'failed', message: `${launch.launcher} isn't installed on this computer.` }; continue }
+        if (r.reason === 'not-registered') { failure = { ok: false, reason: 'failed', message: t("{launcher} isn't installed on this computer.", { launcher: launch.launcher }) }; continue }
         failure = {
           ok: false,
           reason: r.reason === 'declined' ? 'declined' : 'failed',
-          message: REASONS[r.reason ?? ''] ?? `${launch.launcher} could not start ${release.title}${r.error ? `: ${r.error}` : '.'}${r.reason ? ` (${r.reason})` : ''}`,
+          message: say(r.reason) ?? (r.error ? t('{launcher} could not start {title}: {why}', { launcher: launch.launcher, title: release.title, why: r.error }) : t('{launcher} could not start {title}.', { launcher: launch.launcher, title: release.title })) + (r.reason ? ` (${r.reason})` : ''),
         }
         if (r.reason === 'no-gesture' || r.reason === 'declined') return failure
       } else if (launch.kind === 'command') {
@@ -65,7 +68,7 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
         failure = {
           ok: false,
           reason: r.reason === 'declined' ? 'declined' : 'failed',
-          message: REASONS[r.reason ?? ''] ?? `${launch.launcher} could not start ${release.title}${r.error ? `: ${r.error}` : '.'}`,
+          message: say(r.reason) ?? (r.error ? t('{launcher} could not start {title}: {why}', { launcher: launch.launcher, title: release.title, why: r.error }) : t('{launcher} could not start {title}.', { launcher: launch.launcher, title: release.title })),
         }
         if (r.reason === 'no-gesture' || r.reason === 'declined') return failure
       } else if (launch.kind === 'app') {
@@ -74,35 +77,35 @@ export async function launchRelease(port: LaunchPort, release: GameRelease): Pro
         const r = await apps.launch(launch.appId)
         if (r.ok) return { ok: true, via: launch }
         console.warn(`[game-library] ${launch.appId}: not started (${r.reason ?? 'no reason'})`, r.error ?? '')
-        if (r.reason === 'not-installed') { failure = { ok: false, reason: 'not-installed', message: `${release.title} isn't installed any more.` }; continue }
+        if (r.reason === 'not-installed') { failure = { ok: false, reason: 'not-installed', message: t("{title} isn't installed any more.", { title: release.title }) }; continue }
         failure = {
           ok: false,
           reason: r.reason === 'declined' ? 'declined' : 'failed',
-          message: REASONS[r.reason ?? ''] ?? `${release.title} could not be started${r.error ? `: ${r.error}` : '.'}`,
+          message: say(r.reason) ?? (r.error ? t('{title} could not be started: {why}', { title: release.title, why: r.error }) : t('{title} could not be started.', { title: release.title })),
         }
         if (r.reason === 'no-gesture' || r.reason === 'declined') return failure
       } else {
         if (!port.openPath) { missing.push('GEM Layer'); continue }
         const r = await port.openPath(launch.path)
         if (r.ok) return { ok: true, via: launch }
-        failure = { ok: false, reason: 'failed', message: REASONS[r.reason ?? ''] ?? `${release.title} could not be started.` }
+        failure = { ok: false, reason: 'failed', message: say(r.reason) ?? t('{title} could not be started.', { title: release.title }) }
         if (r.reason === 'no-gesture') return failure
       }
     } catch (e) {
-      failure = { ok: false, reason: 'failed', message: `${release.title} could not be started: ${e instanceof Error ? e.message : String(e)}` }
+      failure = { ok: false, reason: 'failed', message: t('{title} could not be started: {why}', { title: release.title, why: e instanceof Error ? e.message : String(e) }) }
     }
   }
   if (failure) return failure
   if (missing.length) {
-    return { ok: false, reason: 'no-way', message: `Starting ${missing[0]} games needs GEM Layer's ${missing[0] === 'Xbox' ? 'installed apps' : 'app links'}, which aren't in this version of GEM Layer yet.` }
+    return { ok: false, reason: 'no-way', message: missing[0] === 'Xbox' ? t("Starting {store} games needs GEM Layer's installed apps, which aren't in this version of GEM Layer yet.", { store: missing[0] }) : t("Starting {store} games needs GEM Layer's app links, which aren't in this version of GEM Layer yet.", { store: missing[0] }) }
   }
-  return { ok: false, reason: 'no-way', message: `${release.title} has no way to start.` }
+  return { ok: false, reason: 'no-way', message: t('{title} has no way to start.', { title: release.title }) }
 }
 
 /** "Starts Steam" / "Starts Rockstar Games" when the release goes through a launcher; '' when it starts by itself. */
 export function launcherNote(release: GameRelease): string {
   const first = release.launches[0]
-  if (first?.kind === 'link' || first?.kind === 'command') return `Starts ${first.launcher}`
-  if (first?.kind === 'exe' && first.launcher) return `Starts ${first.launcher}`
+  if (first?.kind === 'link' || first?.kind === 'command') return t('Starts {launcher}', { launcher: first.launcher })
+  if (first?.kind === 'exe' && first.launcher) return t('Starts {launcher}', { launcher: first.launcher })
   return ''
 }

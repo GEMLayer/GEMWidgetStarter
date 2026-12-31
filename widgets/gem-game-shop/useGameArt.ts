@@ -12,6 +12,7 @@
 // 0.20.0: remembered between starts (art-memory.ts): at a start, the pictures made before are shown at once and each
 // checked in the background (loaded once, quietly); one the cache let go is made again. Until the memory is read
 // (a moment), what's asked waits.
+import { t } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { markRaw, ref } from 'vue'
 import type { WidgetJob, WidgetLifecycle, WidgetSdk } from 'gem/widgets'
 import { ICON_APP, ICON_FILE } from './games'
@@ -243,7 +244,7 @@ export function useGameArt(sdk: WidgetSdk | undefined, life?: WidgetLifecycle) {
     st.stockTimer = setTimeout(() => {
       st.stockTimer = undefined
       if (!remaining.value || st.stockJob?.alive) return
-      try { st.stockJob = sdk?.jobs?.().ensure(STOCK_JOB, { title: 'Stocking shelves' }) ?? null } catch { st.stockJob = null }
+      try { st.stockJob = sdk?.jobs?.().ensure(STOCK_JOB, { title: t('Stocking shelves') }) ?? null } catch { st.stockJob = null }
     }, STOCK_JOB_AFTER_MS)
   }
   /** The shelves stocked (or stopped): the job ends, the count starts over */

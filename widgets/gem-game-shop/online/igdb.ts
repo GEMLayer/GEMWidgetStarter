@@ -7,6 +7,7 @@
 // id.twitch.tv for tokens GEM Layer keeps. The widget names the parts in its headers and never sees either.
 // Requests: POST https://api.igdb.com/v4/<endpoint> with an Apicalypse query as the body; 4 a second at most.
 // Pictures: https://images.igdb.com/igdb/image/upload/t_<size>/<image_id>.jpg (no key).
+import { words } from '../words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { createPaced, type FetchPort, type PacedSession } from './paced.ts'
 import { titleKey } from '../games.ts'
 
@@ -161,7 +162,7 @@ export async function findOnIgdb(session: PacedSession, title: string, platform 
 
 /** IGDB's platforms a person may narrow a search to (the manual link), by IGDB's ids. */
 export const IGDB_PLATFORMS: Array<{ id: number; label: string }> = [
-  { id: 0, label: 'Any platform' },
+  { id: 0, label: words('Any platform') },   // 0.31.0: t(label) where shown; the platforms' names stay
   { id: 6, label: 'PC' },
   { id: 18, label: 'NES' },
   { id: 19, label: 'Super Nintendo' },

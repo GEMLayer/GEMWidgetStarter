@@ -6,18 +6,19 @@
 import { staffOpener } from '../../shared/library-ui/shelfLabels.ts'
 import type { GameItem } from './games.ts'
 import type { GameDetails } from './online/details.ts'
+import { t, num, percent } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 
 const hours = (minutes: number) => {
   const h = minutes / 60
-  return h >= 10 ? String(Math.round(h)) : h.toFixed(1).replace(/\.0$/, '')
+  return h >= 10 ? String(Math.round(h)) : num(Math.round(h * 10) / 10)   // 0.31.0: « 1,5 » in French
 }
 const liked = (d: GameDetails | undefined) => d?.reviews && d.reviews.total >= 50 ? Math.round((d.reviews.positive / d.reviews.total) * 100) : undefined
 
 /** The label under a box on the shelf, or undefined. */
 export function gameTag(game: GameItem, d: GameDetails | undefined): string | undefined {
-  if ((game.playtimeMinutes ?? 0) >= 60) return `${hours(game.playtimeMinutes!)} h played`
+  if ((game.playtimeMinutes ?? 0) >= 60) return t('{hours} h played', { hours: hours(game.playtimeMinutes!) })
   const pct = liked(d)
-  if (pct !== undefined) return `${pct}% liked`
+  if (pct !== undefined) return t('{percent} liked', { percent: percent(pct) })
   if (d?.metacritic) return `Metacritic ${d.metacritic}`
   if (d?.igdbRating && (d.igdbRatingCount ?? 0) >= 10) return `IGDB ${Math.round(d.igdbRating)}`
   return undefined
@@ -30,10 +31,11 @@ export function pickScore(d: GameDetails | undefined): number | undefined {
 
 /** A staff-pick card's words (first line, then why). */
 export function pickNote(game: GameItem, d: GameDetails | undefined): string {
-  const why = (game.playtimeMinutes ?? 0) >= 20 * 60 ? `${hours(game.playtimeMinutes!)} h and counting`
-    : liked(d) !== undefined ? `${liked(d)}% of players loved it`
+  // CHANGED (0.31.0): in the language shown
+  const why = (game.playtimeMinutes ?? 0) >= 20 * 60 ? t('{hours} h and counting', { hours: hours(game.playtimeMinutes!) })
+    : liked(d) !== undefined ? t('{percent} of players loved it', { percent: percent(liked(d)!) })
     : d?.metacritic ? `Metacritic ${d.metacritic}`
-    : d?.igdbRating ? `Rated ${Math.round(d.igdbRating)} on IGDB`
-    : 'Worth a try'
-  return `${staffOpener(game.id)}\n${why}`
+    : d?.igdbRating ? t('Rated {rating} on IGDB', { rating: Math.round(d.igdbRating) })
+    : t('Worth a try')
+  return `${t(staffOpener(game.id))}\n${why}`
 }

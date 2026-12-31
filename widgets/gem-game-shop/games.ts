@@ -3,6 +3,7 @@
 // A game on the shelf (GameItem: the library's LibraryItem plus its releases) and how the stores' finds become
 // boxes: one box per game, whatever the number of stores it was found in (Portal 2 on Steam and on GOG: one box,
 // two stickers), each release knowing how it starts.
+import { words } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { LibraryArtwork, LibraryItem } from '@shared/library-ui'
 import type { EpicGame } from './stores/epic.ts'
 import type { GogGame } from './stores/gog.ts'
@@ -20,7 +21,7 @@ export type StoreId = 'steam' | 'epic' | 'gog' | 'rockstar' | 'ea' | 'ubisoft' |
 
 export const STORE_LABELS: Record<StoreId, string> = {
   steam: 'Steam', epic: 'Epic Games', gog: 'GOG', rockstar: 'Rockstar Games', ea: 'EA app', ubisoft: 'Ubisoft Connect',
-  battlenet: 'Battle.net', xbox: 'Xbox', curseforge: 'CurseForge', manual: 'Added by you',
+  battlenet: 'Battle.net', xbox: 'Xbox', curseforge: 'CurseForge', manual: words('Added by you'),   // 0.31.0: the brands stay; t(label) where shown
 }
 /** Every store, in the order a game's box shows them (and the store racks come). */
 export const STORES: StoreId[] = ['steam', 'epic', 'gog', 'rockstar', 'ea', 'ubisoft', 'battlenet', 'xbox', 'curseforge', 'manual']
@@ -241,7 +242,7 @@ export function mergeReleases(releases: GameRelease[]): GameItem[] {
       id: `game:${key}`,
       title: list[0].title,
       year: 0,
-      primaryGenre: 'Games',
+      primaryGenre: words('Games'),   // 0.31.0: English (the data), shown translated
       genres: [],
       synopsis: '',
       artwork: PLACEHOLDER_ART,

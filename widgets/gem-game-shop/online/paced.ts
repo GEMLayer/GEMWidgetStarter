@@ -6,6 +6,7 @@
 // refusing the key stop the run: OnlineFatalError. A 404 answers null (the service doesn't know that game).
 // GEM Layer's networkFetch rejects an answer that isn't 2xx ("HTTP 404: Not Found", 0.6.1): read as that status.
 
+import { t } from '../words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 export type FetchResponse = { ok: boolean; status: number; statusText: string; json: () => Promise<any> }
 /** part (0.11.0, GEM Layer part C2): a client-credentials secret's client id or access token (IGDB's). */
 export type HeaderValue = string | { secret: string; format?: string; part?: 'clientId' | 'token' }
@@ -61,7 +62,7 @@ export function createPaced(port: FetchPort, options: PacedOptions) {
 
   /** One request (a GET, or init's POST with a body: IGDB's), paced and retried: its JSON, or null for a 404. */
   async function json<T>(url: string, init?: { method?: string; body?: string }): Promise<T | null> {
-    if (!port.networkFetch) throw new OnlineFatalError('GEM Layer gave this widget no network access.', options.service)
+    if (!port.networkFetch) throw new OnlineFatalError(t('GEM Layer gave this widget no network access.'), options.service)
     const rateWaits = [2000, 4000, 8000, 16000, 30000]
     const errorWaits = [1000, 3000, 9000]
     let rateTries = 0
@@ -94,7 +95,7 @@ export function createPaced(port: FetchPort, options: PacedOptions) {
       if (response.ok) return response.json() as Promise<T>
       if (response.status === 404) return null
       if (options.fatalStatuses?.includes(response.status)) {
-        throw new OnlineFatalError(`${options.service} refused the request (${response.status} ${response.statusText}).`, options.service)
+        throw new OnlineFatalError(t('{service} refused the request ({status}).', { service: options.service, status: `${response.status} ${response.statusText}`.trim() }), options.service)
       }
       if (response.status === 429 && rateTries < rateWaits.length) {
         console.info(`[game-library] ${options.service} asked to slow down; waiting ${rateWaits[rateTries] / 1000} s.`)
@@ -105,7 +106,7 @@ export function createPaced(port: FetchPort, options: PacedOptions) {
         await sleep(errorWaits[errorTries++])
         continue
       }
-      throw new Error(`${options.service} request failed (${response.status} ${response.statusText}).`)
+      throw new Error(t('{service} request failed ({status}).', { service: options.service, status: `${response.status} ${response.statusText}`.trim() }))
     }
   }
 

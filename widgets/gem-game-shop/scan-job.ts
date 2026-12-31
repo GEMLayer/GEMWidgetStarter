@@ -7,6 +7,7 @@
 //
 // The settings and the installed programs aren't the job's params (GEM Layer keeps a job's params small): the Game Shop
 // hands them over with the worker's `begin` call, at once.
+import { t } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { AppsAnswer } from './scan-worker.ts'
 import type { ScanPartial, ScanResult, ScanSettings } from './scan.ts'
 
@@ -22,4 +23,5 @@ export type ScanMessage =
   | { t: 'done'; scan: ScanResult }
 
 /** "Looking in Epic" */
-export const scanTitle = (p: ScanProgressNote | null) => (p && p.store ? `Looking for games: ${p.store}` : 'Looking for games')
+// CHANGED (0.31.0): in the language shown (English in the worker); the store's name as scan.ts's SCAN_STAGES (some translated)
+export const scanTitle = (p: ScanProgressNote | null) => (p && p.store ? t('Looking for games: {store}', { store: t(p.store) }) : t('Looking for games'))

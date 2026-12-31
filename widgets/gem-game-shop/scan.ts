@@ -5,6 +5,7 @@
 // (MicrosoftGame.config in the Xbox games folders, 0.8.0), and the games the user added. Reads through a small port (FilePort) so the tests can run
 // it on an in-memory copy of real folders; filePortFor(sdk) is the real one (Read capability: no prompt, the
 // shell audits each folder once).
+import { words } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { ListingEntry, ListingSnapshot, ListingSource, WidgetSdk } from 'gem/widgets'
 import { chooseSteamArt, isSteamTool, parseAppManifest, parseLibraryFolders, STEAM_DEFAULT_FOLDER } from './stores/steam.ts'
 import { EPIC_MANIFESTS_FOLDER, parseCatalogCache, parseEpicItem } from './stores/epic.ts'
@@ -333,7 +334,8 @@ async function xboxReleases(fs: FilePort, folders: string[], warnings: string[],
  * the usual one; a folder the user gave that can't be read becomes a warning.
  */
 /** NEW (0.27.0): the stores, in the order the scan reads them (its progress: "Looking in Epic", 2 of 7). */
-export const SCAN_STAGES = ['Steam', 'Epic', 'GOG', 'Windows\' installed programs', 'Xbox', 'CurseForge', 'your games'] as const
+// 0.31.0: two said in words (translated where shown: scan-job.ts scanTitle)
+export const SCAN_STAGES = ['Steam', 'Epic', 'GOG', words("Windows' installed programs"), 'Xbox', 'CurseForge', words('your games')] as const
 
 /** NEW (0.27.0): what the scan found so far, after each store (the shelves filled as it goes). */
 export type ScanPartial = ScanResult & { stage: number; stages: number }

@@ -8,6 +8,11 @@
 //     mode 'add'      its lines join the default ones for the milestones it has
 //     mode 'replace'  its lines are the only ones for the milestones it has (the others stay the default's)
 
+// CHANGED (0.31.0, GEM Layer's V3): the lines are kept in English (words): a quip kept (library-store.ts) is its
+// English line; it's shown translated (t(quip.text)).
+
+import { words, num } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
+
 /** The milestones, in hours. */
 export const MILESTONES = [0, 1, 5, 10, 40, 100, 200, 500, 1000, 2000, 4000] as const
 export type Milestone = (typeof MILESTONES)[number]
@@ -19,59 +24,59 @@ export type QuipBook = { default: QuipLines; games: Record<string, GameQuips> }
 export const QUIPS: QuipBook = {
   default: {
     0: [
-      'Still smells like new plastic.',
-      'The tutorial says hello.',
-      "You've read the box longer than you've played it.",
+      words('Still smells like new plastic.'),
+      words('The tutorial says hello.'),
+      words("You've read the box longer than you've played it."),
     ],
     1: [
-      'Officially past the opening cutscene.',
-      'One hour in: you found the settings menu.',
-      'Long enough to have opinions.',
+      words('Officially past the opening cutscene.'),
+      words('One hour in: you found the settings menu.'),
+      words('Long enough to have opinions.'),
     ],
     5: [
-      'You know where the save button is now.',
-      'The game is starting to remember your name.',
-      'Five hours: a solid first date.',
+      words('You know where the save button is now.'),
+      words('The game is starting to remember your name.'),
+      words('Five hours: a solid first date.'),
     ],
     10: [
-      'Double digits. Your chair has a dent now.',
-      "You've stopped reading the tooltips.",
-      'This is no longer a phase.',
+      words('Double digits. Your chair has a dent now.'),
+      words("You've stopped reading the tooltips."),
+      words('This is no longer a phase.'),
     ],
     40: [
-      'A full work week, but fun.',
-      'You could have learned to juggle. You chose this.',
-      'The loading screens are repeating their tips.',
+      words('A full work week, but fun.'),
+      words('You could have learned to juggle. You chose this.'),
+      words('The loading screens are repeating their tips.'),
     ],
     100: [
-      'Triple digits. The game sends you holiday cards.',
-      "You've earned a loyalty sticker.",
-      "At this point it's a relationship.",
+      words('Triple digits. The game sends you holiday cards.'),
+      words("You've earned a loyalty sticker."),
+      words("At this point it's a relationship."),
     ],
     200: [
-      'Your mouse has asked for overtime pay.',
-      'The townsfolk know your footsteps.',
-      'The soundtrack plays in your dreams now.',
+      words('Your mouse has asked for overtime pay.'),
+      words('The townsfolk know your footsteps.'),
+      words('The soundtrack plays in your dreams now.'),
     ],
     500: [
-      "That's three weeks of your life. No regrets?",
-      'Half a thousand hours. The developers would like a word.',
-      'You could play the credits from memory.',
+      words("That's three weeks of your life. No regrets?"),
+      words('Half a thousand hours. The developers would like a word.'),
+      words('You could play the credits from memory.'),
     ],
     1000: [
-      'A second home, with a pause button.',
-      'Somewhere, the sun misses you.',
-      "You're part of the furniture now.",
+      words('A second home, with a pause button.'),
+      words('Somewhere, the sun misses you.'),
+      words("You're part of the furniture now."),
     ],
     2000: [
-      'The game plays you now.',
-      'Archaeologists will study your save file.',
-      "That's a part-time job you paid for.",
+      words('The game plays you now.'),
+      words('Archaeologists will study your save file.'),
+      words("That's a part-time job you paid for."),
     ],
     4000: [
-      'Legends speak of your keyboard.',
-      "You don't play this game. You live in it.",
-      'Have you considered a monument?',
+      words('Legends speak of your keyboard.'),
+      words("You don't play this game. You live in it."),
+      words('Have you considered a monument?'),
     ],
   },
   games: {
@@ -79,16 +84,16 @@ export const QUIPS: QuipBook = {
     'steam:251570': {
       mode: 'add',
       lines: {
-        10: ['Ten hours, and you still check behind every door.'],
-        100: ["A hundred hours, and the zombies still don't knock."],
-        1000: ['Day after day after day. The horde knows your address.'],
+        10: [words('Ten hours, and you still check behind every door.')],
+        100: [words("A hundred hours, and the zombies still don't knock.")],
+        1000: [words('Day after day after day. The horde knows your address.')],
       },
     },
     // Portal 2: its own line at 10 hours, instead of the default ones
     'steam:620': {
       mode: 'replace',
       lines: {
-        10: ['You think in portals now. Doors feel old-fashioned.', 'The turrets have started to like you.'],
+        10: [words('You think in portals now. Doors feel old-fashioned.'), words('The turrets have started to like you.')],
       },
     },
   },
@@ -133,5 +138,5 @@ export function pickQuip(book: QuipBook, keys: string[], minutes: number | undef
 export function hoursText(minutes: number): string {
   if (minutes < 60) return `${minutes} min`
   const hours = minutes / 60
-  return `${hours < 10 ? Math.round(hours * 10) / 10 : Math.round(hours).toLocaleString()} h`
+  return `${hours < 10 ? num(Math.round(hours * 10) / 10) : num(Math.round(hours))} h`   // 0.31.0: « 1,5 h »
 }

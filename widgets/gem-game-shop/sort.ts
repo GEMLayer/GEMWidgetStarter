@@ -2,16 +2,18 @@
 //
 // The top bar's ⇅ list (0.7.0, as the Video Club's): the order of the boxes on every rack and shelf. "Recently played"
 // keeps its own order. A game without the value sorted on goes after the others, by title.
+import { words } from './words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { GameItem } from './games.ts'
 
 export type SortMode = 'title' | 'played' | 'year' | 'rating' | 'size'
 
 export const SORT_MODES: ReadonlyArray<{ id: SortMode; label: string }> = [
-  { id: 'title', label: 'Title A–Z' },
-  { id: 'played', label: 'Last played' },
-  { id: 'year', label: 'Newest first' },
-  { id: 'rating', label: 'Best rated' },
-  { id: 'size', label: 'Largest first' },
+  // CHANGED (0.31.0): in English (words), translated where shown
+  { id: 'title', label: words('Title A–Z') },
+  { id: 'played', label: words('Last played') },
+  { id: 'year', label: words('Newest first') },
+  { id: 'rating', label: words('Best rated') },
+  { id: 'size', label: words('Largest first') },
 ]
 
 export function isSortMode(value: unknown): value is SortMode {

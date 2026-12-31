@@ -7,6 +7,7 @@
 // The account is the one last signed in to Steam on this computer (config\loginusers.vdf), or the only one with a
 // userdata folder. A profile whose game details are private may answer an empty list.
 // Kept in configWrite('game-library-owned'): looked up again after OWNED_FOR_MS, or when asked.
+import { t, words, num } from '../words.ts'   // NEW (0.31.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import { createPaced, type FetchPort, type PacedSession } from './paced.ts'
 import { parseVdf, vdfString, type VdfObject } from '../stores/vdf.ts'
 
@@ -102,15 +103,16 @@ export async function fetchOwned(session: PacedSession, steamId: string, now = D
   const json = await session.json<any>(ownedGamesUrl(steamId))
   const games = parseOwnedGames(json)
   const note = games.length ? undefined
-    : json?.response && !('games' in json.response) ? "Steam listed no games: the profile's game details may be private (Steam ▸ Profile ▸ Edit Profile ▸ Privacy Settings ▸ Game details: Public)."
-      : 'Steam listed no games.'
+    // CHANGED (0.31.0): kept in English (the saved note, words), shown translated: t(note)
+    : json?.response && !('games' in json.response) ? words("Steam listed no games: the profile's game details may be private (Steam ▸ Profile ▸ Edit Profile ▸ Privacy Settings ▸ Game details: Public).")
+      : words('Steam listed no games.')
   return { version: 1, steamId, at: now, games, note }
 }
 
 /** "12 h played", "45 min played"; '' when never. */
 export function playtimeText(minutes: number | undefined): string {
   if (!minutes) return ''
-  if (minutes < 60) return `${minutes} min played`
+  if (minutes < 60) return t('{minutes} min played', { minutes })
   const hours = minutes / 60
-  return `${hours < 10 ? Math.round(hours * 10) / 10 : Math.round(hours)} h played`
+  return t('{hours} h played', { hours: hours < 10 ? num(Math.round(hours * 10) / 10) : String(Math.round(hours)) })   // 0.31.0
 }
