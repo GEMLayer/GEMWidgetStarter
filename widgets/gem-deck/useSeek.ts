@@ -3,6 +3,7 @@
 // NEW (1.6.1, 2026-12-03): a seek bar's behaviour, shared by the timeline (Timeline.vue) and the radio's dial
 // (RadioDial.vue): where the track is (a fraction, a CSS %, its value in words), a press or a drag seeks (pointer
 // capture), the arrows move 5 s, Page keys 30 s, Home / End the ends. The element is the caller's (role="slider").
+import { t } from './words'   // NEW (1.14.0, GEM Layer's V3)
 import { computed, ref, type Ref } from 'vue'
 
 export type SeekSource = {
@@ -24,7 +25,7 @@ export function useSeek(el: Ref<HTMLElement | null>, src: SeekSource) {
     return d > 0 ? Math.min(1, Math.max(0, src.currentTime() / d)) : 0
   })
   const pct = computed(() => `${(fraction.value * 100).toFixed(3)}%`)
-  const valueText = computed(() => `${fmtTime(src.currentTime())} of ${fmtTime(src.duration() || 0)}`)
+  const valueText = computed(() => t('{time} of {length}', { time: fmtTime(src.currentTime()), length: fmtTime(src.duration() || 0) }))
 
   function fractionAt(clientX: number): number {
     const r = el.value?.getBoundingClientRect()

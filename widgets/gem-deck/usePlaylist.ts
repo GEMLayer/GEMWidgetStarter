@@ -14,6 +14,7 @@ import { inject } from 'vue'
 import type { WidgetSdk, FileRefData } from 'gem/widgets'
 import type { Track, usePlayerState } from './usePlayerState'
 import { parseM3U, buildM3U, baseName, dirOf } from './m3u'
+import { t as tr, tn, queueTitle } from './words'   // NEW (1.14.0, GEM Layer's V3); tr: t is a local here
 
 type PlayerState = ReturnType<typeof usePlayerState>
 
@@ -31,13 +32,13 @@ export function isPlaylistPath(path: string) { return /\.m3u8?$/i.test(path) }
 /** Why a file can't be played or opened, in words (the backend's codes). */
 export function reasonText(code?: string): string {
   switch (code) {
-    case 'E_NOT_FOUND': return 'file not found'
-    case 'E_IS_FOLDER': return 'it is a folder'
+    case 'E_NOT_FOUND': return tr('file not found')
+    case 'E_IS_FOLDER': return tr('it is a folder')
     case 'E_ACCESS_DENIED':
     case 'E_NEEDS_ELEVATION':
-    case 'E_ELEVATION_DECLINED': return 'access refused'
-    case 'E_TOO_LARGE': return 'the file is too large'
-    default: return 'it could not be opened'
+    case 'E_ELEVATION_DECLINED': return tr('access refused')
+    case 'E_TOO_LARGE': return tr('the file is too large')
+    default: return tr('it could not be opened')
   }
 }
 
@@ -48,7 +49,7 @@ function codeOf(err: any): string {
 
 /** A file name from a playlist name (characters Windows refuses replaced). */
 function safeFileName(name: string): string {
-  return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || 'Playlist'
+  return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').trim() || tr('Playlist')
 }
 
 // Track ids: unique per entry (a playlist may list a file twice; the queue's sortable view
@@ -236,7 +237,7 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
           text = (await sdk!.fsReadText!(p)).text
         } catch (err) {
           console.warn('[gem-deck] playlist not read:', p, err)
-          unreadable.push(`"${file}" (${reasonText(codeOf(err))})`)
+          unreadable.push(tr('“{file}” ({why})', { file, why: reasonText(codeOf(err)) }))
           continue
         }
         const pl = parseM3U(text, p)
@@ -269,29 +270,30 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
     const got = await collect(paths)
     const other = got.other + skipped
     if (!got.entries.length) {
-      const why = got.unreadable.length ? `Could not open ${got.unreadable.join(', ')}.`
-        : got.web ? 'The playlist lists only web addresses: the player plays files.'
-        : got.lists.length ? `${got.lists.map(l => `"${l.file}"`).join(', ')} has no tracks.`
-        : 'Nothing to add: no audio files or playlists.'
+      const why = got.unreadable.length ? tr('Could not open {files}.', { files: got.unreadable.join(', ') })
+        : got.web ? tr('The playlist lists only web addresses: the player plays files.')
+        : got.lists.length ? tn('{files} has no tracks.', '{files} have no tracks.', got.lists.length, { files: got.lists.map(l => `“${l.file}”`).join(', ') })
+        : tr('Nothing to add: no audio files or playlists.')
       snack('add', why)
       return
     }
 
     const n = got.entries.length
-    const what = got.onlyList ? `"${got.onlyList}" (${n} track${n === 1 ? '' : 's'})` : `${n} track${n === 1 ? '' : 's'}`
+    const what = got.onlyList ? tn('“{name}” ({count} track)', '“{name}” ({count} tracks)', n, { name: got.onlyList }) : tn('{count} track', '{count} tracks', n)
+    const inQueue = tn('{count} track', '{count} tracks', queue.value.length)
     let mode: 'append' | 'append-play' | 'replace' = 'append'
     if (how === 'play') {
       mode = 'replace'
       if (queue.value.length) {
         const r = await ui.messageBox({
-          title: 'Play the selection',
-          message: `Play ${what}? The queue has ${queue.value.length} track${queue.value.length === 1 ? '' : 's'}.`,
-          detail: 'Replacing removes them from the queue (save it first to keep it).',
+          title: tr('Play the selection'),
+          message: tr('Play {what}? The queue has {queue}.', { what, queue: inQueue }),
+          detail: tr('Replacing removes them from the queue (save it first to keep it).'),
           variant: 'question',
           buttons: [
-            { label: 'Cancel', id: 'cancel', cancel: true },
-            { label: 'Replace', id: 'replace', danger: true },
-            { label: 'Add and play', id: 'append-play', default: true },
+            { label: tr('Cancel'), id: 'cancel', cancel: true },
+            { label: tr('Replace'), id: 'replace', danger: true },
+            { label: tr('Add and play'), id: 'append-play', default: true },
           ],
         })
         if (r.button !== 'replace' && r.button !== 'append-play') return
@@ -299,13 +301,13 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
       }
     } else if (got.lists.length && queue.value.length) {
       const r = await ui.messageBox({
-        title: 'Open playlist',
-        message: `Add ${what}? The queue has ${queue.value.length} track${queue.value.length === 1 ? '' : 's'}.`,
+        title: tr('Open playlist'),
+        message: tr('Add {what}? The queue has {queue}.', { what, queue: inQueue }),
         variant: 'question',
         buttons: [
-          { label: 'Cancel', id: 'cancel', cancel: true },
-          { label: 'Replace the queue', id: 'replace' },
-          { label: 'Add to the queue', id: 'append', default: true },
+          { label: tr('Cancel'), id: 'cancel', cancel: true },
+          { label: tr('Replace the queue'), id: 'replace' },
+          { label: tr('Add to the queue'), id: 'append', default: true },
         ],
       })
       if (r.button !== 'replace' && r.button !== 'append') return
@@ -317,27 +319,28 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
     else await appendTracks(tracks, mode === 'append-play')
 
     const notes: string[] = []
-    if (failed) notes.push(`${failed} of ${tracks.length} can't be played (greyed)`)
-    if (got.web) notes.push(`${got.web} web address${got.web === 1 ? '' : 'es'} left out`)
-    if (other) notes.push(`${other} other item${other === 1 ? '' : 's'} skipped`)
-    if (got.unreadable.length) notes.push(`could not open ${got.unreadable.join(', ')}`)
-    if (notes.length) snack('add', `Added ${tracks.length} track${tracks.length === 1 ? '' : 's'}: ${notes.join('; ')}.`, 8000)
+    // CHANGED (1.14.0): each note a whole text (joined by "; ", a list)
+    if (failed) notes.push(tn("{count} of {all} can't be played (greyed)", "{count} of {all} can't be played (greyed)", failed, { all: tracks.length }))
+    if (got.web) notes.push(tn('{count} web address left out', '{count} web addresses left out', got.web))
+    if (other) notes.push(tn('{count} other item skipped', '{count} other items skipped', other))
+    if (got.unreadable.length) notes.push(tr('could not open {files}', { files: got.unreadable.join(', ') }))
+    if (notes.length) snack('add', tn('Added {count} track: {notes}.', 'Added {count} tracks: {notes}.', tracks.length, { notes: notes.join('; ') }), 8000)
   }
 
   /** Saves the queue as a playlist file (M3U8; M3U when that type or extension is chosen). */
   async function savePlaylist() {
     const savable = queue.value.filter(t => !!t.sourcePath)
     if (!savable.length) {
-      snack('save', 'Nothing to save: these tracks have no file on disk.')
+      snack('save', tr('Nothing to save: these tracks have no file on disk.'))
       return
     }
-    const name = (queueName.value || 'Playlist').trim()
+    const name = queueTitle(queueName.value).trim() || tr('Playlist')   // CHANGED (1.14.0): the default name in the language shown
     const target = await ui.saveFile({
-      title: 'Save playlist',
+      title: tr('Save playlist'),
       suggestedName: `${safeFileName(name)}.m3u8`,
       filters: [
-        { label: 'Playlist (M3U8)', extensions: ['m3u8'] },
-        { label: 'Playlist (M3U, older players)', extensions: ['m3u'] },
+        { label: tr('Playlist (M3U8)'), extensions: ['m3u8'] },
+        { label: tr('Playlist (M3U, older players)'), extensions: ['m3u'] },
       ],
     })
     if (!target) return
@@ -347,7 +350,7 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
     if (!isPlaylistPath(path)) {
       path += '.m3u8'
       const there = await sdk!.fsValidate?.(path).catch(() => null)
-      if (there?.exists && !(await ui.confirm(`"${baseName(path)}" already exists. Replace it?`, { title: 'Save playlist', okLabel: 'Replace', danger: true }))) return
+      if (there?.exists && !(await ui.confirm(tr('“{name}” already exists. Replace it?', { name: baseName(path) }), { title: tr('Save playlist'), okLabel: tr('Replace'), danger: true }))) return
     }
 
     const text = buildM3U(name, savable.map(t => ({ name: t.name, sourcePath: t.sourcePath!, duration: t.duration })), path)
@@ -356,22 +359,23 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
       await sdk!.fsWriteText!(path, text, { overwrite: true, bom: /\.m3u$/i.test(path) })
     } catch (err: any) {
       console.warn('[gem-deck] playlist not saved:', path, err)
-      snack('save', `Could not save "${baseName(path)}": ${err?.message ?? err}`, 8000)
+      snack('save', tr('Could not save “{name}”: {why}', { name: baseName(path), why: err?.message ?? err }), 8000)
       return
     }
     const left = queue.value.length - savable.length
-    snack('save', `Saved "${baseName(path)}" (${savable.length} track${savable.length === 1 ? '' : 's'})${left ? `; ${left} without a file on disk left out` : ''}.`, 5000)
+    const saved = tn('Saved “{name}” ({count} track)', 'Saved “{name}” ({count} tracks)', savable.length, { name: baseName(path) })
+    snack('save', left ? `${saved}; ${tn('{count} without a file on disk left out.', '{count} without a file on disk left out.', left)}` : `${saved}.`, 5000)
   }
 
   /** The "Add files…" button: the host's file dialog (audio files and playlists). */
   async function openViaDialog() {
     const paths = await ui.openFiles({
-      title: 'Add to the queue',
+      title: tr('Add to the queue'),
       multiple: true,
       filters: [
-        { label: 'Audio files and playlists', extensions: [...AUDIO_EXTS, ...PLAYLIST_EXTS] },
-        { label: 'Audio files', extensions: AUDIO_EXTS },
-        { label: 'Playlists', extensions: PLAYLIST_EXTS },
+        { label: tr('Audio files and playlists'), extensions: [...AUDIO_EXTS, ...PLAYLIST_EXTS] },
+        { label: tr('Audio files'), extensions: AUDIO_EXTS },
+        { label: tr('Playlists'), extensions: PLAYLIST_EXTS },
       ],
     })
     if (paths?.length) await addPaths(paths, 'add')
@@ -380,9 +384,9 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
   /** "Open playlist…" (the player's menu): playlist files only; on a non-empty queue, addPaths asks (Add / Replace / Cancel). */
   async function openPlaylistViaDialog() {
     const paths = await ui.openFiles({
-      title: 'Open playlist',
+      title: tr('Open playlist'),
       multiple: true,
-      filters: [{ label: 'Playlists', extensions: PLAYLIST_EXTS }],
+      filters: [{ label: tr('Playlists'), extensions: PLAYLIST_EXTS }],
     })
     if (paths?.length) await addPaths(paths, 'add')
   }
@@ -397,9 +401,9 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
     const t = queue.value.find(x => x.id === id)
     if (!t) return
     const paths = await ui.openFiles({
-      title: `Replace "${t.name}"`,
+      title: tr('Replace “{name}”', { name: t.name }),
       startIn: t.sourcePath ? dirOf(t.sourcePath) : undefined,
-      filters: [{ label: 'Audio files', extensions: AUDIO_EXTS }],
+      filters: [{ label: tr('Audio files'), extensions: AUDIO_EXTS }],
     })
     const path = paths?.[0]
     if (!path) return
@@ -413,7 +417,7 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
     const wasPlaying = wasCurrent && isPlaying.value
     // A new id (and a new array: the sortable view follows reassignments only).
     queue.value = queue.value.map(x => x.id === id ? fresh : x)
-    if (fresh.missing) snack('replace', `"${fresh.name}" can't be played: ${reasonText(fresh.missingReason)}.`, 6000)
+    if (fresh.missing) snack('replace', tr("“{name}” can't be played: {why}.", { name: fresh.name, why: reasonText(fresh.missingReason) }), 6000)
     if (wasCurrent) {
       if (wasPlaying && fresh.url) {
         sync()
@@ -499,10 +503,10 @@ export function usePlaylist(state: PlayerState, sourceId: string, playAt: (index
   async function confirmClearQueue() {
     const n = queue.value.length
     if (!n) return
-    const ok = await ui.confirm(`Remove ${n === 1 ? 'the track' : `all ${n} tracks`} from the queue?`, {
-      title: 'Clear the queue',
-      detail: 'The files stay where they are.',
-      okLabel: 'Clear',
+    const ok = await ui.confirm(n === 1 ? tr('Remove the track from the queue?') : tr('Remove all {count} tracks from the queue?', { count: n }), {
+      title: tr('Clear the queue'),
+      detail: tr('The files stay where they are.'),
+      okLabel: tr('Clear'),
       danger: true,
     })
     if (ok) clearQueue()

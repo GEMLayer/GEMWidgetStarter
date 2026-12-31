@@ -1,4 +1,5 @@
 // usePlayerState.ts - Core player state and audio rack integration
+import { num } from './words'   // NEW (1.14.0, GEM Layer's V3)
 import { ref, computed, onMounted, inject } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 export type Track = {
@@ -71,7 +72,7 @@ export function usePlayerState(sourceId: string) {
         if (volume.value <= 0.5) return '🔉'
         return '🔊'
     })
-    const playbackRateLabel = computed(() => `${playbackRate.value.toFixed(2)}x`)
+    const playbackRateLabel = computed(() => `${num(playbackRate.value, 2)}x`)   // CHANGED (1.14.0): « 1,25x » in French
     // === Helpers ===
     // The rack's list holds the PLAYABLE tracks only (a missing one has no URL), so its
     // indices are not the queue's: translate with rackIndexOf / queueIndexOfRack (by id).

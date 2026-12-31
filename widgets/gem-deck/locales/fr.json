@@ -1,0 +1,136 @@
+{
+  "“{file}” ({why})": "« {file} » ({why})",
+  "“{name}” ({count} tracks)": {
+    "one": "« {name} » ({count} piste)",
+    "other": "« {name} » ({count} pistes)"
+  },
+  "“{name}” already exists. Replace it?": "« {name} » existe déjà. Le remplacer?",
+  "“{name}” can't be played: {why}.": "« {name} » ne peut pas être lue : {why}.",
+  "{count} of {all} can't be played (greyed)": {
+    "one": "{count} sur {all} ne peut pas être lue (grisée)",
+    "other": "{count} sur {all} ne peuvent pas être lues (grisées)"
+  },
+  "{count} other items skipped": {
+    "one": "{count} autre élément ignoré",
+    "other": "{count} autres éléments ignorés"
+  },
+  "{count} tracks": {
+    "one": "{count} piste",
+    "other": "{count} pistes"
+  },
+  "{count} web addresses left out": {
+    "one": "{count} adresse web laissée de côté",
+    "other": "{count} adresses web laissées de côté"
+  },
+  "{count} without a file on disk left out.": {
+    "one": "{count} sans fichier sur le disque laissée de côté.",
+    "other": "{count} sans fichier sur le disque laissées de côté."
+  },
+  "{files} have no tracks.": {
+    "one": "{files} ne contient aucune piste.",
+    "other": "{files} ne contiennent aucune piste."
+  },
+  "{time} of {length}": "{time} sur {length}",
+  "access refused": "accès refusé",
+  "Add {what}? The queue has {queue}.": "Ajouter {what}? La file d’attente contient {queue}.",
+  "Add and play": "Ajouter et lire",
+  "Add files…": "Ajouter des fichiers…",
+  "Add to queue": "Ajouter à la file d’attente",
+  "Add to the queue": "Ajouter à la file d’attente",
+  "Added {count} tracks: {notes}.": {
+    "one": "{count} piste ajoutée : {notes}.",
+    "other": "{count} pistes ajoutées : {notes}."
+  },
+  "Audio files": "Fichiers audio",
+  "Audio files and playlists": "Fichiers audio et listes de lecture",
+  "Cancel": "Annuler",
+  "Clear": "Vider",
+  "Clear queue": "Vider la file d’attente",
+  "Clear the queue": "Vider la file d’attente",
+  "Compact Player": "Lecteur compact",
+  "Continue “{title}” from “{name}” ({count} tracks)?": {
+    "one": "Reprendre « {title} » de « {name} » ({count} piste)?",
+    "other": "Reprendre « {title} » de « {name} » ({count} pistes)?"
+  },
+  "Continue “{title}” from a playlist of {count} tracks?": {
+    "one": "Reprendre « {title} » d’une liste de lecture de {count} piste?",
+    "other": "Reprendre « {title} » d’une liste de lecture de {count} pistes?"
+  },
+  "Continue the music": "Reprendre la musique",
+  "Could not add the dropped files: {why}": "Les fichiers déposés n’ont pas pu être ajoutés : {why}",
+  "could not open {files}": "impossible d’ouvrir {files}",
+  "Could not open {files}.": "Impossible d’ouvrir {files}.",
+  "Could not save “{name}”: {why}": "« {name} » n’a pas pu être enregistrée : {why}",
+  "Enqueue": "Mettre en file d’attente",
+  "file not found": "fichier introuvable",
+  "Forget it": "L’oublier",
+  "Full Player": "Lecteur complet",
+  "GEM Deck": "GEM Deck",
+  "in its window": "dans sa fenêtre",
+  "in the sidebar": "dans la barre latérale",
+  "in the toolbar": "dans la barre d’outils",
+  "it could not be opened": "il n’a pas pu être ouvert",
+  "it is a folder": "c’est un dossier",
+  "It was playing in another GEM Deck. Continuing replaces the queue of this GEM Deck {where} ({count} tracks): save it first to keep it.": {
+    "one": "Elle jouait dans un autre GEM Deck. Reprendre remplace la file d’attente de ce GEM Deck {where} ({count} piste) : enregistrez-la d’abord pour la garder.",
+    "other": "Elle jouait dans un autre GEM Deck. Reprendre remplace la file d’attente de ce GEM Deck {where} ({count} pistes) : enregistrez-la d’abord pour la garder."
+  },
+  "It was saved without its playlist (by an older GEM Deck, or GEM Deck was updated since).": "Elle a été enregistrée sans sa liste de lecture (par un GEM Deck plus ancien, ou GEM Deck a été mis à jour depuis).",
+  "Keep it for later": "La garder pour plus tard",
+  "Mini Player": "Mini-lecteur",
+  "Music": "Musique",
+  "Next track": "Piste suivante",
+  "Nothing to add: no audio files or playlists.": "Rien à ajouter : aucun fichier audio ni liste de lecture.",
+  "Nothing to save: these tracks have no file on disk.": "Rien à enregistrer : ces pistes n’ont pas de fichier sur le disque.",
+  "on this hub": "sur ce hub",
+  "Open playlist": "Ouvrir une liste de lecture",
+  "Open playlist…": "Ouvrir une liste de lecture…",
+  "Pause": "Pause",
+  "Paused · {name}": "En pause · {name}",
+  "Play": "Lire",
+  "Play {what}? The queue has {queue}.": "Lire {what}? La file d’attente contient {queue}.",
+  "Play / pause": "Lire / pause",
+  "Play in a window": "Lire dans une fenêtre",
+  "Play in GEM Deck": "Lire dans GEM Deck",
+  "Play the selection": "Lire la sélection",
+  "Player + Queue": "Lecteur + file d’attente",
+  "Player area": "Zone du lecteur",
+  "Playlist": "Liste de lecture",
+  "Playlist (M3U, older players)": "Liste de lecture (M3U, anciens lecteurs)",
+  "Playlist (M3U8)": "Liste de lecture (M3U8)",
+  "Playlists": "Listes de lecture",
+  "Plays the current track, or pauses it while it plays.": "Lit la piste en cours, ou la met en pause pendant qu’elle joue.",
+  "Plays the next track of the queue.": "Lit la piste suivante de la file d’attente.",
+  "Plays the track before the current one in the queue.": "Lit la piste avant celle en cours dans la file d’attente.",
+  "Previous track": "Piste précédente",
+  "Queue": "File d’attente",
+  "Reads audio files and playlists (.m3u / .m3u8) chosen by the user": "Lit les fichiers audio et les listes de lecture (.m3u / .m3u8) choisis par l’utilisateur",
+  "Remove all {count} tracks from the queue?": "Retirer les {count} pistes de la file d’attente?",
+  "Remove from queue": "Retirer de la file d’attente",
+  "Remove the selected track": "Retirer la piste sélectionnée",
+  "Remove the track from the queue?": "Retirer la piste de la file d’attente?",
+  "Replace": "Remplacer",
+  "Replace “{name}”": "Remplacer « {name} »",
+  "Replace and continue": "Remplacer et reprendre",
+  "Replace item…": "Remplacer l’élément…",
+  "Replace the queue": "Remplacer la file d’attente",
+  "Replacing removes them from the queue (save it first to keep it).": "Remplacer les retire de la file d’attente (enregistrez-la d’abord pour la garder).",
+  "Save playlist": "Enregistrer la liste de lecture",
+  "Save playlist…": "Enregistrer la liste de lecture…",
+  "Saved “{name}” ({count} tracks)": {
+    "one": "« {name} » enregistrée ({count} piste)",
+    "other": "« {name} » enregistrée ({count} pistes)"
+  },
+  "Saves playlists (.m3u8) where the user chooses": "Enregistre les listes de lecture (.m3u8) là où l’utilisateur choisit",
+  "Skipped “{name}”: {why}.": "« {name} » sautée : {why}.",
+  "Skipped {count} tracks that can't be played.": "{count} pistes qui ne peuvent pas être lues ont été sautées.",
+  "Streams audio files via HTTP for playback": "Diffuse les fichiers audio par HTTP pour les lire",
+  "Takes the selected track out of the queue (the file stays where it is). The next track becomes the selected one.": "Retire la piste sélectionnée de la file d’attente (le fichier reste où il est). La piste suivante devient la sélectionnée.",
+  "the file is too large": "le fichier est trop gros",
+  "The files stay where they are.": "Les fichiers restent où ils sont.",
+  "The folder changed during the drag. Drag the files again.": "Le dossier a changé pendant le glissement. Glissez de nouveau les fichiers.",
+  "The playlist lists only web addresses: the player plays files.": "La liste de lecture ne contient que des adresses web : le lecteur lit des fichiers.",
+  "The song it was playing isn't in this GEM Deck's queue.": "La chanson qu’elle jouait n’est pas dans la file d’attente de ce GEM Deck.",
+  "Track in queue": "Piste de la file d’attente",
+  "Visualizer Mode": "Mode visualiseur"
+}

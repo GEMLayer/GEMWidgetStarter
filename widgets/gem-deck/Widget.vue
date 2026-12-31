@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch, inject } from 'vue'
 import { usePlayerState } from './usePlayerState'
 import { usePlaylist, reasonText } from './usePlaylist'
+import { setDeckWords, t as tr, tn, words } from './words'   // NEW (1.14.0, GEM Layer's V3); tr: t is a local here
 import { useMarquee } from './useMarquee'
 import { useDnD } from './useDnD'
 import { useKeyboardNav } from './useKeyboardNav'
@@ -59,6 +60,8 @@ const { send, on, cleanup } = sdk.messaging()
 if (!sdk.ui) throw new Error('[gem-deck] widgetSdk.ui is not available')
 // Snackbars through this instance's ui(): the host shows the widget's name with them.
 const ui = sdk.ui()
+// NEW (1.14.0): its words in GEM Layer's language, for every file of this widget (words.ts)
+setDeckWords(sdk)
 // The drop helper of this widget's SDK: it says which widget receives (the free
 // version, where the widget named itself, is gone; sandbox C3c).
 const resolveDropRefs = sdk.resolveDropRefs!
@@ -73,7 +76,7 @@ const state = usePlayerState(props.sourceId)
 // a cleared queue, or this player being removed from its layout. Pausing keeps it.
 const jobs = sdk.jobs!()
 function ensurePlaybackJob() {
-    jobs.ensure('playback', { title: 'Music' }).hold(state.music)
+    jobs.ensure('playback', { title: tr('Music') }).hold(state.music)
 }
 watch(() => state.queue.value.length, n => {
     if (n === 0) { jobs.current('playback')?.end(); ui.setHeaderStatus(null) }
@@ -92,7 +95,7 @@ function bindHeaderStatus() {
         const pl = playlists.get(sel)
         const it = pl && pl.currentIdx >= 0 ? pl.items[pl.currentIdx] : null
         const name: string = it?.name ?? ''
-        ui.setHeaderStatus(name ? (el.paused ? `Paused · ${name}` : name) : null)
+        ui.setHeaderStatus(name ? (el.paused ? tr('Paused · {name}', { name }) : name) : null)
     }
     for (const ev of ['play', 'pause', 'ended', 'emptied', 'rack:playlistindex']) el.addEventListener(ev, update)
     update()
@@ -142,13 +145,13 @@ const stopWhenPending = jobs.whenPending('playback', p => { void takePending(p) 
     { rank: () => (!state.music.paused ? 2 : state.queue.value.length ? 1 : 0) })
 /** 1.12.2: where this deck is, in words (the question says which deck it means). */
 function where(): string {
-    return gem.place === 'window' ? 'in its window' : gem.place === 'sidebar' ? 'in the sidebar' : gem.place === 'toolbar' ? 'in the toolbar' : 'on this hub'
+    return tr(gem.place === 'window' ? words('in its window') : gem.place === 'sidebar' ? words('in the sidebar') : gem.place === 'toolbar' ? words('in the toolbar') : words('on this hub'))
 }
 async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>[0]) {
     const st = (p.state ?? {}) as { trackId?: string | null; index?: number; position?: number; playing?: boolean; queue?: QueueSnap | null }
     // 1.12.0: kept through a normal close (restartOnLaunch): back paused, a click on Play away
     const position = Number(st.position) || 0, playing = st.playing !== false && p.reason !== 'close'
-    const go = (index: number) => { p.resume({ title: 'Music' }).hold(state.music); void resumeAt(index, position, playing) }
+    const go = (index: number) => { p.resume({ title: tr('Music') }).hold(state.music); void resumeAt(index, position, playing) }
     const own = state.queue.value
     const snap = st.queue && Array.isArray(st.queue.items) && Array.isArray(st.queue.dirs) ? st.queue : null
     if (snap) {
@@ -160,15 +163,17 @@ async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>
         if (own.length) {
             const n = theirs.length, title = theirs[index].title ?? theirs[index].path.replace(/^.*[\\/]/, '')
             const r = await ui.messageBox({
-                title: 'Continue the music',
-                message: `Continue "${title}" from ${snap.name ? `"${snap.name}" (${n} track${n === 1 ? '' : 's'})` : `a playlist of ${n} track${n === 1 ? '' : 's'}`}?`,
+                title: tr('Continue the music'),
+                message: snap.name ? tn('Continue “{title}” from “{name}” ({count} track)?', 'Continue “{title}” from “{name}” ({count} tracks)?', n, { title, name: snap.name })
+                    : tn('Continue “{title}” from a playlist of {count} track?', 'Continue “{title}” from a playlist of {count} tracks?', n, { title }),
                 // 1.12.2: which deck asks (two may be open: the sidebar's and a window's)
-                detail: `It was playing in another GEM Deck. Continuing replaces the queue of this GEM Deck ${where()} (${own.length} track${own.length === 1 ? '' : 's'}): save it first to keep it.`,
+                detail: tn('It was playing in another GEM Deck. Continuing replaces the queue of this GEM Deck {where} ({count} track): save it first to keep it.',
+                    'It was playing in another GEM Deck. Continuing replaces the queue of this GEM Deck {where} ({count} tracks): save it first to keep it.', own.length, { where: where() }),
                 variant: 'question',
                 buttons: [
-                    { label: 'Forget it', id: 'forget' },
-                    { label: 'Keep it for later', id: 'later', cancel: true },
-                    { label: 'Replace and continue', id: 'replace', default: true },
+                    { label: tr('Forget it'), id: 'forget' },
+                    { label: tr('Keep it for later'), id: 'later', cancel: true },
+                    { label: tr('Replace and continue'), id: 'replace', default: true },
                 ],
             })
             if (r.button === 'forget') { p.discard(); return }
@@ -184,13 +189,13 @@ async function takePending(p: Parameters<Parameters<typeof jobs.whenPending>[1]>
     if (index >= 0 && index < own.length) { go(index); return }
     if (!p.adopted) { p.discard(); return }
     const r = await ui.messageBox({
-        title: 'Continue the music',
-        message: 'The song it was playing isn\'t in this GEM Deck\'s queue.',
-        detail: 'It was saved without its playlist (by an older GEM Deck, or GEM Deck was updated since).',
+        title: tr('Continue the music'),
+        message: tr("The song it was playing isn't in this GEM Deck's queue."),
+        detail: tr('It was saved without its playlist (by an older GEM Deck, or GEM Deck was updated since).'),
         variant: 'info',
         buttons: [
-            { label: 'Keep it for later', id: 'later', cancel: true },
-            { label: 'Forget it', id: 'forget', default: true },
+            { label: tr('Keep it for later'), id: 'later', cancel: true },
+            { label: tr('Forget it'), id: 'forget', default: true },
         ],
     })
     if (r.button === 'forget') p.discard()
@@ -360,8 +365,8 @@ function reportSkipped(from: number, to: number) {
         id: 'missing',
         dedupe: 'replace',
         text: skipped.length === 1
-            ? `Skipped "${skipped[0].name}": ${reasonText(skipped[0].missingReason)}.`
-            : `Skipped ${skipped.length} tracks that can't be played.`,
+            ? tr('Skipped “{name}”: {why}.', { name: skipped[0].name, why: reasonText(skipped[0].missingReason) })
+            : tr("Skipped {count} tracks that can't be played.", { count: skipped.length }),
         timeoutMs: 5000,
     } as any)
 }
@@ -382,7 +387,7 @@ async function playQueueIndex(index: number): Promise<void> {
         ui.snack({
             id: 'missing',
             dedupe: 'replace',
-            text: `Skipped "${t?.name}": ${reasonText(t?.missingReason)}.`,
+            text: tr('Skipped “{name}”: {why}.', { name: t?.name, why: reasonText(t?.missingReason) }),
             timeoutMs: 5000,
         } as any)
         const after = state.queue.value.findIndex((x, i) => i > index && !!x.url)
@@ -572,8 +577,8 @@ async function handleDrop(payload: any) {
             id: 'drop',
             dedupe: 'replace',
             text: err?.code === 'E_SELECTION_STALE'
-                ? 'The folder changed during the drag. Drag the files again.'
-                : `Could not add the dropped files: ${err?.message ?? err}`,
+                ? tr('The folder changed during the drag. Drag the files again.')
+                : tr('Could not add the dropped files: {why}', { why: err?.message ?? err }),
             timeoutMs: 6000,
         })
         return
@@ -610,8 +615,8 @@ const onLoadedMeta = (e: Event) => {
     // found by its address. It went to "the current track", but the element starts loading the next one before the
     // player's index moves to it, so a track's length was saved on the one before (and kept: restarts showed it).
     // Not found (an address renewed by the rack): nothing saved; the length read at start covers it.
-    const tr = trackOfElement(el)
-    if (tr && dur > 0) tr.duration = dur
+    const trk = trackOfElement(el)   // 1.14.0: trk (tr is the words' function)
+    if (trk && dur > 0) trk.duration = dur
 }
 
 /** NEW (1.1.0): the queue track <el> plays, by its address (the queue's own, else the rack's item with it). */
@@ -665,7 +670,7 @@ const offOpenInWindow = gem.place !== 'window' && ui.onOpenInWindow
         const relay = { queue: snap, index: state.currentIndex.value, position: state.music.currentTime || 0, playing: !state.music.paused }
         setTimeout(() => { state.music.pause(); playlist.clearQueue() }, 0)
         return relay
-    }, { label: 'Play in a window', width: Math.round(340 * (gem.textScale || 1)), height: Math.round(660 * (gem.textScale || 1)) })
+    }, { label: tr('Play in a window'), width: Math.round(340 * (gem.textScale || 1)), height: Math.round(660 * (gem.textScale || 1)) })
     : undefined
 onBeforeUnmount(() => offOpenInWindow?.())
 /** 1.12.0: in its window, what the deck it came from handed over: its queue, then its song at its time. */
@@ -817,7 +822,7 @@ defineExpose({ onWidgetAction, onMenuItem, onCommand })
       :volume="state.volume.value"
       :volume-icon="state.volumeIcon.value"
       :is-drop-active="isDropActive"
-      :play-tooltip="`${state.isPlaying.value ? 'Pause' : 'Play'}${state.current.value ? '\n' + state.current.value.name : ''}`"
+      :play-tooltip="`${state.isPlaying.value ? tr('Pause') : tr('Play')}${state.current.value ? '\n' + state.current.value.name : ''}`"
       :current-time="state.currentTime.value"
       :duration="state.duration.value"
       :can-pop-out="canPopOut"
