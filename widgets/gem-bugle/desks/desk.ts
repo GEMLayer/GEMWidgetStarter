@@ -6,8 +6,9 @@ import type { Region } from '../region'
 /**
  * 0.5.0: what a built-in desk knows when it reads: the day, the reader's region, the time. 0.5.4: `memory`, the desk's
  * own notes, kept with the edition (across restarts and rebuilds): GDELT's last request and how long it was asked to wait.
+ * 0.30.0: `lang`, the language the sources are asked in (words.ts contentLang; languages.ts).
  */
-export type DeskContext = { dateKey: string; region: Region; now: number; memory: Record<string, unknown> }
+export type DeskContext = { dateKey: string; region: Region; now: number; memory: Record<string, unknown>; lang: string }
 
 /**
  * What a desk brings back: stories (like a feed's), and for Wikipedia its day for the inside page. 0.5.4: `kept`, nothing

@@ -4,9 +4,13 @@ import { dedupeAndSort, normalizeFeedItems } from './classification.ts'
 import { fetchFeed, type NetworkTextFetch } from './feeds.ts'
 import { deskById, type DeskContext } from './desks/index.ts'
 import type { BrightPick } from './brightside'
+import { feedTwin, perLanguage } from './languages.ts'   // NEW (0.30.0)
 
 // 0.5.0: an edition is fetched from every enabled source at once (4 at a time, each with a time limit), and kept
 // (edition-v1 in the Bugle's shared config) so a Bugle opens already printed, then refreshes.
+// 0.30.0: an edition per language the sources were asked in (edition-v1 in English, edition-v1-fr…: languages.ts), so
+// switching GEM Layer's language shows that language's last edition at once; a feed with a twin in that language
+// (languages.ts FEED_TWINS) is read from its twin.
 
 export type Edition = {
   version: 1
@@ -83,11 +87,13 @@ export async function fetchEdition(
         collected.push(...normalizeFeedItems(source, result.items))
         return { source, count: result.items.length }
       }
-      const feed = await withTime(fetchFeed(fetchText, source.feedUrl), FEED_TIME, source.title)
+      // 0.30.0: the same publisher's feed in the language asked (CBC → Radio-Canada), the subscription unchanged
+      const twin = feedTwin(source.feedUrl, ctx.lang)
+      const feed = await withTime(fetchFeed(fetchText, twin?.feedUrl ?? source.feedUrl), FEED_TIME, source.title)
       const current: BugleSource = {
         ...source,
-        title: source.customTitle ? source.title : feed.title || source.title,
-        siteUrl: feed.siteUrl ?? source.siteUrl,
+        title: source.customTitle ? source.title : twin?.title ?? (feed.title || source.title),
+        siteUrl: twin?.siteUrl ?? feed.siteUrl ?? source.siteUrl,
       }
       collected.push(...normalizeFeedItems(current, feed.items))
       return { source: current, count: feed.items.length }
@@ -103,10 +109,10 @@ function trimmed(item: BugleItem): BugleItem {
   return item.summary && item.summary.length > 600 ? { ...item, summary: `${item.summary.slice(0, 597)}…` } : item
 }
 
-export async function loadEdition(read?: <T = any>(name: string) => Promise<T | null>): Promise<Edition | null> {
+export async function loadEdition(read?: <T = any>(name: string) => Promise<T | null>, lang = 'en'): Promise<Edition | null> {
   if (!read) return null
   try {
-    const saved = await read<Edition>(DOCUMENT)
+    const saved = await read<Edition>(perLanguage(DOCUMENT, lang))
     if (!saved || saved.version !== 1 || !Array.isArray(saved.items) || typeof saved.dateKey !== 'string') return null
     return {
       ...saved,
@@ -118,7 +124,7 @@ export async function loadEdition(read?: <T = any>(name: string) => Promise<T | 
   }
 }
 
-export async function saveEdition(edition: Edition, write?: (name: string, data: any) => Promise<void>): Promise<void> {
+export async function saveEdition(edition: Edition, write?: (name: string, data: any) => Promise<void>, lang = 'en'): Promise<void> {
   if (!write) return
-  await write(DOCUMENT, { ...edition, items: edition.items.slice(0, EDITION_LIMIT).map(trimmed) })
+  await write(perLanguage(DOCUMENT, lang), { ...edition, items: edition.items.slice(0, EDITION_LIMIT).map(trimmed) })
 }

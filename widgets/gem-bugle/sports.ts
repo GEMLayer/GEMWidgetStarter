@@ -1,4 +1,4 @@
-import { t as tr, words } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
+import { t as tr, words, ordinal } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { NetworkTextFetch } from './feeds'
 import { list, readJson, record } from './desks/desk.ts'
 import { localDateKey } from './daily.ts'
@@ -56,7 +56,15 @@ const time = (value: unknown): number | undefined => {
   const t = Date.parse(value)
   return Number.isFinite(t) ? t : undefined
 }
-const ordinal = (n: number) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`
+// 0.30.0: a period's or an inning's rank by the language's rules (words.ts ordinal: 2nd, 2e)
+// 0.30.0: the half of the inning in GEM Layer's language (« Haut de la 7e »: was glued English, "Bottom 7th")
+function inningLine(half: string, inning: string): string {
+  if (half === 'Top') return tr('Top {inning}', { inning })
+  if (half === 'Bottom') return tr('Bottom {inning}', { inning })
+  if (half === 'Middle') return tr('Middle {inning}', { inning })
+  if (half === 'End') return tr('End {inning}', { inning })
+  return inning
+}
 
 /** Winner marks for a finished game when the source doesn't say (the higher score). */
 function settle(game: Game): Game {
@@ -95,8 +103,9 @@ export function parseNhl(json: unknown, requested: string): Game[] {
     else if (state0 === 'LIVE' || state0 === 'CRIT') {
       state = 'live'
       const n = num(pd.number) ?? num(g.period) ?? 1
-      const period = pd.periodType === 'OT' ? (n > 4 ? `${n - 3}OT` : 'OT') : pd.periodType === 'SO' ? 'SO' : ordinal(n)
-      detail = clock.inIntermission ? `End of ${period}` : `${period} ${typeof clock.timeRemaining === 'string' ? clock.timeRemaining : ''}`.trim()
+      // 0.30.0: in GEM Layer's language (« 2e », « Prol. », « Fin de la 1re »: was glued English)
+      const period = pd.periodType === 'OT' ? (n > 4 ? tr('{n}OT', { n: n - 3 }) : tr('OT')) : pd.periodType === 'SO' ? tr('SO') : ordinal(n)
+      detail = clock.inIntermission ? tr('End of {period}', { period }) : `${period} ${typeof clock.timeRemaining === 'string' ? clock.timeRemaining : ''}`.trim()
     }
     const link = typeof g.gameCenterLink === 'string' && g.gameCenterLink.startsWith('/') ? `https://www.nhl.com${g.gameCenterLink}` : `https://www.nhl.com/gamecenter/${id}`
     return settle({
@@ -134,7 +143,7 @@ export function parseMlb(json: unknown): Game[] {
     let detail = ''
     if (/postponed|cancel|suspended/i.test(detailed)) { state = 'off'; detail = detailed }
     else if (abstract === 'Final') { state = 'final'; detail = inning && inning > (num(line.scheduledInnings) ?? 9) ? `Final/${inning}` : words('Final') }
-    else if (abstract === 'Live') { state = 'live'; detail = inning ? `${String(line.inningHalf ?? '')} ${ordinal(inning)}`.trim() : detailed || words('In progress') }
+    else if (abstract === 'Live') { state = 'live'; detail = inning ? inningLine(String(line.inningHalf ?? ''), ordinal(inning)) : detailed || words('In progress') }
     else if (/delayed/i.test(detailed)) detail = detailed
     return settle({
       id: `mlb:${id}`, league: 'mlb', dateKey: startsAt ? localDateKey(startsAt) : String(g.officialDate ?? ''),

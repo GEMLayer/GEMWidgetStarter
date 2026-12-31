@@ -123,3 +123,78 @@ export const PROVERBS: readonly string[] = [
   'Don’t cross the bridge until you come to it.',
   'Measure twice and cut once.',
 ]
+
+// NEW (0.30.0): the French sayings, for a Bugle in French (languages.ts): traditional French proverbs, and a few lines
+// of La Fontaine (1668) and Voltaire (1759) long become proverbs, written out by hand for the Bugle. The cryptogram
+// writes them without their accents (cryptogram.ts: É is E, Œ is OE).
+export const PROVERBS_FR: readonly string[] = [
+  'Petit à petit, l’oiseau fait son nid.',
+  'Qui va lentement va sûrement.',
+  'L’habit ne fait pas le moine.',
+  'Il ne faut pas vendre la peau de l’ours avant de l’avoir tué.',
+  'Tel père, tel fils.',
+  'Qui sème le vent récolte la tempête.',
+  'Après la pluie, le beau temps.',
+  'Mieux vaut tard que jamais.',
+  'Pierre qui roule n’amasse pas mousse.',
+  'La nuit porte conseil.',
+  'Les murs ont des oreilles.',
+  'Qui ne risque rien n’a rien.',
+  'Rien ne sert de courir, il faut partir à point.',
+  'L’union fait la force.',
+  'Chat échaudé craint l’eau froide.',
+  'Qui se ressemble s’assemble.',
+  'Il n’y a pas de fumée sans feu.',
+  'Les bons comptes font les bons amis.',
+  'Vouloir, c’est pouvoir.',
+  'C’est en forgeant qu’on devient forgeron.',
+  'Paris ne s’est pas fait en un jour.',
+  'Tout vient à point à qui sait attendre.',
+  'Une hirondelle ne fait pas le printemps.',
+  'Loin des yeux, loin du cœur.',
+  'Mieux vaut prévenir que guérir.',
+  'Qui vole un œuf vole un bœuf.',
+  'Il faut battre le fer pendant qu’il est chaud.',
+  'À cœur vaillant rien d’impossible.',
+  'Les petits ruisseaux font les grandes rivières.',
+  'La fortune sourit aux audacieux.',
+  'Qui dort dîne.',
+  'L’appétit vient en mangeant.',
+  'Chose promise, chose due.',
+  'Un tiens vaut mieux que deux tu l’auras.',
+  'Quand le chat n’est pas là, les souris dansent.',
+  'Tous les chemins mènent à Rome.',
+  'Tout ce qui brille n’est pas or.',
+  'Il faut tourner sa langue sept fois dans sa bouche avant de parler.',
+  'La parole est d’argent, mais le silence est d’or.',
+  'On ne fait pas d’omelette sans casser des œufs.',
+  'Qui trop embrasse mal étreint.',
+  'À chaque jour suffit sa peine.',
+  'Aide-toi, le ciel t’aidera.',
+  'L’argent ne fait pas le bonheur.',
+  'Le temps, c’est de l’argent.',
+  'Il vaut mieux être seul que mal accompagné.',
+  'Les absents ont toujours tort.',
+  'Comme on fait son lit, on se couche.',
+  'À bon chat, bon rat.',
+  'Il n’est pire sourd que celui qui ne veut pas entendre.',
+  'Qui veut voyager loin ménage sa monture.',
+  'La raison du plus fort est toujours la meilleure.',
+  'On a souvent besoin d’un plus petit que soi.',
+  'Rira bien qui rira le dernier.',
+  'Bien mal acquis ne profite jamais.',
+  'Abondance de biens ne nuit pas.',
+  'Il faut que jeunesse se passe.',
+  'Le mieux est l’ennemi du bien.',
+  'Il faut cultiver notre jardin.',
+  'En avril, ne te découvre pas d’un fil.',
+  'À l’impossible nul n’est tenu.',
+  'Les chiens aboient, la caravane passe.',
+]
+
+/** NEW (0.30.0): the sayings by language the sources are asked in; English where a language has none. */
+export const PROVERBS_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = { en: PROVERBS, fr: PROVERBS_FR }
+
+export function proverbsFor(lang = 'en'): readonly string[] {
+  return PROVERBS_BY_LANGUAGE[lang] ?? PROVERBS
+}

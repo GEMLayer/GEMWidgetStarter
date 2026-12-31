@@ -6,8 +6,9 @@
 //   A text kept in English in a constant (a label list) is marked words('…') and translated where it's shown: never
 //   a translated text in a constant (it wouldn't follow a language change).
 //   Imported as './words.ts' from the .ts files (their tests run in plain Node: English there, no SDK).
-//   What the Bugle prints stays in its language: the feeds' stories, the serial's books, the puzzles' words and
-//   sayings (English word lists), the trivia's questions, the teams' names.
+//   What the Bugle prints stays in its language: the feeds' stories, the puzzles' words (English word lists), the
+//   trivia's questions, the teams' names. 0.30.0: but the sources are asked in GEM Layer's language where they offer
+//   it (languages.ts: Wikipedia's wiki, GDELT's outlets, a feed's twin, the serial's books, the cryptogram's sayings).
 import type { WidgetSdk, WidgetI18n } from 'gem/widgets'
 
 type Vars = Record<string, unknown>
@@ -31,6 +32,30 @@ export function tn(one: string, other: string, count: number, vars?: Vars): stri
 
 /** An English text translated where it's shown (t(text) there). */
 export const words = (text: string): string => text
+
+/**
+ * NEW (0.30.0): the language the sources are asked in (languages.ts): GEM Layer's ('en', 'fr'), English for its test
+ * language (pseudo) and without an SDK.
+ */
+export function contentLang(): string {
+  const lang = i18n?.lang?.()
+  return lang && lang !== 'pseudo' ? lang : 'en'
+}
+
+/** NEW (0.30.0): told when GEM Layer's language changes (nothing without an SDK). Returns the function that stops it. */
+export function onLanguageChange(fn: () => void): () => void {
+  return i18n?.onChange ? i18n.onChange(() => fn()) : () => {}
+}
+
+// NEW (0.30.0): a rank's ending by the language's own rules (Intl's ordinal categories: English 1st 2nd 3rd 4th 21st,
+// French 1re 2e 21e: a period, an inning, « manche », both feminine in French). The keys are English, one per
+// category; a language translates the ones its rules use.
+const ORDINAL_KEYS: Record<string, string> = { one: words('{n}st'), two: words('{n}nd'), few: words('{n}rd') }
+export function ordinal(n: number): string {
+  let category = 'other'
+  try { category = new Intl.PluralRules(i18n ? contentLang() : 'en', { type: 'ordinal' }).select(n) } catch { /* English */ }
+  return t(ORDINAL_KEYS[category] ?? words('{n}th'), { n })
+}
 
 /** French shown (units: o / Ko, b/s). */
 export function isFrench(): boolean {

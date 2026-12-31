@@ -2,7 +2,8 @@
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { turnPageCurl, type Turning } from './page-curl'
 import { observeSize, useGemContext, type WidgetSdk, type WidgetWorker } from 'gem/widgets'
-import { date, setBugleWords, t, tn } from './words'   // NEW (0.29.0, GEM Layer's V3; t, tn, date: 0.29.1)
+import { contentLang, date, onLanguageChange, setBugleWords, t, tn } from './words'   // NEW (0.29.0, GEM Layer's V3; t, tn, date: 0.29.1; contentLang, onLanguageChange: 0.30.0)
+import { sourceLanguage } from './languages'   // NEW (0.30.0: the sources in GEM Layer's language)
 import FrontPage from './components/FrontPage.vue'
 import InsidePage from './components/InsidePage.vue'
 import SectionPage from './components/SectionPage.vue'
@@ -22,7 +23,7 @@ import TriviaCard from './components/TriviaCard.vue'
 import SerialPage, { type SerialBlock } from './components/SerialPage.vue'
 import PictureViewer from './components/PictureViewer.vue'
 import { VIEW_PICTURE, type ViewPicture } from './viewer'
-import { htmlUrl, loadSerial, makeSerial, nextBook, piecesFromHtml, piecesFromText, saveSerial, SERIAL_BOOKS, textUrls, todaysInstalment, type SerialDoc } from './serial'
+import { htmlUrl, loadSerial, makeSerial, nextBook, piecesFromHtml, piecesFromText, saveSerial, serialBooks, textUrls, todaysInstalment, type SerialDoc } from './serial'
 import { answerTrivia, fetchTrivia, loadTrivia, saveTrivia, triviaDue, type TriviaDay } from './trivia'
 import { fetchFunnies, funniesDue, loadFunnies, saveFunnies, type FunniesDay } from './funnies'
 import type { CryptogramDay } from './cryptogram'
@@ -104,6 +105,9 @@ function inkNew(before: BugleItem[], after: BugleItem[]): void {
 provide<BugleMarks>('bugleMarks', { read: readKeys, fresh: freshKeys })
 /** 0.5.4: the built-in desks' memory (kept with the edition) */
 let deskMemory: Record<string, Record<string, unknown>> = {}
+// 0.30.0: the language the sources are asked in (GEM Layer's: languages.ts), kept apart: its edition, its serial, its
+// cryptogram. Changed with GEM Layer's language (switchLanguage).
+const contentLanguage = ref(contentLang())
 const loading = ref(false)
 const errors = ref<string[]>([])
 const chessLoading = ref(false)
@@ -492,7 +496,8 @@ async function refresh(): Promise<BugleSource[]> {
   try {
     const at = Date.now()
     now.value = at
-    const result = await fetchEdition(enabledSources.value, needNetwork(), { dateKey: localDateKey(at), region: readerRegion(), now: at }, () => token !== refreshGeneration, deskMemory)
+    const lang = contentLanguage.value
+    const result = await fetchEdition(enabledSources.value, needNetwork(), { dateKey: localDateKey(at), region: readerRegion(), now: at, lang }, () => token !== refreshGeneration, deskMemory)
     if (token !== refreshGeneration) return [...sources.value]
     const checkedAt = Date.now()
     const byId = new Map(result.outcomes.map(outcome => [outcome.source.id, outcome]))
@@ -520,7 +525,7 @@ async function refresh(): Promise<BugleSource[]> {
     sources.value = nextSources
     try { await saveSources(nextSources, sdk?.configWrite, offered.value) } catch (cause) { console.warn('[gem-bugle] source metadata not saved', cause) }
     try {
-      await saveEdition({ version: 1, dateKey, printedAt: at, items: items.value, ...(wiki.value ? { wiki: wiki.value } : {}), ...(bright.value ? { bright: bright.value } : {}), desks: deskMemory }, sdk?.configWrite)
+      await saveEdition({ version: 1, dateKey, printedAt: at, items: items.value, ...(wiki.value ? { wiki: wiki.value } : {}), ...(bright.value ? { bright: bright.value } : {}), desks: deskMemory }, sdk?.configWrite, lang)
     } catch (cause) { console.warn('[gem-bugle] the edition was not kept', cause) }
   } catch (cause) {
     if (token === refreshGeneration) errors.value = [cause instanceof Error ? cause.message : t('The edition could not be refreshed.')]
@@ -581,7 +586,8 @@ async function refreshWeather(force = false): Promise<void> {
     let doc: WeatherDoc = weather.value ?? { version: 1 }
     const text = placeSetting.value
     if (text && doc.query !== text) {
-      doc = { ...doc, query: text, found: await findPlace(fetchText, text, readerRegion().locale), report: undefined }
+      // 0.30.0: the place's name in GEM Layer's language (was the region's locale, which Open-Meteo doesn't take)
+      doc = { ...doc, query: text, found: await findPlace(fetchText, text, sourceLanguage(contentLanguage.value).geocoding), report: undefined }
       await save(doc)
     }
     const place = earPlace(doc, text)
@@ -721,8 +727,11 @@ async function refreshSerial(force = false): Promise<void> {
   serialTriedAt = nowMs
   serialLoading.value = true
   serialError.value = ''
+  const lang = contentLanguage.value
   try {
-    const doc = await fetchSerialBook(nextBook(serial.value), today)
+    const doc = await fetchSerialBook(nextBook(serial.value, lang), today, lang)
+    // 0.30.0: GEM Layer's language changed meanwhile: that language's serial is the one shown
+    if (lang !== contentLanguage.value) return
     serial.value = doc
     serialBack.value = 0
     serialSheet.value = undefined
@@ -733,22 +742,51 @@ async function refreshSerial(force = false): Promise<void> {
     serialLoading.value = false
   }
 }
-async function fetchSerialBook(book: number, today: string): Promise<SerialDoc> {
-  const { id, title } = SERIAL_BOOKS[book]
+async function fetchSerialBook(book: number, today: string, lang: string): Promise<SerialDoc> {
+  const { id, title } = serialBooks(lang)[book]
   const fetchText = needNetwork()
   try {
     const response = await fetchText(htmlUrl(id))
     const html = await response.text()
     // An inert document: nothing in it runs or loads
-    return makeSerial(book, piecesFromHtml(new DOMParser().parseFromString(html, 'text/html'), htmlUrl(id)), today, 'html')
+    return makeSerial(book, piecesFromHtml(new DOMParser().parseFromString(html, 'text/html'), htmlUrl(id)), today, 'html', lang)
   } catch (cause) {
     console.info(`[gem-bugle] ${title}: its HTML edition couldn't be used; its plain text instead`, cause)
   }
   let last: unknown
   for (const url of textUrls(id)) {
-    try { return makeSerial(book, piecesFromText(await (await fetchText(url)).text()), today, 'text') } catch (cause) { last = cause }
+    try { return makeSerial(book, piecesFromText(await (await fetchText(url)).text()), today, 'text', lang) } catch (cause) { last = cause }
   }
   throw last instanceof Error ? new Error(t('{title} couldn’t be fetched: {error}', { title, error: last.message })) : new Error(t('{title} couldn’t be fetched.', { title }))
+}
+/**
+ * 0.30.0: GEM Layer's language changed. The sources are asked in the new one (languages.ts): its last edition and its
+ * serial shown at once (kept apart, edition-v1-fr…), then the edition asked again. An edition being asked in the
+ * language before is dropped (it would be kept as the new language's). The desks' memory carries over (GDELT's wait).
+ */
+async function switchLanguage(): Promise<void> {
+  const lang = contentLang()
+  if (lang === contentLanguage.value) return
+  contentLanguage.value = lang
+  refreshGeneration++
+  loading.value = false
+  const kept = await loadEdition(sdk?.configRead, lang)
+  if (lang !== contentLanguage.value) return
+  previousKeys.value = new Set((kept?.items ?? []).map(storyKey))
+  items.value = kept?.items ?? []
+  printedAt.value = kept?.printedAt ?? 0
+  wiki.value = kept?.wiki
+  bright.value = kept?.bright
+  errors.value = []
+  const book = await loadSerial(sdk?.configRead, lang)
+  if (lang !== contentLanguage.value) return
+  serial.value = book
+  serialBack.value = 0
+  serialSheet.value = undefined
+  serialError.value = ''
+  serialTriedAt = 0
+  await refresh()
+  void refreshSerial()
 }
 function showInstalment(index: number): void {
   const today = serialToday.value
@@ -1147,7 +1185,7 @@ onMounted(async () => {
     if (readDoc && Array.isArray(readDoc.keys)) readKeys.value = new Set(readDoc.keys.filter((k): k is string => typeof k === 'string'))
   } catch { /* none yet */ }
   try { clips.value = readClippings(await sdk?.configRead?.(CLIPPINGS_DOCUMENT)) } catch { /* none yet */ }
-  const kept = await loadEdition(sdk?.configRead)
+  const kept = await loadEdition(sdk?.configRead, contentLanguage.value)
   if (kept) {
     previousKeys.value = new Set(kept.items.map(storyKey))
     items.value = kept.items
@@ -1161,7 +1199,7 @@ onMounted(async () => {
   try { lichess.value = readDoc(await sdk?.configRead?.(LICHESS_DOCUMENT)) } catch { /* none kept */ }
   funnies.value = await loadFunnies(sdk?.configRead)
   trivia.value = await loadTrivia(sdk?.configRead)
-  serial.value = await loadSerial(sdk?.configRead)
+  serial.value = await loadSerial(sdk?.configRead, contentLanguage.value)
   // The leagues come from settings (asked for, not waited on long: the edition shouldn't wait for them)
   await Promise.race([settings?.ready, new Promise(resolve => setTimeout(resolve, 1500))])
   await Promise.all([refresh(), refreshScores()])
@@ -1187,6 +1225,8 @@ onMounted(async () => {
       }),
     )
   }
+  // 0.30.0: GEM Layer's language changed: that language's edition and serial (kept, shown at once), then asked again
+  cleanups.push(onLanguageChange(() => void switchLanguage()))
   if (settings) {
     cleanups.push(
       settings.onAction('refreshNow', async () => {
@@ -1372,7 +1412,7 @@ onBeforeUnmount(() => {
               <LadderCard :date-key="dateKey" :day="ladderDay" @update:day="ladderDay = $event" />
             </div>
             <div v-else-if="leaf.kind === 'cryptogram'" class="words-page">
-              <CryptogramCard :date-key="dateKey" :day="cryptogramDay" @update:day="cryptogramDay = $event" />
+              <CryptogramCard :date-key="dateKey" :day="cryptogramDay" :lang="contentLanguage" @update:day="cryptogramDay = $event" />
             </div>
             <div v-else-if="leaf.kind === 'chess'" class="chess-page">
               <!-- 0.23.1: two boards, one at a time: the game against the Bugle and the reader's games on Lichess. Both stay

@@ -1,4 +1,5 @@
 import { words } from '../words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
+import { sourceLanguage } from '../languages.ts'   // NEW (0.30.0: the wiki of GEM Layer's language)
 import type { FeedItem, WikiArticle, WikiDay, WikiOnThisDay, WikiPicture } from '../model'
 import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 
@@ -6,6 +7,10 @@ import { httpsUrl, list, readJson, record, text, type Desk } from './desk.ts'
 // July 2026. One request a day gives In the news, today's featured article, most read, the picture of the day and On
 // this day. Content CC BY-SA (credited in the colophon and in entry.ts).
 const ENDPOINT = 'https://en.wikipedia.org/api/rest_v1/feed/featured/'
+// 0.30.0: the wiki of the language the sources are asked in (languages.ts: fr.wikipedia.org in French); English when
+// that wiki's feed can't be read. What a wiki's feed doesn't have (not every wiki writes In the news or a featured
+// article) is left out, never filled with English.
+export const featuredEndpoint = (wiki: string) => `https://${wiki}.wikipedia.org/api/rest_v1/feed/featured/`
 // Wikimedia asks every client to name itself.
 // 0.12.1: GEM Layer's contact address, as Wikimedia's User-Agent policy asks
 const HEADERS = { 'Api-User-Agent': 'GEM-Bugle/0.12 (GEM Layer news widget; dev@gemlayer.app)' }
@@ -15,8 +20,11 @@ function article(value: unknown): WikiArticle | undefined {
   const title = text(record(page.titles).normalized, 200) ?? text(page.title, 200)
   const url = httpsUrl(record(record(page.content_urls).desktop).page)
   if (!title || !url) return undefined
-  // Pages that aren't articles (Main Page, Special:, File:…) are left out
-  if (/^(main page|special:|file:|wikipedia:|portal:|help:|talk:)/i.test(title)) return undefined
+  // Pages that aren't articles (Main Page, Special:, File:…) are left out. 0.30.0: any wiki's: a page outside the
+  // articles' namespace (0), and the French names when the feed doesn't say
+  const ns = record(page.namespace).id
+  if (typeof ns === 'number' && ns !== 0) return undefined
+  if (/^(main page|special:|file:|wikipedia:|portal:|help:|talk:|accueil principal|spécial\s?:|fichier\s?:|wikipédia\s?:|portail\s?:|aide\s?:|discussion\s?:)/i.test(title)) return undefined
   return {
     title,
     url,
@@ -30,7 +38,7 @@ function picture(value: unknown): WikiPicture | undefined {
   const image = record(value)
   const imageUrl = httpsUrl(record(image.thumbnail).source) ?? httpsUrl(record(image.image).source)
   const url = httpsUrl(image.file_page)
-  const title = text(image.title, 200)?.replace(/^File:/i, '').replace(/\.[a-z0-9]{2,5}$/i, '')
+  const title = text(image.title, 200)?.replace(/^(?:File|Fichier)\s?:/i, '').replace(/\.[a-z0-9]{2,5}$/i, '')
   if (!imageUrl || !url || !title) return undefined
   const artist = text(record(image.artist).text, 160)
   return {
@@ -108,7 +116,15 @@ export const WIKIPEDIA_DESK: Desk = {
   display: 'summary',
   async load(fetchText, ctx) {
     const [y, m, d] = ctx.dateKey.split('-')
-    const value = await readJson(fetchText, `${ENDPOINT}${y}/${m}/${d}`, 'Wikipedia', HEADERS)
+    const wiki = sourceLanguage(ctx.lang).wikipedia
+    let value: unknown
+    try {
+      value = await readJson(fetchText, `${featuredEndpoint(wiki)}${y}/${m}/${d}`, 'Wikipedia', HEADERS)
+    } catch (cause) {
+      if (wiki === 'en') throw cause
+      console.info(`[gem-bugle] ${wiki}.wikipedia.org's day couldn't be read; English Wikipedia's instead`, cause)
+      value = await readJson(fetchText, `${ENDPOINT}${y}/${m}/${d}`, 'Wikipedia', HEADERS)
+    }
     return parseWikipediaDay(value, ctx.dateKey, ctx.now)
   },
 }

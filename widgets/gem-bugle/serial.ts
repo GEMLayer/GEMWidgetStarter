@@ -9,10 +9,12 @@
 //
 // A book is cut into instalments of about 1,500 words (a chapter starts a new one when the one before has 600). The
 // reader's instalment is the number of days since the book started (a missed day waits: earlier instalments stay
-// readable); the day after its last, the next book on the list starts. Long paragraphs are split at sentence ends,
+// readable); the day after its last, the next book on the list starts. 0.30.0: the list of the language the sources
+// are asked in (SERIAL_SHELVES: French books in French), each language's serial kept apart (serial-v1-fr). Long paragraphs are split at sentence ends,
 // so the page flow can lay any of them over pages (flow.ts: a Bugle page never scrolls).
 
 import { t as tr } from './words.ts'   // NEW (0.29.0, GEM Layer's V3; .ts: its tests run in plain Node)
+import { perLanguage } from './languages.ts'   // NEW (0.30.0: a serial per language)
 export type SerialBook = { id: number; title: string; author: string }
 
 /** The list, in order. December first: A Christmas Carol, which ends near Christmas at an instalment a day. */
@@ -35,12 +37,38 @@ export const SERIAL_BOOKS: readonly SerialBook[] = [
   { id: 98, title: 'A Tale of Two Cities', author: 'Charles Dickens' },
 ]
 
+/**
+ * NEW (0.30.0): a shelf per language the sources are asked in (languages.ts), English where a language has none. Each
+ * book a Project Gutenberg number checked on gutenberg.org (its page says Language: French), in its original language,
+ * never a translation of the English shelf.
+ */
+export const SERIAL_SHELVES: Readonly<Record<string, readonly SerialBook[]>> = {
+  en: SERIAL_BOOKS,
+  fr: [
+    { id: 32854, title: 'Arsène Lupin, gentleman-cambrioleur', author: 'Maurice Leblanc' },
+    { id: 46541, title: 'Le Tour du monde en quatre-vingts jours', author: 'Jules Verne' },
+    { id: 4791, title: 'Voyage au centre de la Terre', author: 'Jules Verne' },
+    { id: 62215, title: 'Le Fantôme de l’Opéra', author: 'Gaston Leroux' },
+    { id: 4650, title: 'Candide, ou l’optimisme', author: 'Voltaire' },
+    { id: 5781, title: 'Le Grand Meaulnes', author: 'Alain-Fournier' },
+    { id: 54873, title: 'Vingt mille lieues sous les mers', author: 'Jules Verne' },
+    { id: 13951, title: 'Les Trois Mousquetaires', author: 'Alexandre Dumas' },
+  ],
+}
+
+/** The shelf read in <lang> (English where it has none). */
+export function serialBooks(lang = 'en'): readonly SerialBook[] {
+  return SERIAL_SHELVES[lang] ?? SERIAL_BOOKS
+}
+
 /** p: a paragraph; c: one carried on (a long paragraph's next part: no indent); h: a heading; img: an illustration */
 export type SerialPiece = { k: 'p' | 'c' | 'h' | 'img'; t: string; src?: string }
 export type SerialDoc = {
   version: 1
-  /** its place in SERIAL_BOOKS */
+  /** its place in its language's shelf (serialBooks(lang); SERIAL_BOOKS in English) */
   book: number
+  /** 0.30.0: the shelf's language (none before: English) */
+  lang?: string
   id: number
   title: string
   author: string
@@ -75,16 +103,18 @@ const clean = (text: string) => text.replace(/\s+/g, ' ').replace(/_/g, '').trim
 export function looksLikeHeading(text: string): boolean {
   const t = text.trim()
   if (!t || t.length > 90) return false
-  if (/^(chapter|stave|book|part|volume|letter|adventure)\b/i.test(t)) return true
+  // 0.30.0: and French books' (« CHAPITRE PREMIER », « PREMIÈRE PARTIE », « Livre II »)
+  if (/^(chapter|stave|book|part|volume|letter|adventure|chapitre|livre|partie|tome|lettre)(?![\p{L}])/iu.test(t)) return true
+  if (/^(premi[eè]re|deuxi[eè]me|troisi[eè]me|seconde|quatri[eè]me|derni[eè]re) partie\b/i.test(t)) return true
   if (/^[IVXLC]+\.?$/.test(t)) return true
-  // a short line in capitals ("MARLEY'S GHOST")
-  return t.length <= 60 && /[A-Z]{3}/.test(t) && !/[a-z]/.test(t)
+  // a short line in capitals ("MARLEY'S GHOST"; 0.30.0: accented letters count, « L'ÉTÉ »)
+  return t.length <= 60 && /\p{Lu}{3}/u.test(t) && !/\p{Ll}/u.test(t)
 }
 
 /** A long paragraph in parts of about PIECE_WORDS, cut at sentence ends (the first a p, the rest c). */
 export function splitParagraph(text: string): SerialPiece[] {
   if (words(text) <= PIECE_WORDS * 1.3) return [{ k: 'p', t: text }]
-  const sentences = text.match(/[^.!?]+(?:[.!?]+["”’)\]]*|$)\s*/g) ?? [text]
+  const sentences = text.match(/[^.!?]+(?:[.!?]+(?:[\s\u00a0]*»)?["”’)\]]*|$)\s*/g) ?? [text]
   const out: SerialPiece[] = []
   let buf = ''
   for (const s of sentences) {
@@ -202,24 +232,39 @@ export function instalmentPieces(doc: SerialDoc, index: number): SerialPiece[] {
   return doc.pieces.slice(from, to)
 }
 
-export function nextBook(doc: SerialDoc | undefined): number {
-  return doc ? (doc.book + 1) % SERIAL_BOOKS.length : 0
+export function nextBook(doc: SerialDoc | undefined, lang = 'en'): number {
+  const shelf = serialBooks(lang)
+  // 0.30.0: a book from another language's shelf starts this shelf over
+  return doc && (doc.lang ?? 'en') === lang ? (doc.book + 1) % shelf.length : 0
 }
 
 /** A book made into a serial starting on <dateKey>. Throws when it has nothing to read. */
-export function makeSerial(book: number, pieces: SerialPiece[], dateKey: string, edition: SerialDoc['edition']): SerialDoc {
-  const b = SERIAL_BOOKS[book]
-  if (pieces.filter(p => p.k === 'p').length < 20) throw new Error(tr('{title} couldn’t be read.', { title: b.title }))
-  return { version: 1, book, id: b.id, title: b.title, author: b.author, startedOn: dateKey, pieces, cuts: instalments(pieces), edition }
+/**
+ * 0.30.1: a text read in the wrong encoding: its accents came as "?" diamonds (U+FFFD). A French book in ISO-8859-1
+ * on the mirror read as UTF-8 by GEM Layer before its fix (2026-12-31, Net/BodyText.cs). Never kept.
+ */
+export function garbled(pieces: readonly SerialPiece[]): boolean {
+  let bad = 0
+  for (const p of pieces) for (const ch of p.t) if (ch === '\uFFFD' && ++bad >= 10) return true
+  return false
 }
 
-export async function loadSerial(read?: <T = any>(name: string) => Promise<T | null>): Promise<SerialDoc | undefined> {
+export function makeSerial(book: number, pieces: SerialPiece[], dateKey: string, edition: SerialDoc['edition'], lang = 'en'): SerialDoc {
+  const b = serialBooks(lang)[book]
+  if (pieces.filter(p => p.k === 'p').length < 20 || garbled(pieces)) throw new Error(tr('{title} couldn’t be read.', { title: b.title }))
+  return { version: 1, book, id: b.id, title: b.title, author: b.author, startedOn: dateKey, pieces, cuts: instalments(pieces), edition, ...(lang === 'en' ? {} : { lang }) }
+}
+
+/** 0.30.0: a serial per language (serial-v1 in English, serial-v1-fr…): each language's book carries on where it was. */
+export async function loadSerial(read?: <T = any>(name: string) => Promise<T | null>, lang = 'en'): Promise<SerialDoc | undefined> {
   try {
-    const saved = await read?.<SerialDoc>(SERIAL_DOCUMENT)
+    const saved = await read?.<SerialDoc>(perLanguage(SERIAL_DOCUMENT, lang))
+    // 0.30.1: a book kept with "?" diamonds for its accents is asked again (it starts over, the same book)
+    if (saved && Array.isArray(saved.pieces) && garbled(saved.pieces)) return undefined
     return saved && saved.version === 1 && Array.isArray(saved.pieces) && Array.isArray(saved.cuts) && saved.cuts.length ? saved : undefined
   } catch { return undefined }
 }
 
 export async function saveSerial(doc: SerialDoc, write?: (name: string, data: any) => Promise<void>): Promise<void> {
-  await write?.(SERIAL_DOCUMENT, doc)
+  await write?.(perLanguage(SERIAL_DOCUMENT, doc.lang ?? 'en'), doc)
 }

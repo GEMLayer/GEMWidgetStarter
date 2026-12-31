@@ -91,7 +91,7 @@ test('GDELT rests between requests and after a 429, from its memory', async () =
   let calls = 0
   const ok = async () => { calls++; return { ok: true, status: 200, text: async () => '{"articles":[]}' } }
   const memory: Record<string, unknown> = {}
-  const ctx = { dateKey: '2026-12-06', region: { country: 'US' as const, locale: 'en-US' }, now: 1_000_000, memory }
+  const ctx = { dateKey: '2026-12-06', region: { country: 'US' as const, locale: 'en-US' }, now: 1_000_000, memory, lang: 'en' }
   await GDELT_DESK.load(ok, ctx)
   const again = await GDELT_DESK.load(ok, { ...ctx, now: ctx.now + 60_000 })
   assert.equal(calls, 1)

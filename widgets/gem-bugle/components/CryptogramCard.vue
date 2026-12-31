@@ -7,11 +7,14 @@ import { dailyCryptogram, solved, type CryptogramDay } from '../cryptogram'
 // 0.10.0 (design batch B): the cryptogram. Choose a letter of the code (a click, or ← → to move), type the letter you
 // think it stands for: every place it appears is filled. Backspace clears it. A hint reveals one letter. The day's
 // guesses are kept (the parent's lifecycle cell).
-const props = defineProps<{ dateKey: string; day: CryptogramDay }>()
+// 0.30.0: `lang`, the language the sources are asked in: its sayings (French ones in French); the guesses kept are the
+// day's in that language (its date says which: 2026-12-31, 2026-12-31:fr)
+const props = withDefaults(defineProps<{ dateKey: string; day: CryptogramDay; lang?: string }>(), { lang: 'en' })
 const emit = defineEmits<{ (event: 'update:day', value: CryptogramDay): void }>()
 
-const puzzle = computed(() => dailyCryptogram(props.dateKey))
-const today = computed<CryptogramDay>(() => (props.day.date === props.dateKey ? props.day : { date: props.dateKey, guesses: {}, hints: [] }))
+const puzzle = computed(() => dailyCryptogram(props.dateKey, props.lang))
+const dayKey = computed(() => props.lang === 'en' ? props.dateKey : `${props.dateKey}:${props.lang}`)
+const today = computed<CryptogramDay>(() => (props.day.date === dayKey.value ? props.day : { date: dayKey.value, guesses: {}, hints: [] }))
 const done = computed(() => solved(puzzle.value, today.value.guesses))
 // 0.27.0: the card glows a moment when the saying is just decoded (the skin's cryptogram:solved)
 // 0.28.0: the moment GEM Layer holds (the skin's cryptogram:solved)
@@ -25,7 +28,7 @@ const selected = ref('')
 const words = computed(() => puzzle.value.cipher.split(' ').map(word => word.split('').map(ch => ({ ch, letter: /[A-Z]/.test(ch) }))))
 
 function save(patch: Partial<CryptogramDay>): void {
-  emit('update:day', { ...today.value, ...patch, date: props.dateKey })
+  emit('update:day', { ...today.value, ...patch, date: dayKey.value })
 }
 
 function choose(ch: string): void {

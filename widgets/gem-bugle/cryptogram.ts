@@ -1,7 +1,9 @@
-import { PROVERBS } from './proverbs.ts'
+import { proverbsFor } from './proverbs.ts'   // CHANGED (0.30.0): by language (was PROVERBS)
 
 // 0.10.0 (design batch B): the cryptogram: the day's saying with each letter replaced by another (the same letter
 // always by the same one, never by itself). Made offline from the date, the same for everyone.
+// 0.30.0: in the language the sources are asked in (proverbs.ts: French sayings in French), its accents written out
+// (the code has the 26 letters: É is E, Ç is C, Œ is OE).
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 export type Cryptogram = { plain: string; cipher: string; key: Record<string, string> }
@@ -18,18 +20,29 @@ function dayNumber(dateKey: string): number {
   return Math.floor(Date.parse(`${dateKey}T12:00:00Z`) / 86_400_000)
 }
 
-// The sayings in a fixed order (one a day, none twice before all have been)
-const ORDER = (() => {
-  const order = PROVERBS.map((_, i) => i)
-  const random = seeded('proverbs')
+// The sayings in a fixed order (one a day, none twice before all have been), one order per language (English's as before)
+const ORDERS = new Map<string, number[]>()
+function orderOf(lang: string, count: number): number[] {
+  let order = ORDERS.get(lang)
+  if (order) return order
+  order = Array.from({ length: count }, (_, i) => i)
+  const random = seeded(lang === 'en' ? 'proverbs' : `proverbs:${lang}`)
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+  ORDERS.set(lang, order)
   return order
-})()
+}
+
+/** A saying in the code's 26 capitals: accents written out (É → E, Ç → C), Œ and Æ as two letters. */
+export function plainLetters(text: string): string {
+  return text.toUpperCase().replace(/Œ/g, 'OE').replace(/Æ/g, 'AE').normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC')
+}
 
 /** The day's cryptogram: plain (upper case), cipher, and the key (cipher letter → plain letter). */
-export function dailyCryptogram(dateKey: string): Cryptogram {
-  const n = ORDER.length
-  const plain = PROVERBS[ORDER[((dayNumber(dateKey) % n) + n) % n]].toUpperCase()
+export function dailyCryptogram(dateKey: string, lang = 'en'): Cryptogram {
+  const sayings = proverbsFor(lang)
+  const order = orderOf(sayings === proverbsFor('en') ? 'en' : lang, sayings.length)
+  const n = order.length
+  const plain = plainLetters(sayings[order[((dayNumber(dateKey) % n) + n) % n]])
   const random = seeded(`cipher:${dateKey}`)
   // A shuffled alphabet with no letter left in its place (a derangement)
   let shuffled: string[]
