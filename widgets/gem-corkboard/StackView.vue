@@ -48,7 +48,7 @@
                         <button class="cb-fb" type="button" v-gem-command="'sketch'" :aria-label="tr('Insert a drawing')">✎<span class="cb-lbl">{{ tr('Sketch') }}</span></button>
                         <button class="cb-fb" type="button" v-gem-command="'table'" :aria-label="tr('Insert a table')">▦<span class="cb-lbl">{{ tr('Table') }}</span></button>
                         <button v-if="hints.length" class="cb-hint" type="button" v-gem-tooltip="tr('Every key and gesture: Keyboard shortcuts')" @click="openKeys">
-                            <span v-for="h in hints" :key="h.id"><kbd>{{ tr(h.key) }}</kbd> {{ tr(h.text) }}</span>
+                            <span v-for="h in hints" :key="h.id"><kbd>{{ h.own ? h.key : tr(h.key) }}</kbd> {{ tr(h.text) }}</span>
                         </button>
                         <span class="cb-sp"></span>
                         <div class="cb-tools" role="group" :aria-label="tr('Ink')">
@@ -289,13 +289,14 @@ function onKey(e: KeyboardEvent) {
 const keyTick = ref(0)
 let offKeys: (() => void) | null = null
 const keyOf = (id: string) => { void keyTick.value; return sh.sdk.keys?.().of(id)?.[0] ?? '' }
-type Hint = { id: string; key: string; text: string }
+/** own: a key the user has (as GEM Layer gives it: never translated, or "Tab" would read « Onglet », a tab's word). */
+type Hint = { id: string; key: string; text: string; own?: true }
 const hints = computed<Hint[]>(() => {
     void caretTick.value; void desk.tick.value
     if (!desk.d.value.hints || !editor) return []
     const c = editor.caretState()
     const list: Hint[] = []
-    const cmd = (id: string, text: string) => { const k = keyOf(id); if (k) list.push({ id, key: k, text }) }
+    const cmd = (id: string, text: string) => { const k = keyOf(id); if (k) list.push({ id, key: k, text, own: true }) }   // CHANGED (0.9.4): own
     if (c.kind === 'media') list.push({ id: 'erase', key: words('Right-drag'), text: words('erases') }, { id: 'menu', key: words('Right-click'), text: words('for options') })
     else if (c.kind === 'cell') { cmd('indent', words('next cell')); cmd('line-break', words('new line')); cmd('end-list', words('leaves the table')); list.push({ id: 'menu', key: words('Right-click'), text: words('rows, columns') }) }
     else if (c.kind === 'text') {
