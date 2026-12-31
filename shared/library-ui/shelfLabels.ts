@@ -59,6 +59,8 @@ export function staffPicks<T extends { id: string }>(items: readonly T[], score:
   return out
 }
 
-const OPENERS = ['Staff pick!', 'Our favourite!', "Don't miss it!", 'Trust us on this one', 'A must!']
-/** The card's first line, chosen by the box (always the same for it). */
+// CHANGED (4.7.0): kept in English (words), translated by the widget where it shows the card (this file is pure: tests)
+const words = (text: string) => text
+const OPENERS = [words('Staff pick!'), words('Our favourite!'), words("Don't miss it!"), words('Trust us on this one'), words('A must!')]
+/** The card's first line (in English: the widget translates it), chosen by the box (always the same for it). */
 export const staffOpener = (id: string) => OPENERS[idHash(id) % OPENERS.length]

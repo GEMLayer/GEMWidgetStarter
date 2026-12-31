@@ -1,3 +1,4 @@
+import { words } from './words.ts'   // NEW (0.26.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { WidgetSdk } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 
@@ -58,14 +59,15 @@ export const TMDB_SECRET_HOSTS = ['api.themoviedb.org'] as const
 
 const FALLBACK_GENRES:Record<'movie'|'tv',Array<[number,string]>> = {
   movie:[
+    // CHANGED (0.26.0): TMDB's names (the data stays English; t(genre) where shown). words(): their French is in fr.json
     [28,'Action'],[12,'Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[99,'Documentary'],[18,'Drama'],
     [10751,'Family'],[14,'Fantasy'],[36,'History'],[27,'Horror'],[10402,'Music'],[9648,'Mystery'],[10749,'Romance'],
-    [878,'Science Fiction'],[10770,'TV Movie'],[53,'Thriller'],[10752,'War'],[37,'Western'],
+    [878,'Science Fiction'],[10770,words('TV Movie')],[53,'Thriller'],[10752,'War'],[37,'Western'],
   ],
   tv:[
-    [10759,'Action & Adventure'],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[99,'Documentary'],[18,'Drama'],
-    [10751,'Family'],[10762,'Kids'],[9648,'Mystery'],[10763,'News'],[10764,'Reality'],[10765,'Sci-Fi & Fantasy'],
-    [10766,'Soap'],[10767,'Talk'],[10768,'War & Politics'],[37,'Western'],
+    [10759,words('Action & Adventure')],[16,'Animation'],[35,'Comedy'],[80,'Crime'],[99,'Documentary'],[18,'Drama'],
+    [10751,'Family'],[10762,words('Kids')],[9648,'Mystery'],[10763,words('News')],[10764,words('Reality')],[10765,words('Sci-Fi & Fantasy')],
+    [10766,words('Soap')],[10767,words('Talk')],[10768,words('War & Politics')],[37,'Western'],
   ],
 }
 

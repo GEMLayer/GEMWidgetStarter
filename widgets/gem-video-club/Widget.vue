@@ -16,6 +16,7 @@ import { boxDirectionOf, moveBoxFocus, useBoxFlight } from '@shared/library-ui'
 import { createLibraryContext, errorText, trace, type DetailMode, type DisplayMode, type LibraryMode } from './context'
 import { flattenLibraryExtras, nextEpisode, shelvesFor, SORT_MODES, type SortMode } from './media'
 import PlayerOverlay from './PlayerOverlay.vue'
+import { setClubWords, t as tr } from './words.ts'   // NEW (0.26.0, GEM Layer's V3); tr: t is a local here
 import { videoMime } from './scanner'
 import SettingsMenu from './SettingsMenu.vue'
 import NeonSign from './NeonSign.vue'
@@ -43,6 +44,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ (e:'event', value:{ type:string; payload:unknown }):void }>()
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.26.0): its words in GEM Layer's language, for every file of this widget (words.ts)
+setClubWords(sdk)
 // GEM Layer's sweep (2026-12-05): the place and the narrow layouts from GEM Layer's context (were placement.context and
 // container queries; library-ui's narrow.ts)
 const gem = useGemContext()
@@ -799,7 +802,7 @@ onBeforeUnmount(() => {
         <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="'Sort titles'">
           <span aria-hidden="true">⇅</span>
           <select :value="sortMode" aria-label="Sort titles" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
-            <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ mode.label }}</option>
+            <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ tr(mode.label) }}</option>
           </select>
         </label>
         <SettingsMenu

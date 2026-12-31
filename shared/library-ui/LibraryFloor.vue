@@ -23,6 +23,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useScrollHints, observeSize } from 'gem/widgets'
 import ArtworkFrame from './ArtworkFrame.vue'
+import { useLibraryWords, words } from './words'
 import LibraryCase from './LibraryCase.vue'
 import type { LibraryCaseVariant, LibraryFloorRow, LibraryItem, LibraryShelf } from './types'
 
@@ -61,7 +62,7 @@ const props = withDefaults(defineProps<{
   pickFor?: (item: T) => string | undefined
   /** 3.6.0: the strip at a department shelf's left end ("A – D"); undefined: none. */
   rowStrip?: (items: T[]) => string | undefined
-}>(), { variant: 'dvd', itemsNoun: 'titles' })
+}>(), { variant: 'dvd', itemsNoun: words('titles') })   // 4.7.0: words (translated where shown: t(itemsNoun))
 const emit = defineEmits<{
   (e:'select-shelf', shelfId:string):void
   (e:'open', item:T):void
@@ -89,7 +90,8 @@ const root = ref<HTMLElement | null>(null)
 const rackScroller = ref<HTMLElement | null>(null)
 const columns = ref(6)
 
-const titles = (count: number) => `${count} ${count === 1 ? 'title' : 'titles'}`
+const { t, tn } = useLibraryWords()   // NEW (4.7.0, GEM Layer's V3): the widget's words
+const titles = (count: number) => tn('{count} title', '{count} titles', count)
 const rowCountText = (row: LibraryFloorRow<T>) => props.rowCount ? props.rowCount(row) : titles(row.total)
 const setCountText = (count: number) => props.setCount ? props.setCount(count) : titles(count)
 const departmentItems = computed(() => props.activeItems ?? props.activeShelf?.items ?? [])
@@ -315,7 +317,7 @@ defineExpose({ jumpTo })
           class="glu-floor-aisle-arrow previous"
           type="button"
           :disabled="racksAtStart"
-          aria-label="Scroll showroom left"
+          :aria-label="t('Scroll showroom left')"
           @click="scrollRacksByPage(-1)"
         >‹</button>
         <div ref="rackScroller" class="glu-floor-rack-grid">
@@ -328,7 +330,7 @@ defineExpose({ jumpTo })
             :class="{ loading: shelf.loading }"
             :data-gem-state="[featured ? 'featured' : '', spotlight === shelf.id ? 'spotlight' : '', shelf.dim ? 'dim' : ''].filter(Boolean).join(' ') || undefined"
             :data-shelf-id="shelf.id"
-            :aria-label="`Browse ${shelf.title}, ${rackCounts.get(shelf.id) ?? 0} ${itemsNoun}`"
+            :aria-label="t('Browse {shelf}, {count} {noun}', { shelf: shelf.title, count: rackCounts.get(shelf.id) ?? 0, noun: t(itemsNoun) })"
             @click="emit('select-shelf',shelf.id)"
           >
             <span v-if="shelf.poster" class="glu-floor-rack-sign glu-floor-rack-poster" data-gem-skin="sign">
@@ -347,7 +349,7 @@ defineExpose({ jumpTo })
                 <span v-else-if="rowsLabelled" class="glu-floor-rack-row-label" aria-hidden="true"></span>
                 <span class="glu-floor-rack-bay">
                   <span v-for="item in row.items" :key="item.id" class="glu-floor-mini-case">
-                    <ArtworkFrame :artwork="item.artwork" :alt="`${item.title} artwork`" />
+                    <ArtworkFrame :artwork="item.artwork" :alt="t('{title} artwork', { title: item.title })" />
                   </span>
                   <!-- 3.1.0: a shelf shows what doesn't fit as spines packed at its end -->
                   <span v-if="row.total > row.items.length" class="glu-floor-rack-spines" aria-hidden="true"><i v-for="n in Math.min(6, row.total - row.items.length)" :key="n"></i></span>
@@ -376,7 +378,7 @@ defineExpose({ jumpTo })
           class="glu-floor-aisle-arrow next"
           type="button"
           :disabled="racksAtEnd"
-          aria-label="Scroll showroom right"
+          :aria-label="t('Scroll showroom right')"
           @click="scrollRacksByPage(1)"
         >›</button>
       </div>

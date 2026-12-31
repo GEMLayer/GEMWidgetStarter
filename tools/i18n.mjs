@@ -20,6 +20,10 @@
 //                                       buttonLabel, keyLabel, valueLabel, submenuLabel, tooltip (the marker: those you list)
 //                                       CHANGED (2026-12-29, Guillaume): not the widget's own name (entry.ts's top
 //                                       name and displayName): a widget's name stays as it is in every language
+//   and in the shared libraries the widget imports (shared/<lib>/, as `@shared/<lib>` or `../../shared/<lib>/…`):
+//                                       NEW (2026-12-30) their texts are the widget's too (a shared component reads
+//                                       the widget's own words, through its SDK): each widget that uses one has their
+//                                       French in its own fr.json
 // A French equal to its English means "the same in French" (a brand, a code): never listed as missing.
 // "@gender": { "word": "m" | "f" } is your words' genders (README): kept, never listed.
 import fs from 'node:fs'
@@ -50,7 +54,11 @@ const blanks = s => new Set([...String(s).matchAll(/\{(\w+)[}?]/g)].map(m => m[1
 export function widgetTexts(dir) {
     const keys = new Map()
     const note = (k, f) => { if (k && !k.includes('${') && !keys.has(k)) keys.set(k, path.relative(dir, f).split(path.sep).join('/')) }
-    for (const f of sources(dir)) {
+    // NEW (2026-12-30): its files, then the shared libraries' it imports
+    const own = [...sources(dir)]
+    const libs = new Set(own.flatMap(f => [...fs.readFileSync(f, 'utf8').matchAll(/(?:@shared\/|\bshared\/)([\w-]+)/g)].map(m => m[1])))
+    const files = [...own, ...[...libs].flatMap(lib => { const d = path.join(ROOT, 'shared', lib); return fs.existsSync(d) ? [...sources(d)] : [] })]
+    for (const f of files) {
         const raw = fs.readFileSync(f, 'utf8')
         const text = raw.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
         for (const m of text.matchAll(new RegExp(String.raw`\b(?:t|tr|words)\(\s*` + q(1), 'g'))) note(unescape(m[2]), f)

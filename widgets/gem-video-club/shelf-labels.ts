@@ -5,13 +5,14 @@
 // Rated 8.1 on TMDB"). Pure (tested).
 import { staffOpener } from '../../shared/library-ui/shelfLabels.ts'
 import type { MovieItem } from './movie-types.ts'
+import { t, num } from './words.ts'   // NEW (0.26.0, GEM Layer's V3; .ts: its tests run in plain Node)
 
 const rated = (m: MovieItem) => (m.tmdbRating && m.tmdbRating > 0 ? m.tmdbRating : undefined)
 
 /** The label under a case on the shelf, or undefined. */
 export function movieTag(m: MovieItem): string | undefined {
   const r = rated(m)
-  if (r !== undefined) return `★ ${r.toFixed(1)}`
+  if (r !== undefined) return `★ ${num(r, 1)}`   // 0.26.0: « ★ 7,8 »
   const min = Math.round(m.runtimeMinutes || 0)
   if (min <= 0) return undefined
   return min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`
@@ -23,5 +24,5 @@ export const moviePickScore = (m: MovieItem) => { const r = rated(m); return r =
 /** A staff-pick card's words. */
 export function moviePickNote(m: MovieItem): string {
   const r = rated(m)
-  return `${staffOpener(m.id)}\n${r !== undefined ? `Rated ${r.toFixed(1)} on TMDB` : 'Worth a watch'}`
+  return `${t(staffOpener(m.id))}\n${r !== undefined ? t('Rated {rating} on TMDB', { rating: num(r, 1) }) : t('Worth a watch')}`   // 0.26.0: in the language shown
 }

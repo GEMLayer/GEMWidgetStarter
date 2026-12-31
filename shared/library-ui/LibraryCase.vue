@@ -15,8 +15,10 @@
 // a skin restyles or hides it. Both drawn by GEM Layer's skin; the slide toward you (translateZ) stays the case's own.
 import { computed, ref } from 'vue'
 import ArtworkFrame from './ArtworkFrame.vue'
+import { useLibraryWords } from './words'
 import { formatYear, type LibraryCaseVariant, type LibraryItem } from './types'
 
+const { t } = useLibraryWords()   // NEW (4.7.0, GEM Layer's V3): the widget's words
 const props = withDefaults(defineProps<{
   item: T
   selected?: boolean
@@ -51,7 +53,7 @@ defineSlots<{ marks?: (props: { item: T }) => any }>()
     :data-gem-state="skinState"
     :data-item-id="item.id"
     :class="[{ selected }, variant !== 'dvd' ? `glu-case-${variant}` : '']"
-    :aria-label="label ? `Open ${item.title}, ${label}` : `Open ${item.title}`"
+    :aria-label="label ? t('Open {title}, {label}', { title: item.title, label }) : t('Open {title}', { title: item.title })"
     @click="emit('open', item)"
     @contextmenu.prevent.stop="emit('menu', item, $event)"
     @focus="onFocus"
@@ -64,8 +66,8 @@ defineSlots<{ marks?: (props: { item: T }) => any }>()
       </span>
       <span class="glu-case-box" data-gem-skin="case-box" data-gem-skin-decor>
         <span class="glu-case-shell">
-          <span v-if="variant === 'video'" class="glu-case-art"><ArtworkFrame :artwork="item.artwork" :alt="`${item.title} artwork`" /><slot name="marks" :item="item" /></span>
-          <ArtworkFrame v-else :artwork="item.artwork" :alt="`${item.title} artwork`" />
+          <span v-if="variant === 'video'" class="glu-case-art"><ArtworkFrame :artwork="item.artwork" :alt="t('{title} artwork', { title: item.title })" /><slot name="marks" :item="item" /></span>
+          <ArtworkFrame v-else :artwork="item.artwork" :alt="t('{title} artwork', { title: item.title })" />
           <span v-if="variant === 'video'" class="glu-case-band" aria-hidden="true"><b>{{ item.title }}</b><small v-if="captionText">{{ captionText }}</small></span>
           <span class="glu-case-shine" aria-hidden="true"></span>
           <slot v-if="variant !== 'video'" name="marks" :item="item" />

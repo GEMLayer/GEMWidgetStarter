@@ -3,6 +3,7 @@
 // What only the Video Club's titles have (2026-10-31, library-ui 2.0.0): the shared item (LibraryItem) plus runtime,
 // rating, scene previews, watch progress, series and episodes, extras and TMDB. Moved here from shared/library-ui,
 // unchanged; the helpers below too (formatRuntime, formatCue, extraDisplayName).
+import { t, words } from './words.ts'   // NEW (0.26.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { LibraryItem, LibraryShelf } from '@shared/library-ui'
 
 export type LibraryPreviewCue = {
@@ -54,10 +55,10 @@ export type MovieItem = LibraryItem & {
 export type MovieShelf = LibraryShelf<MovieItem>
 
 export function formatRuntime(minutes: number): string {
-  if (!minutes) return 'Runtime unknown'
+  if (!minutes) return t('Runtime unknown')
   const hours = Math.floor(minutes / 60)
   const remaining = minutes % 60
-  return hours ? `${hours}h ${remaining}m` : `${remaining}m`
+  return hours ? t('{hours}h {minutes}m', { hours, minutes: remaining }) : t('{minutes}m', { minutes: remaining })   // 0.26.0: « 1 h 58 min »
 }
 
 export function formatCue(seconds: number): string {
@@ -66,9 +67,10 @@ export function formatCue(seconds: number): string {
 }
 
 const EXTRA_SUFFIX_WORDS: Record<string, string> = {
-  behindthescenes:'Behind the scenes', deleted:'Deleted scene', deletedscene:'Deleted scene', deletedscenes:'Deleted scenes',
-  featurette:'Featurette', interview:'Interview', scene:'Scene', short:'Short', trailer:'Trailer', teaser:'Teaser',
-  other:'Extra', extra:'Extra', sample:'Sample',
+  // CHANGED (0.26.0): in English (words), translated where chosen (extraDisplayName)
+  behindthescenes:words('Behind the scenes'), deleted:words('Deleted scene'), deletedscene:'Deleted scene', deletedscenes:words('Deleted scenes'),
+  featurette:words('Featurette'), interview:words('Interview'), scene:words('Scene'), short:words('Short'), trailer:words('Trailer'), teaser:words('Teaser'),
+  other:words('Extra'), extra:'Extra', sample:words('Sample'),
 }
 
 function wordsOf(value: string): string {
@@ -103,11 +105,11 @@ export function extraDisplayName(extra: Pick<LibraryItem, 'title' | 'path'>, mov
     // "Heat-trailer" (no space before the dash): the title glued to a Plex suffix.
     const glued = readable.match(/^(.+?)\s*-\s*([a-z]+)$/i)
     if (glued && wordsOf(glued[1]).replace(/\s*(?:19|20)\d{2}$/, '') === title && EXTRA_SUFFIX_WORDS[glued[2].toLocaleLowerCase()]) {
-      name = EXTRA_SUFFIX_WORDS[glued[2].toLocaleLowerCase()]
+      name = t(EXTRA_SUFFIX_WORDS[glued[2].toLocaleLowerCase()])
     }
   }
   const suffix = EXTRA_SUFFIX_WORDS[name.replace(/^-+/, '').toLocaleLowerCase()]
-  if (suffix) name = suffix
+  if (suffix) name = t(suffix)
   name = name.replace(/^[-:–—|,\s]+|[-:–—|,\s]+$/g, '')
   return name ? name.charAt(0).toLocaleUpperCase() + name.slice(1) : readable
 }

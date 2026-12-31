@@ -1,3 +1,4 @@
+import { t, tn, words } from './words.ts'   // NEW (0.26.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { LibraryArtwork } from '@shared/library-ui'
 import type { MovieItem, MovieShelf } from './movie-types'
 import type { ScannedVideo } from './scanner'
@@ -32,7 +33,8 @@ const seeds: MovieSeed[] = [
   { id:'crimson-line', title:'The Crimson Line', year:2024, runtimeMinutes:121, rating:'PG-13', primaryGenre:'Adventure', genres:['Adventure','Thriller'], synopsis:'A night train crosses a mountain range that does not appear on any map, carrying twelve passengers and one ticket too many.', progress:.54, addedRank:5 },
 ]
 
-const cueNames = ['Opening', 'Turning point', 'The journey', 'Final act']
+// CHANGED (0.26.0): kept in English (words), translated where shown (LibraryDetail)
+const cueNames = [words('Opening'), words('Turning point'), words('The journey'), words('Final act')]
 const cueTones = ['-16deg', '8deg', '24deg', '-32deg']
 
 export function createMovieLibrary(atlases: [string, string]): MovieItem[] {
@@ -58,10 +60,10 @@ export function createMovieLibrary(atlases: [string, string]): MovieItem[] {
 
 export type SortMode = 'title' | 'release' | 'added' | 'collection'
 export const SORT_MODES: Array<{ id:SortMode; label:string }> = [
-  { id:'title', label:'Title' },
-  { id:'release', label:'Release date' },
-  { id:'added', label:'Recently added' },
-  { id:'collection', label:'Sequels together' },
+  { id:'title', label:words('Title') },
+  { id:'release', label:words('Release date') },
+  { id:'added', label:words('Recently added') },
+  { id:'collection', label:words('Sequels together') },
 ]
 
 export function sortableTitle(title: string): string {
@@ -123,18 +125,18 @@ export function collectionItems(items: MovieItem[]): { items:MovieItem[]; collec
 export function shelvesFor(items: MovieItem[], query = '', sort: SortMode = 'title'): MovieShelf[] {
   const term = query.trim().toLocaleLowerCase()
   if (term) {
-    const found = sortItems(items.filter(item => [item.title, item.seriesTitle, item.tmdbCollectionName, item.year, ...item.genres].join(' ').toLocaleLowerCase().includes(term)), sort)
-    return found.length ? [{ id:'search', title:'Search results', note:`${found.length} found`, items:found }] : []
+    const found = sortItems(items.filter(item => [item.title, item.seriesTitle, item.tmdbCollectionName, item.year, ...item.genres, ...item.genres.map(g => t(g))].join(' ').toLocaleLowerCase().includes(term)), sort)   // 0.26.0: the genres' names in the language shown too
+    return found.length ? [{ id:'search', title:t('Search results'), note:tn('{count} found', '{count} found', found.length), items:found }] : []
   }
   const localCollection = items.some(item => !!item.path)
   const arrivals = (localCollection ? items.filter(item => item.newArrival) : items)
     .slice().sort((a,b) => b.addedRank-a.addedRank).slice(0,12)
   const shelves: MovieShelf[] = [
-    { id:'continue', title:'Continue watching', note:'Your place is waiting', items:continueWatching(items) },
-    ...(arrivals.length ? [{ id:'recent', title:'New arrivals', note:'Added since the last scan', items:arrivals }] : []),
+    { id:'continue', title:t('Continue watching'), note:t('Your place is waiting'), items:continueWatching(items) },
+    ...(arrivals.length ? [{ id:'recent', title:t('New arrivals'), note:t('Added since the last scan'), items:arrivals }] : []),
   ]
   const collections = collectionItems(items)
-  if (collections.collections) shelves.push({ id:'collections', title:'Collections', note:`${collections.collections} ${collections.collections === 1 ? 'set' : 'sets'} · sequels side by side`, items:collections.items, groups:collections.groups })
+  if (collections.collections) shelves.push({ id:'collections', title:t('Collections'), note:tn('{count} set · sequels side by side', '{count} sets · sequels side by side', collections.collections), items:collections.items, groups:collections.groups })
   const series = Array.from(new Set(items.flatMap(item => item.seriesTitle ? [item.seriesTitle] : []))).sort((a,b) => a.localeCompare(b, undefined, { numeric:true }))
   for (const title of series) {
     const matches = items
@@ -142,7 +144,7 @@ export function shelvesFor(items: MovieItem[], query = '', sort: SortMode = 'tit
       .sort((a,b) => episodeOrder(a).season - episodeOrder(b).season
         || episodeOrder(a).episode - episodeOrder(b).episode
         || a.title.localeCompare(b.title, undefined, { numeric:true }))
-    shelves.push({ id:`series-${slug(title)}`, title, note:`Series · ${matches.length} ${matches.length === 1 ? 'episode' : 'episodes'}`, items:matches })
+    shelves.push({ id:`series-${slug(title)}`, title, note:tn('Series · {count} episode', 'Series · {count} episodes', matches.length), items:matches })
   }
   const preferred = ['Science Fiction','Thriller','Drama','Adventure','Fantasy','Crime']
   const foundGenres = Array.from(new Set(items.map(item => item.primaryGenre)))
@@ -157,7 +159,8 @@ export function shelvesFor(items: MovieItem[], query = '', sort: SortMode = 'tit
       seenSeries.add(key)
       return [seriesGenreCard(matches.filter(candidate => candidate.seriesTitle?.toLocaleLowerCase() === key),item.seriesTitle,genre)]
     })
-    if (genreItems.length) shelves.push({ id:slug(genre), title:genre, note:`${genreItems.length} ${genreItems.length === 1 ? 'title' : 'titles'}`, items:sortItems(genreItems, sort) })
+    if (genreItems.length) shelves.push({ id:slug(genre), title:t(genre), note:tn('{count} title', '{count} titles', genreItems.length),   // 0.26.0: the genre's name (English, TMDB's) in the language shown
+      items:sortItems(genreItems, sort) })
   }
   return shelves.filter(shelf => shelf.items.length)
 }
@@ -287,18 +290,19 @@ function seriesGenreCard(items: MovieItem[], seriesTitle: string, genre: string)
     seasonNumber:undefined,
     episodeNumber:undefined,
     targetShelfId:`series-${slug(seriesTitle)}`,
-    synopsis:`Browse all locally discovered episodes of ${seriesTitle}.`,
+    synopsis:t('Browse all locally discovered episodes of {series}.', { series: seriesTitle }),
     newArrival:items.some(item => item.newArrival),
   }
 }
 
 const genreAliases: Array<[string, string]> = [
-  ['science fiction','Science Fiction'], ['sci-fi','Science Fiction'], ['scifi','Science Fiction'],
-  ['action','Action'], ['adventure','Adventure'], ['animation','Animation'], ['anime','Animation'],
-  ['comedy','Comedy'], ['crime','Crime'], ['documentary','Documentary'], ['drama','Drama'],
-  ['family','Family'], ['fantasy','Fantasy'], ['history','History'], ['horror','Horror'],
-  ['music','Music'], ['mystery','Mystery'], ['romance','Romance'], ['thriller','Thriller'],
-  ['war','War'], ['western','Western'],
+  // CHANGED (0.26.0): the genres stay English (the data, TMDB's names) and are shown translated (t(genre))
+  ['science fiction',words('Science Fiction')], ['sci-fi','Science Fiction'], ['scifi','Science Fiction'],
+  ['action',words('Action')], ['adventure',words('Adventure')], ['animation',words('Animation')], ['anime','Animation'],
+  ['comedy',words('Comedy')], ['crime',words('Crime')], ['documentary',words('Documentary')], ['drama',words('Drama')],
+  ['family',words('Family')], ['fantasy',words('Fantasy')], ['history',words('History')], ['horror',words('Horror')],
+  ['music',words('Music')], ['mystery',words('Mystery')], ['romance',words('Romance')], ['thriller',words('Thriller')],
+  ['war',words('War')], ['western',words('Western')],
 ]
 
 const technicalSuffix = /\s+(?:2160p|1080p|720p|576p|480p|4k|8k|uhd|hdr10?\+?|dolby[ ._-]*vision|bluray|blu[ ._-]*ray|b[dr]rip|web[ ._-]*dl|webrip|hdrip|dvdrip|hdtv|remux|x26[45]|h26[45]|hevc|avc|av1|xvid|divx|10[ ._-]*bit|8[ ._-]*bit|aac|ac3|eac3|ddp?(?:[ ._-]*\d(?:[ ._-]*\d)?)?|dts(?:[ ._-]*hd)?|truehd|atmos|flac|multi(?:[ ._-]*audio)?|dual(?:[ ._-]*audio)?|proper|repack)(?:\s|$).*$/i
@@ -388,7 +392,7 @@ const SPECIALS_FOLDER = /^(?:specials?|season[\s._-]*0+|s0+|extras?[\s._-]*seaso
 /** Words that describe the release, not the show: the name stops at the first one. */
 const RELEASE_WORDS = /(?:^|\s)(?:2160p|1080p|720p|576p|480p|4k|uhd|hdr\S*|bluray|blu ray|b[dr]rip|web dl|web|webrip|hdrip|dvdrip|dvd|hdtv|pdtv|remux|x26[45]|h26[45]|hevc|avc|av1|xvid|divx|10 ?bit|8 ?bit|aac\S*|ac3|eac3|dd\S*|dts\S*|truehd|atmos|flac|mp3|\d(?:\.\d)? ?ch|avi|mkv|mp4|multi|dual|vostfr|vf|vff|vfq|french|truefrench|english|subbed|dubbed|proper|repack|complete|integrale|intégrale|the complete|collection|box ?set|boxset|series [0-9]+ ?- ?[0-9]+|seasons?\s*\d+\s*(?:-|to|à|a)\s*\d+|s\d{1,2}\s*-\s*s?\d{1,2})(?=\s|$)/i
 
-function words(value: string): string {
+function cleanWords(value: string): string {   // 0.26.0: renamed (was words: words.ts's words is the English-text marker)
   return value.replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
@@ -415,7 +419,7 @@ export function cleanShowName(value: string): string {
   let name = value
     .replace(/\[[^\]]*\]|\{[^}]*\}/g, ' ')
     .replace(/\([^)]*\)/g, ' ')
-  name = words(name)
+  name = cleanWords(name)
   const tidy = (value: string) => value
     .replace(/(?:^|\s)(?:19|20)\d{2}(?=\s|$)/g, ' ')
     .replace(/\s+(?:the\s+)?(?:complete|tv)\s+(?:series|show)$/i, '')
@@ -428,7 +432,7 @@ export function cleanShowName(value: string): string {
 }
 
 function cleanEpisodeTitle(value: string): string {
-  return words(value.replace(/\[[^\]]*\]/g, ' '))
+  return cleanWords(value.replace(/\[[^\]]*\]/g, ' '))
     .replace(/\s+(?:2160p|1080p|720p|576p|480p|4k|uhd|bluray|brrip|bdrip|webrip|web dl|web-dl|hdtv|dvdrip|remux|x26[45]|h26[45]|hevc|xvid|divx|aac|ac3|dts).*$/i, '')
     .replace(/^[\s\-–—:,.]+|[\s\-–—:,.]+$/g, '')
     .trim()
@@ -476,13 +480,13 @@ function seasonFolderIn(parts: string[]): SeasonFolder | null {
     const part = parts[index]
     // "Season 3 Extras" holds extras, not a season.
     if (isExtrasFolderName(part)) continue
-    if (SPECIALS_FOLDER.test(words(part))) return { index, season:0, prefix:'' }
+    if (SPECIALS_FOLDER.test(cleanWords(part))) return { index, season:0, prefix:'' }
     const long = part.match(SEASON_IN_FOLDER)
     if (long) {
       const season = seasonNumberOf(long[2])
       if (season != null) return { index, season, prefix:long[1] }
     }
-    const short = words(part).match(SHORT_SEASON_FOLDER)
+    const short = cleanWords(part).match(SHORT_SEASON_FOLDER)
     if (short) return { index, season:Number(short[2]), prefix:short[1] }
   }
   return null
@@ -565,7 +569,7 @@ export function parseSeriesContext(path: string, sourceRoot = '', options: Parse
 
 export function inferGenre(path: string): string {
   const normalized = path.toLocaleLowerCase().replace(/[_.]+/g, ' ')
-  return genreAliases.find(([alias]) => normalized.includes(alias))?.[1] ?? 'Unsorted'
+  return genreAliases.find(([alias]) => normalized.includes(alias))?.[1] ?? words('Unsorted')
 }
 
 function stableNumber(value: string): number {
@@ -620,14 +624,14 @@ export function createScannedLibrary(
       title:episode
         ? episode.episodeNumber != null
           ? `S${String(episode.seasonNumber).padStart(2,'0')}E${String(episode.episodeNumber).padStart(2,'0')}${episode.episodeTitle ? ` · ${episode.episodeTitle}` : ''}`
-          : `${episode.seasonNumber === 0 ? 'Special' : `Season ${episode.seasonNumber}`}${episode.episodeTitle ? ` · ${episode.episodeTitle}` : ''}`
+          : `${episode.seasonNumber === 0 ? t('Special') : t('Season {n}', { n: episode.seasonNumber })}${episode.episodeTitle ? ` · ${episode.episodeTitle}` : ''}`
         : extraOf ? fileStem(video.path).replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim() : parsed.title,
       year:extraOf ? 0 : year,
       runtimeMinutes,
       rating:'LOCAL',
       primaryGenre,
       genres:[primaryGenre],
-      synopsis:`A local video from ${folder}. Add a matching image, poster.jpg, cover.jpg, or folder.jpg beside the movie to use it as the case artwork.`,
+      synopsis:t('A local video from {folder}. Add a matching image, poster.jpg, cover.jpg, or folder.jpg beside the movie to use it as the case artwork.', { folder }),
       artwork,
       previews:[.12,.34,.57,.76].map((point, index) => ({
         label:cueNames[index], seconds:Math.round(durationSeconds * point), tone:cueTones[index],
@@ -687,7 +691,7 @@ const EXTRAS_FOLDER_WORDS = /(?:^|[\s._\-(\[])(?:extras?|bonus(?:es)?|featurette
 
 export function isExtrasFolderName(name: string): boolean {
   // "Specials" is a show's season 0; a year makes it a movie's folder ("Bonus Track (2020)").
-  if (SPECIALS_FOLDER.test(words(name))) return false
+  if (SPECIALS_FOLDER.test(cleanWords(name))) return false
   return EXTRA_FOLDER.test(name) || (EXTRAS_FOLDER_WORDS.test(name) && !yearIn(name))
 }
 

@@ -8,7 +8,9 @@
 //   glu-menu-empty, glu-menu-add (the dashed "＋ Add…" button), glu-menu-quiet (a quiet full-width button),
 //   glu-menu-actions (buttons side by side), glu-menu-status.
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useLibraryWords } from './words'
 
+const { t } = useLibraryWords()   // NEW (4.7.0, GEM Layer's V3): the widget's words
 const props = withDefaults(defineProps<{
   tabs: Array<{ id: string; label: string; icon?: string }>
   /** The button's tooltip ("Game Shop settings"). */
@@ -35,9 +37,9 @@ defineExpose({ close, open })
 
 <template>
   <details ref="menu" class="glu-menu" @keydown.esc.stop="close">
-    <summary :aria-label="label" v-gem-tooltip="label"><span aria-hidden="true">⚙</span></summary>
+    <summary :aria-label="t(label)" v-gem-tooltip="t(label)"><span aria-hidden="true">⚙</span></summary>
     <div class="glu-menu-panel">
-      <div v-if="tabs.length > 1" class="glu-menu-tabs" role="tablist" :aria-label="`${label}: sections`" :style="{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }">
+      <div v-if="tabs.length > 1" class="glu-menu-tabs" role="tablist" :aria-label="t('{menu}: sections', { menu: t(label) })" :style="{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }">
         <button v-for="t in tabs" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id" :class="{ active: tab === t.id }" @click="tab = t.id">
           <span v-if="t.icon" aria-hidden="true">{{ t.icon }}</span>{{ t.label }}
         </button>

@@ -6,8 +6,10 @@
 import { computed, nextTick, ref } from 'vue'
 import { useScrollHints } from 'gem/widgets'
 import LibraryCase from './LibraryCase.vue'
+import { useLibraryWords } from './words'
 import type { LibraryCaseVariant, LibraryItem } from './types'
 
+const { t } = useLibraryWords()   // NEW (4.7.0, GEM Layer's V3): the widget's words
 const props = withDefaults(defineProps<{
   title: string
   shelfId: string
@@ -72,14 +74,14 @@ function jumpToLetter() {
         <slot name="tools" />
         <label class="glu-alpha-jump" data-gem-skin="picker">
           <span>A–Z</span>
-          <select v-model="letter" :aria-label="`Jump through ${title} by title`" @change="jumpToLetter">
-            <option value="">All</option>
+          <select v-model="letter" :aria-label="t('Jump through {shelf} by title', { shelf: title })" @change="jumpToLetter">
+            <option value="">{{ t('All') }}</option>
             <option v-for="initial in letters" :key="initial" :value="initial">{{ initial }}</option>
           </select>
         </label>
         <div v-if="overflow" class="glu-shelf-paging">
-          <button type="button" :disabled="atStart" :aria-label="`Scroll ${title} left`" @click="page(-1)">‹</button>
-          <button type="button" :disabled="atEnd" :aria-label="`Scroll ${title} right`" @click="page(1)">›</button>
+          <button type="button" :disabled="atStart" :aria-label="t('Scroll {shelf} left', { shelf: title })" @click="page(-1)">‹</button>
+          <button type="button" :disabled="atEnd" :aria-label="t('Scroll {shelf} right', { shelf: title })" @click="page(1)">›</button>
         </div>
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { t } from './words.ts'   // NEW (0.26.0, GEM Layer's V3; .ts: its tests run in plain Node)
 import type { MovieItem } from './movie-types'
 
 export type SeasonFilter = 'all' | number
@@ -23,5 +24,5 @@ export function itemsForSeason(items: MovieItem[], season: SeasonFilter): MovieI
 }
 
 export function seasonLabel(season: number): string {
-  return season === 0 ? 'Specials' : `Season ${season}`
+  return season === 0 ? t('Specials') : t('Season {n}', { n: season })
 }

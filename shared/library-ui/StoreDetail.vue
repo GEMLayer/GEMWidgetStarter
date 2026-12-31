@@ -16,8 +16,10 @@
 import { computed, ref, watch } from 'vue'
 import { observeSize } from 'gem/widgets'
 import ArtworkFrame from './ArtworkFrame.vue'
+import { useLibraryWords } from './words'
 import type { LibraryItem } from './types'
 
+const { t } = useLibraryWords()   // NEW (4.7.0, GEM Layer's V3): the widget's words
 const props = withDefaults(defineProps<{
   item: T
   /** Above the page, in the middle ("From Action"). */
@@ -126,14 +128,14 @@ function flip() { emit('update:flipped', !props.flipped) }
 </script>
 
 <template>
-  <article class="glu-sd" data-gem-skin="store-page" :style="style" :aria-label="`${item.title} details`" @keydown.esc.stop="emit('close')">
+  <article class="glu-sd" data-gem-skin="store-page" :style="style" :aria-label="t('{title} details', { title: item.title })" @keydown.esc.stop="emit('close')">
     <header class="glu-sd-header">
-      <button type="button" class="glu-sd-back-button" aria-label="Back" v-gem-tooltip="'Back'" @click="emit('close')"><span aria-hidden="true">←</span></button>
+      <button type="button" class="glu-sd-back-button" :aria-label="t('Back')" v-gem-tooltip="t('Back')" @click="emit('close')"><span aria-hidden="true">←</span></button>
       <span>{{ kicker }}</span>
       <span aria-hidden="true"></span>
     </header>
     <div class="glu-sd-body">
-      <aside class="glu-sd-controls" aria-label="Controls"><slot name="controls" /></aside>
+      <aside class="glu-sd-controls" :aria-label="t('Controls')"><slot name="controls" /></aside>
       <div class="glu-sd-wrap">
         <slot name="behind" />
         <div ref="stage" class="glu-sd-stage">
@@ -141,12 +143,12 @@ function flip() { emit('update:flipped', !props.flipped) }
             type="button"
             class="glu-sd-case"
             :class="{ flipped }"
-            :aria-label="flipped ? `Show the front of ${item.title}` : `Turn ${item.title} over`"
+            :aria-label="flipped ? t('Show the front of {title}', { title: item.title }) : t('Turn {title} over', { title: item.title })"
             :aria-pressed="flipped"
             @click="flip"
           >
             <span class="glu-sd-face glu-sd-front">
-              <ArtworkFrame :artwork="item.artwork" :alt="`${item.title} front`" />
+              <ArtworkFrame :artwork="item.artwork" :alt="t('{title} front', { title: item.title })" />
               <slot name="front" />
             </span>
             <span class="glu-sd-face glu-sd-back"><slot name="back" /></span>
