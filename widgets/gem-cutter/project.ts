@@ -30,6 +30,7 @@
 // edited and saved in place; the watch is on <root>; npm and the build's packages are <root>'s (its package.json and
 // node_modules). Paths never leave their place: a project file stays in the project, a library's in its library.
 import { reactive, markRaw } from 'vue'
+import { t as tr, tn } from './words'   // NEW (0.10.2, GEM Layer's V3: what it says; the logs stay English)
 import type { WidgetSdk, WidgetDev, DevProblem, DevChange, ListingEntry, DevInstalledState, NamingToken, DevLintProblem } from 'gem/widgets'
 import { GUIDE_FILES } from './templates'
 import { createMapper } from './smap'
@@ -399,7 +400,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         s.id = id && /^[a-z0-9][a-z0-9-]{0,39}$/.test(id) ? id : projectIdOf(name)
         s.files = files.map(f => ({ path: f.path, text: f.text, saved: f.text }))
         showFirst()
-        say(`${name}: a sample, in memory. Run it, or save it to a folder.`)
+        say(tr('{name}: a sample, in memory. Run it, or save it to a folder.', { name }))
         if (s.liveReload) scheduleRun(0)
     }
 
@@ -421,7 +422,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     }
 
     async function listOne(dir: string): Promise<ListingEntry[]> {
-        if (!sdk.openListing) throw new Error('GEM Cutter needs the Read permission to open a folder.')
+        if (!sdk.openListing) throw new Error(tr('GEM Cutter needs the Read permission to open a folder.'))
         const src = sdk.openListing(dir)
         try {
             let snap = src.snapshot()
@@ -436,7 +437,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                 })
                 snap = src.snapshot()
             }
-            if (snap.status === 'error') throw new Error(snap.error?.message ?? `${dir} can't be read.`)
+            if (snap.status === 'error') throw new Error(snap.error?.message ?? tr("{folder} can't be read.", { folder: dir }))
             return snap.total > 0 ? await src.rows(0, snap.total) : []
         } finally {
             src.close()
@@ -447,11 +448,11 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         // 0.3.0: a library's file is in the workspace's shared/<name>/
         const full = libOf(rel) && s.workspace ? diskPath(rel) : joinPath(folder, rel)
         if (BINARY_FILE.test(rel)) {
-            if (!sdk.fsReadBytes) throw new Error('GEM Cutter needs the Read permission.')
+            if (!sdk.fsReadBytes) throw new Error(tr('GEM Cutter needs the Read permission.'))
             const blob = await sdk.fsReadBytes(full, { maxBytes: MAX_BINARY })
             return { path: rel, text: '', saved: '', base64: toBase64(new Uint8Array(await blob.arrayBuffer())) }
         }
-        if (!sdk.fsReadText) throw new Error('GEM Cutter needs the Read permission.')
+        if (!sdk.fsReadText) throw new Error(tr('GEM Cutter needs the Read permission.'))
         const raw = (await sdk.fsReadText(full, { maxBytes: MAX_TEXT })).text
         const bom = raw.charCodeAt(0) === 0xfeff
         const text = (bom ? raw.slice(1) : raw).replace(/\r\n/g, '\n')
@@ -565,18 +566,18 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                     const { libs, files: libFiles } = await readLibraries(root, Math.max(0, MAX_FILES - files.length))
                     s.libraries = libs
                     files.push(...libFiles)
-                    libLine = `; workspace ${baseName(root)}, ${libs.length} shared librar${libs.length === 1 ? 'y' : 'ies'}`
+                    libLine = `; ${tr('workspace {name}', { name: baseName(root) })}, ${tn('{count} shared library', '{count} shared libraries', libs.length)}`
                 } catch (err) { log('warn', `${root}: its shared libraries not read (${String((err as Error)?.message ?? err)})`) }
             }
             s.files = files
             showFirst()
-            say(paths.length >= MAX_FILES ? `${s.name}: the first ${MAX_FILES} files${libLine}.` : `${s.name}: ${files.length} files${libLine}.`)
-            if (!files.some(f => f.path === 'entry.ts')) say(`${s.name} has no entry.ts: not a widget project yet (New project makes one).`, false)
+            say(paths.length >= MAX_FILES ? `${tr('{name}: the first {count} files', { name: s.name, count: MAX_FILES })}${libLine}.` : `${s.name}: ${tn('{count} file', '{count} files', files.length)}${libLine}.`)
+            if (!files.some(f => f.path === 'entry.ts')) say(tr('{name} has no entry.ts: not a widget project yet (New project makes one).', { name: s.name }), false)
             await startWatch()
             void refreshInstalled()
             if (s.liveReload && file('entry.ts')) scheduleRun(0)
         } catch (err) {
-            say(`Not opened: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('Not opened: {error}', { error: String((err as Error)?.message ?? err) }), false)
         } finally {
             s.loading = false
         }
@@ -671,7 +672,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     function addConflict(path: string) {
         if (!s.conflicts.includes(path)) s.conflicts = [...s.conflicts, path]
-        say(`${path} changed on disk while you edited it here: keep yours, or take the disk's.`, false)
+        say(tr("{file} changed on disk while you edited it here: keep yours, or take the disk's.", { file: path }), false)
     }
     /** Your edits stay (Save writes them over the disk's). */
     function keepMine(path: string) {
@@ -757,8 +758,8 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function save(path = s.active): Promise<boolean> {
         const f = file(path)
         if (!f || f.base64 !== undefined) return false
-        if (!s.folder) { say('A sample lives in memory: Save to a folder… first.', false); return false }
-        if (!sdk.fsWriteText) { say('GEM Cutter needs the Write permission to save.', false); return false }
+        if (!s.folder) { say(tr('A sample lives in memory: Save to a folder… first.'), false); return false }
+        if (!sdk.fsWriteText) { say(tr('GEM Cutter needs the Write permission to save.'), false); return false }
         if (s.formatOnSave && formatter) {
             try { await formatter(path) } catch (err) { log('warn', `${path}: not formatted (${String((err as Error)?.message ?? err)})`) }
         }
@@ -767,14 +768,14 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             await sdk.fsWriteText(diskPath(path), f.crlf ? text.replace(/\n/g, '\r\n') : text, { overwrite: true, bom: !!f.bom })
             f.saved = text
             s.conflicts = s.conflicts.filter(p => p !== path)
-            say(`${path} saved.`)
+            say(tr('{file} saved.', { file: path }))
             if (s.liveReload) scheduleRun()
             // 0.4.0: ESLint on the file (Lint on save), and a library's other widgets (rebuild: asked)
             if (s.lintOnSave && /\.(ts|mts|js|mjs|vue)$/i.test(path)) void lintSaved(path)
             if (libOf(path)) void afterLibrarySave(path)
             return true
         } catch (err) {
-            say(`${path}: not saved (${String((err as Error)?.message ?? err)})`, false)
+            say(tr('{file}: not saved ({error})', { file: path, error: String((err as Error)?.message ?? err) }), false)
             return false
         }
     }
@@ -784,7 +785,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** The sample (or project) written to a folder the user picks; then it's that folder's project. */
     async function saveToFolder(): Promise<boolean> {
-        const folder = await sdk.ui?.().pickFolder({ title: 'Save the project in this folder', access: 'write', acceptLabel: 'Save here' })
+        const folder = await sdk.ui?.().pickFolder({ title: tr('Save the project in this folder'), access: 'write', acceptLabel: tr('Save here') })
         if (!folder || !sdk.fsWriteText) return false
         try {
             for (const f of s.files) {
@@ -794,7 +795,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                 await sdk.fsWriteText(joinPath(folder, f.path), crlf ? f.text.replace(/\n/g, '\r\n') : f.text, { overwrite: false, bom: !!f.bom })
             }
         } catch (err) {
-            say(`Not saved there: ${String((err as Error)?.message ?? err)} (a file of the same name may be there already).`, false)
+            say(tr('Not saved there: {error} (a file of the same name may be there already).', { error: String((err as Error)?.message ?? err) }), false)
             return false
         }
         await openFolder(folder)
@@ -847,9 +848,9 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             s.warnings = prep.map ? r.warnings.map(prep.map) : r.warnings
             s.notes = r.notes
             if (!r.code) {
-                say(`Not built: ${r.errors.length} problem${r.errors.length === 1 ? '' : 's'}${s.build ? ' (the last good build still runs)' : ''}.`, false)
+                say(s.build ? tn('Not built: {count} problem (the last good build still runs).', 'Not built: {count} problems (the last good build still runs).', r.errors.length) : tn('Not built: {count} problem.', 'Not built: {count} problems.', r.errors.length), false)
                 // 0.2.4: once per broken streak (live reload builds at every pause): the preview isn't this version
-                if (s.build && !broken) sdk.ui?.().snack({ text: 'This version doesn\'t build: the preview still runs the last one that did (see Problems).', timeoutMs: 6000 })
+                if (s.build && !broken) sdk.ui?.().snack({ text: tr("This version doesn't build: the preview still runs the last one that did (see Problems)."), timeoutMs: 6000 })
                 broken = true
                 return false
             }
@@ -859,14 +860,14 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             const ran = await dev.run(s.id, r.code, { skin: r.skin })   // 0.8.0: its default skin with it (GEM Layer 2026-12-07)
             const mapper = starting
             starting = null
-            if (!ran.ok) { say(`Not run: ${ran.error}`, false); return false }
+            if (!ran.ok) { say(tr('Not run: {error}', { error: ran.error }), false); return false }
             latest = mapper
             if (mapper) mappers.set(ran.build, mapper)
             for (const b of [...mappers.keys()]) if (b < ran.build - 3) mappers.delete(b)
             s.build = ran.build
             s.reopened = ran.reopened
             s.lastOkAt = Date.now()
-            say(`Built in ${r.ms} ms and running (build ${ran.build}${r.warnings.length ? `, ${r.warnings.length} warning${r.warnings.length === 1 ? '' : 's'}` : ''}).`)
+            say(r.warnings.length ? tr('Built in {ms} ms and running (build {build}, {warnings}).', { ms: r.ms, build: ran.build, warnings: tn('{count} warning', '{count} warnings', r.warnings.length) }) : tr('Built in {ms} ms and running (build {build}).', { ms: r.ms, build: ran.build }))
             return true
         } finally {
             s.building = false
@@ -924,7 +925,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (v.active && file(v.active)) s.active = v.active
         for (const [p, c] of Object.entries(v.cursors ?? {})) if (typeof c === 'number') cursors.set(p, c)
         s.checkSkip = (Array.isArray(v.checkSkip) ? v.checkSkip : []).filter(p => typeof p === 'string').slice(0, 200)
-        if (dirtyPaths().length) say(`${s.name}: your unsaved edits are back (not saved yet).`)
+        if (dirtyPaths().length) say(tr('{name}: your unsaved edits are back (not saved yet).', { name: s.name }))
     }
 
     /** Every unsaved edit dropped: each file back to what it holds on disk (or the sample's text). */
@@ -1047,21 +1048,21 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** <files> written in <folder> (an empty one: the user picked or made it), then opened. false: not made (said why). */
     async function createAt(folder: string, files: { path: string; text: string }[]): Promise<boolean> {
-        if (!sdk.fsWriteText) { say('This GEM Layer can\'t write files for GEM Cutter.', false); return false }
+        if (!sdk.fsWriteText) { say(tr("This GEM Layer can't write files for GEM Cutter."), false); return false }
         try {
             if ((await listAll(folder)).length) {
-                say(`${baseName(folder)} isn't empty: pick an empty folder for a new project (or Open a folder… to open it).`, false)
+                say(tr("{folder} isn't empty: pick an empty folder for a new project (or Open a folder… to open it).", { folder: baseName(folder) }), false)
                 return false
             }
         } catch (err) {
-            say(`Not read: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('Not read: {error}', { error: String((err as Error)?.message ?? err) }), false)
             return false
         }
         const crlf = sepOf(folder) === '\\'
         try {
             for (const f of files) await sdk.fsWriteText(joinPath(folder, f.path), crlf ? f.text.replace(/\n/g, '\r\n') : f.text, { overwrite: false })
         } catch (err) {
-            say(`Not made in ${folder}: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('Not made in {folder}: {error}', { folder, error: String((err as Error)?.message ?? err) }), false)
             return false
         }
         await openFolder(folder)
@@ -1077,7 +1078,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function exportZip(): Promise<void> {
         const ui = sdk.ui?.()
         if (!ui || !sdk.fsWriteBytes || !s.files.length) return
-        const path = await ui.saveFile({ title: 'Export the project as a .zip archive', suggestedName: `${s.id || 'project'}.zip`, filters: [{ label: 'Zip archive', extensions: ['zip'] }] })
+        const path = await ui.saveFile({ title: tr('Export the project as a .zip archive'), suggestedName: `${s.id || 'project'}.zip`, filters: [{ label: tr('Zip archive'), extensions: ['zip'] }] })
         if (!path) return
         try {
             const enc = new TextEncoder()
@@ -1090,15 +1091,15 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             const zip = await zipFiles(entries)
             await sdk.fsWriteBytes(path, zip, { overwrite: true })
             const unsaved = dirtyPaths().length
-            say(`Exported ${entries.length} files to ${path} (${Math.ceil(zip.length / 1024)} KB)${unsaved ? `, your ${unsaved} unsaved edit${unsaved === 1 ? '' : 's'} included` : ''}.`)
+            say(unsaved ? tr('Exported {count} files to {path} ({kb} KB), {edits} included.', { count: entries.length, path, kb: Math.ceil(zip.length / 1024), edits: tn('your {count} unsaved edit', 'your {count} unsaved edits', unsaved) }) : tr('Exported {count} files to {path} ({kb} KB).', { count: entries.length, path, kb: Math.ceil(zip.length / 1024) }))
         } catch (err) {
-            say(`Not exported: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('Not exported: {error}', { error: String((err as Error)?.message ?? err) }), false)
         }
     }
 
     // ── New file / New folder (0.1.6: the Explorer's right-click on a folder or the project's name) ──────────────
     const NAME = /^[^\\/:*?"<>|]{1,120}$/
-    const checkName = (n: string) => (!n.trim() ? 'A name is needed.' : !NAME.test(n.trim()) || /^\.+$/.test(n.trim()) ? 'Not a valid name (no \\ / : * ? " < > |).' : null)
+    const checkName = (n: string) => (!n.trim() ? tr('A name is needed.') : !NAME.test(n.trim()) || /^\.+$/.test(n.trim()) ? tr('Not a valid name (no \\ / : * ? " < > |).') : null)
 
     /** A new empty file <name> in folder <dir> ('' = the project's), opened. */
     // ── Names, rename, delete, duplicate (0.1.9) ───────────────────────────────────────────────────────────────────
@@ -1140,7 +1141,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     function offerUndo(text: string, undo: () => Promise<void>) {
         void sdk.ui?.().snack({
             text, timeoutMs: 10000,
-            actions: [{ label: 'Undo', onClick: async () => { await undo(); s.textRev++; say('Undone.') } }],
+            actions: [{ label: tr('Undo'), onClick: async () => { await undo(); s.textRev++; say(tr('Undone.')) } }],
         })
     }
     const before = (paths: string[]): Before[] => paths.map(p => file(p)).filter(Boolean).map(g => ({ path: g!.path, text: g!.text, saved: g!.saved }))
@@ -1155,15 +1156,15 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : ''
         const to = asPath ? newName : (dir ? `${dir}/` : '') + newName.trim()
         if (to === rel) return null
-        if (file(to)) { say(`${to} is already there.`, false); return null }
+        if (file(to)) { say(tr('{file} is already there.', { file: to }), false); return null }
         // 0.3.0: a file stays where it is: in the project, or in its library
         if (libOf(rel) !== libOf(to) || to === SHARED.slice(0, -1) || (libOf(to) && !to.slice(SHARED.length).includes('/'))) {
-            say(`${rel} stays ${libOf(rel) ? `in the library ${libOf(rel)}` : 'in the project'}: a file can't move between the project and a shared library.`, false)
+            say(libOf(rel) ? tr("{file} stays in the library {library}: a file can't move between the project and a shared library.", { file: rel, library: libOf(rel) }) : tr("{file} stays in the project: a file can't move between the project and a shared library.", { file: rel }), false)
             return null
         }
         if (s.folder) {
             const r = await sdk.fsRename?.(diskPath(rel), diskPath(to))
-            if (!r?.ok) { say(`Not renamed: ${r?.error ?? 'GEM Layer can\'t rename for GEM Cutter here.'}`, false); return null }
+            if (!r?.ok) { say(tr('Not renamed: {error}', { error: r?.error ?? tr("GEM Layer can't rename for GEM Cutter here.") }), false); return null }
         }
         f.path = to
         const swap = (p: string) => (p === rel ? to : p)
@@ -1193,7 +1194,10 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             for (const b of prev) await restoreFile(b)
         }
         if (!quiet) {
-            const text = `Renamed to ${to}${n ? `; ${n} reference${n === 1 ? '' : 's'} in ${edits.length} file${edits.length === 1 ? '' : 's'} updated${saved < edits.length ? ' (the ones you were editing: not saved yet)' : ''}` : ''}.`
+            const text = !n ? tr('Renamed to {file}.', { file: to })
+                : saved < edits.length
+                    ? tr('Renamed to {file}; {references} in {files} updated (the ones you were editing: not saved yet).', { file: to, references: tn('{count} reference', '{count} references', n), files: tn('{count} file', '{count} files', edits.length) })
+                    : tr('Renamed to {file}; {references} in {files} updated.', { file: to, references: tn('{count} reference', '{count} references', n), files: tn('{count} file', '{count} files', edits.length) })
             say(text)
             if (n) offerUndo(text, undo)
         }
@@ -1205,12 +1209,12 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         if (!rels.length) return
         const under = (p: string) => rels.some(r => p === r || p.startsWith(`${r}/`))
         if (s.folder) {
-            if (!sdk.fsDelete) { say('This GEM Layer can\'t delete for GEM Cutter.', false); return }
+            if (!sdk.fsDelete) { say(tr("This GEM Layer can't delete for GEM Cutter."), false); return }
             // 0.3.0: the shared libraries' folder itself is the workspace's, never deleted from here
             rels = rels.filter(r => r !== SHARED.slice(0, -1))
             if (!rels.length) return
             try { await sdk.fsDelete(rels.map(r => diskPath(r))) } catch (err) {
-                say(`Not deleted: ${String((err as Error)?.message ?? err)}`, false)
+                say(tr('Not deleted: {error}', { error: String((err as Error)?.message ?? err) }), false)
             }
             // What is really gone (the question may have been cancelled)
             const gone: string[] = []
@@ -1237,17 +1241,17 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function duplicatePaths(rels: string[]): Promise<void> {
         if (!s.folder || !sdk.fsCopy || !rels.length) return
         try { await sdk.fsCopy(rels.map(r => ({ from: diskPath(r), to: diskPath(r) }))) } catch (err) {
-            say(`Not duplicated: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('Not duplicated: {error}', { error: String((err as Error)?.message ?? err) }), false)
         }
     }
 
     async function createFile(dir: string, name: string): Promise<boolean> {
         // CHANGED (0.1.9): a taken name gets the user's naming pattern ("Untitled (2).vue")
-        if (dir === SHARED.slice(0, -1)) { say('New files go in a library\'s folder (or in the project): shared/ holds the libraries only.', false); return false }
+        if (dir === SHARED.slice(0, -1)) { say(tr("New files go in a library's folder (or in the project): shared/ holds the libraries only."), false); return false }
         const rel = (dir ? `${dir}/` : '') + await freeNameIn(dir, name)
         if (s.folder) {
             try { await sdk.fsWriteText!(diskPath(rel), '', { overwrite: false }) } catch (err) {
-                say(`Not made: ${String((err as Error)?.message ?? err)}`, false)
+                say(tr('Not made: {error}', { error: String((err as Error)?.message ?? err) }), false)
                 return false
             }
         }
@@ -1260,11 +1264,11 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** A new folder <name> in <dir>: shown in the Explorer until it has files. */
     async function createFolder(dir: string, name: string): Promise<boolean> {
-        if (dir === SHARED.slice(0, -1)) { say('A new library is made in the workspace (shared/<name>/ with its library.json), not from here yet.', false); return false }
+        if (dir === SHARED.slice(0, -1)) { say(tr('A new library is made in the workspace (shared/<name>/ with its library.json), not from here yet.'), false); return false }
         const rel = (dir ? `${dir}/` : '') + await freeNameIn(dir, name, true)
         if (s.folder) {
             try { await sdk.fsMkdir?.(diskPath(rel)) } catch (err) {
-                say(`Not made: ${String((err as Error)?.message ?? err)}`, false)
+                say(tr('Not made: {error}', { error: String((err as Error)?.message ?? err) }), false)
                 return false
             }
         }
@@ -1288,7 +1292,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             const name = rel.split('/').pop()!
             const to = (toDir ? `${toDir}/` : '') + name
             if (!f || to === rel || (toDir + '/').startsWith(rel + '/')) continue
-            if (file(to)) { say(`${to} is already there: ${rel} stays.`, false); continue }
+            if (file(to)) { say(tr('{file} is already there: {old} stays.', { file: to, old: rel }), false); continue }
             const edits = referencesTo(s.files.filter(x => x.base64 === undefined && TEXT_FILE.test(x.path)), rel, to)
             // The moved file's own relative imports change too: rewritten from its new place
             const own = f.base64 === undefined ? rewriteOwnImports(f.text, rel, to) : null
@@ -1311,7 +1315,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             })
         }
         if (undos.length) {
-            const text = `${undos.length} moved to ${toDir || s.name}; their imports follow.`
+            const text = tr('{count} moved to {folder}; their imports follow.', { count: undos.length, folder: toDir || s.name })
             say(text)
             offerUndo(text, async () => { for (const u of [...undos].reverse()) await u() })
         }
@@ -1322,7 +1326,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     function replaceTexts(texts: Record<string, string>, count: number, message?: string) {
         const prev = before(Object.keys(texts))
         setTexts(texts)
-        const text = message ?? `${count} replaced in ${prev.length} file${prev.length === 1 ? '' : 's'} (not saved yet: Save all saves them).`
+        const text = message ?? tr('{count} replaced in {files} (not saved yet: Save all saves them).', { count, files: tn('{count} file', '{count} files', prev.length) })
         say(text)
         offerUndo(text, async () => { for (const b of prev) await restoreFile(b) })
     }
@@ -1352,7 +1356,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         s.errors = r.errors
         s.warnings = r.warnings
         if (!r.code || !r.type) {
-            say(`Not installed: ${r.errors.length} problem${r.errors.length === 1 ? '' : 's'} (the Problems part lists them).`, false)
+            say(tn('Not installed: {count} problem (the Problems part lists it).', 'Not installed: {count} problems (the Problems part lists them).', r.errors.length), false)
             return null
         }
         installBuild = { print, type: r.type, code: r.code, skin: r.skin ?? null }
@@ -1396,15 +1400,15 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** package.json there and saved before npm writes in it: a minimal one made when missing. false: not (said why). */
     async function ensurePackageJson(): Promise<boolean> {
-        if (!s.folder) { say('Packages need a project folder (New ▾ or Open a folder…).', false); return false }
+        if (!s.folder) { say(tr('Packages need a project folder (New ▾ or Open a folder…).'), false); return false }
         if (s.workspace) return !!s.workspacePackage   // 0.3.0: the workspace's own
         if (file('package.json')) return isDirty('package.json') ? await save('package.json') : true
-        if (!sdk.fsWriteText) { say('This GEM Layer can\'t write files for GEM Cutter.', false); return false }
+        if (!sdk.fsWriteText) { say(tr("This GEM Layer can't write files for GEM Cutter."), false); return false }
         const text = JSON.stringify({ name: s.id || 'widget', version: '0.0.0', private: true, dependencies: {} }, null, 2) + '\n'
         try {
             await sdk.fsWriteText(joinPath(s.folder, 'package.json'), sepOf(s.folder) === '\\' ? text.replace(/\n/g, '\r\n') : text, { overwrite: false })
         } catch (err) {
-            say(`package.json not made: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('package.json not made: {error}', { error: String((err as Error)?.message ?? err) }), false)
             return false
         }
         await reloadFile('package.json')
@@ -1424,11 +1428,11 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
 
     /** 0.2.4: npm, for the Packages part and Problems' "＋ Add <name>" (a click: GEM Layer asks first). */
     async function packagesOp(kind: 'install' | 'add' | 'add-dev' | 'remove', list: string[] = []): Promise<boolean> {
-        if (!dev?.packages) { say('This GEM Layer has no npm packages yet.', false); return false }
-        if (s.pkg.busy) { say('npm is already working: wait for it.', false); return false }
+        if (!dev?.packages) { say(tr('This GEM Layer has no npm packages yet.'), false); return false }
+        if (s.pkg.busy) { say(tr('npm is already working: wait for it.'), false); return false }
         Object.assign(s.pkg, {
             busy: true, output: '', started: Date.now(),
-            doing: kind === 'remove' ? `Removing ${list.join(', ')}` : kind === 'add' || kind === 'add-dev' ? `Downloading ${list.join(', ')}` : 'Installing the packages',
+            doing: kind === 'remove' ? tr('Removing {names}', { names: list.join(', ') }) : kind === 'add' || kind === 'add-dev' ? tr('Downloading {names}', { names: list.join(', ') }) : tr('Installing the packages'),
         })
         try {
             // package.json made (a minimal one) or saved first: npm writes in it
@@ -1447,9 +1451,9 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             })
             if (!r.ok && !r.cancelled) echo(`\x1b[31mnpm: ${r.error}\x1b[0m\n`)
             s.pkg.output = (streamed || r.output || '').trim()
-            if (!r.ok && r.cancelled) { say('npm stopped.'); return false }
+            if (!r.ok && r.cancelled) { say(tr('npm stopped.')); return false }
             if (r.ok) {
-                say(kind === 'remove' ? `Removed: ${list.join(', ')}.` : kind === 'add' ? `Added: ${list.join(', ')}. Import it in your code.` : kind === 'add-dev' ? `Added (tools): ${list.join(', ')}.` : 'Packages installed.')
+                say(kind === 'remove' ? tr('Removed: {names}.', { names: list.join(', ') }) : kind === 'add' ? tr('Added: {names}. Import it in your code.', { names: list.join(', ') }) : kind === 'add-dev' ? tr('Added (tools): {names}.', { names: list.join(', ') }) : tr('Packages installed.'))
                 if (s.workspace) await readWorkspacePackage()
                 else await reloadFile('package.json')
                 packagesChanged()
@@ -1486,12 +1490,12 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             const b = await buildForInstall()
             if (!b) return
             if (performance.now() - t0 > 4000) {
-                say(`Built as ${b.type}: click Install again to install it (GEM Layer asks right after your click).`)
+                say(tr('Built as {type}: click Install again to install it (GEM Layer asks right after your click).', { type: b.type }))
                 return
             }
             const r = await dev.install(b.type, b.code, { skin: b.skin })   // 0.8.0: its default skin installed with it
-            if (r.ok) say(r.replaced ? `${r.type} updated: its copies on screen restarted with this version.` : `${r.type} installed: it's in Add widget, marked "yours".`)
-            else say(r.cancelled ? 'Not installed.' : `Not installed: ${r.error}`, !!r.cancelled)
+            if (r.ok) say(r.replaced ? tr('{type} updated: its copies on screen restarted with this version.', { type: r.type }) : tr("{type} installed: it's in Add widget, marked “yours”.", { type: r.type }))
+            else say(r.cancelled ? tr('Not installed.') : tr('Not installed: {error}', { error: r.error }), !!r.cancelled)
         } finally {
             s.installing = false
             await refreshInstalled()
@@ -1501,8 +1505,8 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function uninstall(): Promise<void> {
         if (!dev?.uninstall || !s.widgetId) return
         const r = await dev.uninstall(s.widgetId)
-        if (r.ok) say(`${s.widgetId} uninstalled. Your project folder is untouched.`)
-        else say(r.cancelled ? 'Not uninstalled.' : `Not uninstalled: ${r.error}`, !!r.cancelled)
+        if (r.ok) say(tr('{id} uninstalled. Your project folder is untouched.', { id: s.widgetId }))
+        else say(r.cancelled ? tr('Not uninstalled.') : tr('Not uninstalled: {error}', { error: r.error }), !!r.cancelled)
         await refreshInstalled()
     }
 
@@ -1517,7 +1521,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
      * project's tools may open (a click started it). Their problems by file; null when ESLint didn't run (s.eslint says why).
      */
     async function lint(paths: string[] | null, ask: boolean): Promise<Map<string, DevProblem[]> | null> {
-        if (!dev?.lint || !s.folder) { s.eslint = { state: 'failed', note: 'This GEM Layer can\'t run ESLint (GEM Layer 2026-11-15 or later).' }; return null }
+        if (!dev?.lint || !s.folder) { s.eslint = { state: 'failed', note: tr("This GEM Layer can't run ESLint (GEM Layer 2026-11-15 or later).") }; return null }
         const targets = paths ? paths.map(toToolPath) : [toToolPath('')].filter(Boolean)
         s.eslint = { state: 'running', note: '' }
         const r = await dev.lint(packageFolder(), targets, { ask })
@@ -1527,7 +1531,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             if (state === 'failed' && r.output) log('warn', `ESLint: ${r.output.trim().slice(-2000)}`)
             return null
         }
-        s.eslint = { state: 'ready', note: r.cut ? 'More than 5000 problems: the first ones are listed.' : '' }
+        s.eslint = { state: 'ready', note: r.cut ? tr('More than 5000 problems: the first ones are listed.') : '' }
         const found = new Map<string, DevProblem[]>()
         for (const f of r.files) {
             const path = fromToolPath(f.path)
@@ -1540,7 +1544,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     async function lintSaved(path: string) {
         const found = await lint([path], false)
         if (!found) {
-            if (s.eslint.state === 'needs-grant' && !toldGrant) { toldGrant = true; say('Lint on save: allow GEM Cutter to run this project\'s tools once (Problems ▸ Lint).', false) }
+            if (s.eslint.state === 'needs-grant' && !toldGrant) { toldGrant = true; say(tr("Lint on save: allow GEM Cutter to run this project's tools once (Problems ▸ Lint)."), false) }
             return
         }
         const items = found.get(path) ?? []
@@ -1561,19 +1565,19 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
         try { names = (await listOne(folder)).map(e => e.Name) } catch { /* asked below */ }
         if (names.some(n => /^eslint\.config\.(js|mjs|cjs|ts|mts|cts)$/i.test(n))) {
             s.eslint = { state: 'unknown', note: '' }
-            say('ESLint is set up: the project already has its configuration. Lint checks it.')
+            say(tr('ESLint is set up: the project already has its configuration. Lint checks it.'))
             return
         }
-        const ok = await sdk.ui?.().confirm(`Write a basic eslint.config.mjs in ${folder}? It turns on ESLint's, TypeScript's and Vue's recommended rules; change it as you like.`, { title: 'Set up ESLint', okLabel: 'Write it' })
+        const ok = await sdk.ui?.().confirm(tr("Write a basic eslint.config.mjs in {folder}? It turns on ESLint's, TypeScript's and Vue's recommended rules; change it as you like.", { folder }), { title: tr('Set up ESLint'), okLabel: tr('Write it') })
         if (!ok || !sdk.fsWriteText) return
         const text = ESLINT_CONFIG.replace(/\n/g, sepOf(folder) === '\\' ? '\r\n' : '\n')
         try { await sdk.fsWriteText(joinPath(folder, 'eslint.config.mjs'), text, { overwrite: false }) } catch (err) {
-            say(`eslint.config.mjs not written: ${String((err as Error)?.message ?? err)}`, false)
+            say(tr('eslint.config.mjs not written: {error}', { error: String((err as Error)?.message ?? err) }), false)
             return
         }
         if (folder === s.folder) await reloadFile('eslint.config.mjs')
         s.eslint = { state: 'unknown', note: '' }
-        say('ESLint is set up: Lint (Problems) checks the project.')
+        say(tr('ESLint is set up: Lint (Problems) checks the project.'))
     }
 
     // ── A shared library changed: its other widgets (0.4.0) ─────────────────────────────────────────────────────
@@ -1597,11 +1601,13 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
             rebuildAsking = true
             try {
                 const r = await sdk.ui?.().messageBox({   // (resolves with the answer)
-                    title: 'Rebuild the widgets that use it?',
-                    message: `${name} changed. ${users.join(', ')} ${users.length === 1 ? 'uses' : 'use'} it too: rebuild ${users.length === 1 ? 'it' : 'them'} now?`,
-                    detail: `GEM Cutter runs the workspace's build script (npm run build -- --lib ${name}): the project's own code. The project open here rebuilds by itself.`,
-                    content: [{ type: 'checkbox', id: 'remember', label: 'Remember my choice', region: 'footer' }],
-                    buttons: [{ label: 'Not now', id: 'no', cancel: true }, { label: 'Rebuild', id: 'yes', default: true }],
+                    title: tr('Rebuild the widgets that use it?'),
+                    message: users.length === 1
+                        ? tr('{name} changed. {widgets} uses it too: rebuild it now?', { name, widgets: users[0] })
+                        : tr('{name} changed. {widgets} use it too: rebuild them now?', { name, widgets: users.join(', ') }),
+                    detail: tr("GEM Cutter runs the workspace's build script (npm run build -- --lib {name}): the project's own code. The project open here rebuilds by itself.", { name }),
+                    content: [{ type: 'checkbox', id: 'remember', label: tr('Remember my choice'), region: 'footer' }],
+                    buttons: [{ label: tr('Not now'), id: 'no', cancel: true }, { label: tr('Rebuild'), id: 'yes', default: true }],
                 })
                 if (!r || r.button === null) return
                 if (r.values.remember) await sdk.configWrite?.('rebuild-choice', { choice: r.button === 'yes' ? 'always' : 'never' })
@@ -1615,8 +1621,8 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     /** npm run build -- --lib <name> in the workspace (its output in Packages, Cancel there). */
     async function rebuildUsers(name: string) {
         if (!dev?.runScript) return
-        if (s.pkg.busy) { say('npm is already working: rebuild the other widgets once it\'s done.', false); return }
-        Object.assign(s.pkg, { busy: true, output: '', started: Date.now(), doing: `Rebuilding the widgets that use ${name}` })
+        if (s.pkg.busy) { say(tr("npm is already working: rebuild the other widgets once it's done."), false); return }
+        Object.assign(s.pkg, { busy: true, output: '', started: Date.now(), doing: tr('Rebuilding the widgets that use {name}', { name }) })
         showPart('packages')
         pkgStop = new AbortController()
         let streamed = ''
@@ -1627,9 +1633,9 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
                 onOutput: text => { streamed = (streamed + text).slice(-PKG_OUTPUT); s.pkg.output = streamed; echo(text) },
             })
             s.pkg.output = (streamed || r.output || '').trim()
-            if (!r.ok && r.cancelled) say('The rebuild stopped.')
-            else if (r.ok) say(`Rebuilt the widgets that use ${name}.`)
-            else say(`Not rebuilt: ${r.error}`, false)
+            if (!r.ok && r.cancelled) say(tr('The rebuild stopped.'))
+            else if (r.ok) say(tr('Rebuilt the widgets that use {name}.', { name }))
+            else say(tr('Not rebuilt: {error}', { error: r.error }), false)
         } finally {
             s.pkg.busy = false
             pkgStop = null
@@ -1638,7 +1644,7 @@ export function createProject(sdk: WidgetSdk, opts: ProjectOptions = {}) {
     // The settings page's "Forget it" (entry.ts settings: forgetRebuildChoice)
     const offForget = sdk.settings?.().onAction('forgetRebuildChoice', async () => {
         await sdk.configWrite?.('rebuild-choice', {})
-        return { message: 'Forgotten: GEM Cutter asks again.' }
+        return { message: tr('Forgotten: GEM Cutter asks again.') }
     })
 
     function setEditor(e: typeof editor) { editor = e }

@@ -9,6 +9,7 @@
 // own types (pkgtypes.ts: read from node_modules in the background, then everything is checked again). In a .vue file: its <script> blocks (the
 // template keeps the Vue language's own suggestions). The SDK's types: the project's widgets-sdk.d.ts (as
 // 'gem/widgets'), else GEM Cutter's own copy. npm packages: their imports are `any` (their types: later).
+import { t as tr, tn } from './words'   // NEW (0.10.2, GEM Layer's V3: what it says; the logs stay English)
 import { completeFromList, type Completion, type CompletionContext, type CompletionResult, type CompletionSource } from '@codemirror/autocomplete'
 import { hoverTooltip, EditorView, ViewPlugin, showTooltip, type Tooltip, type ViewUpdate } from '@codemirror/view'
 import { StateEffect, StateField } from '@codemirror/state'
@@ -19,6 +20,8 @@ import { packageOf, SHARED, type Project } from './project'
 import { readPackageTypes, type PackageTypes } from './pkgtypes'
 import { PRETTIER_PREFIX } from './pretty'
 import { ENV_DTS } from './templates'
+/** NEW (0.10.2): the note while TypeScript checks with the packages' types (compared to clear it: translated). */
+const CHECKING = () => tr("Checking with the packages' types…")
 
 /** Files TypeScript reads (and GEM Cutter asks it about). */
 export const TS_FILE = /\.(ts|mts|js|mjs|vue)$/i
@@ -91,7 +94,7 @@ function sigTooltip(h: DevSignatureHelp, pos: number): Tooltip {
             if (h.items.length > 1) {
                 const n = document.createElement('div')
                 n.className = 'gcut-ts-doc'
-                n.textContent = `${h.active + 1} of ${h.items.length} signatures`
+                n.textContent = tr('{n} of {count} signatures', { n: h.active + 1, count: h.items.length })
                 dom.append(n)
             }
             return { dom }
@@ -202,7 +205,7 @@ function createLanguage(project: Project) {
         if (key === typesKey) return typesOf
         typesKey = key
         typesOf = null
-        s.typesNote = `Reading the packages' types (${names.join(', ')})…`
+        s.typesNote = tr("Reading the packages' types ({names})…", { names: names.join(', ') })
         const read = async (rel: string) => {
             try { return (await project.sdk.fsReadText!(project.packagePathOf(rel), { maxBytes: 4 * 1024 * 1024 })).text } catch { return null }
         }
@@ -217,13 +220,13 @@ function createLanguage(project: Project) {
             if (l && await sync(l)) {
                 // 0.5.0: TypeScript works in GEM Layer's worker: asked how far it is (the page keeps drawing anyway)
                 for (let left = await l.preparing(); typesKey === key && left > 0; left = await l.preparing()) {
-                    s.typesNote = `Preparing the packages' types (${left} files left)…`
+                    s.typesNote = tr("Preparing the packages' types ({count} files left)…", { count: left })
                     await new Promise(res => window.setTimeout(res, 120))
                 }
             }
             if (typesKey !== key) return
             if (typed) project.log('info', `TypeScript: the types of ${typed} package${typed === 1 ? '' : 's'} (${pt.files.length} files, ${((Date.now() - started) / 1000).toFixed(1)} s)${pt.untyped.length ? `; without types: ${pt.untyped.join(', ')}` : ''}.`)
-            s.typesNote = typed ? 'Checking with the packages\' types…' : ''
+            s.typesNote = typed ? CHECKING() : ''
             s.typesRev++
         })
         return null
@@ -321,7 +324,7 @@ function createLanguage(project: Project) {
             // 0.2.6: another module's export: picked, its import is added too
             // 0.5.0: the name goes in at once; its import follows when TypeScript (in GEM Layer's worker) gives it (the
             // import's place is before the name: unchanged by it)
-            ...(it.module ? { detail: `from ${it.module}`, apply: (view: EditorView, _c: Completion, f: number, to: number) => {
+            ...(it.module ? { detail: tr('from {module}', { module: it.module }), apply: (view: EditorView, _c: Completion, f: number, to: number) => {
                 view.dispatch({ changes: { from: f, to, insert: it.insert ?? it.name }, userEvent: 'input.complete' })
                 void l.completionDetails(path, ctx.pos, it).then(d => {
                     const extra = (d?.edits ?? []).filter(e => e.path === path && e.to <= f)
@@ -388,7 +391,7 @@ function createLanguage(project: Project) {
         if ((await l.preparing().catch(() => 0)) > 0) return null
         let list
         try { list = (await l.problems(path)).filter(p => p.severity !== 'info') } catch { return null }
-        if (s.typesNote.startsWith('Checking')) s.typesNote = ''
+        if (s.typesNote === CHECKING()) s.typesNote = ''   // 0.10.2: the note itself (it's translated)
         // 0.5.1: computed for a text the file no longer has (typed meanwhile): not listed (the next check is)
         if (project.file(path)?.text !== text) return null
         // Problems lists them (lines and columns, 1-based)
@@ -418,7 +421,7 @@ function createLanguage(project: Project) {
     // ── Go to definition ─────────────────────────────────────────────────────────────────────────────────────────
     async function goToDefinition(path: string, text: string, pos: number): Promise<boolean> {
         const l = await ready(path, text)
-        if (!l) { project.say('Go to definition needs TypeScript (GEM Layer 2026-11-07 or later).', false); return false }
+        if (!l) { project.say(tr('Go to definition needs TypeScript (GEM Layer 2026-11-07 or later).'), false); return false }
         const defs = await l.definition(path, pos).catch(() => [])
         const own = defs.find(d => d.path && d.path !== SDK_COPY)
         if (own?.path) {
@@ -429,8 +432,8 @@ function createLanguage(project: Project) {
             return true
         }
         const other = defs.find(d => d.external || d.path === SDK_COPY)
-        if (other) project.say(`Declared in ${other.external ?? 'the SDK\'s typings (GEM Cutter\'s copy)'}: not a file of this project.`)
-        else project.say('No definition found here.', false)
+        if (other) project.say(tr('Declared in {where}: not a file of this project.', { where: other.external ?? tr("the SDK's typings (GEM Cutter's copy)") }))
+        else project.say(tr('No definition found here.'), false)
         return false
     }
 
@@ -449,12 +452,12 @@ function createLanguage(project: Project) {
      */
     async function renameSymbol(path: string, text: string, pos: number): Promise<void> {
         const l = await ready(path, text)
-        if (!l) { project.say('Rename symbol needs TypeScript (it didn\'t start: see the console).', false); return }
+        if (!l) { project.say(tr("Rename symbol needs TypeScript (it didn't start: see the console)."), false); return }
         const info = await l.renameInfo(path, pos).catch(err => ({ ok: false as const, error: String(err?.message ?? err) }))
         if (!info.ok) { project.say(info.error, false); return }
-        const name = await project.sdk.ui?.().prompt(`Rename ${info.name} (everywhere in the project) to:`, {
+        const name = await project.sdk.ui?.().prompt(tr('Rename {name} (everywhere in the project) to:', { name: info.name }), {
             value: info.name,
-            validate: (v: string) => (/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(v.trim()) ? null : 'A name: letters, digits, _ or $, not starting with a digit.'),
+            validate: (v: string) => (/^[\p{L}_$][\p{L}\p{N}_$]*$/u.test(v.trim()) ? null : tr('A name: letters, digits, _ or $, not starting with a digit.')),
         })
         if (!name || name.trim() === info.name) return
         const r = await l.rename(path, pos, name.trim()).catch(err => ({ ok: false as const, error: String(err?.message ?? err) }))
@@ -471,15 +474,15 @@ function createLanguage(project: Project) {
             if (/\.vue$/i.test(p)) { const t = renameInTemplate(out, info.name, name.trim()); count += t.count; out = t.text }
             texts[p] = out
         }
-        project.replaceTexts(texts, count, `${info.name} → ${name.trim()}: ${count} place${count === 1 ? '' : 's'} in ${byFile.size} file${byFile.size === 1 ? '' : 's'} (not saved yet: Save all saves them).`)
+        project.replaceTexts(texts, count, tr('{old} → {new}: {places} in {files} (not saved yet: Save all saves them).', { old: info.name, new: name.trim(), places: tn('{count} place', '{count} places', count), files: tn('{count} file', '{count} files', byFile.size) }))
     }
 
     /** The references of the name at <pos>: a menu (file:line and the line), picked: opened there. */
     async function findReferences(path: string, text: string, pos: number, anchor: HTMLElement): Promise<void> {
         const l = await ready(path, text)
-        if (!l) { project.say('Find references needs TypeScript (it didn\'t start: see the console).', false); return }
+        if (!l) { project.say(tr("Find references needs TypeScript (it didn't start: see the console)."), false); return }
         const refs = await l.references(path, pos).catch(() => [])
-        if (!refs.length) { project.say('No references found here.', false); return }
+        if (!refs.length) { project.say(tr('No references found here.'), false); return }
         const items = refs.slice(0, 60).map((r, i) => {
             const t = r.path === path ? text : project.file(r.path)?.text ?? ''
             const head = t.slice(0, r.from)
@@ -487,7 +490,7 @@ function createLanguage(project: Project) {
             const lineText = t.slice(head.lastIndexOf('\n') + 1, t.indexOf('\n', r.from) < 0 ? undefined : t.indexOf('\n', r.from)).trim()
             return { id: String(i), label: `${r.definition ? '◆ ' : ''}${r.path}:${line}  ${lineText.slice(0, 70)}`, at: { path: r.path, line, column: r.from - head.lastIndexOf('\n') } }
         })
-        const id = await project.sdk.ui?.().menu(anchor, items.map(({ id, label }) => ({ id, label })), { label: `${refs.length} reference${refs.length === 1 ? '' : 's'}` })
+        const id = await project.sdk.ui?.().menu(anchor, items.map(({ id, label }) => ({ id, label })), { label: tn('{count} reference', '{count} references', refs.length) })
         const pick = items.find(i => i.id === id)
         if (pick) project.open(pick.at.path, { line: pick.at.line, column: pick.at.column })
     }
