@@ -41,6 +41,11 @@ export function date(d: Date | number, opts: Intl.DateTimeFormatOptions): string
     return i18n ? i18n.formatDate(d, opts) : new Date(d).toLocaleDateString('en-US', opts)
 }
 
+/** A size as the language writes it: "256 MB", « 256 Mo ». */
+export function size(bytes: number): string {
+    return i18n ? i18n.formatSize(bytes) : `${Math.round(bytes / 1048576)} MB`
+}
+
 /** A time as the language writes it. */
 export function time(d: Date | number): string {
     return i18n ? i18n.formatTime(d) : new Date(d).toLocaleTimeString('en-US')

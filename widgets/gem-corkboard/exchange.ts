@@ -16,6 +16,7 @@ import {
     parseText, sanitize, newNote, newStack,
 } from './model'
 import { fitWidths, tableMd } from './table'
+import { t as tr, words } from './words'   // NEW (0.9.1, GEM Layer's V3); tr: t is a local here
 
 /** The JSON's format (0.4.0: 2, in an archive). */
 const FORMAT = 2
@@ -99,11 +100,11 @@ function mdText(h: string, cont?: string): string {
 }
 
 export function stackMarkdown(d: DeskData, s: Stack, level = 1): string {
-    const tags = [...s.flags.map(f => FLAG_NAMES[f]), ...(s.due ? ['due ' + s.due] : [])]
+    const tags = [...s.flags.map(f => tr(FLAG_NAMES[f])), ...(s.due ? [tr('due {date}', { date: s.due })] : [])]
     let out = `${'#'.repeat(level)} ${s.name}${tags.length ? ' (' + tags.join(', ') + ')' : ''}\n`
     for (const id of s.notes) {
         const n = d.notes[id]; if (!n) continue
-        const title = noteLabel(n) || 'Empty note'
+        const title = noteLabel(n) || tr('Empty note')
         out += `\n${'#'.repeat(level + 1)} ${s.numbered && n.num ? '#' + n.num + ' ' : ''}${title}\n\n`
         let skipped = !!n.title?.trim()   // with its own title, the first line is content
         const cnt: number[] = []
@@ -111,8 +112,8 @@ export function stackMarkdown(d: DeskData, s: Stack, level = 1): string {
             const L = b.lvl || 0, pad = '  '.repeat(L)
             cnt.length = L + 1
             if (b.t === 'n') cnt[L] = (cnt[L] || 0) + 1; else cnt[L] = 0
-            if (b.t === 'img') { out += pad + '[Picture]\n'; continue }
-            if (b.t === 'ink') { out += pad + '[Sketch]\n'; continue }
+            if (b.t === 'img') { out += pad + tr('[Picture]') + '\n'; continue }
+            if (b.t === 'ink') { out += pad + tr('[Sketch]') + '\n'; continue }
             if (b.t === 'table') { out += '\n' + tableMd(b, pad) + '\n'; skipped = true; continue }
             const lead = b.t === 'b' ? '- ' : b.t === 'c' ? (b.round ? `- (${b.checked ? 'x' : ' '}) ` : `- [${b.checked ? 'x' : ' '}] `) : b.t === 'n' ? `${cnt[L]}. ` : ''
             const t = mdText(b.html, pad + ' '.repeat(lead.length))
@@ -126,11 +127,11 @@ export function stackMarkdown(d: DeskData, s: Stack, level = 1): string {
 }
 
 export function boardMarkdown(d: DeskData, b: Board): string {
-    let out = `# ${b.title || 'Untitled board'}\n`
-    const pics = (group: string | null) => d.photos.filter(p => p.board === b.id && (p.group ?? null) === group).map(p => `\n[Picture${p.caption ? ': ' + p.caption : ''}]\n`).join('')
+    let out = `# ${b.title || tr('Untitled board')}\n`
+    const pics = (group: string | null) => d.photos.filter(p => p.board === b.id && (p.group ?? null) === group).map(p => `\n${p.caption ? tr('[Picture: {caption}]', { caption: p.caption }) : tr('[Picture]')}\n`).join('')
     out += pics(null)
     for (const g of d.groups.filter(x => x.board === b.id)) {
-        out += `\n## 📌 ${g.name}${g.due ? ' (due ' + g.due + ')' : ''}\n` + pics(g.id)
+        out += `\n## 📌 ${g.name}${g.due ? ' (' + tr('due {date}', { date: g.due }) + ')' : ''}\n` + pics(g.id)
         for (const s of d.stacks.filter(x => x.group === g.id)) out += '\n' + stackMarkdown(d, s, 3)
     }
     for (const s of d.stacks.filter(x => x.board === b.id && !x.group)) out += '\n' + stackMarkdown(d, s, 2)
@@ -224,7 +225,7 @@ async function blocksIn(list: unknown, make: MakePicture, files: CopyFiles): Pro
 async function stackIn(d: DeskData, so: any, board: string, group: string | null, make: MakePicture, files: CopyFiles): Promise<Stack> {
     const s = newStack(d, {
         board, group, place: okPlace(so?.place), autoName: false,
-        name: String(so?.name ?? 'Imported stack').slice(0, 40) || 'Imported stack',
+        name: String(so?.name ?? tr('Imported stack')).slice(0, 40) || tr('Imported stack'),
         color: pick(so?.color, PAPER_COLORS, 'chalk'), paper: pick<PaperKind>(so?.paper, ['plain', 'lined', 'grid'], 'plain'),
         numbered: !!so?.numbered, flags: Array.isArray(so?.flags) ? so.flags.filter((f: unknown) => typeof f === 'string' && f in FLAG_NAMES) : [],
         due: okDate(so?.due),
@@ -252,23 +253,23 @@ export function copyKind(o: any): 'stack' | 'board' | null {
  * hint). `o`: the file's JSON, parsed (copyKind 'stack'); files: its pictures.
  */
 export async function importStack(d: DeskData, o: any, files: CopyFiles, board: string, group: string | null, make: MakePicture): Promise<Stack> {
-    if (copyKind(o) !== 'stack') throw new Error("That isn't a Corkboard stack file.")
+    if (copyKind(o) !== 'stack') throw new Error(tr("That isn't a Corkboard stack file."))
     const s = await stackIn(d, o.stack, board, group, make, files)
-    if (d.stacks.some(x => x.board === board && x.name === s.name)) s.name = (s.name + ' (copy)').slice(0, 40)
+    if (d.stacks.some(x => x.board === board && x.name === s.name)) s.name = tr('{name} (copy)', { name: s.name }).slice(0, 40)
     d.stacks.push(s)
     return s
 }
 
 /** Adds a board file as a new board (its groups, stacks and notes with new ids). `o`: its JSON, parsed; files: its pictures. */
 export async function importBoard(d: DeskData, o: any, files: CopyFiles, make: MakePicture): Promise<Board> {
-    if (copyKind(o) !== 'board') throw new Error("That isn't a Corkboard board file.")
+    if (copyKind(o) !== 'board') throw new Error(tr("That isn't a Corkboard board file."))
     let title = String(o.board?.title ?? '').slice(0, 40)
-    if (d.boards.some(b => b.title === title)) title = ((title || 'Untitled board') + ' (copy)').slice(0, 40)
+    if (d.boards.some(b => b.title === title)) title = tr('{name} (copy)', { name: title || tr('Untitled board') }).slice(0, 40)
     const b: Board = { id: uid(), title, surface: pick(o.board?.surface, SURFACES.map(s => s[0]), 'cork'), cols: 0 }
     d.boards.push(b)
     const gids: string[] = []
     for (const go of Array.isArray(o.groups) ? o.groups.slice(0, 200) : []) {
-        const g: Group = { id: uid(), kind: 'group', board: b.id, name: String(go?.name ?? 'Group').slice(0, 40) || 'Group', pin: pick(go?.pin, PINS, 'red'), due: okDate(go?.due), place: okPlace(go?.place), tilt: rndTilt(), z: ++d.z, cols: 0 }
+        const g: Group = { id: uid(), kind: 'group', board: b.id, name: String(go?.name ?? tr('Group')).slice(0, 40) || tr('Group'), pin: pick(go?.pin, PINS, 'red'), due: okDate(go?.due), place: okPlace(go?.place), tilt: rndTilt(), z: ++d.z, cols: 0 }
         d.groups.push(g); gids.push(g.id)
     }
     for (const so of Array.isArray(o.stacks) ? o.stacks.slice(0, MAX_STACKS) : []) {
@@ -290,34 +291,43 @@ export async function importBoard(d: DeskData, o: any, files: CopyFiles, make: M
 
 /** The "Start here" stack: what the board does, written as notes (the user deletes it when done). */
 export function seedDesk(d: DeskData): void {
-    const s = newStack(d, { name: 'Start here', autoName: false, color: 'sky', place: { rect: { col: 0, row: 0, colSpan: GRID, rowSpan: GRID } } })
+    // CHANGED (0.9.1, GEM Layer's V3): written in the language shown, a line each (the Markdown marks stay outside the
+    // words, so a translation can't break them). It's the user's data from then on: it stays as written.
+    const lines = (rows: [string, string][]) => parseText(rows.map(([mark, text]) => mark + tr(text)).join('\n'))
+    const s = newStack(d, { name: tr('Start here'), autoName: false, color: 'sky', place: { rect: { col: 0, row: 0, colSpan: GRID, rowSpan: GRID } } })
     d.stacks.push(s)
-    newNote(d, s, parseText(`# How the board works
-- Double-click the cork to start a note right there
-- Click a stack to open it. The tabs on the right switch notes
-- Right-click anything for its options: flags, due dates, colours
-- Drop a stack on the middle of another to pile them
-  - Drop it on an edge to push the other aside instead
-  - Hold Alt while dragging to place it freely
-- Drag a stack's corner to make it bigger or smaller (down to its name only)
-- Drop a stack on a pin to put it in that group
-- The board's name, top left, switches boards`))
-    newNote(d, s, parseText(`# Lists that let go
-- Type "- " for a bullet, "[ ] " for a checkbox, "1. " for numbers, "# " for a heading
-- Tab and Shift+Tab indent from anywhere in the line
-- Enter on an empty item steps out one level
-- Shift+Enter starts a new line in the same item; ↓ on the last item ends the list
-  Like this line: plain text, lined up with the bullet above
-- Backspace at the start of an item turns it into plain text
-- Alt+T adds a table: Tab goes to the next cell, Enter down a row
-[ ] Click a box to tick it`))
-    newNote(d, s, [...parseText(`# Ink and pictures
-- Paste a screenshot into a note, then draw on it
-- Paste or drop a picture on the board to pin it there; click it to see it large and draw on it
-- Right-drag erases, or pick the eraser below
-- Hold Alt and drag to scribble anywhere on the page
-- Pen users: turn on Pen mode in the ⋯ menu
-- Every key and gesture is in GEM Layer's Keyboard shortcuts: star the ones you want on your cheat sheet`), { id: uid(), t: 'ink', lvl: 0, h: 300, ink: [] }, blk()])
+    newNote(d, s, lines([
+        ['# ', words('How the board works')],
+        ['- ', words('Double-click the cork to start a note right there')],
+        ['- ', words('Click a stack to open it. The tabs on the right switch notes')],
+        ['- ', words('Right-click anything for its options: flags, due dates, colours')],
+        ['- ', words('Drop a stack on the middle of another to pile them')],
+        ['  - ', words('Drop it on an edge to push the other aside instead')],
+        ['  - ', words('Hold Alt while dragging to place it freely')],
+        ['- ', words("Drag a stack's corner to make it bigger or smaller (down to its name only)")],
+        ['- ', words('Drop a stack on a pin to put it in that group')],
+        ['- ', words("The board's name, top left, switches boards")],
+    ]))
+    newNote(d, s, lines([
+        ['# ', words('Lists that let go')],
+        ['- ', words('Type "- " for a bullet, "[ ] " for a checkbox, "1. " for numbers, "# " for a heading')],
+        ['- ', words('Tab and Shift+Tab indent from anywhere in the line')],
+        ['- ', words('Enter on an empty item steps out one level')],
+        ['- ', words('Shift+Enter starts a new line in the same item; ↓ on the last item ends the list')],
+        ['  ', words('Like this line: plain text, lined up with the bullet above')],
+        ['- ', words('Backspace at the start of an item turns it into plain text')],
+        ['- ', words('Alt+T adds a table: Tab goes to the next cell, Enter down a row')],
+        ['[ ] ', words('Click a box to tick it')],
+    ]))
+    newNote(d, s, [...lines([
+        ['# ', words('Ink and pictures')],
+        ['- ', words('Paste a screenshot into a note, then draw on it')],
+        ['- ', words('Paste or drop a picture on the board to pin it there; click it to see it large and draw on it')],
+        ['- ', words('Right-drag erases, or pick the eraser below')],
+        ['- ', words('Hold Alt and drag to scribble anywhere on the page')],
+        ['- ', words('Pen users: turn on Pen mode in the ⋯ menu')],
+        ['- ', words("Every key and gesture is in GEM Layer's Keyboard shortcuts: star the ones you want on your cheat sheet")],
+    ]), { id: uid(), t: 'ink', lvl: 0, h: 300, ink: [] }, blk()])
     s.active = s.notes[0]
 }
 

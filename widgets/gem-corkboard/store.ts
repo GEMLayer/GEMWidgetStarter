@@ -22,6 +22,7 @@ import {
 } from './model'
 import { layoutView, placeNew, type Geometry } from './layout'
 import { seedDesk } from './exchange'
+import { t as tr, tn } from './words'   // NEW (0.9.1, GEM Layer's V3); tr: t is a local here
 
 const PICTURE_GRACE_MS = 20_000
 
@@ -115,7 +116,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         const ui = sdk.ui?.()
         if (!ui) return
         const json = undo ? undoJson : null
-        void ui.snack({ id: 'corkboard', text, dedupe: 'replace', timeoutMs: undo ? 8000 : 3500, actions: json ? [{ id: 'undo', label: 'Undo' }] as any : undefined })
+        void ui.snack({ id: 'corkboard', text, dedupe: 'replace', timeoutMs: undo ? 8000 : 3500, actions: json ? [{ id: 'undo', label: tr('Undo') }] as any : undefined })
             .then(r => { if (json && r.type === 'action' && r.actionId === 'undo') { d.value = normalize(JSON.parse(json)); save() } })
     }
 
@@ -196,7 +197,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         const L = layoutNow(), rows = geo.value.rows
         if ('free' in it.place) {
             snapshot(); it.place = { free: { ...it.place.free, page: to } }; it.z = ++d.value.z
-            save(); told(`Moved “${labelOf(it)}” to page ${to + 1}`, true); return { ok: true }
+            save(); told(tr('Moved “{name}” to page {page}', { name: labelOf(it), page: to + 1 }), true); return { ok: true }
         }
         const rects = new Map(L.rects)
         const mine = rects.get(it.id) ?? { col: 0, row: 0, colSpan: DEF_SPAN, rowSpan: DEF_SPAN }
@@ -220,7 +221,9 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         it.place = { rect: { ...spot } }; it.z = ++d.value.z
         commitView(rects, geo.value.cols)
         const smaller = spot.colSpan * spot.rowSpan < mine.colSpan * mine.rowSpan
-        told(`Moved “${labelOf(it)}” to page ${to + 1}${smaller ? ', smaller to fit' : ''}${shrunk.length ? `; made ${shrunk.length} other${shrunk.length === 1 ? '' : 's'} there smaller` : ''}`, true)
+        const v = { name: labelOf(it), page: to + 1 }
+        const moved = smaller ? tr('Moved “{name}” to page {page}, smaller to fit', v) : tr('Moved “{name}” to page {page}', v)
+        told(shrunk.length ? `${moved} ${tn('({count} other there made smaller)', '({count} others there made smaller)', shrunk.length)}` : moved, true)
         return { ok: true }
     }
 
@@ -295,7 +298,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
     function autoName(s: Stack) {
         if (!s.autoName || s.notes.length !== 1) return
         const t = noteLabel(d.value.notes[s.notes[0]])
-        s.name = t ? shorten(t) : 'New stack'
+        s.name = t ? shorten(t) : tr('New stack')
     }
     function mergeInto(src: Stack, dst: Stack) {
         snapshot()
@@ -305,7 +308,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         if (!dst.due) dst.due = src.due
         d.value.stacks = d.value.stacks.filter(x => x !== src)
         dst.z = ++d.value.z
-        save(); told(`Piled ${k} note${k === 1 ? '' : 's'} onto “${dst.name}”`, true)
+        save(); told(tn('Piled {count} note onto “{name}”', 'Piled {count} notes onto “{name}”', k, { name: dst.name }), true)
     }
     function swapPlaces(a: Item, b: Item, rects: Map<string, GridRect>) {
         const pa: Place = 'rect' in a.place ? { rect: { ...rects.get(a.id)! } } : a.place
@@ -330,20 +333,20 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
     function joinGroup(s: Stack | Photo, g: Group) {
         snapshot()
         s.place = placeIn(g.board, g.id, s); s.group = g.id; s.board = g.board
-        save(); told(`Pinned “${labelOf(s)}” to “${g.name}”`, true)
+        save(); told(tr('Pinned “{name}” to “{group}”', { name: labelOf(s), group: g.name }), true)
     }
     function leaveGroupWith(s: Stack | Photo) {
         snapshot()
         const g = groupById(s.group)
         s.place = placeIn(s.board, null, s); s.group = null
         if (d.value.focus === s.id || d.value.photo === s.id) d.value.group = null
-        save(); told(`Took “${labelOf(s)}” out of “${g?.name ?? 'the group'}”`, true)
+        save(); told(g ? tr('Took “{name}” out of “{group}”', { name: labelOf(s), group: g.name }) : tr('Took “{name}” out of the group', { name: labelOf(s) }), true)
     }
     function moveStackToBoard(s: Stack, b: Board) {
         snapshot()
         s.place = placeIn(b.id, null, s); s.board = b.id; s.group = null
         if (d.value.focus === s.id) d.value.focus = null
-        save(); told(`Moved “${s.name}” to “${b.title || 'Untitled board'}”`, true)
+        save(); told(tr('Moved “{name}” to “{board}”', { name: s.name, board: b.title || tr('Untitled board') }), true)
     }
     function stackOfNote(noteId: string) { return d.value.stacks.find(x => x.notes.includes(noteId)) ?? null }
     /** A note to another stack of the view, or (dstId null) into a new stack of its own. */
@@ -362,7 +365,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         }
         if (!s.notes.length) { d.value.stacks = d.value.stacks.filter(x => x !== s); if (d.value.focus === s.id) d.value.focus = dst.id }
         else s.active = s.notes[Math.min(from, s.notes.length - 1)]
-        save(); told(`Moved to “${dst.name}”`, true)
+        save(); told(tr('Moved to “{name}”', { name: dst.name }), true)
     }
     function reorderNote(noteId: string, to: number) {
         const s = stackOfNote(noteId); if (!s) return
@@ -378,7 +381,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         copy.id = uid(); copy.blocks.forEach(b => { b.id = uid() }); copy.num = s.numbered ? s.nextNum++ : 0; copy.updated = Date.now()
         d.value.notes[copy.id] = copy
         s.notes.splice(s.notes.indexOf(noteId) + 1, 0, copy.id); s.active = copy.id
-        save(); told('Note duplicated')
+        save(); told(tr('Note duplicated'))
     }
     function deleteNote(noteId: string) {
         const s = stackOfNote(noteId); if (!s) return
@@ -387,7 +390,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         s.notes.splice(i, 1); forgetNote(noteId)
         if (!s.notes.length) { d.value.stacks = d.value.stacks.filter(x => x !== s); if (d.value.focus === s.id) d.value.focus = null }
         else s.active = s.notes[Math.min(i, s.notes.length - 1)]
-        save(); told('Note deleted', true)
+        save(); told(tr('Note deleted'), true)
     }
     // ── 0.6.0: taken off the board after a moment (its card plays the skin's "removing": the pin out, the card lifted
     // away), so the board doesn't just drop it. With "reduce motion" at once. Undo is as before.
@@ -407,7 +410,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         d.value.stacks = d.value.stacks.filter(x => x !== s)
         s.notes.forEach(forgetNote)
         if (d.value.focus === s.id) d.value.focus = null
-        save(); told(`Deleted “${s.name}”`, true)
+        save(); told(tr('Deleted “{name}”', { name: s.name }), true)
     }
     function forgetNote(id: string) {
         const n = d.value.notes[id]; if (!n) return
@@ -417,25 +420,25 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
     function toggleFlag(s: Stack, f: FlagId) {
         const i = s.flags.indexOf(f)
         if (i >= 0) s.flags.splice(i, 1); else s.flags.push(f)
-        save(); told(`${i >= 0 ? 'Removed' : 'Flagged'} “${FLAG_NAMES[f]}”`)
+        save(); told(i >= 0 ? tr('Removed “{flag}”', { flag: tr(FLAG_NAMES[f]) }) : tr('Flagged “{flag}”', { flag: tr(FLAG_NAMES[f]) }))
     }
     function setDue(t: Stack | Group, date: string | null) {
         t.due = okDate(date); save()
-        const i = dueInfo(t.due); if (i) told(`Due ${i.long}`)
+        const i = dueInfo(t.due); if (i) told(tr('Due {date}', { date: i.long }))
     }
     function setColor(s: Stack, c: PaperColor) { s.color = c; save() }
 
     // ── Groups (a pin with an optional due date) ────────────────────────────
     function createGroup(o: { name: string; due: string | null; stack?: Stack; want?: { col: number; row: number } }): Group {
         snapshot()
-        const g: Group = { id: uid(), kind: 'group', board: d.value.board, name: o.name.trim().slice(0, 40) || 'Group', pin: PINS[d.value.groups.length % PINS.length], due: okDate(o.due), place: { rect: { col: 0, row: 0, colSpan: DEF_SPAN, rowSpan: DEF_SPAN } }, tilt: rndTilt(), z: ++d.value.z, cols: 0 }
+        const g: Group = { id: uid(), kind: 'group', board: d.value.board, name: o.name.trim().slice(0, 40) || tr('Group'), pin: PINS[d.value.groups.length % PINS.length], due: okDate(o.due), place: { rect: { col: 0, row: 0, colSpan: DEF_SPAN, rowSpan: DEF_SPAN } }, tilt: rndTilt(), z: ++d.value.z, cols: 0 }
         if (o.stack && 'rect' in o.stack.place) {
             const L = layoutNow(); const r = L.rects.get(o.stack.id)
             g.place = { rect: { ...(r ?? o.stack.place.rect), colSpan: DEF_SPAN, rowSpan: DEF_SPAN } }
             o.stack.group = g.id; o.stack.place = { rect: { col: 0, row: 0, colSpan: o.stack.place.rect.colSpan, rowSpan: o.stack.place.rect.rowSpan } }
         } else g.place = newPlace(o.want)
         d.value.groups.push(g)
-        save(); told(o.stack ? `Pinned “${o.stack.name}” in the new group “${g.name}”` : `Created the group “${g.name}”: drop stacks on its pin`, true)
+        save(); told(o.stack ? tr('Pinned “{name}” in the new group “{group}”', { name: o.stack.name, group: g.name }) : tr('Created the group “{group}”: drop stacks on its pin', { group: g.name }), true)
         return g
     }
     function editGroup(g: Group, name: string, due: string | null) { g.name = name.trim().slice(0, 40) || g.name; g.due = okDate(due); save() }
@@ -449,7 +452,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
             s.place = i === 0 && keep ? { rect: { ...keep } } : placeIn(g.board, null, s)
         })
         if (d.value.group === g.id) d.value.group = null
-        save(); told(`Ungrouped “${g.name}”`, true)
+        save(); told(tr('Ungrouped “{group}”', { group: g.name }), true)
     }
     function deleteGroup(g: Group) { takeOff(g.id, () => deleteGroupNow(g)) }
     function deleteGroupNow(g: Group) {
@@ -460,14 +463,14 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         d.value.photos = d.value.photos.filter(x => x.group !== g.id)
         d.value.groups = d.value.groups.filter(x => x !== g)
         if (d.value.group === g.id) { d.value.group = null; d.value.focus = null }
-        save(); told(`Deleted “${g.name}”`, true)
+        save(); told(tr('Deleted “{name}”', { name: g.name }), true)
     }
 
     // ── Boards ──────────────────────────────────────────────────────────────
     function createBoard(title: string, surface: Surface): Board {
         const b: Board = { id: uid(), title: title.trim().slice(0, 40), surface, cols: 0 }
         d.value.boards.push(b)
-        switchBoard(b.id); told(`Created “${b.title || 'Untitled board'}”`)
+        switchBoard(b.id); told(tr('Created “{name}”', { name: b.title || tr('Untitled board') }))
         return b
     }
     function editBoard(b: Board, title: string, surface: Surface) { b.title = title.trim().slice(0, 40); b.surface = surface; save() }
@@ -482,13 +485,13 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         if (d.value.photo && !d.value.photos.some(p => p.id === d.value.photo)) d.value.photo = null
         d.value.boards = d.value.boards.filter(x => x !== b)
         d.value.board = d.value.boards[0].id; d.value.group = null; d.value.focus = null
-        save(); told(`Deleted “${b.title || 'Untitled board'}”`, true)
+        save(); told(tr('Deleted “{name}”', { name: b.title || tr('Untitled board') }), true)
     }
 
     // ── Pictures ────────────────────────────────────────────────────────────
     /** A picture asset from a pasted / dropped file or a Corkboard file's picture (null: refused, told to the user). */
     async function makePicture(data: PictureSource): Promise<{ asset: string; url: string; w: number; h: number } | null> {
-        if (!sdk.mediaImageCreate) { told('Pictures need the Media permission for GEM Corkboard.'); return null }
+        if (!sdk.mediaImageCreate) { told(tr('Pictures need the Media permission for GEM Corkboard.')); return null }
         try {
             const opts = { width: 1600, format: 'png' as const, storage: 'persistent' as const }
             const img = typeof data === 'object' && 'path' in data
@@ -497,7 +500,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
             return { asset: img.assetId, url: img.url, w: img.width, h: img.height }
         } catch (err: any) {
             console.warn('[corkboard] picture refused', err)
-            told(err?.code === 'E_QUOTA' ? 'The Corkboard is out of room for pictures.' : "That picture couldn't be added.")
+            told(err?.code === 'E_QUOTA' ? tr('The Corkboard is out of room for pictures.') : tr("That picture couldn't be added."))
             return null
         }
     }
@@ -546,7 +549,7 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         const p: Photo = { id: uid(), kind: 'photo', board: d.value.board, group: d.value.group, ...pic, caption: caption.slice(0, PHOTO_CAPTION_MAX), ink: [], place, tilt: rndTilt(), z: ++d.value.z }
         d.value.photos.push(p)
         used('pin-picture')
-        save(); told('Picture pinned: click it to see it large and draw on it')
+        save(); told(tr('Picture pinned: click it to see it large and draw on it'))
         return p
     }
     function openPhoto(id: string) { const p = photoById(id); if (!p) return; p.z = ++d.value.z; d.value.photo = id; save() }
@@ -558,9 +561,9 @@ export function createDesk(sdk: WidgetSdk, copyId?: string) {
         d.value.photos = d.value.photos.filter(x => x !== p)
         if (d.value.photo === p.id) d.value.photo = null
         forgetPictureLater(p.asset)
-        save(); told('Picture taken off the board', true)
+        save(); told(tr('Picture taken off the board'), true)
     }
-    function labelOf(it: Item): string { return it.kind === 'photo' ? (it.caption || 'Picture') : it.name }
+    function labelOf(it: Item): string { return it.kind === 'photo' ? (it.caption || tr('Picture')) : it.name }
 
     // ── Hints learned ───────────────────────────────────────────────────────
     function used(id: string) { d.value.learned[id] = (d.value.learned[id] ?? 0) + 1; doc?.changed() }

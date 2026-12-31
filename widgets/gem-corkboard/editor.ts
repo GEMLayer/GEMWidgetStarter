@@ -20,6 +20,7 @@ import { type Note, type Block, type TextBlock, type TableBlock, type Stroke, ty
 import { tableHTML, addRow, addCol, delRow, delCol, moveRow, rowEmpty, parseTSV, fillFrom, colsOf } from './table'
 import { beginInk, drawInk, type InkUndo, type InkGesture } from 'gem/widgets'
 import { CB_LOOK, type InkTool } from './model'
+import { t as tr } from './words'   // NEW (0.9.1, GEM Layer's V3)
 
 const BUL = ['•', '◦', '▪']
 
@@ -769,19 +770,19 @@ export function pruneEmpty(n: Note): boolean {
 function blockHTML(b: Block, num: number): string {
     const L = b.lvl || 0
     if (b.t === 'img') {
-        return `<div class="cb-blk cb-media" data-id="${b.id}" style="--lvl:${L}"><div class="cb-frame"><img src="${esc(b.url)}" alt="Pasted picture" draggable="false">` +
+        return `<div class="cb-blk cb-media" data-id="${b.id}" style="--lvl:${L}"><div class="cb-frame"><img src="${esc(b.url)}" alt="${esc(tr('Pasted picture'))}" draggable="false">` +
             `<svg viewBox="0 0 1000 ${Math.round(1000 * b.h / Math.max(1, b.w))}" preserveAspectRatio="none"></svg>` +
-            `<button class="cb-mx" type="button" title="Remove the picture" aria-label="Remove the picture">✕</button></div></div>`
+            `<button class="cb-mx" type="button" title="${esc(tr('Remove the picture'))}" aria-label="${esc(tr('Remove the picture'))}">✕</button></div></div>`
     }
     if (b.t === 'table') return tableHTML(b)
     if (b.t === 'ink') {
         return `<div class="cb-blk cb-media cb-sketch" data-id="${b.id}" style="--lvl:${L}"><div class="cb-frame" style="aspect-ratio:1000/${b.h}">` +
             `<svg viewBox="0 0 1000 ${b.h}" preserveAspectRatio="none"></svg>` +
-            `<button class="cb-mx" type="button" title="Remove the sketch" aria-label="Remove the sketch">✕</button><div class="cb-grip" title="Drag to resize"></div></div></div>`
+            `<button class="cb-mx" type="button" title="${esc(tr('Remove the sketch'))}" aria-label="${esc(tr('Remove the sketch'))}">✕</button><div class="cb-grip" title="${esc(tr('Drag to resize'))}"></div></div></div>`
     }
     const mk = b.t === 'b' ? BUL[L % 3] : b.t === 'n' ? num + '.' : b.t === 'c' ? `<span class="cb-box${b.round ? ' round' : ''}"></span>` : ''
     const marker = b.t === 'p' || b.t === 'h' ? '' :
-        `<span class="cb-mk" contenteditable="false" title="${b.t === 'c' ? 'Tick' : 'Click to make it a checkbox'}">${mk}</span>`
+        `<span class="cb-mk" contenteditable="false" title="${esc(b.t === 'c' ? tr('Tick') : tr('Click to make it a checkbox'))}">${mk}</span>`
     return `<div class="cb-blk t-${b.t}${b.checked ? ' done' : ''}" data-id="${b.id}" style="--lvl:${L}">${marker}<div class="cb-tx" contenteditable="true" spellcheck="true">${b.html}</div></div>`
 }
 

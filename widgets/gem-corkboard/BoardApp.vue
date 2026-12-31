@@ -7,14 +7,14 @@
 <template>
     <div ref="rootEl" class="cb-root" :class="['surf-' + (board?.surface ?? 'cork'), { narrow, tight, tiny }]" tabindex="-1" @paste="onPaste">
         <div class="cb-bar" data-gem-skin="bar">
-            <button ref="boardBtn" class="cb-boardchip" type="button" v-gem-tooltip="`Boards (${desk.d.value.boards.length})`" @click="boardMenu">
+            <button ref="boardBtn" class="cb-boardchip" type="button" v-gem-tooltip="tr('Boards ({count})', { count: desk.d.value.boards.length })" @click="boardMenu">
                 <span class="cb-bsw" :class="'surf-' + board?.surface"></span>
-                <span class="cb-bt" data-gem-skin="hand">{{ board?.title || 'Untitled board' }}</span>
-                <span v-if="due" class="cb-bdue" v-gem-tooltip="`${due} due today or late`">{{ due }}</span>
+                <span class="cb-bt" data-gem-skin="hand">{{ board?.title || tr('Untitled board') }}</span>
+                <span v-if="due" class="cb-bdue" v-gem-tooltip="tn('{count} due today or late', '{count} due today or late', due)">{{ due }}</span>
                 <span class="cb-caret">▾</span>
             </button>
             <div class="cb-search">
-                <input ref="searchEl" v-model="query" type="search" placeholder="Search notes" aria-label="Search notes"
+                <input ref="searchEl" v-model="query" type="search" :placeholder="tr('Search notes')" :aria-label="tr('Search notes')"
                        autocomplete="off" @keydown="onSearchKey" @focus="searchOpen = true" @blur="closeSearchSoon" />
                 <div v-if="searchOpen && query.trim()" class="cb-results">
                     <button v-for="(r, k) in results" :key="r.n.id" class="cb-res" :class="{ on: k === resultAt }" type="button"
@@ -23,14 +23,14 @@
                         <span class="cb-rt">{{ r.title }}</span>
                         <span class="cb-rx"><template v-for="(p, i) in r.parts" :key="i"><mark v-if="i === 1">{{ p }}</mark><template v-else>{{ p }}</template></template></span>
                     </button>
-                    <div v-if="!results.length" class="cb-none">No notes contain “{{ query.trim() }}”</div>
+                    <div v-if="!results.length" class="cb-none">{{ tr('No notes contain “{text}”', { text: query.trim() }) }}</div>
                 </div>
             </div>
-            <button class="cb-ib" type="button" v-gem-command="'new-note'" aria-label="New note">＋</button>
+            <button class="cb-ib" type="button" v-gem-command="'new-note'" :aria-label="tr('New note')">＋</button>
             <button v-if="!desk.focused.value" class="cb-ib" type="button" :aria-pressed="desk.d.value.snap"
-                    v-gem-tooltip="desk.d.value.snap ? 'Snapping to the grid (Alt while dragging: freely)' : 'Placing freely (Alt while dragging: snap)'"
-                    aria-label="Snap to the grid" @click="toggleSnap">▦</button>
-            <button ref="moreBtn" class="cb-ib" type="button" v-gem-tooltip="'More'" aria-label="More" @click="appMenu">⋯</button>
+                    v-gem-tooltip="desk.d.value.snap ? tr('Snapping to the grid (Alt while dragging: freely)') : tr('Placing freely (Alt while dragging: snap)')"
+                    :aria-label="tr('Snap to the grid')" @click="toggleSnap">▦</button>
+            <button ref="moreBtn" class="cb-ib" type="button" v-gem-tooltip="tr('More')" :aria-label="tr('More')" @click="appMenu">⋯</button>
         </div>
         <div class="cb-main">
             <i class="cb-surface" data-gem-skin="board" aria-hidden="true"></i>
@@ -57,11 +57,12 @@ import DueDialog from './dialogs/DueDialog.vue'
 import { createDesk, type PictureSource } from './store'
 import { SHARED, type Shared } from './shared'
 import { createMenus } from './menus'
-import { dueCount, noteText, noteLabel, parseText, blk, uid, type Stack, type Group, type Block, type Photo, type Item } from './model'
+import { FLAG_NAMES, dueCount, noteText, noteLabel, parseText, blk, uid, type Stack, type Group, type Block, type Photo, type Item } from './model'
 import { exportStack, exportBoard, stackMarkdown, boardMarkdown, importStack, importBoard, copyKind, ARCHIVE_JSON, type InlinePicture, type CopyFiles } from './exchange'
 import { makeZip, readZip, isZip, type ZipEntryIn } from './zip'
 import { undoInk, type InkUndo } from 'gem/widgets'
 import type { InkTool } from './model'
+import { t as tr, tn, words, size } from './words'   // NEW (0.9.1, GEM Layer's V3); tr: t is a local here
 
 const props = defineProps<{
     sourceId: string
@@ -81,13 +82,13 @@ const shared: Shared = {
     inkDone(u: InkUndo) { inkHistory.push(u); if (inkHistory.length > 200) inkHistory.shift(); desk.save() },
     inkUndo() {
         const u = inkHistory.pop()
-        if (!u) { desk.told('Nothing to undo on the ink'); return }
+        if (!u) { desk.told(tr('Nothing to undo on the ink')); return }
         undoInk(u); desk.save(); stackView.value?.redraw(); photoView.value?.redraw()
     },
     menus: null as unknown as Shared['menus'],
     async pickPictures(o) {
         const paths = await ui.openFiles({ title: o.title, acceptLabel: o.acceptLabel, multiple: !!o.multiple, access: 'read',
-            filters: [{ label: 'Pictures', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] })
+            filters: [{ label: tr('Pictures'), extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }] })
         return paths ?? []
     },
     /** A picture file into the open note (after a block), or (0.2.0) pinned on the board. */
@@ -96,7 +97,7 @@ const shared: Shared = {
         const pic = await desk.makePicture(file)
         if (!pic) return
         const block: Block = { id: uid(), t: 'img', lvl: 0, ...pic, ink: [] }
-        if (desk.focused.value && stackView.value) { stackView.value.insertBlock(block, afterId); desk.told('Picture added: draw on it to mark it up') }
+        if (desk.focused.value && stackView.value) { stackView.value.insertBlock(block, afterId); desk.told(tr('Picture added: draw on it to mark it up')) }
     },
     pages: () => boardView.value?.pages() ?? 1,
 }
@@ -125,16 +126,17 @@ const photoView = ref<{ redraw(): void } | null>(null)
 const photoId = computed(() => desk.openPhotoObj.value?.id ?? null)
 /** 0.2.1: pictures to pin chosen in GEM Layer's own file dialog (several at once: each on the next free cell). */
 async function pickPhotos(at: { col: number; row: number } | null) {
-    const paths = await shared.pickPictures({ title: 'Pin pictures on the board', acceptLabel: 'Pin', multiple: true })
+    const paths = await shared.pickPictures({ title: tr('Pin pictures on the board'), acceptLabel: tr('Pin'), multiple: true })
     for (const [i, path] of paths.entries()) await desk.addPhoto({ path }, i === 0 ? at : null)
 }
 async function captionAsk(p: Photo) {
-    const v = await ui.prompt('Caption', { value: p.caption, placeholder: 'What is it? Who, where, when…', okLabel: 'Save' })
+    const v = await ui.prompt(tr('Caption'), { value: p.caption, placeholder: tr('What is it? Who, where, when…'), okLabel: tr('Save') })
     if (v != null) desk.setCaption(p, v)
 }
 async function deletePhotoAsk(p: Photo) {
-    const ok = await ui.confirm(p.caption ? `Take “${p.caption}” off the board?` : 'Take this picture off the board?', {
-        detail: `The picture${p.ink.length ? ' and what is drawn on it' : ''} goes. You can undo right after.`, okLabel: 'Take it off', danger: true,
+    const ok = await ui.confirm(p.caption ? tr('Take “{name}” off the board?', { name: p.caption }) : tr('Take this picture off the board?'), {
+        detail: p.ink.length ? tr('The picture and what is drawn on it go. You can undo right after.') : tr('The picture goes. You can undo right after.'),
+        okLabel: tr('Take it off'), danger: true,
     })
     if (ok) desk.deletePhoto(p)
 }
@@ -156,12 +158,12 @@ function center(component: any, title: string, p: Record<string, unknown>) {
     ui.openPopover({ anchor, component: markRaw(component), placement: 'center', title, props: p, maxWidth: 560 })
 }
 function newBoard() {
-    center(BoardDialog, 'New board', { title: '', surface: 'felt', create: true,
+    center(BoardDialog, tr('New board'), { title: '', surface: 'felt', create: true,
         onSave: (title: string, surface: any) => desk.createBoard(title, surface) })
 }
 function editBoardDialog() {
     const b = board.value
-    center(BoardDialog, 'Edit board', { title: b.title, surface: b.surface, create: false,
+    center(BoardDialog, tr('Edit board'), { title: b.title, surface: b.surface, create: false,
         onSave: (title: string, surface: any) => desk.editBoard(b, title, surface) })
 }
 async function deleteBoardAsk() {
@@ -169,14 +171,15 @@ async function deleteBoardAsk() {
     if (desk.d.value.boards.length < 2) return
     const st = desk.d.value.stacks.filter(s => s.board === b.id)
     const notes = st.reduce((a, s) => a + s.notes.length, 0)
-    const ok = await ui.confirm(`Delete “${b.title || 'Untitled board'}”?`, {
-        detail: `Its ${st.length} stack${st.length === 1 ? '' : 's'} and ${notes} note${notes === 1 ? '' : 's'} are deleted with it. You can undo right after.`,
-        okLabel: 'Delete board', danger: true,
+    const ok = await ui.confirm(tr('Delete “{name}”?', { name: b.title || tr('Untitled board') }), {
+        detail: tr('{stacks} and {notes} are deleted with it. You can undo right after.', {
+            stacks: tn('{count} stack', '{count} stacks', st.length), notes: tn('{count} note', '{count} notes', notes) }),
+        okLabel: tr('Delete board'), danger: true,
     })
     if (ok) desk.deleteBoard(b)
 }
 function groupDialog(o: { group?: Group; stack?: Stack; want?: { col: number; row: number } | null }) {
-    center(GroupDialog, o.group ? 'Edit group' : 'New group', {
+    center(GroupDialog, o.group ? tr('Edit group') : tr('New group'), {
         name: o.group?.name ?? '', due: o.group?.due ?? null, create: !o.group,
         onSave: (name: string, dueDate: string | null) => {
             if (o.group) desk.editGroup(o.group, name, dueDate)
@@ -185,18 +188,22 @@ function groupDialog(o: { group?: Group; stack?: Stack; want?: { col: number; ro
     })
 }
 function dueDialog(t: Stack | Group) {
-    center(DueDialog, `Due date for “${t.name}”`, { due: t.due, onSave: (v: string | null) => desk.setDue(t, v) })
+    center(DueDialog, tr('Due date for “{name}”', { name: t.name }), { due: t.due, onSave: (v: string | null) => desk.setDue(t, v) })
 }
 
 // ── Files (0.2.2): a board as a .gembrd file, a stack as a .gemstk file, opened by another Corkboard ──
 // 0.2.3: the only way out (the Export dialog, a copy as text, went: Guillaume). Markdown is a type in the save dialog.
 type CopyFileKind = 'board' | 'stack'
 const FILE_KINDS: Record<CopyFileKind, { ext: string; label: string }> = {
-    board: { ext: 'gembrd', label: 'GEM Corkboard board' },
-    stack: { ext: 'gemstk', label: 'GEM Corkboard stack' },
+    board: { ext: 'gembrd', label: words('GEM Corkboard board') },
+    stack: { ext: 'gemstk', label: words('GEM Corkboard stack') },
 }
 /** What a Corkboard opens at most (0.4.0: an archive, fsReadBytes). */
 const FILE_MAX = 256 * 1024 * 1024
+/** NEW (0.9.1): what zip.ts says when it can't read an archive (zip.ts stays free of the widget's words: its tests run it
+ *  alone), translated where it's shown. */
+const ZIP_WHY = [words('Archives over 4 GB (zip64) are not supported.'), words('Encrypted archives are not supported.'), words("The archive uses a compression GEM Corkboard can't read.")]
+void ZIP_WHY
 const fileName = (s: string) => (s.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim() || 'Corkboard').slice(0, 80)
 const picExt = (type: string) => type === 'image/webp' ? 'webp' : type === 'image/jpeg' ? 'jpg' : type === 'image/gif' ? 'gif' : 'png'
 /**
@@ -207,18 +214,18 @@ const picExt = (type: string) => type === 'image/webp' ? 'webp' : type === 'imag
 async function saveCopyFile(kind: CopyFileKind, name: string, json: (inline: InlinePicture) => Promise<string>, md: () => string) {
     const ext = FILE_KINDS[kind].ext
     const path = await ui.saveFile({
-        title: `Save “${name}”`, suggestedName: fileName(name) + '.' + ext,
-        filters: [{ label: FILE_KINDS[kind].label, extensions: [ext] }, { label: 'Markdown (text only)', extensions: ['md'] }],
+        title: tr('Save “{name}”', { name }), suggestedName: fileName(name) + '.' + ext,
+        filters: [{ label: tr(FILE_KINDS[kind].label), extensions: [ext] }, { label: tr('Markdown (text only)'), extensions: ['md'] }],
     })
     if (!path) return
-    const saved = () => desk.told(`Saved “${path.split(/[\\/]/).pop()}”`)
-    const failed = (err: any) => { console.warn('[corkboard] save failed', err); desk.told("The file couldn't be saved.") }
+    const saved = () => desk.told(tr('Saved “{name}”', { name: path.split(/[\\/]/).pop() }))
+    const failed = (err: any) => { console.warn('[corkboard] save failed', err); desk.told(tr("The file couldn't be saved.")) }
     if (/\.md$/i.test(path)) {
-        if (!sdk.fsWriteText) { desk.told('Saving files needs the Write permission for GEM Corkboard.'); return }
+        if (!sdk.fsWriteText) { desk.told(tr('Saving files needs the Write permission for GEM Corkboard.')); return }
         try { await sdk.fsWriteText(path, md(), { overwrite: true }); saved() } catch (err) { failed(err) }
         return
     }
-    if (!sdk.fsWriteBytes) { desk.told('Saving files needs the Write permission for GEM Corkboard.'); return }
+    if (!sdk.fsWriteBytes) { desk.told(tr('Saving files needs the Write permission for GEM Corkboard.')); return }
     const files: ZipEntryIn[] = [], named = new Map<string, string>()
     const text = await json(async url => {
         const known = named.get(url)
@@ -232,9 +239,9 @@ async function saveCopyFile(kind: CopyFileKind, name: string, json: (inline: Inl
     try {
         const zip = await makeZip([{ name: ARCHIVE_JSON, data: text, deflate: true }, ...files])
         if (zip.size > FILE_MAX) {
-            const ok = await ui.confirm('This file is too large to open again', {
-                detail: `It's ${(zip.size / 1048576).toFixed(0)} MB with its pictures; a Corkboard opens files up to ${FILE_MAX / 1048576} MB. Save it anyway, or take a few pictures off first.`,
-                okLabel: 'Save anyway',
+            const ok = await ui.confirm(tr('This file is too large to open again'), {
+                detail: tr("It's {size} with its pictures; a Corkboard opens files up to {max}. Save it anyway, or take a few pictures off first.", { size: size(zip.size), max: size(FILE_MAX) }),
+                okLabel: tr('Save anyway'),
             })
             if (!ok) return
         }
@@ -244,51 +251,52 @@ async function saveCopyFile(kind: CopyFileKind, name: string, json: (inline: Inl
 /** Opens a .gembrd / .gemstk file (GEM Layer's file dialog, those two types only) and adds it as a separate copy. */
 async function openCopyFile(): Promise<boolean> {
     const [path] = (await ui.openFiles({
-        title: 'Open a Corkboard file', acceptLabel: 'Open', access: 'read',
-        filters: [{ label: 'GEM Corkboard boards and stacks', extensions: ['gembrd', 'gemstk'] }],
+        title: tr('Open a Corkboard file'), acceptLabel: tr('Open'), access: 'read',
+        filters: [{ label: tr('GEM Corkboard boards and stacks'), extensions: ['gembrd', 'gemstk'] }],
     })) ?? []
     if (!path) return false
-    if (!sdk.fsReadBytes) { desk.told('Opening files needs the Read permission for GEM Corkboard.'); return false }
+    if (!sdk.fsReadBytes) { desk.told(tr('Opening files needs the Read permission for GEM Corkboard.')); return false }
     let blob: Blob
     try { blob = await sdk.fsReadBytes(path, { maxBytes: FILE_MAX }) }
-    catch (err: any) { desk.told(err?.code === 'E_TOO_LARGE' ? `That file is over ${FILE_MAX / 1048576} MB: too large to open.` : "That file couldn't be read."); return false }
+    catch (err: any) { desk.told(err?.code === 'E_TOO_LARGE' ? tr('That file is over {max}: too large to open.', { max: size(FILE_MAX) }) : tr("That file couldn't be read.")); return false }
     const bytes = new Uint8Array(await blob.arrayBuffer())
-    if (!isZip(bytes)) { desk.told("That isn't a Corkboard file (or it was saved by a version before 0.4.0)."); return false }
+    if (!isZip(bytes)) { desk.told(tr("That isn't a Corkboard file (or it was saved by a version before 0.4.0).")); return false }
     let files: CopyFiles
     try { files = await readZip(bytes, { totalBytes: 512 * 1024 * 1024 }) }
     catch (err: any) {
         console.warn('[corkboard] archive refused', err)
-        desk.told(err?.code === 'E_TOO_LARGE' ? 'That file holds too much to open.' : err?.code === 'E_UNSUPPORTED' ? `That file can't be opened: ${err.message}` : "That file is damaged: it couldn't be opened.")
+        desk.told(err?.code === 'E_TOO_LARGE' ? tr('That file holds too much to open.') : err?.code === 'E_UNSUPPORTED' ? tr("That file can't be opened: {why}", { why: tr(String(err.message)) }) : tr("That file is damaged: it couldn't be opened."))
         return false
     }
     const json = files.get(ARCHIVE_JSON)
-    if (!json) { desk.told("That isn't a Corkboard file (no board in it)."); return false }
+    if (!json) { desk.told(tr("That isn't a Corkboard file (no board in it).")); return false }
     files.delete(ARCHIVE_JSON)
     let o: unknown
-    try { o = JSON.parse(new TextDecoder().decode(json)) } catch { desk.told("That file is damaged: it couldn't be opened."); return false }
+    try { o = JSON.parse(new TextDecoder().decode(json)) } catch { desk.told(tr("That file is damaged: it couldn't be opened.")); return false }
     return await importFile(o, files)
 }
 const saveStackFile = (s: Stack) => void saveCopyFile('stack', s.name, inline => exportStack(desk.d.value, s, inline), () => stackMarkdown(desk.d.value, s))
-const saveBoardFile = () => { const b = board.value; void saveCopyFile('board', b.title || 'Untitled board', inline => exportBoard(desk.d.value, b, inline), () => boardMarkdown(desk.d.value, b)) }
+const saveBoardFile = () => { const b = board.value; void saveCopyFile('board', b.title || tr('Untitled board'), inline => exportBoard(desk.d.value, b, inline), () => boardMarkdown(desk.d.value, b)) }
 
 /** 0.2.2: an item of the view to another page; when there's no room even small, offers to shrink the others there. */
 async function moveToPage(it: Item, to: number) {
     const r = desk.moveToPage(it, to)
     if (r.ok) return
-    if (!r.othersCould) { desk.told(`Page ${to + 1} is full: there's no room for “${desk.labelOf(it)}”, even at its smallest. Nothing moved.`); return }
-    const ok = await ui.confirm(`Page ${to + 1} is full`, {
-        detail: `Making some of the larger items there smaller (to the size of a new stack) would make room for “${desk.labelOf(it)}”. You can undo right after.`,
-        okLabel: 'Make room',
+    const v = { page: to + 1, name: desk.labelOf(it) }
+    if (!r.othersCould) { desk.told(tr("Page {page} is full: there's no room for “{name}”, even at its smallest. Nothing moved.", v)); return }
+    const ok = await ui.confirm(tr('Page {page} is full', v), {
+        detail: tr('Making some of the larger items there smaller (to the size of a new stack) would make room for “{name}”. You can undo right after.', v),
+        okLabel: tr('Make room'),
     })
     if (ok) desk.moveToPage(it, to, true)
 }
 async function deleteStackAsk(s: Stack) {
-    const ok = await ui.confirm(`Delete “${s.name}”?`, { detail: `Its ${s.notes.length} note${s.notes.length === 1 ? '' : 's'} are deleted. You can undo right after.`, okLabel: 'Delete stack', danger: true })
+    const ok = await ui.confirm(tr('Delete “{name}”?', { name: s.name }), { detail: tn('Its {count} note is deleted. You can undo right after.', 'Its {count} notes are deleted. You can undo right after.', s.notes.length), okLabel: tr('Delete stack'), danger: true })
     if (ok) desk.deleteStack(s)
 }
 async function deleteGroupAsk(g: Group) {
     const n = desk.d.value.stacks.filter(s => s.group === g.id).length
-    const ok = await ui.confirm(`Delete “${g.name}”?`, { detail: `Its ${n} stack${n === 1 ? '' : 's'} are deleted with it. You can undo right after.`, okLabel: 'Delete group', danger: true })
+    const ok = await ui.confirm(tr('Delete “{name}”?', { name: g.name }), { detail: tn('Its {count} stack is deleted with it. You can undo right after.', 'Its {count} stacks are deleted with it. You can undo right after.', n), okLabel: tr('Delete group'), danger: true })
     if (ok) desk.deleteGroup(g)
 }
 
@@ -296,13 +304,13 @@ async function deleteGroupAsk(g: Group) {
 async function importFile(o: unknown, files: CopyFiles): Promise<boolean> {
     const kind = copyKind(o)
     try {
-        if (kind === 'board') { const b = await importBoard(desk.d.value, o, files, desk.makePicture); desk.switchBoard(b.id); desk.told(`Added the board “${b.title || 'Untitled board'}” as a separate copy`); return true }
+        if (kind === 'board') { const b = await importBoard(desk.d.value, o, files, desk.makePicture); desk.switchBoard(b.id); desk.told(tr('Added the board “{name}” as a separate copy', { name: b.title || tr('Untitled board') })); return true }
         if (kind === 'stack') {
             const s = await importStack(desk.d.value, o, files, desk.d.value.board, desk.d.value.group, desk.makePicture)
-            s.place = desk.newPlace(undefined, 'rect' in s.place ? s.place.rect : undefined); desk.save(); desk.told(`Added “${s.name}” as a separate copy`); return true
+            s.place = desk.newPlace(undefined, 'rect' in s.place ? s.place.rect : undefined); desk.save(); desk.told(tr('Added “{name}” as a separate copy', { name: s.name })); return true
         }
-    } catch (err: any) { desk.told(err?.message || "That file couldn't be read."); return false }
-    desk.told("That isn't a Corkboard file (or it was saved by another version).")
+    } catch (err: any) { desk.told(err?.message || tr("That file couldn't be read.")); return false }
+    desk.told(tr("That isn't a Corkboard file (or it was saved by another version)."))
     return false
 }
 
@@ -344,15 +352,15 @@ async function boardMenu() {
     const items = [
         ...d.boards.map(b => {
             const n = dueCount(d, b.id)
-            return { id: 'board.' + b.id, label: `${b.id === d.board ? '✓ ' : '   '}${b.title || 'Untitled board'}${n ? `  ·  ${n} due` : ''}` }
+            return { id: 'board.' + b.id, label: `${b.id === d.board ? '✓ ' : '   '}${b.title || tr('Untitled board')}${n ? `  ·  ${tn('{count} due', '{count} due', n)}` : ''}` }
         }),
-        { id: 'new', label: 'New board…' },
-        { id: 'edit', label: 'Rename or recolour this board…' },
-        { id: 'save-file', label: 'Save this board as a file…' },
-        { id: 'open-file', label: 'Open a board file…' },
-        { id: 'delete', label: 'Delete this board…', disabled: d.boards.length < 2, title: d.boards.length < 2 ? 'Keep at least one board' : undefined },
+        { id: 'new', label: tr('New board…') },
+        { id: 'edit', label: tr('Rename or recolour this board…') },
+        { id: 'save-file', label: tr('Save this board as a file…') },
+        { id: 'open-file', label: tr('Open a board file…') },
+        { id: 'delete', label: tr('Delete this board…'), disabled: d.boards.length < 2, title: d.boards.length < 2 ? tr('Keep at least one board') : undefined },
     ]
-    const id = await ui.menu(el, items, { label: 'Boards' })
+    const id = await ui.menu(el, items, { label: tr('Boards') })
     if (!id) return
     if (id.startsWith('board.')) desk.switchBoard(id.slice(6))
     else if (id === 'new') newBoard()
@@ -365,10 +373,10 @@ async function appMenu() {
     const el = moreBtn.value; if (!el) return
     const d = desk.d.value
     const id = await ui.menu(el, [
-        { id: 'pen', label: `${d.penMode ? '✓ ' : ''}Pen mode`, title: 'A pen draws anywhere on a note; touch scrolls; the mouse types.' },
-        { id: 'hints', label: `${d.hints ? '✓ ' : ''}Key hints`, title: 'Small reminders of the keys and gestures where you are; each goes once you have used it a few times.' },
-        { id: 'keys', label: 'Keyboard shortcuts and gestures…' },
-        { id: 'open-file', label: 'Open a board or stack file…' },
+        { id: 'pen', label: `${d.penMode ? '✓ ' : ''}${tr('Pen mode')}`, title: tr('A pen draws anywhere on a note; touch scrolls; the mouse types.') },
+        { id: 'hints', label: `${d.hints ? '✓ ' : ''}${tr('Key hints')}`, title: tr('Small reminders of the keys and gestures where you are; each goes once you have used it a few times.') },
+        { id: 'keys', label: tr('Keyboard shortcuts and gestures…') },
+        { id: 'open-file', label: tr('Open a board or stack file…') },
     ])
     if (id === 'pen') { d.penMode = !d.penMode; desk.save() }
     else if (id === 'hints') { d.hints = !d.hints; desk.save() }
@@ -377,7 +385,7 @@ async function appMenu() {
 }
 function toggleSnap() {
     desk.d.value.snap = !desk.d.value.snap; desk.save()
-    desk.told(desk.d.value.snap ? 'Stacks snap to the grid. Hold Alt while dragging to place one freely.' : 'Stacks go where you drop them. Hold Alt while dragging to snap one.')
+    desk.told(desk.d.value.snap ? tr('Stacks snap to the grid. Hold Alt while dragging to place one freely.') : tr('Stacks go where you drop them. Hold Alt while dragging to snap one.'))
 }
 
 // ── Search ──────────────────────────────────────────────────────────────────
@@ -393,7 +401,7 @@ const results = computed(() => {
     const d = desk.d.value
     const out: { s: Stack; n: any; title: string; where: string; parts: string[]; here: boolean }[] = []
     for (const s of d.stacks) {
-        const tags = [s.name, ...s.flags, s.due ? 'due' : ''].join(' ').toLowerCase()
+        const tags = [s.name, ...s.flags, ...s.flags.map(f => tr(FLAG_NAMES[f])), s.due ? 'due ' + tr('due') : ''].join(' ').toLowerCase()   // CHANGED (0.9.1): the flags' names in the language shown too
         for (const id of s.notes) {
             const n = d.notes[id]; if (!n) continue
             const txt = ((n.title ? n.title + ' ' : '') + noteText(n)).replace(/\s+/g, ' ')
@@ -402,8 +410,8 @@ const results = computed(() => {
             const b = d.boards.find(x => x.id === s.board)
             const a = Math.max(0, j - 24)
             out.push({
-                s, n, title: noteLabel(n) || 'Empty note', here: s.board === d.board,
-                where: (s.board !== d.board ? (b?.title || 'Untitled board') + ' › ' : '') + s.name,
+                s, n, title: noteLabel(n) || tr('Empty note'), here: s.board === d.board,
+                where: (s.board !== d.board ? (b?.title || tr('Untitled board')) + ' › ' : '') + s.name,
                 parts: j < 0 ? [txt.slice(0, 80)] : [(a ? '…' : '') + txt.slice(a, j), txt.slice(j, j + v.length), txt.slice(j + v.length, j + v.length + 60)],
             })
         }

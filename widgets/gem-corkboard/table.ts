@@ -5,6 +5,7 @@
 // table's HTML, its changes (rows, columns, widths), pasting cells copied from a spreadsheet (tab-separated), and its
 // plain text (search, Markdown).
 import { type TableBlock, TABLE_MAX, esc, textOf, clamp } from './model'
+import { t as tr } from './words'   // NEW (0.9.1, GEM Layer's V3)
 
 export const colsOf = (b: TableBlock) => b.rows[0]?.length ?? 0
 
@@ -99,11 +100,11 @@ export function tableHTML(b: TableBlock): string {
     const cols = b.widths.map(w => `<col style="width:${w}%">`).join('')
     const body = b.rows.map((row, r) => '<tr>' + row.map((h, c) =>
         `<td><div class="cb-cell" contenteditable="true" spellcheck="true" data-r="${r}" data-c="${c}">${h}</div>` +
-        (r === 0 && c < n - 1 ? `<span class="cb-colgrip" data-c="${c}" title="Drag to change the width"></span>` : '') + '</td>').join('') + '</tr>').join('')
+        (r === 0 && c < n - 1 ? `<span class="cb-colgrip" data-c="${c}" title="${esc(tr('Drag to change the width'))}"></span>` : '') + '</td>').join('') + '</tr>').join('')
     return `<div class="cb-blk cb-table" data-id="${b.id}" style="--lvl:${b.lvl || 0}"><div class="cb-tw">` +
         `<table class="${b.head ? 'hd' : ''}"><colgroup>${cols}</colgroup><tbody>${body}</tbody></table>` +
-        `<button class="cb-tadd cb-tadd-c" type="button" tabindex="-1" title="Add a column" aria-label="Add a column">＋</button></div>` +
-        `<button class="cb-tadd cb-tadd-r" type="button" tabindex="-1" title="Add a row" aria-label="Add a row">＋</button></div>`
+        `<button class="cb-tadd cb-tadd-c" type="button" tabindex="-1" title="${esc(tr('Add a column'))}" aria-label="${esc(tr('Add a column'))}">＋</button></div>` +
+        `<button class="cb-tadd cb-tadd-r" type="button" tabindex="-1" title="${esc(tr('Add a row'))}" aria-label="${esc(tr('Add a row'))}">＋</button></div>`
 }
 
 /** The table as text: cells by tabs, rows by lines (search, the board's preview). */
