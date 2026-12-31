@@ -2,7 +2,7 @@
 import { computed, inject, markRaw, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
 import { turnPageCurl, type Turning } from './page-curl'
 import { observeSize, useGemContext, type WidgetSdk, type WidgetWorker } from 'gem/widgets'
-import { setBugleWords } from './words'   // NEW (0.29.0, GEM Layer's V3)
+import { date, setBugleWords, t, tn } from './words'   // NEW (0.29.0, GEM Layer's V3; t, tn, date: 0.29.1)
 import FrontPage from './components/FrontPage.vue'
 import InsidePage from './components/InsidePage.vue'
 import SectionPage from './components/SectionPage.vue'
@@ -276,18 +276,19 @@ const leftEar = computed<Ear | null>(() => {
   const place = shownPlace.value
   const report = weather.value?.report
   if (place && report?.place === place.name) return weatherEar(report, temperatureUnit.value)
-  if (weatherBusy.value) return { kicker: 'The weather', line: 'Looking…' }
-  if (weatherError.value) return { kicker: 'The weather', line: 'Not available', detail: 'Click to try again', title: weatherError.value }
-  if (placeSetting.value) return { kicker: 'The weather', line: placeSetting.value, detail: 'Not found: change it', title: 'Open-Meteo found no place by that name.' }
+  // CHANGED (0.29.1): in GEM Layer's language
+  if (weatherBusy.value) return { kicker: t('The weather'), line: t('Looking…') }
+  if (weatherError.value) return { kicker: t('The weather'), line: t('Not available'), detail: t('Click to try again'), title: weatherError.value }
+  if (placeSetting.value) return { kicker: t('The weather'), line: placeSetting.value, detail: t('Not found: change it'), title: t('Open-Meteo found no place by that name.') }
   return sdk?.geolocate
-    ? { kicker: 'Your weather', line: 'Find my city', detail: 'Asks GEM Layer, once', title: 'GEM Layer gives the Bugle your city (never this computer’s position), with your consent.' }
-    : { kicker: 'Your weather', line: 'Choose a city', detail: 'In the Bugle’s settings' }
+    ? { kicker: t('Your weather'), line: t('Find my city'), detail: t('Asks GEM Layer, once'), title: t('GEM Layer gives the Bugle your city (never this computer’s position), with your consent.') }
+    : { kicker: t('Your weather'), line: t('Choose a city'), detail: t('In the Bugle’s settings') }
 })
 const rightEar = computed<Ear | null>(() => {
   if (!showEars.value || !leagues.value.length) return null
   const teams = teamsOf(settings?.values.myTeams)
   // 0.20.1 (Guillaume): no team yet: the ear asks for one, as the weather's asks for the city
-  if (!teams.length && settings?.set) return { kicker: 'Your team', line: 'Pick a team', detail: 'Its game, here', title: 'Its game on now, tonight, or last night’s result, beside the nameplate.' }
+  if (!teams.length && settings?.set) return { kicker: t('Your team'), line: t('Pick a team'), detail: t('Its game, here'), title: t('Its game on now, tonight, or last night’s result, beside the nameplate.') }
   return sportsEar(scores.value, leagues.value, teams, now.value)
 })
 const animatePages = computed(() => settings?.values.pageAnimation !== false && !reducedMotion.value)
@@ -299,7 +300,7 @@ const sectionGroupsNow = computed(() => sectionGroups(stories.value, items.value
 /** 0.14.0: the section desks for the page flow (DeskFlowPage, measured hidden: sectionSheet) */
 const sectionDesks = computed<Desk[]>(() => sectionGroupsNow.value.map(group => ({
   id: group.section,
-  label: group.section === 'brightside' ? 'More good news' : sectionLabel(group.section),
+  label: group.section === 'brightside' ? t('More good news') : sectionLabel(group.section),
   stories: group.stories,
 })))
 const deskColumnsPerPage = computed(() => pageWide.value ? 2 : 1)
@@ -313,21 +314,21 @@ function deskPages(sheet: FlowSheet<DeskBlock> | undefined, prefix: string, fall
 }
 const sectionPageDefs = computed<PageDef[]>(() => {
   // 0.14.0 (Guillaume): on the flow (a busy desk runs on to another page); until it's measured, 0.5.2's pages
-  const flowed = deskPages(sectionSheet.value, 'sections', 'Sections')
+  const flowed = deskPages(sectionSheet.value, 'sections', t('Sections'))
   if (flowed.length) return flowed
   return sectionPages(sectionGroupsNow.value).map((groups): PageDef => ({
     key: `sections:${groups.map(g => g.section).join('+')}`,
     kind: 'sections',
-    label: groups.map(g => g.section === 'brightside' ? 'More good news' : sectionLabel(g.section)).join(' & '),
+    label: groups.map(g => g.section === 'brightside' ? t('More good news') : sectionLabel(g.section)).join(' & '),
     groups,
   }))
 })
 /** 0.14.0: the clippings, newest first, on pages of their own (shown once one is kept) */
-const clipDesks = computed<Desk[]>(() => clips.value.length ? [{ id: 'clippings', label: 'Clippings', clips: clips.value }] : [])
+const clipDesks = computed<Desk[]>(() => clips.value.length ? [{ id: 'clippings', label: t('Clippings'), clips: clips.value }] : [])
 const clipPageDefs = computed<PageDef[]>(() => {
   if (!clips.value.length) return []
-  const flowed = deskPages(clipSheet.value, 'clippings', 'Clippings')
-  return flowed.length ? flowed : [{ key: 'clippings:0', kind: 'desks', label: 'Clippings', columns: [clips.value.map(clip => ({ block: { key: `c:${clip.clippedAt}`, kind: 'clip', clip } as DeskBlock }))], index: 0 }]
+  const flowed = deskPages(clipSheet.value, 'clippings', t('Clippings'))
+  return flowed.length ? flowed : [{ key: 'clippings:0', kind: 'desks', label: t('Clippings'), columns: [clips.value.map(clip => ({ block: { key: `c:${clip.clippedAt}`, kind: 'clip', clip } as DeskBlock }))], index: 0 }]
 })
 /**
  * 0.12.2 (Guillaume): sports takes two pages, its stories on the left and the scores on the right. Spread open they
@@ -338,8 +339,8 @@ const sportsPageDefs = computed<PageDef[]>(() => {
   // 0.13.0: as many Scores pages as the night needs (the hidden ScoresPage measures them: scoreSheet)
   const count = leagues.value.length ? Math.max(1, scoreSheet.value?.pages.length ?? 1) : 0
   return [
-    ...(sportsStories.value.length ? [{ key: 'sports', kind: 'sports', label: 'Sports' } as PageDef] : []),
-    ...Array.from({ length: count }, (_, index): PageDef => ({ key: `scores:${index}`, kind: 'scores', label: count > 1 ? `Scores ${index + 1} of ${count}` : 'Scores', index })),
+    ...(sportsStories.value.length ? [{ key: 'sports', kind: 'sports', label: t('Sports') } as PageDef] : []),
+    ...Array.from({ length: count }, (_, index): PageDef => ({ key: `scores:${index}`, kind: 'scores', label: count > 1 ? t('Scores {n} of {count}', { n: index + 1, count }) : t('Scores'), index })),
   ]
 })
 /** 0.18.0: the serial's pages (two columns a wide page), or one page saying where it is while there are none */
@@ -347,10 +348,10 @@ const serialPageDefs = computed<PageDef[]>(() => {
   if (!showSerial.value) return []
   const sheet = serialSheet.value
   const filled = sheet && serial.value && serialIndex.value >= 0 ? sheet.pages.filter(column => column.length) : []
-  if (!filled.length) return [{ key: 'serial:0', kind: 'serial', label: 'The serial', index: 0 }]
+  if (!filled.length) return [{ key: 'serial:0', kind: 'serial', label: t('The serial'), index: 0 }]
   const pages = columnsToPages(filled, deskColumnsPerPage.value)
   return pages.map((serialColumns, index): PageDef => ({
-    key: `serial:${index}`, kind: 'serial', label: pages.length > 1 ? `The serial ${index + 1} of ${pages.length}` : 'The serial', serialColumns, index,
+    key: `serial:${index}`, kind: 'serial', label: pages.length > 1 ? t('The serial {n} of {count}', { n: index + 1, count: pages.length }) : t('The serial'), serialColumns, index,
   }))
 })
 /** The pages as the edition and its layouts make them now (they change as sections, scores and clippings are laid out) */
@@ -362,12 +363,13 @@ const livePages = computed<PageDef[]>(() => {
     ? [...sections.slice(0, -1), ...sports, sections[sections.length - 1]]
     : [...sections, ...sports]
   return [
-  { key: 'front', kind: 'front', label: 'Front page' },
-  { key: 'inside', kind: 'inside', label: 'The Bright Side' },
+  // CHANGED (0.29.1): the pages' names in GEM Layer's language
+  { key: 'front', kind: 'front', label: t('Front page') },
+  { key: 'inside', kind: 'inside', label: t('The Bright Side') },
   ...middle,
   ...clipPageDefs.value,
-  ...(showDiversions.value ? [{ key: 'diversions', kind: 'diversions', label: 'Diversions' } as PageDef, ...(showFunnies.value ? [{ key: 'funnies', kind: 'funnies', label: 'Funny pages' } as PageDef] : []), ...(showTrivia.value ? [{ key: 'trivia', kind: 'trivia', label: 'Trivia' } as PageDef] : []), ...serialPageDefs.value, { key: 'typeset', kind: 'typeset', label: 'Typeset' } as PageDef, { key: 'ladder', kind: 'ladder', label: 'Word ladder' } as PageDef, { key: 'cryptogram', kind: 'cryptogram', label: 'Cryptogram' } as PageDef, { key: 'chess', kind: 'chess', label: 'Chess' } as PageDef] : []),
-  { key: 'colophon', kind: 'colophon', label: 'Colophon' },
+  ...(showDiversions.value ? [{ key: 'diversions', kind: 'diversions', label: t('Diversions') } as PageDef, ...(showFunnies.value ? [{ key: 'funnies', kind: 'funnies', label: t('Funny pages') } as PageDef] : []), ...(showTrivia.value ? [{ key: 'trivia', kind: 'trivia', label: t('Trivia') } as PageDef] : []), ...serialPageDefs.value, { key: 'typeset', kind: 'typeset', label: t('Typeset') } as PageDef, { key: 'ladder', kind: 'ladder', label: t('Word ladder') } as PageDef, { key: 'cryptogram', kind: 'cryptogram', label: t('Cryptogram') } as PageDef, { key: 'chess', kind: 'chess', label: t('Chess') } as PageDef] : []),
+  { key: 'colophon', kind: 'colophon', label: t('Colophon') },
   ]
 })
 /**
@@ -403,13 +405,13 @@ const pageLabel = computed(() => {
   const shown = leaves.value.filter((leaf): leaf is PageDef => !!leaf)
   const first = pages.value.indexOf(shown[0]) + 1
   const numbers = shown.length > 1 ? `${first}–${first + 1}` : `${first}`
-  return `${shown.map(leaf => leaf.label).join(' · ')} · ${numbers} of ${total}`
+  return `${shown.map(leaf => leaf.label).join(' · ')} · ${t('{numbers} of {total}', { numbers, total })}`
 })
 const enabledSources = computed(() => sources.value.filter(source => source.enabled))
-const dateLabel = computed(() => new Intl.DateTimeFormat(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).format(now.value))
+const dateLabel = computed(() => date(now.value, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }))   // 0.29.1: GEM Layer's language
 
 function needNetwork(): NonNullable<WidgetSdk['networkFetch']> {
-  if (!sdk?.networkFetch) throw new Error('Network access is unavailable. Enable the Bugle’s Network capability in GEM Layer.')
+  if (!sdk?.networkFetch) throw new Error(t('Network access is unavailable. Enable the Bugle’s Network capability in GEM Layer.'))
   return sdk.networkFetch
 }
 
@@ -425,7 +427,7 @@ async function discover(address: string): Promise<SourceCandidate[]> {
 
 async function addSource(candidate: SourceCandidate, section: SourceSection, display: SourceDisplay): Promise<BugleSource[]> {
   const url = candidate.feed.feedUrl
-  if (sources.value.some(source => source.feedUrl === url)) throw new Error('That feed is already in the press room.')
+  if (sources.value.some(source => source.feedUrl === url)) throw new Error(t('That feed is already in the press room.'))
   const source: BugleSource = {
     id: sourceId(url),
     feedUrl: url,
@@ -448,15 +450,15 @@ async function addSource(candidate: SourceCandidate, section: SourceSection, dis
 
 async function addStarterSource(id: string): Promise<BugleSource[]> {
   const starter = starterSource(id)
-  if (!starter) throw new Error('That starter source is no longer available.')
-  if (sources.value.some(source => source.feedUrl === starter.feedUrl)) throw new Error('That feed is already in the press room.')
+  if (!starter) throw new Error(t('That starter source is no longer available.'))
+  if (sources.value.some(source => source.feedUrl === starter.feedUrl)) throw new Error(t('That feed is already in the press room.'))
   const feed = await fetchFeed(needNetwork(), starter.feedUrl)
   return addSource({ feed: { ...feed, title: starter.title, siteUrl: starter.siteUrl } }, starter.section, starter.display)
 }
 
 async function updateSource(id: string, patch: { title: string; section: SourceSection; display: SourceDisplay }): Promise<BugleSource[]> {
   const title = patch.title.trim().slice(0, 180)
-  if (!title) throw new Error('Give the publication a name.')
+  if (!title) throw new Error(t('Give the publication a name.'))
   return persistSources(sources.value.map(source => source.id === id
     ? { ...source, title, customTitle: true, section: patch.section, display: patch.display }
     : source))
@@ -521,7 +523,7 @@ async function refresh(): Promise<BugleSource[]> {
       await saveEdition({ version: 1, dateKey, printedAt: at, items: items.value, ...(wiki.value ? { wiki: wiki.value } : {}), ...(bright.value ? { bright: bright.value } : {}), desks: deskMemory }, sdk?.configWrite)
     } catch (cause) { console.warn('[gem-bugle] the edition was not kept', cause) }
   } catch (cause) {
-    if (token === refreshGeneration) errors.value = [cause instanceof Error ? cause.message : 'The edition could not be refreshed.']
+    if (token === refreshGeneration) errors.value = [cause instanceof Error ? cause.message : t('The edition could not be refreshed.')]
   } finally {
     if (token === refreshGeneration) loading.value = false
   }
@@ -537,7 +539,7 @@ async function loadChess(force = false): Promise<void> {
     const puzzle = await loadDailyFeature(LICHESS_DAILY, needNetwork(), dateKey.value)
     chessCache.value = { date: dateKey.value, puzzle }
   } catch (cause) {
-    chessError.value = cause instanceof Error ? cause.message : 'The daily chess puzzle could not be fetched.'
+    chessError.value = cause instanceof Error ? cause.message : t('The daily chess puzzle could not be fetched.')
   } finally {
     chessLoading.value = false
   }
@@ -602,7 +604,7 @@ async function findMyCity(): Promise<void> {
   try {
     const city = await sdk.geolocate()
     const located = { name: city.name, region: city.region, country: city.country, latitude: city.latitude, longitude: city.longitude }
-    if (!validPlace(located)) throw new Error('GEM Layer gave no city.')
+    if (!validPlace(located)) throw new Error(t('GEM Layer gave no city.'))
     weather.value = { ...(weather.value ?? { version: 1 }), located }
     try { await sdk.configWrite?.(WEATHER_DOCUMENT, weather.value) } catch (cause) { console.warn('[gem-bugle] the city was not kept', cause) }
     weatherBusy.value = false
@@ -610,8 +612,8 @@ async function findMyCity(): Promise<void> {
   } catch (cause: any) {
     weatherBusy.value = false
     // Turned down, or the system's location off (GEM Layer offers its settings itself): the setting instead
-    weatherError.value = cause?.code === 'declined' ? 'Not allowed: choose a city in the Bugle’s settings.'
-      : cause?.code === 'os-off' ? 'The system’s location is off: choose a city in the Bugle’s settings.'
+    weatherError.value = cause?.code === 'declined' ? t('Not allowed: choose a city in the Bugle’s settings.')
+      : cause?.code === 'os-off' ? t('The system’s location is off: choose a city in the Bugle’s settings.')
       : cause instanceof Error ? cause.message : String(cause)
   }
 }
@@ -628,7 +630,7 @@ function openTeams(anchor: HTMLElement): void {
     anchor,
     component: markRaw(TeamPicker),
     placement: 'center',
-    title: 'Your teams',
+    title: t('Your teams'),
     maxWidth: 660,
     maxHeight: 640,
     props: {
@@ -726,7 +728,7 @@ async function refreshSerial(force = false): Promise<void> {
     serialSheet.value = undefined
     try { await saveSerial(doc, sdk?.configWrite) } catch (cause) { console.warn('[gem-bugle] the serial was not kept', cause) }
   } catch (cause) {
-    serialError.value = cause instanceof Error ? cause.message : 'The serial could not be fetched.'
+    serialError.value = cause instanceof Error ? cause.message : t('The serial could not be fetched.')
   } finally {
     serialLoading.value = false
   }
@@ -746,7 +748,7 @@ async function fetchSerialBook(book: number, today: string): Promise<SerialDoc> 
   for (const url of textUrls(id)) {
     try { return makeSerial(book, piecesFromText(await (await fetchText(url)).text()), today, 'text') } catch (cause) { last = cause }
   }
-  throw last instanceof Error ? new Error(`${title} couldn’t be fetched: ${last.message}`) : new Error(`${title} couldn’t be fetched.`)
+  throw last instanceof Error ? new Error(t('{title} couldn’t be fetched: {error}', { title, error: last.message })) : new Error(t('{title} couldn’t be fetched.', { title }))
 }
 function showInstalment(index: number): void {
   const today = serialToday.value
@@ -774,7 +776,7 @@ const viewPicture: ViewPicture = (anchor, shown, alt, caption) => {
     component: markRaw(PictureViewer),
     props: { url: shown.url, src: shown.src, alt, caption, picture },
     placement: 'center',
-    title: (alt || 'Picture').slice(0, 80),
+    title: (alt || t('Picture')).slice(0, 80),
     skin: { frame: 'viewer', title: 'viewer-title' },   // 0.25.5: the paper's look, not the theme's (GEM Layer 2026-12-07)
     maxWidth: Math.round(window.innerWidth * 0.94),
     maxHeight: Math.round(window.innerHeight * 0.94),
@@ -935,12 +937,12 @@ function uniqueSourceId(url: string, occupied: Set<string>): string {
 }
 
 async function importOpml(): Promise<{ sources: BugleSource[]; added: number; skipped: number } | null> {
-  if (!ui?.openFiles || !sdk?.fsReadText) throw new Error('OPML import needs the Bugle’s Read capability in GEM Layer.')
+  if (!ui?.openFiles || !sdk?.fsReadText) throw new Error(t('OPML import needs the Bugle’s Read capability in GEM Layer.'))
   const [path] = await ui.openFiles({
-    title: 'Import Bugle subscriptions',
-    acceptLabel: 'Import',
+    title: t('Import Bugle subscriptions'),
+    acceptLabel: t('Import'),
     access: 'read',
-    filters: [{ label: 'OPML subscription lists', extensions: ['opml', 'xml'] }],
+    filters: [{ label: t('OPML subscription lists'), extensions: ['opml', 'xml'] }],
   }) ?? []
   if (!path) return null
   const { text } = await sdk.fsReadText(path, { maxBytes: 2 * 1024 * 1024 })
@@ -973,11 +975,11 @@ async function importOpml(): Promise<{ sources: BugleSource[]; added: number; sk
 }
 
 async function exportOpml(): Promise<boolean> {
-  if (!ui?.saveFile || !sdk?.fsWriteText) throw new Error('OPML export needs the Bugle’s Write capability in GEM Layer.')
+  if (!ui?.saveFile || !sdk?.fsWriteText) throw new Error(t('OPML export needs the Bugle’s Write capability in GEM Layer.'))
   const path = await ui.saveFile({
-    title: 'Export Bugle subscriptions',
+    title: t('Export Bugle subscriptions'),
     suggestedName: 'gem-bugle-subscriptions.opml',
-    filters: [{ label: 'OPML subscription list', extensions: ['opml'] }],
+    filters: [{ label: t('OPML subscription list'), extensions: ['opml'] }],
   })
   if (!path) return false
   // 0.5.0: the built-in desks aren't feeds: not exported
@@ -992,7 +994,7 @@ function openSources(anchor: HTMLElement): void {
     anchor,
     component: markRaw(SourceManager),
     placement: 'center',
-    title: 'Sources',
+    title: t('Sources'),
     maxWidth: 720,
     maxHeight: 720,
     props: {
@@ -1048,7 +1050,7 @@ function openUrl(url: string, title: string): void {
 
 function openChessPuzzle(): void {
   const puzzle = chessPuzzle.value
-  if (puzzle) void openPublication(sdk, puzzle.sourceUrl, 'Daily chess puzzle on Lichess')
+  if (puzzle) void openPublication(sdk, puzzle.sourceUrl, t('Daily chess puzzle on Lichess'))
 }
 
 /** One step: a page, or in the spread a pair of pages. */
@@ -1189,7 +1191,7 @@ onMounted(async () => {
     cleanups.push(
       settings.onAction('refreshNow', async () => {
         await refreshAll()
-        return { message: errors.value.length ? `${errors.value.length} sources didn’t answer. ${errors.value[0]}` : `Fetched ${items.value.length} stories.` }
+        return { message: errors.value.length ? tn('{count} source didn’t answer. {first}', '{count} sources didn’t answer. {first}', errors.value.length, { first: errors.value[0] }) : tn('Fetched {count} story.', 'Fetched {count} stories.', items.value.length) }
       }),
       settings.onChange((_values, key) => {
         if (key === 'refreshMinutes' || key === null) restartRefreshTimer()
@@ -1349,12 +1351,12 @@ onBeforeUnmount(() => {
             />
             <div v-else-if="leaf.kind === 'serial'" class="trivia-page">
               <section class="trivia-card">
-                <header><span class="section-kicker" data-gem-skin="kicker">The daily serial</span><h2>{{ serial && serialIndex >= 0 ? serial.title : 'The serial' }}</h2></header>
+                <header><span class="section-kicker" data-gem-skin="kicker">{{ t('The daily serial') }}</span><h2>{{ serial && serialIndex >= 0 ? serial.title : t('The serial') }}</h2></header>
                 <p class="funnies-note">
-                  <template v-if="serialLoading">Fetching the book from Project Gutenberg’s mirror…</template>
-                  <template v-else-if="serialError">{{ serialError }} <button type="button" @click="refreshSerial(true)">Try again</button></template>
-                  <template v-else-if="serial && serialIndex >= 0">Setting today’s instalment…</template>
-                  <template v-else>Today’s instalment hasn’t been fetched yet. <button type="button" @click="refreshSerial(true)">Fetch it</button></template>
+                  <template v-if="serialLoading">{{ t('Fetching the book from Project Gutenberg’s mirror…') }}</template>
+                  <template v-else-if="serialError">{{ serialError }} <button type="button" @click="refreshSerial(true)">{{ t('Try again') }}</button></template>
+                  <template v-else-if="serial && serialIndex >= 0">{{ t('Setting today’s instalment…') }}</template>
+                  <template v-else>{{ t('Today’s instalment hasn’t been fetched yet.') }} <button type="button" @click="refreshSerial(true)">{{ t('Fetch it') }}</button></template>
                 </p>
               </section>
             </div>
@@ -1375,10 +1377,10 @@ onBeforeUnmount(() => {
             <div v-else-if="leaf.kind === 'chess'" class="chess-page">
               <!-- 0.23.1: two boards, one at a time: the game against the Bugle and the reader's games on Lichess. Both stay
                    mounted (v-show), so switching keeps a game where it was: a move waiting to be sent, the Bugle thinking. -->
-              <div v-if="lichessOffered" class="chess-switch" role="tablist" aria-label="Which chess">
-                <button type="button" role="tab" :aria-selected="chessBoard === 'bugle'" @click="chessBoard = 'bugle'">Against the Bugle</button>
+              <div v-if="lichessOffered" class="chess-switch" role="tablist" :aria-label="t('Which chess')">
+                <button type="button" role="tab" :aria-selected="chessBoard === 'bugle'" @click="chessBoard = 'bugle'">{{ t('Against the Bugle') }}</button>
                 <button type="button" role="tab" :aria-selected="chessBoard === 'lichess'" @click="chessBoard = 'lichess'">
-                  On Lichess<span v-if="lichessWaiting" class="chess-switch-count" :title="`Your move in ${lichessWaiting}`">{{ lichessWaiting }}</span>
+                  {{ t('On Lichess') }}<span v-if="lichessWaiting" class="chess-switch-count" :title="tn('Your move in a Lichess game', 'Your move in {count} Lichess games', lichessWaiting)">{{ lichessWaiting }}</span>
                 </button>
               </div>
               <ChessGameCard v-show="!lichessOffered || chessBoard === 'bugle'" :game="chessGame" :think="thinkChess" :strong="!!chessWorkers" @update:game="chessGame = $event" />
@@ -1386,8 +1388,8 @@ onBeforeUnmount(() => {
               <section v-if="lichessOffered" v-show="chessBoard === 'lichess'" class="chess-card chess-game lichess-card" aria-labelledby="bugle-lichess-title">
                 <header>
                   <div>
-                    <span class="section-kicker" data-gem-skin="kicker">Your games against people, on Lichess</span>
-                    <h2 id="bugle-lichess-title">Correspondence chess</h2>
+                    <span class="section-kicker" data-gem-skin="kicker">{{ t('Your games against people, on Lichess') }}</span>
+                    <h2 id="bugle-lichess-title">{{ t('Correspondence chess') }}</h2>
                   </div>
                 </header>
                 <LichessAccount @change="refreshLichess(true)" />
@@ -1429,10 +1431,10 @@ onBeforeUnmount(() => {
         </template>
       </div>
       <div ref="turnLayer" class="turn-layer" aria-hidden="true" hidden />
-      <nav class="page-nav" aria-label="Bugle pages">
-        <button type="button" data-gem-skin="page-arrow" :disabled="atStart" aria-label="Previous page" @click="turnPage(-1)">‹</button>
-        <button type="button" class="page-nav-label" data-gem-skin="link" :disabled="atStart" :title="atStart ? undefined : 'Back to the front page'" @click="setPage(0)">{{ pageLabel }}</button>
-        <button type="button" data-gem-skin="page-arrow" :disabled="atEnd" aria-label="Next page" @click="turnPage(1)">›</button>
+      <nav class="page-nav" :aria-label="t('Bugle pages')">
+        <button type="button" data-gem-skin="page-arrow" :disabled="atStart" :aria-label="t('Previous page')" @click="turnPage(-1)">‹</button>
+        <button type="button" class="page-nav-label" data-gem-skin="link" :disabled="atStart" :title="atStart ? undefined : t('Back to the front page')" @click="setPage(0)">{{ pageLabel }}</button>
+        <button type="button" data-gem-skin="page-arrow" :disabled="atEnd" :aria-label="t('Next page')" @click="turnPage(1)">›</button>
       </nav>
       <!-- 0.13.0: the scores drawn once, hidden, on a page of the same size, to lay them over pages (flow.ts) -->
       <section
