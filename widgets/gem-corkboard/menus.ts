@@ -9,6 +9,10 @@ import type { WidgetSdk, WidgetMenuNode } from 'gem/widgets'
 import { FLAGS, PAPER_COLORS, COLOR_NAMES, PINS, TABLE_MAX, dueInfo, ymd, nextWeekday, isText, hasInk, checklistRun, type Stack, type Group, type Photo, type FlagId, type PaperColor, type PinColor } from './model'
 import type { Desk } from './store'
 import type { InkTool } from './model'
+import { t, words } from './words'   // NEW (0.9.0, GEM Layer's V3)
+
+// i18n: words (label)   (the declared contexts, states and items: GEM Layer shows them in French; the entries built
+// at each right-click below go through t)
 
 export const MENU_CONTEXTS = [
     { id: 'corkboard.board', label: 'Corkboard: the board', icon: '📌' },
@@ -158,19 +162,21 @@ export type MenuActions = {
     pages(): number
 }
 
-const TOOLS: [InkTool, string][] = [['k', 'Ink'], ['b', 'Blue'], ['r', 'Red'], ['hl', 'Highlighter'], ['erase', 'Eraser']]
+const TOOLS: [InkTool, string][] = [['k', words('Ink')], ['b', words('Blue')], ['r', words('Red')], ['hl', words('Highlighter')], ['erase', words('Eraser')]]
+/** NEW (0.9.0): the pins' colours, shown translated. */
+const PIN_NAMES: Record<string, string> = { red: words('Red'), blue: words('Blue'), green: words('Green'), yellow: words('Yellow'), black: words('Black') }
 
-function dueEntries(t: Stack | Group): WidgetMenuNode[] {
+function dueEntries(x: Stack | Group): WidgetMenuNode[] {   // CHANGED (0.9.0): x (t is the words' function)
     const at = (n: number) => dueInfo(ymd(n))!.long
     return [
-        { id: 'due.today', label: `Today · ${at(0)}` },
-        { id: 'due.tomorrow', label: `Tomorrow · ${at(1)}` },
-        { id: 'due.friday', label: `Friday · ${at(nextWeekday(5))}` },
-        { id: 'due.monday', label: `Next Monday · ${at(nextWeekday(1))}` },
-        { id: 'due.2w', label: `In two weeks · ${at(14)}` },
-        { id: 'due.pick', label: 'Pick a date…' },
+        { id: 'due.today', label: `${t('Today')} · ${at(0)}` },
+        { id: 'due.tomorrow', label: `${t('Tomorrow')} · ${at(1)}` },
+        { id: 'due.friday', label: `${t('Friday')} · ${at(nextWeekday(5))}` },
+        { id: 'due.monday', label: `${t('Next Monday')} · ${at(nextWeekday(1))}` },
+        { id: 'due.2w', label: `${t('In two weeks')} · ${at(14)}` },
+        { id: 'due.pick', label: t('Pick a date…') },
         { separator: true },
-        { id: 'due.none', label: 'No due date', checked: !t.due, disabled: !t.due },
+        { id: 'due.none', label: t('No due date'), checked: !x.due, disabled: !x.due },
     ]
 }
 
@@ -199,20 +205,20 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
         o.states = o.states.filter(x => x !== 'not-in-group')
         if (!s.group) o.states.push('not-in-group')
         if (!s.due) o.states.push('no-due')
-        o.submenus.flags = FLAGS.map(([f, l]) => ({ id: 'flag.' + f, label: l, checked: s.flags.includes(f) }))
+        o.submenus.flags = FLAGS.map(([f, l]) => ({ id: 'flag.' + f, label: t(l), checked: s.flags.includes(f) }))
         o.submenus.due = dueEntries(s)
-        o.submenus.color = PAPER_COLORS.map(c => ({ id: 'color.' + c, label: COLOR_NAMES[c], checked: s.color === c }))
+        o.submenus.color = PAPER_COLORS.map(c => ({ id: 'color.' + c, label: t(COLOR_NAMES[c]), checked: s.color === c }))
         const groups = d.groups.filter(g => g.board === s.board && g.id !== s.group)
-        o.submenus['pin-group'] = [...groups.map(g => ({ id: 'pingroup.' + g.id, label: g.name })), ...(groups.length ? [{ separator: true }] : []), { id: 'pingroup.new', label: 'New group…' }]
-        o.submenus['move-board'] = d.boards.filter(b => b.id !== s.board).map(b => ({ id: 'toboard.' + b.id, label: b.title || 'Untitled board' }))
+        o.submenus['pin-group'] = [...groups.map(g => ({ id: 'pingroup.' + g.id, label: g.name })), ...(groups.length ? [{ separator: true }] : []), { id: 'pingroup.new', label: t('New group…') }]
+        o.submenus['move-board'] = d.boards.filter(b => b.id !== s.board).map(b => ({ id: 'toboard.' + b.id, label: b.title || t('Untitled board') }))
     }
     /** The view's pages but the one the item is on, and a new page (0.2.2). */
     function pageEntries(id: string): WidgetMenuNode[] {
         const n = act.pages(), L = desk.layoutNow(), r = L.rects.get(id), f = L.free.get(id)
         const on = r ? Math.floor(r.row / desk.geo.value.rows) : f ? f.page : -1
         return [
-            ...Array.from({ length: n }, (_, i) => ({ id: 'page.' + i, label: `Page ${i + 1}${i === on ? ' (here)' : ''}`, disabled: i === on, checked: i === on })),
-            { separator: true }, { id: 'page.new', label: 'A new page' },
+            ...Array.from({ length: n }, (_, i) => ({ id: 'page.' + i, label: i === on ? t('Page {n} (here)', { n: i + 1 }) : t('Page {n}', { n: i + 1 }), disabled: i === on, checked: i === on })),
+            { separator: true }, { id: 'page.new', label: t('A new page') },
         ]
     }
     function openStack(e: MouseEvent, s: Stack) {
@@ -225,7 +231,7 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
         const o = base('corkboard.group', g.id)
         o.submenus.due = dueEntries(g)
         o.submenus['move-page'] = pageEntries(g.id)
-        o.submenus['pin-color'] = PINS.map(p => ({ id: 'pin.' + p, label: p[0].toUpperCase() + p.slice(1), checked: g.pin === p }))
+        o.submenus['pin-color'] = PINS.map(p => ({ id: 'pin.' + p, label: t(PIN_NAMES[p] ?? p), checked: g.pin === p }))
         void ui.contextMenu(e, o)
     }
     function openText(e: MouseEvent, blockId: string) {
@@ -241,7 +247,7 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
                 if (run.every(x => !x.round)) o.states.push('square-boxes')
             }
             if (!(b.lvl > 0)) o.states.push('first-level')
-            for (const [id, t] of [['bullet', 'b'], ['checklist', 'c'], ['numbered', 'n'], ['heading', 'h'], ['plain', 'p']] as const) o.state[id] = { checked: b.t === t }
+            for (const [id, k] of [['bullet', 'b'], ['checklist', 'c'], ['numbered', 'n'], ['heading', 'h'], ['plain', 'p']] as const) o.state[id] = { checked: b.t === k }
         }
         void ui.contextMenu(e, o)
     }
@@ -250,8 +256,8 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
         const b = desk.activeNote(s).blocks.find(x => x.id === blockId)
         const o = base('corkboard.ink', blockId)
         if (!b || !hasInk(b) || !b.ink.length) o.states.push('no-ink')
-        o.submenus.tool = TOOLS.map(([k, l]) => ({ id: 'tool.' + k, label: l, checked: act.tool() === k }))
-        o.state['remove-media'] = { label: b?.t === 'img' ? 'Remove the picture' : 'Remove the sketch' }
+        o.submenus.tool = TOOLS.map(([k, l]) => ({ id: 'tool.' + k, label: t(l), checked: act.tool() === k }))
+        o.state['remove-media'] = { label: b?.t === 'img' ? t('Remove the picture') : t('Remove the sketch') }
         void ui.contextMenu(e, o)
     }
     function openTable(e: MouseEvent, blockId: string) {
@@ -272,19 +278,19 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
         o.states = o.states.filter(x => x !== 'not-in-group')
         if (!p.group) o.states.push('not-in-group')
         if (!p.ink.length) o.states.push('no-ink')
-        if (d.photo === p.id) o.state['open-photo'] = { label: 'Back to the board' }
-        if (p.caption) o.state['caption-photo'] = { label: 'Change the caption…' }
+        if (d.photo === p.id) o.state['open-photo'] = { label: t('Back to the board') }
+        if (p.caption) o.state['caption-photo'] = { label: t('Change the caption…') }
         const groups = d.groups.filter(g => g.board === p.board && g.id !== p.group)
         o.submenus['move-page'] = pageEntries(p.id)
-        o.submenus['pin-group'] = groups.length ? groups.map(g => ({ id: 'pingroup.' + g.id, label: g.name })) : [{ id: 'pingroup.none', label: 'No group on this board', disabled: true }]
+        o.submenus['pin-group'] = groups.length ? groups.map(g => ({ id: 'pingroup.' + g.id, label: g.name })) : [{ id: 'pingroup.none', label: t('No group on this board'), disabled: true }]
         void ui.contextMenu(e, o)
     }
     function openTab(e: MouseEvent, noteId: string) {
         const s = desk.focused.value; if (!s) return
         const o = base('corkboard.tab', noteId)
         const others = desk.viewStacks().filter(x => x.id !== s.id)
-        if (desk.d.value.notes[noteId]?.title) o.state['title-note'] = { label: 'Change its title…' }
-        o.submenus['move-note'] = [...others.map(x => ({ id: 'move.' + x.id, label: x.name })), ...(others.length ? [{ separator: true }] : []), { id: 'move.new', label: 'New stack' }]
+        if (desk.d.value.notes[noteId]?.title) o.state['title-note'] = { label: t('Change its title…') }
+        o.submenus['move-note'] = [...others.map(x => ({ id: 'move.' + x.id, label: x.name })), ...(others.length ? [{ separator: true }] : []), { id: 'move.new', label: t('New stack') }]
         void ui.contextMenu(e, o)
     }
 
@@ -304,7 +310,7 @@ export function createMenus(sdk: WidgetSdk, desk: Desk, act: MenuActions) {
             case 'pin-picture-here': return act.pickPhoto(at)
             case 'open-photo': if (p) { if (desk.d.value.photo === p.id) desk.closePhoto(); else desk.openPhoto(p.id) } return
             case 'caption-photo': if (p) act.captionPhoto(p); return
-            case 'photo-ink-clear': if (p) { desk.snapshot(); p.ink = []; desk.save(); desk.told('Ink cleared', true) } return
+            case 'photo-ink-clear': if (p) { desk.snapshot(); p.ink = []; desk.save(); desk.told(t('Ink cleared'), true) } return
             case 'delete-photo': if (p) act.deletePhoto(p); return
             case 'snap': desk.d.value.snap = !desk.d.value.snap; desk.save(); return
             case 'next-page': return act.flipPage(1)

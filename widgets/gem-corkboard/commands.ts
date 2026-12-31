@@ -4,6 +4,8 @@
 // pages (gestures, CORKBOARD-SHELL-ADDITIONS.md B). Here, not in entry.ts, so the editor can read which keys are
 // commands: a plain key bound to one (Down, Enter...) is left to the key mapper, never handled by the editor first.
 
+// i18n: words (name, description)   (NEW 0.9.0, GEM Layer's V3: the words tool reads these; GEM Layer shows them in French)
+
 /** Run while the Corkboard has your focus; the user changes them in Keyboard shortcuts. The list keys run while
  *  typing in a note (whileTyping), and only act on a note's line. */
 export const COMMANDS = [

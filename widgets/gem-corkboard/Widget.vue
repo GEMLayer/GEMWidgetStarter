@@ -10,7 +10,7 @@
 -->
 <template>
     <button v-if="context === 'toolbar'" ref="toolBtn" class="cb-toolbtn" data-gem-skin="quick-note" :class="{ open: popOpen }" type="button"
-            v-gem-tooltip="'Quick note (GEM Corkboard)'" aria-label="Quick note" @click="togglePad">📝</button>
+            v-gem-tooltip="t('Quick note (GEM Corkboard)')" :aria-label="t('Quick note')" @click="togglePad">📝</button>
     <template v-else-if="layout === 'wait'"></template>
     <Pad v-else-if="layout === 'pad'" ref="padRef" :config="config" can-board @board="showBoard" />
     <BoardApp v-else ref="boardRef" :source-id="sourceId" :config="config" />
@@ -21,6 +21,7 @@ import { ref, computed, inject, onBeforeUnmount } from 'vue'
 import { useGemContext, type WidgetSdk, type WidgetMenuItemMessage, type WidgetPopoverHandle } from 'gem/widgets'
 import BoardApp from './BoardApp.vue'
 import Pad from './Pad.vue'
+import { setCorkWords, t } from './words'
 
 const props = defineProps<{
     sourceId: string
@@ -30,6 +31,8 @@ const props = defineProps<{
 }>()
 
 const sdk = inject<WidgetSdk>('widgetSdk')!
+// NEW (0.9.0, GEM Layer's V3): its words in GEM Layer's language for every file of this widget (words.ts)
+setCorkWords(sdk)
 const ui = sdk.ui!()
 const gem = useGemContext()
 const context = computed(() => gem.place)

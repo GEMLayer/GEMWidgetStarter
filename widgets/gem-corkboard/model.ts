@@ -1,9 +1,10 @@
 // widgets/corkboard/model.ts
 //
 // THE CORKBOARD'S DATA (0.1.0, 2026-11-02): boards of stacks of notes, groups held by a pin, flags, due dates.
-// Pure: no DOM but the HTML helpers at the bottom (which need a document), no SDK. One document per copy of the
+// Pure: no DOM but the HTML helpers at the bottom (which need a document), no SDK (0.9.0: its words come from words.ts). One document per copy of the
 // widget (0.5.0: GEM Layer's copy data, document 'desk': store.ts). Pictures are GEM Layer image assets (a note keeps the asset id and url);
 // an export inlines them as data so a copy pasted into another Corkboard is a standalone duplicate.
+import { t, words, date } from './words'   // NEW (0.9.0, GEM Layer's V3)
 import type { GridRect, InkLook } from 'gem/widgets'
 
 // ── Types ───────────────────────────────────────────────────────────────────
@@ -92,13 +93,15 @@ export type DeskData = {
 }
 
 // ── Constants ───────────────────────────────────────────────────────────────
+// CHANGED (0.9.0, GEM Layer's V3): the names below are kept in English (words()) and translated where they're shown
+// (t(COLOR_NAMES[c]), t(FLAG_NAMES[f])…): never a translated text in a constant.
 
 export const PAPER_COLORS = ['sun', 'rose', 'mint', 'sky', 'lilac', 'kraft', 'chalk'] as const
 export type PaperColor = typeof PAPER_COLORS[number]
-export const COLOR_NAMES: Record<PaperColor, string> = { sun: 'Butter', rose: 'Rose', mint: 'Mint', sky: 'Sky', lilac: 'Lilac', kraft: 'Kraft', chalk: 'Chalk' }
-export const SURFACES: [Surface, string][] = [['cork', 'Cork'], ['felt', 'Green felt'], ['slate', 'Slate'], ['clay', 'Clay'], ['plum', 'Plum'], ['linen', 'Linen']]
+export const COLOR_NAMES: Record<PaperColor, string> = { sun: words('Butter'), rose: words('Rose'), mint: words('Mint'), sky: words('Sky'), lilac: words('Lilac'), kraft: words('Kraft'), chalk: words('Chalk') }
+export const SURFACES: [Surface, string][] = [['cork', words('Cork')], ['felt', words('Green felt')], ['slate', words('Slate')], ['clay', words('Clay')], ['plum', words('Plum')], ['linen', words('Linen')]]
 export const PINS: PinColor[] = ['red', 'blue', 'green', 'yellow', 'black']
-export const FLAGS: [FlagId, string][] = [['important', 'Important'], ['doing', 'In progress'], ['waiting', 'Waiting'], ['idea', 'Idea'], ['done', 'Done']]
+export const FLAGS: [FlagId, string][] = [['important', words('Important')], ['doing', words('In progress')], ['waiting', words('Waiting')], ['idea', words('Idea')], ['done', words('Done')]]
 export const FLAG_NAMES = Object.fromEntries(FLAGS) as Record<FlagId, string>
 /**
  * 0.2.5, the finer grid: a 0.2.4 cell is 2 × 2 cells now (GRID), so a stack or a picture can be as small as a title
@@ -153,7 +156,7 @@ export function noteText(n: Note): string {
 export function noteTitle(n: Note): string {
     for (const b of n.blocks) if (isText(b)) { const t = textOf(b.html).trim(); if (t) return t }
     const m = n.blocks.find(b => !isText(b))
-    return m ? (m.t === 'img' ? 'Picture' : m.t === 'table' ? 'Table' : 'Sketch') : ''
+    return m ? (m.t === 'img' ? t('Picture') : m.t === 'table' ? t('Table') : t('Sketch')) : ''
 }
 /** What a note is called on its tab, in search and on the board: its own title, else its first line. */
 export function noteLabel(n: Note): string {
@@ -180,8 +183,6 @@ export function initials(name: string): string {
 
 // ── Dates (local days, 'YYYY-MM-DD') ────────────────────────────────────────
 
-const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 export const day0 = (now = new Date()) => { const d = new Date(now); d.setHours(0, 0, 0, 0); return d }
 export const ymdOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const ymd = (days: number, now = new Date()) => { const d = day0(now); d.setDate(d.getDate() + days); return ymdOf(d) }
@@ -190,14 +191,15 @@ export const nextWeekday = (w: number, now = new Date()) => { const n = (w - day
 export const okDate = (d: unknown): string | null => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + 'T00:00').getTime()) ? d : null
 
 export type DueState = 'late' | 'soon' | 'near' | 'later'
-/** A due date as the pin's tag says it: "Today", "Fri", "Nov 12", "2d late"; state: its colour. */
+/** A due date as the pin's tag says it: "Today", "Fri", "Nov 12", "2d late"; state: its colour. CHANGED (0.9.0): in the
+ *  language shown (« Aujourd’hui », « ven. », « 12 nov. », « 2 j de retard »). */
 export function dueInfo(s: string | null | undefined, now = new Date()): { short: string; long: string; state: DueState; diff: number } | null {
     if (!s || !okDate(s)) return null
     const d = new Date(s + 'T00:00')
     const diff = Math.round((d.getTime() - day0(now).getTime()) / 864e5)
-    const md = `${MON[d.getMonth()]} ${d.getDate()}`
-    const short = diff < 0 ? `${-diff}d late` : diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff < 7 ? WD[d.getDay()] : md
-    return { short, long: `${WD[d.getDay()]} ${md}`, state: diff < 0 ? 'late' : diff <= 1 ? 'soon' : diff <= 3 ? 'near' : 'later', diff }
+    const md = date(d, { month: 'short', day: 'numeric' })
+    const short = diff < 0 ? t('{n}d late', { n: -diff }) : diff === 0 ? t('Today') : diff === 1 ? t('Tomorrow') : diff < 7 ? date(d, { weekday: 'short' }) : md
+    return { short, long: date(d, { weekday: 'short', month: 'short', day: 'numeric' }), state: diff < 0 ? 'late' : diff <= 1 ? 'soon' : diff <= 3 ? 'near' : 'later', diff }
 }
 /** Due today or late, on a board (the board switcher's count). */
 export function dueCount(d: DeskData, boardId: string, now = new Date()): number {
@@ -261,7 +263,7 @@ export function checklistRun(blocks: Block[], id: string): TextBlock[] {
 // ── Factories ───────────────────────────────────────────────────────────────
 
 export function emptyDesk(): DeskData {
-    const b: Board = { id: uid(), title: 'General', surface: 'cork', cols: 0 }
+    const b: Board = { id: uid(), title: t('General'), surface: 'cork', cols: 0 }   // CHANGED (0.9.0): named in the language shown
     return { schema: 1, grid: GRID, boards: [b], board: b.id, stacks: [], groups: [], notes: {}, group: null, focus: null, photos: [], photo: null, snap: true, penMode: false, hints: true, learned: {}, pages: {}, z: 5 }
 }
 
@@ -275,7 +277,7 @@ export function newNote(d: DeskData, s: Stack, blocks?: Block[] | null, at?: num
 
 export function newStack(d: DeskData, o: Partial<Stack> & { place: Place }): Stack {
     return Object.assign({
-        id: uid(), kind: 'stack' as const, board: d.board, group: d.group, name: 'New stack', autoName: true,
+        id: uid(), kind: 'stack' as const, board: d.board, group: d.group, name: t('New stack'), autoName: true,
         color: PAPER_COLORS[d.stacks.length % 6], paper: 'plain' as PaperKind, numbered: false, nextNum: 1,
         tilt: rndTilt(), z: ++d.z, notes: [], active: null, flags: [], due: null,
     }, o)
