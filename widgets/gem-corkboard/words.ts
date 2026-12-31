@@ -36,6 +36,11 @@ export function num(n: number): string {
     return i18n ? i18n.formatNumber(v) : v.toLocaleString('en-US')
 }
 
+/** A percentage: « 45 % » (a no-break space in French), "45%". */
+export function percent(n: number): string {
+    return `${num(n)}${i18n?.lang() === 'fr' ? '\u00a0' : ''}%`
+}
+
 /** A date as the language writes it: date(d, { month: 'short', day: 'numeric' }) → "Nov 12", « 12 nov. ». */
 export function date(d: Date | number, opts: Intl.DateTimeFormatOptions): string {
     return i18n ? i18n.formatDate(d, opts) : new Date(d).toLocaleDateString('en-US', opts)

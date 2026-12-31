@@ -8,39 +8,39 @@
       - The caption is written under it, as on the print. Esc or ✕: back to the board.
 -->
 <template>
-    <section ref="rootEl" class="cb-photo" data-gem-skin="photo" tabindex="-1" aria-label="Picture" @keydown="onKey" @keyup="onKeyUp">
+    <section ref="rootEl" class="cb-photo" data-gem-skin="photo" tabindex="-1" :aria-label="tr('Picture')" @keydown="onKey" @keyup="onKeyUp">
         <header class="cb-ph-head">
-            <input ref="capEl" class="cb-ph-cap" data-gem-skin="hand" type="text" :value="photo.caption" placeholder="Write a caption" aria-label="Caption"
+            <input ref="capEl" class="cb-ph-cap" data-gem-skin="hand" type="text" :value="photo.caption" :placeholder="tr('Write a caption')" :aria-label="tr('Caption')"
                    :maxlength="PHOTO_CAPTION_MAX" spellcheck="true" @input="onCaption" @keydown.escape.stop.prevent="capEl?.blur()" @keydown.enter.prevent="capEl?.blur()" />
             <span class="cb-sp"></span>
-            <div class="cb-zoom" role="group" aria-label="Zoom">
-                <button class="cb-ib" type="button" v-gem-tooltip="'Zoom out (-)'" aria-label="Zoom out" @click="zoomBy(1 / 1.25)">−</button>
-                <button class="cb-zl" type="button" v-gem-tooltip="fitted ? 'Actual size' : 'Fit to the view (0)'" @click="toggleFit">{{ fitted ? 'Fit' : Math.round(scale * 100) + '%' }}</button>
-                <button class="cb-ib" type="button" v-gem-tooltip="'Zoom in (+)'" aria-label="Zoom in" @click="zoomBy(1.25)">＋</button>
+            <div class="cb-zoom" role="group" :aria-label="tr('Zoom')">
+                <button class="cb-ib" type="button" v-gem-tooltip="tr('Zoom out (-)')" :aria-label="tr('Zoom out')" @click="zoomBy(1 / 1.25)">−</button>
+                <button class="cb-zl" type="button" v-gem-tooltip="fitted ? tr('Actual size') : tr('Fit to the view (0)')" @click="toggleFit">{{ fitted ? tr('Fit') : percent(Math.round(scale * 100)) }}</button>
+                <button class="cb-ib" type="button" v-gem-tooltip="tr('Zoom in (+)')" :aria-label="tr('Zoom in')" @click="zoomBy(1.25)">＋</button>
             </div>
-            <button ref="moreEl" class="cb-ib" type="button" v-gem-tooltip="'Picture options'" aria-label="Picture options" @click="more">⋯</button>
-            <button class="cb-ib" type="button" v-gem-tooltip="'Back to the board (Esc)'" aria-label="Back to the board" @click="desk.closePhoto()">✕</button>
+            <button ref="moreEl" class="cb-ib" type="button" v-gem-tooltip="tr('Picture options')" :aria-label="tr('Picture options')" @click="more">⋯</button>
+            <button class="cb-ib" type="button" v-gem-tooltip="tr('Back to the board (Esc)')" :aria-label="tr('Back to the board')" @click="desk.closePhoto()">✕</button>
         </header>
         <div ref="stageEl" class="cb-ph-stage" :class="{ panning: panMode || spaceDown, moving: !!pan }"
              @wheel="onWheel" @pointerdown="onDown" @dblclick="onDbl" @contextmenu="onCtx">
             <div class="cb-ph-canvas" :style="{ width: cw + 'px', height: ch + 'px' }">
                 <div class="cb-ph-print" :style="{ left: pad + 'px', top: pad + 'px', width: iw + 'px', height: ih + 'px' }">
-                    <img :src="photo.url" :alt="photo.caption || 'Pinned picture'" draggable="false" />
+                    <img :src="photo.url" :alt="photo.caption || tr('Pinned picture')" draggable="false" />
                     <svg ref="svgEl" :viewBox="`0 0 1000 ${vh}`" preserveAspectRatio="none"></svg>
                 </div>
             </div>
         </div>
         <footer class="cb-ph-foot">
-            <button v-if="hints.length" class="cb-hint" type="button" v-gem-tooltip="'Every key and gesture: Keyboard shortcuts'" @click="openKeys">
-                <span v-for="h in hints" :key="h.id"><kbd>{{ h.key }}</kbd> {{ h.text }}</span>
+            <button v-if="hints.length" class="cb-hint" type="button" v-gem-tooltip="tr('Every key and gesture: Keyboard shortcuts')" @click="openKeys">
+                <span v-for="h in hints" :key="h.id"><kbd>{{ tr(h.key) }}</kbd> {{ tr(h.text) }}</span>
             </button>
             <span class="cb-sp"></span>
-            <div class="cb-tools" role="group" aria-label="Ink">
-                <button class="cb-tool" type="button" v-gem-tooltip="'Move the picture (or hold Space)'" aria-label="Move" :aria-pressed="panMode" @click="panMode = !panMode">✋</button>
-                <button v-for="t in TOOLS" :key="t.id" class="cb-tool" type="button" v-gem-tooltip="t.label" :aria-label="t.label" :aria-pressed="!panMode && sh.tool.value === t.id" @click="pick(t.id)">
+            <div class="cb-tools" role="group" :aria-label="tr('Ink')">
+                <button class="cb-tool" type="button" v-gem-tooltip="tr('Move the picture (or hold Space)')" :aria-label="tr('Move')" :aria-pressed="panMode" @click="panMode = !panMode">✋</button>
+                <button v-for="t in TOOLS" :key="t.id" class="cb-tool" type="button" v-gem-tooltip="tr(t.label)" :aria-label="tr(t.label)" :aria-pressed="!panMode && sh.tool.value === t.id" @click="pick(t.id)">
                     <span v-if="t.id === 'hl'" class="cb-hlbar"></span><span v-else-if="t.id === 'erase'">⌫</span><span v-else class="cb-dot" :style="{ '--c': `var(--cb-ink-${t.id})` }"></span>
                 </button>
-                <button class="cb-tool" type="button" v-gem-command="'ink-undo'" aria-label="Undo ink">↶</button>
+                <button class="cb-tool" type="button" v-gem-command="'ink-undo'" :aria-label="tr('Undo ink')">↶</button>
             </div>
         </footer>
     </section>
@@ -51,6 +51,7 @@ import { ref, computed, inject, onMounted, nextTick, watch } from 'vue'
 import { SHARED } from './shared'
 import { PHOTO_CAPTION_MAX, clamp, CB_LOOK, type Photo, type InkTool } from './model'
 import { beginInk, drawInk, observeSize, type InkGesture } from 'gem/widgets'
+import { t as tr, words, percent } from './words'   // NEW (0.9.2, GEM Layer's V3); tr: t is the tool in the template
 
 const sh = inject(SHARED)!
 const desk = sh.desk
@@ -63,7 +64,7 @@ const capEl = ref<HTMLInputElement | null>(null)
 const moreEl = ref<HTMLElement | null>(null)
 
 const TOOLS: { id: InkTool; label: string }[] = [
-    { id: 'k', label: 'Ink' }, { id: 'b', label: 'Blue' }, { id: 'r', label: 'Red' }, { id: 'hl', label: 'Highlighter' }, { id: 'erase', label: 'Eraser' },
+    { id: 'k', label: words('Ink') }, { id: 'b', label: words('Blue') }, { id: 'r', label: words('Red') }, { id: 'hl', label: words('Highlighter') }, { id: 'erase', label: words('Eraser') },
 ]
 
 // ── Zoom ────────────────────────────────────────────────────────────────────
@@ -158,8 +159,8 @@ const hints = computed<Hint[]>(() => {
     void desk.tick.value
     if (!desk.d.value.hints) return []
     const list: Hint[] = [
-        { id: 'photo-draw', key: 'Drag', text: 'draws' }, { id: 'erase', key: 'Right-drag', text: 'erases' },
-        { id: 'photo-zoom', key: 'Wheel', text: 'zooms' }, { id: 'photo-move', key: 'Space + drag', text: 'moves' },
+        { id: 'photo-draw', key: words('Drag'), text: words('draws') }, { id: 'erase', key: words('Right-drag'), text: words('erases') },
+        { id: 'photo-zoom', key: words('Wheel'), text: words('zooms') }, { id: 'photo-move', key: words('Space + drag'), text: words('moves') },
     ]
     return list.filter(h => !desk.learned(h.id)).slice(0, 2)
 })

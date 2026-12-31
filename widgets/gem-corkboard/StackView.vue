@@ -10,16 +10,16 @@
 -->
 <template>
     <div ref="rootEl" class="cb-focus" data-gem-skin="stack" :class="{ compact }" @keydown="onKey">
-        <nav v-if="!compact" ref="dockEl" class="cb-dock" aria-label="Stacks">
-            <button class="cb-dk-back" type="button" v-gem-tooltip="group ? 'Back to the group (Esc)' : 'Back to the board (Esc)'" aria-label="Back" @click="desk.closeStack()">▦</button>
+        <nav v-if="!compact" ref="dockEl" class="cb-dock" :aria-label="tr('Stacks')">
+            <button class="cb-dk-back" type="button" v-gem-tooltip="group ? tr('Back to the group (Esc)') : tr('Back to the board (Esc)')" :aria-label="tr('Back')" @click="desk.closeStack()">▦</button>
             <button v-for="x in dockStacks" :key="x.id" class="cb-dicon" data-gem-skin="hand" :class="['c-' + x.color, { on: x.id === stack.id }]" :data-id="x.id"
-                    type="button" v-gem-tooltip="x.name" :aria-label="`${x.name}, ${x.notes.length} notes`" :style="{ '--tilt': x.tilt + 'deg' }"
+                    type="button" v-gem-tooltip="x.name" :aria-label="`${x.name}, ${tn('{count} note', '{count} notes', x.notes.length)}`" :style="{ '--tilt': x.tilt + 'deg' }"
                     @click="desk.openStack(x.id)" @contextmenu.prevent="dockCtx($event, x)">
                 {{ initials(x.name) }}<span class="cb-badge">{{ x.notes.length }}</span>
                 <span v-if="x.flags.length" class="cb-flags"><span v-for="f in x.flags" :key="f" class="cb-flag" :style="{ '--fc': `var(--cb-fl-${f})` }"></span></span>
                 <span v-if="x.due" class="cb-head p-red" data-gem-skin="pin"></span>
             </button>
-            <button class="cb-dk-add" type="button" v-gem-tooltip="'New stack. Drop a tab here to move a note into a new stack.'" aria-label="New stack" @click="newStack">＋</button>
+            <button class="cb-dk-add" type="button" v-gem-tooltip="tr('New stack. Drop a tab here to move a note into a new stack.')" :aria-label="tr('New stack')" @click="newStack">＋</button>
         </nav>
         <!-- 0.7.1: GEM Layer's scroll handle over the dock's edge: down its side, or along its foot when the view is
              narrow and the dock a row (axis auto: the way it overflows) -->
@@ -27,46 +27,46 @@
 
         <div class="cb-stage">
             <div class="cb-sheetwrap" :class="['c-' + stack.color, 'paper-' + stack.paper]">
-                <section class="cb-sheet" aria-label="Note" @contextmenu="onSheetCtx">
+                <section class="cb-sheet" :aria-label="tr('Note')" @contextmenu="onSheetCtx">
                     <header class="cb-sh-head">
-                        <span ref="nameEl" class="cb-sh-name" data-gem-skin="hand" v-gem-tooltip="'Double-click to rename'" @dblclick="rename">{{ stack.name }}</span>
+                        <span ref="nameEl" class="cb-sh-name" data-gem-skin="hand" v-gem-tooltip="tr('Double-click to rename')" @dblclick="rename">{{ stack.name }}</span>
                         <span v-if="stack.numbered && note.num" class="cb-sh-num">#{{ note.num }}</span>
                         <span class="cb-sh-pos">{{ index + 1 }}/{{ stack.notes.length }}</span>
-                        <button v-if="note.title" class="cb-sh-note" data-gem-skin="hand" type="button" v-gem-tooltip="'The note\'s title (on its tab): click to change it'" @click="titleNote(note.id)">{{ note.title }}</button>
+                        <button v-if="note.title" class="cb-sh-note" data-gem-skin="hand" type="button" v-gem-tooltip="tr('The note’s title (on its tab): click to change it')" @click="titleNote(note.id)">{{ note.title }}</button>
                         <span class="cb-chips">
-                            <button v-for="f in stack.flags" :key="f" class="cb-chip" type="button" :style="{ '--fc': `var(--cb-fl-${f})` }" v-gem-tooltip="FLAG_NAMES[f] + ': click for the stack’s options'" @click="panel"><span class="cb-fd"></span><span class="cb-cl">{{ FLAG_NAMES[f] }}</span></button>
-                            <button v-if="due" class="cb-chip" :class="'s-' + due.state" type="button" v-gem-tooltip="'Due ' + due.long + ': click for the stack’s options'" @click="panel"><span class="cb-head p-red"></span><span class="cb-cl">{{ due.short }}</span></button>
+                            <button v-for="f in stack.flags" :key="f" class="cb-chip" type="button" :style="{ '--fc': `var(--cb-fl-${f})` }" v-gem-tooltip="tr('{flag}: click for the stack’s options', { flag: tr(FLAG_NAMES[f]) })" @click="panel"><span class="cb-fd"></span><span class="cb-cl">{{ tr(FLAG_NAMES[f]) }}</span></button>
+                            <button v-if="due" class="cb-chip" :class="'s-' + due.state" type="button" v-gem-tooltip="tr('Due {date}: click for the stack’s options', { date: due.long })" @click="panel"><span class="cb-head p-red"></span><span class="cb-cl">{{ due.short }}</span></button>
                         </span>
                         <span class="cb-sp"></span>
-                        <button ref="panelBtn" class="cb-ib" type="button" v-gem-tooltip="'Stack options'" aria-label="Stack options" @click="panel">⋯</button>
-                        <button class="cb-ib" type="button" v-gem-tooltip="'Back (Esc)'" aria-label="Back" @click="desk.closeStack()">✕</button>
+                        <button ref="panelBtn" class="cb-ib" type="button" v-gem-tooltip="tr('Stack options')" :aria-label="tr('Stack options')" @click="panel">⋯</button>
+                        <button class="cb-ib" type="button" v-gem-tooltip="tr('Back (Esc)')" :aria-label="tr('Back')" @click="desk.closeStack()">✕</button>
                     </header>
                     <div ref="bodyEl" class="cb-sh-body"><div ref="pageEl" class="cb-page" @focusout="onPageFocusOut"></div></div>
                     <!-- 0.7.0: GEM Layer's scroll handle over the page's right edge (its scrollbar gone) -->
                     <gem-scroll-handle :view="bodyEl" />
                     <footer class="cb-sh-foot">
-                        <button class="cb-fb" type="button" v-gem-command="'sketch'" aria-label="Insert a drawing">✎<span class="cb-lbl">Sketch</span></button>
-                        <button class="cb-fb" type="button" v-gem-command="'table'" aria-label="Insert a table">▦<span class="cb-lbl">Table</span></button>
-                        <button v-if="hints.length" class="cb-hint" type="button" v-gem-tooltip="'Every key and gesture: Keyboard shortcuts'" @click="openKeys">
-                            <span v-for="h in hints" :key="h.id"><kbd>{{ h.key }}</kbd> {{ h.text }}</span>
+                        <button class="cb-fb" type="button" v-gem-command="'sketch'" :aria-label="tr('Insert a drawing')">✎<span class="cb-lbl">{{ tr('Sketch') }}</span></button>
+                        <button class="cb-fb" type="button" v-gem-command="'table'" :aria-label="tr('Insert a table')">▦<span class="cb-lbl">{{ tr('Table') }}</span></button>
+                        <button v-if="hints.length" class="cb-hint" type="button" v-gem-tooltip="tr('Every key and gesture: Keyboard shortcuts')" @click="openKeys">
+                            <span v-for="h in hints" :key="h.id"><kbd>{{ tr(h.key) }}</kbd> {{ tr(h.text) }}</span>
                         </button>
                         <span class="cb-sp"></span>
-                        <div class="cb-tools" role="group" aria-label="Ink">
-                            <button v-for="t in TOOLS" :key="t.id" class="cb-tool" type="button" v-gem-tooltip="t.label" :aria-label="t.label" :aria-pressed="sh.tool.value === t.id" @click="sh.tool.value = t.id">
+                        <div class="cb-tools" role="group" :aria-label="tr('Ink')">
+                            <button v-for="t in TOOLS" :key="t.id" class="cb-tool" type="button" v-gem-tooltip="tr(t.label)" :aria-label="tr(t.label)" :aria-pressed="sh.tool.value === t.id" @click="sh.tool.value = t.id">
                                 <span v-if="t.id === 'hl'" class="cb-hlbar"></span><span v-else-if="t.id === 'erase'">⌫</span><span v-else class="cb-dot" :style="{ '--c': `var(--cb-ink-${t.id})` }"></span>
                             </button>
-                            <button class="cb-tool" type="button" v-gem-command="'ink-undo'" aria-label="Undo ink">↶</button>
+                            <button class="cb-tool" type="button" v-gem-command="'ink-undo'" :aria-label="tr('Undo ink')">↶</button>
                         </div>
                     </footer>
                 </section>
-                <nav ref="tabsEl" class="cb-tabs" :class="{ numbered: stack.numbered }" aria-label="Notes in this stack">
+                <nav ref="tabsEl" class="cb-tabs" :class="{ numbered: stack.numbered }" :aria-label="tr('Notes in this stack')">
                     <button v-for="(id, i) in stack.notes" :key="id" :data-gem-key="id" class="cb-tab" data-gem-skin="tab" :class="{ on: id === stack.active, lifting: tabDrag?.id === id, 'ins-before': tabDrag?.ins === i }"
-                            type="button" :data-note="id" v-gem-tooltip="titleOf(id) + ' (double-click: its title)'" @pointerdown="tabDown($event, id)" @dblclick="titleNote(id)" @contextmenu.prevent="tabCtx($event, id)">
+                            type="button" :data-note="id" v-gem-tooltip="tr('{title} (double-click: its title)', { title: titleOf(id) })" @pointerdown="tabDown($event, id)" @dblclick="titleNote(id)" @contextmenu.prevent="tabCtx($event, id)">
                         <span class="cb-tn">{{ stack.numbered && notes[id]?.num ? '#' + notes[id].num : i + 1 }}</span>
                         <span class="cb-tl">{{ titleOf(id) }}</span>
-                        <span v-if="doneOf(id)" class="cb-tk" aria-label="all done">✓</span>
+                        <span v-if="doneOf(id)" class="cb-tk" :aria-label="tr('all done')">✓</span>
                     </button>
-                    <button class="cb-tab add" :class="{ 'ins-before': tabDrag?.ins === stack.notes.length }" type="button" v-gem-command="'new-note'" aria-label="New note" @contextmenu.prevent="newTitled">＋</button>
+                    <button class="cb-tab add" :class="{ 'ins-before': tabDrag?.ins === stack.notes.length }" type="button" v-gem-command="'new-note'" :aria-label="tr('New note')" @contextmenu.prevent="newTitled">＋</button>
                 </nav>
                 <!-- 0.7.0: and over the tabs' edge, for a stack of many notes -->
                 <gem-scroll-handle :view="tabsEl" />
@@ -85,10 +85,11 @@ import StackPanel from './dialogs/StackPanel.vue'
 import { FLAG_NAMES, dueInfo, initials, noteLabel, progress, parseText, NOTE_TITLE_MAX, type Block, type Stack } from './model'
 import { TYPING_COMMANDS } from './commands'
 import type { InkTool } from './model'
+import { t as tr, tn, words } from './words'   // NEW (0.9.2, GEM Layer's V3); tr: t is a local here
 
 const sh = inject(SHARED)!
 const desk = sh.desk
-const TOOLS: { id: InkTool; label: string }[] = [{ id: 'k', label: 'Ink' }, { id: 'b', label: 'Blue' }, { id: 'r', label: 'Red' }, { id: 'hl', label: 'Highlighter' }, { id: 'erase', label: 'Eraser (or drag with the right button)' }]
+const TOOLS: { id: InkTool; label: string }[] = [{ id: 'k', label: words('Ink') }, { id: 'b', label: words('Blue') }, { id: 'r', label: words('Red') }, { id: 'hl', label: words('Highlighter') }, { id: 'erase', label: words('Eraser (or drag with the right button)') }]
 
 const rootEl = ref<HTMLElement | null>(null)
 const pageEl = ref<HTMLElement | null>(null)
@@ -105,7 +106,7 @@ const index = computed(() => stack.value.notes.indexOf(stack.value.active ?? '')
 const group = computed(() => desk.openGroupObj.value)
 const due = computed(() => dueInfo(stack.value.due))
 const dockStacks = computed(() => { void desk.tick.value; return desk.viewStacks() })
-const titleOf = (id: string) => { const n = notes.value[id]; return (n && noteLabel(n)) || 'Empty note' }
+const titleOf = (id: string) => { const n = notes.value[id]; return (n && noteLabel(n)) || tr('Empty note') }
 const doneOf = (id: string) => { const n = notes.value[id]; const p = n && progress(n); return !!p && p.done === p.all }
 
 // ── The editor ──────────────────────────────────────────────────────────────
@@ -158,7 +159,7 @@ function editorCommand(id: string, blockId?: string) {
 }
 /** 0.2.1: a picture chosen in GEM Layer's own file dialog, into the note after the line. */
 async function pickPicture(after: string | null) {
-    const [path] = await sh.pickPictures({ title: 'Insert a picture', acceptLabel: 'Insert' })
+    const [path] = await sh.pickPictures({ title: tr('Insert a picture'), acceptLabel: tr('Insert') })
     if (path) await sh.addPicture({ path }, after)
 }
 function insertBlock(b: Block, afterId: string | null) {
@@ -169,19 +170,19 @@ function insertBlock(b: Block, afterId: string | null) {
 function clearInk(blockId: string) {
     const b = note.value.blocks.find(x => x.id === blockId)
     if (!b || !('ink' in b)) return
-    desk.snapshot(); b.ink = []; desk.save(); editor?.render(); desk.told('Ink cleared', true)
+    desk.snapshot(); b.ink = []; desk.save(); editor?.render(); desk.told(tr('Ink cleared'), true)
 }
 function removeBlock(blockId: string) {
     const b = note.value.blocks.find(x => x.id === blockId)
     desk.snapshot()
     editor?.removeBlock(blockId)
     if (b?.t === 'img') desk.forgetPictureLater(b.asset)
-    desk.told(b?.t === 'img' ? 'Picture removed' : b?.t === 'table' ? 'Table removed' : 'Sketch removed', true)
+    desk.told(b?.t === 'img' ? tr('Picture removed') : b?.t === 'table' ? tr('Table removed') : tr('Sketch removed'), true)
 }
 function tableOp(op: string, blockId: string) {
     if (op === 'del-row' || op === 'del-col') desk.snapshot()
     editor?.tableOp(op, blockId)
-    if (op === 'del-row' || op === 'del-col') desk.told(op === 'del-row' ? 'Row deleted' : 'Column deleted', true)
+    if (op === 'del-row' || op === 'del-col') desk.told(op === 'del-row' ? tr('Row deleted') : tr('Column deleted'), true)
 }
 function appendText(text: string) {
     note.value.blocks.push(...parseText(text)); desk.save(); editor?.render()
@@ -235,10 +236,10 @@ function tabCtx(e: Event, id: string) { desk.used('menu'); sh.menus.openTab(e as
 /** A note's own title (on its tab): asked in GEM Layer's box; empty clears it. */
 async function titleNote(id: string) {
     const n = desk.d.value.notes[id]; if (!n) return
-    const v = await sh.ui.prompt('Title of the note', {
-        detail: 'Shown on its tab. Leave it empty to use the note’s first line.',
-        value: n.title ?? '', placeholder: 'Bug #12, Monday’s call…', okLabel: 'Save',
-        validate: t => t.length > NOTE_TITLE_MAX ? `At most ${NOTE_TITLE_MAX} characters` : null,
+    const v = await sh.ui.prompt(tr('Title of the note'), {
+        detail: tr('Shown on its tab. Leave it empty to use the note’s first line.'),
+        value: n.title ?? '', placeholder: tr('Bug #12, Monday’s call…'), okLabel: tr('Save'),
+        validate: t => t.length > NOTE_TITLE_MAX ? tr('At most {count} characters', { count: NOTE_TITLE_MAX }) : null,
     })
     if (v === null) return
     n.title = v.trim() || undefined
@@ -246,8 +247,8 @@ async function titleNote(id: string) {
 }
 /** Right-click on ＋: a new note with its title, asked first. */
 async function newTitled() {
-    const v = await sh.ui.prompt('Title of the new note', { detail: 'Shown on its tab.', placeholder: 'Bug #12, Monday’s call…', okLabel: 'Add note',
-        validate: t => t.length > NOTE_TITLE_MAX ? `At most ${NOTE_TITLE_MAX} characters` : null })
+    const v = await sh.ui.prompt(tr('Title of the new note'), { detail: tr('Shown on its tab.'), placeholder: tr('Bug #12, Monday’s call…'), okLabel: tr('Add note'),
+        validate: t => t.length > NOTE_TITLE_MAX ? tr('At most {count} characters', { count: NOTE_TITLE_MAX }) : null })
     if (v === null) return
     desk.addNote()
     const n = desk.activeNote(stack.value)
@@ -295,19 +296,19 @@ const hints = computed<Hint[]>(() => {
     const c = editor.caretState()
     const list: Hint[] = []
     const cmd = (id: string, text: string) => { const k = keyOf(id); if (k) list.push({ id, key: k, text }) }
-    if (c.kind === 'media') list.push({ id: 'erase', key: 'Right-drag', text: 'erases' }, { id: 'menu', key: 'Right-click', text: 'for options' })
-    else if (c.kind === 'cell') { cmd('indent', 'next cell'); cmd('line-break', 'new line'); cmd('end-list', 'leaves the table'); list.push({ id: 'menu', key: 'Right-click', text: 'rows, columns' }) }
+    if (c.kind === 'media') list.push({ id: 'erase', key: words('Right-drag'), text: words('erases') }, { id: 'menu', key: words('Right-click'), text: words('for options') })
+    else if (c.kind === 'cell') { cmd('indent', words('next cell')); cmd('line-break', words('new line')); cmd('end-list', words('leaves the table')); list.push({ id: 'menu', key: words('Right-click'), text: words('rows, columns') }) }
     else if (c.kind === 'text') {
         if (c.t === 'b' || c.t === 'n' || c.t === 'c') {
-            if (c.empty) list.push({ id: 'step-out', key: 'Enter', text: 'steps out' })
-            else cmd('line-break', 'new line in the item')
-            cmd('end-list', 'ends the list'); cmd('indent', 'indents')
-            if (c.t === 'c') cmd('check', 'ticks')
+            if (c.empty) list.push({ id: 'step-out', key: words('Enter'), text: words('steps out') })
+            else cmd('line-break', words('new line in the item'))
+            cmd('end-list', words('ends the list')); cmd('indent', words('indents'))
+            if (c.t === 'c') cmd('check', words('ticks'))
         } else if (c.empty && !c.lvl) {
-            list.push({ id: 'md-list', key: '-', text: 'list' }, { id: 'md-check', key: '[ ]', text: 'checklist' }, { id: 'md-heading', key: '#', text: 'heading' })
-        } else if ((c.lvl ?? 0) > 0) cmd('outdent', 'outdents')
+            list.push({ id: 'md-list', key: '-', text: words('list') }, { id: 'md-check', key: '[ ]', text: words('checklist') }, { id: 'md-heading', key: '#', text: words('heading') })
+        } else if ((c.lvl ?? 0) > 0) cmd('outdent', words('outdents'))
     }
-    list.push({ id: 'scribble', key: 'Alt + drag', text: 'scribbles' }, { id: 'menu', key: 'Right-click', text: 'for options' })
+    list.push({ id: 'scribble', key: words('Alt + drag'), text: words('scribbles') }, { id: 'menu', key: words('Right-click'), text: words('for options') })
     const seen = new Set<string>()
     return list.filter(h => !desk.learned(h.id) && !seen.has(h.id) && seen.add(h.id)).slice(0, 2)
 })

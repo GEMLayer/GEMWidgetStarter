@@ -8,14 +8,14 @@
       Double-click the cork: a note there. Right-click: GEM Layer's menu (menus.ts). Wheel / PageUp / PageDown: pages.
 -->
 <template>
-    <div ref="boardEl" class="cb-board" :class="{ arranging }" tabindex="0" aria-label="Board"
+    <div ref="boardEl" class="cb-board" :class="{ arranging }" tabindex="0" :aria-label="tr('Board')"
          @dblclick="onDbl" @contextmenu="onCtx" @wheel.passive="onWheel" @keydown="onKey" @dragover="onDragOver" @drop="onDrop">
         <div v-if="group" class="cb-crumbs" data-gem-skin="crumbs">
             <button class="cb-crumb" type="button" data-drop="root" :class="{ 'drop-target': grid.target.value?.mode === 'crumb' }"
-                    v-gem-tooltip="'Back to the board. Drop a stack here to take it out of the group.'" @click="desk.leaveGroup()">‹ {{ boardTitle }}</button>
+                    v-gem-tooltip="tr('Back to the board. Drop a stack here to take it out of the group.')" @click="desk.leaveGroup()">‹ {{ boardTitle }}</button>
             <span class="cb-head" data-gem-skin="pin" :class="'p-' + group.pin"></span>
             <span class="cb-gtitle" data-gem-skin="hand">{{ group.name }}</span>
-            <span v-if="groupDue" class="cb-due" :class="'s-' + groupDue.state" v-gem-tooltip="'Due ' + groupDue.long">{{ groupDue.short }}</span>
+            <span v-if="groupDue" class="cb-due" :class="'s-' + groupDue.state" v-gem-tooltip="tr('Due {date}', { date: groupDue.long })">{{ groupDue.short }}</span>
         </div>
 
         <div v-for="c in cards" :key="c.it.id" class="cb-item" data-gem-skin="card" :data-gem-state="cardState(c)" :data-id="c.it.id" :data-kind="c.it.kind"
@@ -28,7 +28,7 @@
                     <div v-else-if="c.look === 'title'" class="cb-ttl" data-gem-skin="hand">{{ c.it.name }}</div>
                     <template v-else>
                         <div class="cb-tape" data-gem-skin="tape">{{ c.it.name }}</div>
-                        <div class="cb-ptitle"><span v-if="c.it.numbered && top(c.it).num" class="cb-pnum">#{{ top(c.it).num }}</span> {{ noteLabel(top(c.it)) || 'Empty note' }}</div>
+                        <div class="cb-ptitle"><span v-if="c.it.numbered && top(c.it).num" class="cb-pnum">#{{ top(c.it).num }}</span> {{ noteLabel(top(c.it)) || tr('Empty note') }}</div>
                         <div class="cb-pprev">
                             <div v-for="(l, i) in previewLines(c.it, c.h)" :key="i" :class="{ d: l.done }">{{ l.text }}</div>
                         </div>
@@ -37,10 +37,10 @@
                 </div>
                 <span v-if="c.look === 'tiny'" class="cb-badge">{{ c.it.notes.length }}</span>
                 <div v-if="c.it.flags.length" class="cb-flags">
-                    <span v-for="f in c.it.flags" :key="f" class="cb-flag" :style="{ '--fc': `var(--cb-fl-${f})` }" v-gem-tooltip="FLAG_NAMES[f]"></span>
+                    <span v-for="f in c.it.flags" :key="f" class="cb-flag" :style="{ '--fc': `var(--cb-fl-${f})` }" v-gem-tooltip="tr(FLAG_NAMES[f])"></span>
                 </div>
                 <span v-if="dueOf(c.it)" class="cb-spin"><span class="cb-head p-red" data-gem-skin="pin"></span><span class="cb-due" :class="'s-' + dueOf(c.it)!.state">{{ dueOf(c.it)!.short }}</span></span>
-                <span v-if="'rect' in c.it.place" class="cb-resize" v-gem-tooltip="'Drag to make it bigger or smaller'"
+                <span v-if="'rect' in c.it.place" class="cb-resize" v-gem-tooltip="tr('Drag to make it bigger or smaller')"
                       @pointerdown.stop="resizeDown($event, c.it)" @click.stop></span>
             </template>
             <template v-else-if="c.it.kind === 'photo'">
@@ -48,7 +48,7 @@
                     <div class="cb-pimg"><img :src="c.it.url" alt="" draggable="false" /><svg v-ink="c.it.ink" :viewBox="`0 0 1000 ${Math.round(1000 * c.it.h / Math.max(1, c.it.w))}`" preserveAspectRatio="none" aria-hidden="true"></svg></div>
                     <div v-if="c.look === 'full' && c.it.caption" class="cb-pcap" data-gem-skin="hand">{{ c.it.caption }}</div>
                     <span class="cb-head cb-ppin p-red" data-gem-skin="pin"></span>
-                    <span v-if="'rect' in c.it.place" class="cb-resize" v-gem-tooltip="'Drag to make it bigger or smaller (it keeps its shape)'"
+                    <span v-if="'rect' in c.it.place" class="cb-resize" v-gem-tooltip="tr('Drag to make it bigger or smaller (it keeps its shape)')"
                           @pointerdown.stop="resizeDown($event, c.it)" @click.stop></span>
                 </div>
             </template>
@@ -56,7 +56,7 @@
                 <div class="cb-gpapers">
                     <span v-for="(col, i) in groupColors(c.it)" :key="i" class="cb-gp" data-gem-skin="group-paper" :class="'c-' + col" :style="{ '--r': [-7, 6, -2][i] + 'deg', '--dx': [-8, 8, 0][i] + 'px', '--dy': [5, 2, -2][i] + 'px' }"></span>
                 </div>
-                <div v-if="c.look !== 'tiny'" class="cb-gcard" data-gem-skin="group-card"><div class="cb-gname" data-gem-skin="hand">{{ c.it.name }}</div><div class="cb-gmeta">{{ members(c.it) }} stack{{ members(c.it) === 1 ? '' : 's' }}</div></div>
+                <div v-if="c.look !== 'tiny'" class="cb-gcard" data-gem-skin="group-card"><div class="cb-gname" data-gem-skin="hand">{{ c.it.name }}</div><div class="cb-gmeta">{{ tn('{count} stack', '{count} stacks', members(c.it)) }}</div></div>
                 <span class="cb-gpin" :class="'p-' + c.it.pin"><span class="cb-head" data-gem-skin="pin"></span><span v-if="dueOf(c.it) && c.look !== 'tiny'" class="cb-due" :class="'s-' + dueOf(c.it)!.state">{{ dueOf(c.it)!.short }}</span></span>
                 <span v-if="c.look === 'tiny'" class="cb-badge">{{ members(c.it) }}</span>
             </template>
@@ -64,17 +64,17 @@
             <span v-if="grid.leaving.value?.ids.has(c.it.id)" class="cb-leaving" :style="{ '--leave-ms': grid.leaving.value.ms + 'ms' }" aria-hidden="true"></span>
         </div>
 
-        <div v-if="!items.length" class="cb-empty" data-gem-skin="hand">{{ group ? 'Drop stacks on the pin, or double-click to add one here' : 'Double-click anywhere to start a note' }}</div>
+        <div v-if="!items.length" class="cb-empty" data-gem-skin="hand">{{ group ? tr('Drop stacks on the pin, or double-click to add one here') : tr('Double-click anywhere to start a note') }}</div>
 
-        <div v-if="pageCount > 1 || dragged || grid.leaving.value" class="cb-pager" data-gem-skin="pager" role="group" aria-label="Pages">
-            <button class="cb-parr" type="button" aria-label="Previous page" :disabled="page <= 0" @click="flip(-1)">‹</button>
+        <div v-if="pageCount > 1 || dragged || grid.leaving.value" class="cb-pager" data-gem-skin="pager" role="group" :aria-label="tr('Pages')">
+            <button class="cb-parr" type="button" :aria-label="tr('Previous page')" :disabled="page <= 0" @click="flip(-1)">‹</button>
             <template v-if="dots <= 8">
                 <button v-for="i in dots" :key="i" class="cb-pdot" type="button" :data-page="i - 1"
                         :class="{ on: i - 1 === page, new: i - 1 === pageCount, 'drop-target': dotLit(i - 1) }"
-                        :aria-label="i - 1 === pageCount ? 'A new page' : `Page ${i}`" @click="goPage(i - 1)"></button>
+                        :aria-label="i - 1 === pageCount ? tr('A new page') : tr('Page {n}', { n: i })" @click="goPage(i - 1)"></button>
             </template>
             <span v-else class="cb-pnum-txt">{{ page + 1 }} / {{ pageCount }}</span>
-            <button class="cb-parr" type="button" aria-label="Next page" :disabled="page >= pageCount - 1" @click="flip(1)">›</button>
+            <button class="cb-parr" type="button" :aria-label="tr('Next page')" :disabled="page >= pageCount - 1" @click="flip(1)">›</button>
         </div>
         <div class="cb-edge l" :class="{ on: edge < 0 }" :style="{ '--edge-ms': EDGE_MS + 'ms' }"></div>
         <div class="cb-edge r" :class="{ on: edge > 0 }" :style="{ '--edge-ms': EDGE_MS + 'ms' }"></div>
@@ -88,6 +88,7 @@ import { SHARED } from './shared'
 import { measure, placeNew, cellAt } from './layout'
 import { FLAG_NAMES, dueInfo, initials, noteLabel, progress, isText, textOf, rndTilt, clamp, CB_LOOK, DEF_SPAN, type Item, type Stack, type Group, type Note, type Photo } from './model'
 import { drawInk, observeSize, useGridArrange } from 'gem/widgets'
+import { t as tr, tn } from './words'   // NEW (0.9.2, GEM Layer's V3); tr: t is a local here
 import type { Directive } from 'vue'
 
 /** The ink drawn on a pinned picture (its print shows it). */
@@ -99,7 +100,7 @@ const boardEl = ref<HTMLElement | null>(null)
 
 const group = computed(() => desk.openGroupObj.value)
 const groupDue = computed(() => dueInfo(group.value?.due))
-const boardTitle = computed(() => desk.board.value?.title || 'Untitled board')
+const boardTitle = computed(() => desk.board.value?.title || tr('Untitled board'))
 
 // ── Layout ──────────────────────────────────────────────────────────────────
 const geoKey = ref(0)
@@ -183,7 +184,7 @@ function previewLines(s: Stack, h: number) {
             if (out.length >= max) break
             continue
         }
-        if (!isText(b)) { out.push({ text: b.t === 'img' ? '▣ Picture' : '✎ Sketch', done: false }); continue }
+        if (!isText(b)) { out.push({ text: b.t === 'img' ? '▣ ' + tr('Picture') : '✎ ' + tr('Sketch'), done: false }); continue }
         const t = textOf(b.html).trim(); if (!t) continue
         if (!skipped) { skipped = true; continue }
         const ind = ' '.repeat(Math.min(b.lvl || 0, 3))
@@ -194,10 +195,11 @@ function previewLines(s: Stack, h: number) {
     return out
 }
 function ariaOf(it: Item) {
-    if (it.kind === 'photo') return `Picture${it.caption ? ': ' + it.caption : ''}. Open it to see it large and draw on it`
-    if (it.kind === 'group') { const d = dueOf(it); return `Group ${it.name}, ${members(it)} stacks${d ? ', due ' + d.long : ''}` }
-    const d = dueOf(it)
-    return `${it.name}, ${it.notes.length} note${it.notes.length === 1 ? '' : 's'}${it.flags.length ? ', ' + it.flags.map(f => FLAG_NAMES[f]).join(', ') : ''}${d ? ', due ' + d.long : ''}`
+    // CHANGED (0.9.2): in the language shown, a list of facts (each one whole)
+    if (it.kind === 'photo') return it.caption ? tr('Picture: {caption}. Open it to see it large and draw on it', { caption: it.caption }) : tr('Picture. Open it to see it large and draw on it')
+    const d = dueOf(it), due = d ? [tr('due {date}', { date: d.long })] : []
+    if (it.kind === 'group') return [tr('Group {name}', { name: it.name }), tn('{count} stack', '{count} stacks', members(it)), ...due].join(', ')
+    return [it.name, tn('{count} note', '{count} notes', it.notes.length), ...it.flags.map(f => tr(FLAG_NAMES[f])), ...due].join(', ')
 }
 
 // ── Pages ───────────────────────────────────────────────────────────────────
@@ -422,20 +424,24 @@ function onDrop(e: DragEvent) {
 }
 
 // ── Hints (fade once learned; the drag's always shows while dragging) ───────
+/** A key's name in the hint (shown with v-html: the name is escaped). */
+const kbd = (name: string) => `<kbd>${name.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))}</kbd>`
 const hint = computed(() => {
     void desk.tick.value
     if (!desk.d.value.hints) return ''
     if (dragged.value) {
         const photo = desk.itemById(dragged.value)?.kind === 'photo'
-        const parts = ['<kbd>Alt</kbd> ' + (desk.d.value.snap ? 'places freely' : 'snaps'), '<kbd>Shift</kbd> swaps', ...(photo ? [] : ['the middle of a stack piles'])]
-        if (!group.value && desk.viewGroups().length) parts.push('a pin groups')
-        if (group.value) parts.push('‹ takes it out')
+        // CHANGED (0.9.2): in the language shown; the keys' names too (« Maj »), put where the sentence wants them
+        const alt = kbd(tr('Alt')), shift = kbd(tr('Shift'))
+        const parts = [desk.d.value.snap ? tr('{key} places freely', { key: alt }) : tr('{key} snaps', { key: alt }), tr('{key} swaps', { key: shift }), ...(photo ? [] : [tr('the middle of a stack piles')])]
+        if (!group.value && desk.viewGroups().length) parts.push(tr('a pin groups'))
+        if (group.value) parts.push(tr('‹ takes it out'))
         return parts.join(' · ')
     }
     const list: string[] = []
-    if (!desk.learned('new-here')) list.push('<kbd>Double-click</kbd> adds a note')
-    if (!desk.learned('menu')) list.push('<kbd>Right-click</kbd> for options')
-    else if (!desk.learned('pin-picture')) list.push('<kbd>Paste</kbd> or drop a picture to pin it')
+    if (!desk.learned('new-here')) list.push(tr('{key} adds a note', { key: kbd(tr('Double-click')) }))
+    if (!desk.learned('menu')) list.push(tr('{key} for options', { key: kbd(tr('Right-click')) }))
+    else if (!desk.learned('pin-picture')) list.push(tr('{key} or drop a picture to pin it', { key: kbd(tr('Paste')) }))
     return list.join('<span class="cb-sp"></span>')
 })
 

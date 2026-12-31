@@ -10,13 +10,13 @@
     <div ref="rootEl" class="cb-pad" data-gem-skin="pad" :class="{ torn: tearing, opened: !!opened, 'in-pop': inPop }" @keydown="onKey">
         <div class="cb-pad-bar">
             <template v-if="opened">
-                <button class="cb-ib" type="button" v-gem-tooltip="'Back to my page'" aria-label="Back to my page" @click="closeOpened()">←</button>
+                <button class="cb-ib" type="button" v-gem-tooltip="tr('Back to my page')" :aria-label="tr('Back to my page')" @click="closeOpened()">←</button>
                 <span class="cb-pad-where" data-gem-skin="hand" v-gem-tooltip="opened.where">{{ opened.where }}</span>
             </template>
-            <span v-else class="cb-pad-where" data-gem-skin="hand">Quick note</span>
+            <span v-else class="cb-pad-where" data-gem-skin="hand">{{ tr('Quick note') }}</span>
             <span class="cb-sp"></span>
-            <button ref="openBtn" class="cb-ib" type="button" v-gem-tooltip="'Open a note of any board here'" aria-label="Open a note" @click="openMenu">▤</button>
-            <button v-if="canBoard" class="cb-ib" type="button" v-gem-tooltip="'Show the full board here'" aria-label="Show the full board" @click="emit('board')">▦</button>
+            <button ref="openBtn" class="cb-ib" type="button" v-gem-tooltip="tr('Open a note of any board here')" :aria-label="tr('Open a note')" @click="openMenu">▤</button>
+            <button v-if="canBoard" class="cb-ib" type="button" v-gem-tooltip="tr('Show the full board here')" :aria-label="tr('Show the full board')" @click="emit('board')">▦</button>
         </div>
         <div class="cb-pad-sheet" :class="opened ? 'c-' + opened.color : 'c-sun'">
             <div class="cb-pad-holes" aria-hidden="true"></div>
@@ -25,11 +25,11 @@
             <gem-scroll-handle :view="pageEl" />
         </div>
         <div v-if="!opened" class="cb-pad-foot">
-            <button v-if="last" class="cb-pad-send" type="button" v-gem-tooltip="`Send this page to ${last.label} (Alt+Enter)`" :disabled="empty" @click="sendTo(last)">
-                Send to {{ last.stack }}
+            <button v-if="last" class="cb-pad-send" type="button" v-gem-tooltip="tr('Send this page to {place} (Alt+Enter)', { place: last.label })" :disabled="empty" @click="sendTo(last)">
+                {{ tr('Send to {stack}', { stack: last.stack }) }}
             </button>
-            <button ref="sendBtn" class="cb-pad-send" :class="{ alt: !!last }" type="button" v-gem-tooltip="last ? 'Send to another stack' : 'Choose the board and the stack (Alt+Enter)'"
-                    :disabled="empty" @click="sendMenu">{{ last ? '▸' : 'Send to…' }}</button>
+            <button ref="sendBtn" class="cb-pad-send" :class="{ alt: !!last }" type="button" v-gem-tooltip="last ? tr('Send to another stack') : tr('Choose the board and the stack (Alt+Enter)')"
+                    :disabled="empty" @click="sendMenu">{{ last ? '▸' : tr('Send to…') }}</button>
         </div>
     </div>
 </template>
@@ -42,6 +42,7 @@ import { createDesk } from './store'
 import { TYPING_COMMANDS } from './commands'
 import { blk, uid, isEmptyNote, noteLabel, newNote, newStack, type Note, type Block, type Stroke, type PaperColor, type DeskData } from './model'
 import type { Desk } from './store'
+import { t as tr } from './words'   // NEW (0.9.2, GEM Layer's V3)
 
 const props = defineProps<{
     config?: Record<string, any>
@@ -119,7 +120,7 @@ function mountEditor() {
         tool: () => 'k',
         penMode: () => false,
         inkDone: () => { const o = opened.value; if (o) o.desk.save(); else saveDraft() },
-        picture: () => say('Pictures go on the board itself: open its stack there.'),
+        picture: () => say(tr('Pictures go on the board itself: open its stack there.')),
         menu: () => { },
         moved: () => { },
         isCommandKey,
@@ -188,17 +189,17 @@ async function corkboards(): Promise<CopyRow[]> {
 }
 /** A Corkboard in a menu: its place, then its boards ("Home hub: Projects, Home"). */
 function copyLabel(c: CopyRow): string {
-    const names = c.boards.map(b => b.title || 'Untitled board')
+    const names = c.boards.map(b => b.title || tr('Untitled board'))
     return `${c.label}: ${names.slice(0, 2).join(', ')}${names.length > 2 ? ` +${names.length - 2}` : ''}`
 }
 /** The levels down to a board's stacks; leaf(...) makes a stack's row (Send: chosen; Open: its notes). */
 async function deskRows(leaf: (c: CopyRow, boardId: string, boardTitle: string, desk: Desk) => WidgetMenuEntry[]): Promise<WidgetMenuEntry[]> {
     const copies = await corkboards()
-    if (!copies.length) return [{ type: 'header', label: 'No Corkboard yet: place one in a hub first' }]
+    if (!copies.length) return [{ type: 'header', label: tr('No Corkboard yet: place one in a hub first') }]
     const boardRows = (c: CopyRow): WidgetMenuEntry[] => c.boards.map(b => ({
-        id: `b:${c.copyId}:${b.id}`, label: b.title || 'Untitled board', icon: '▦',
-        loadChildren: async () => (await withDesk(c.copyId, desk => leaf(c, b.id, b.title || 'Untitled board', desk)))
-            ?? [{ type: 'header', label: 'This Corkboard was removed' }],
+        id: `b:${c.copyId}:${b.id}`, label: b.title || tr('Untitled board'), icon: '▦',
+        loadChildren: async () => (await withDesk(c.copyId, desk => leaf(c, b.id, b.title || tr('Untitled board'), desk)))
+            ?? [{ type: 'header', label: tr('This Corkboard was removed') }],
     }))
     // One Corkboard: its boards straight away
     if (copies.length === 1) return boardRows(copies[0])
@@ -211,13 +212,13 @@ async function sendMenu() {
     const items = await deskRows((e, boardId, boardTitle, desk) => [
         ...stacksOf(desk, boardId).map(({ s, group }) => ({
             id: `s:${s.id}`, label: s.name, detail: group || undefined,
-            data: { copyId: e.copyId, boardId, stackId: s.id, stack: s.name, label: `“${s.name}” on ${boardTitle}` } satisfies Place,
+            data: { copyId: e.copyId, boardId, stackId: s.id, stack: s.name, label: tr('“{stack}” on {board}', { stack: s.name, board: boardTitle }) } satisfies Place,
         })),
         { type: 'separator' },
-        { id: `new:${e.copyId}:${boardId}`, label: 'New stack…', icon: '＋', data: { copyId: e.copyId, boardId, stackId: '', stack: '', label: boardTitle } satisfies Place },
+        { id: `new:${e.copyId}:${boardId}`, label: tr('New stack…'), icon: '＋', data: { copyId: e.copyId, boardId, stackId: '', stack: '', label: boardTitle } satisfies Place },
     ])
     ui.openMenu?.({
-        at, items, label: 'Send to',
+        at, items, label: tr('Send to'),
         onPick: row => {
             const p = row.data as Place | undefined
             if (!p) return
@@ -228,7 +229,7 @@ async function sendMenu() {
 }
 
 async function newStackThenSend(p: Place) {
-    const name = await ui.prompt('New stack', { value: 'Quick notes', okLabel: 'Send' })
+    const name = await ui.prompt(tr('New stack'), { value: tr('Quick notes'), okLabel: tr('Send') })
     if (!name?.trim()) return
     await sendTo({ ...p, stackId: '', stack: name.trim().slice(0, 40) })
 }
@@ -241,9 +242,9 @@ async function sendTo(p: Place) {
     const desk = await hold(p.copyId).catch(() => null)
     try {
         const d = desk?.d.value
-        if (!desk || !d || !d.boards.some(b => b.id === p.boardId)) { say('That board is gone: choose another one.'); last.value = null; void sdk.setView?.({ padLast: null }); return }
+        if (!desk || !d || !d.boards.some(b => b.id === p.boardId)) { say(tr('That board is gone: choose another one.')); last.value = null; void sdk.setView?.({ padLast: null }); return }
         let s = p.stackId ? d.stacks.find(x => x.id === p.stackId && x.board === p.boardId) : undefined
-        if (p.stackId && !s) { say(`“${p.stack}” is gone: choose another stack.`); last.value = null; void sdk.setView?.({ padLast: null }); return }
+        if (p.stackId && !s) { say(tr('“{stack}” is gone: choose another stack.', { stack: p.stack })); last.value = null; void sdk.setView?.({ padLast: null }); return }
         if (!s) {
             // a new stack at the end of the board (its first free spot)
             s = newStack(d, { board: p.boardId, group: null, name: p.stack, autoName: false, place: desk.placeIn(p.boardId, null) })
@@ -257,12 +258,12 @@ async function sendTo(p: Place) {
         s.active = n.id
         desk.save()
         desk.noteEdited(null, PAD_TAG)
-        const board = d.boards.find(b => b.id === p.boardId)?.title || 'Untitled board'
-        const place: Place = { copyId: p.copyId, boardId: p.boardId, stackId: s.id, stack: s.name, label: `“${s.name}” on ${board}` }
+        const board = d.boards.find(b => b.id === p.boardId)?.title || tr('Untitled board')
+        const place: Place = { copyId: p.copyId, boardId: p.boardId, stackId: s.id, stack: s.name, label: tr('“{stack}” on {board}', { stack: s.name, board }) }
         last.value = place
         void sdk.setView?.({ padLast: place })
         await tear()
-        say(`Sent to ${place.label}`)
+        say(tr('Sent to {place}', { place: place.label }))
     } finally { desk?.release(); sending = false }
 }
 
@@ -288,14 +289,14 @@ async function openMenu() {
         const rows = stacksOf(desk, boardId).map(({ s, group }) => ({
             id: `os:${s.id}`, label: s.name, detail: group || undefined,
             children: s.notes.map(id => desk.d.value.notes[id]).filter(Boolean).map(n => ({
-                id: `on:${n.id}`, label: noteLabel(n) || 'Empty note',
+                id: `on:${n.id}`, label: noteLabel(n) || tr('Empty note'),
                 data: { copyId: c.copyId, noteId: n.id, where: `${s.name} · ${boardTitle}` },
             })) as WidgetMenuEntry[],
         }))
-        return rows.length ? rows : [{ type: 'header', label: 'No stacks on this board' }]
+        return rows.length ? rows : [{ type: 'header', label: tr('No stacks on this board') }]
     })
     ui.openMenu?.({
-        at, items, label: 'Open a note',
+        at, items, label: tr('Open a note'),
         onPick: row => { const o = row.data as { copyId: string; noteId: string; where: string } | undefined; if (o) void openNote(o.copyId, o.noteId, o.where) },
     })
 }
@@ -307,15 +308,15 @@ async function openNote(copyId: string, noteId: string, where?: string, quiet = 
     const s = d?.stacks.find(x => x.notes.includes(noteId))
     if (!desk || !d || !d.notes[noteId] || !s) {
         desk?.release()
-        if (!quiet) say('That note is gone.')
+        if (!quiet) say(tr('That note is gone.'))
         void sdk.setView?.({ padOpen: null })
         return
     }
-    const board = d.boards.find(b => b.id === s.board)?.title || 'Untitled board'
+    const board = d.boards.find(b => b.id === s.board)?.title || tr('Untitled board')
     // the board edited it (GEM Layer's live document: the same data): drawn again now, or once the caret leaves it
     const off = desk.onNoteEdited((id, source) => {
         if (source === PAD_TAG || (id && id !== noteId)) return
-        if (!desk.d.value.notes[noteId]) { closeOpened(); say('The note was deleted on its board.'); return }
+        if (!desk.d.value.notes[noteId]) { closeOpened(); say(tr('The note was deleted on its board.')); return }
         if (pageEl.value?.contains(document.activeElement)) { stale = true; return }
         editor?.render()
     })
@@ -338,7 +339,7 @@ function closeOpened(remember = true) {
 
 // A note deleted on the board while not being edited here: closed with a word
 watch(() => { const o = opened.value; if (!o) return true; void o.desk.tick.value; return !!o.desk.d.value.notes[o.noteId] }, ok => {
-    if (!ok) { closeOpened(); say('The note was deleted on its board.') }
+    if (!ok) { closeOpened(); say(tr('The note was deleted on its board.')) }
 })
 
 onMounted(async () => {
