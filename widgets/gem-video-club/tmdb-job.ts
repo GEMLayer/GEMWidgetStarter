@@ -12,6 +12,15 @@ export const TMDB_JOB = 'tmdb'
 export const TMDB_STATE_CELL = 'media-library.tmdb-state'
 export const TMDB_PROGRESS_CELL = 'media-library.tmdb-progress'
 export const TMDB_METADATA_STORE = 'tmdb-metadata'
+/**
+ * NEW (0.27.0, Guillaume: kept per language, "keyed by language"): the document of a TMDB language. English keeps
+ * 'tmdb-metadata' (what was matched before); another language has its own ('tmdb-metadata-fr'): switching back and forth
+ * asks nothing again.
+ */
+export function tmdbStoreName(language?: string): string {
+  const short = (language || 'en-US').split('-')[0].toLowerCase()
+  return short === 'en' ? TMDB_METADATA_STORE : `${TMDB_METADATA_STORE}-${short.replace(/[^a-z]/g, '')}`
+}
 /** 2: series in folders ("Season 1, Episode 01", "Show Season One (1999)", "Ep 05", show extras). */
 export const PARSER_VERSION = 2
 
@@ -53,7 +62,7 @@ export type TmdbPatch = {
 /** all: every title again ("Refresh matches"); new: the titles never looked up (after a scan). */
 export type TmdbMode = 'all' | 'new'
 /** The job's params: the titles to match (as TMDB should see them: earlier matches on, the user's edits off). */
-export type TmdbParams = { mode:TmdbMode; items:MovieItem[] }
+export type TmdbParams = { mode:TmdbMode; items:MovieItem[]; language?:string }   // 0.27.0: language (TMDB's, en-US when none)
 export type TmdbTotals = { matched:number; unmatched:number; failed:number }
 
 /** What the worker tells the Video Club's copies on screen. */
@@ -157,9 +166,10 @@ export type TmdbStorePort = {
 }
 
 /** Saves a patch: read, patched, written (only what it changes; another writer's changes stay). */
-export async function saveTmdbPatch(port: TmdbStorePort, patch: TmdbPatch): Promise<TmdbMetadataStore> {
-  const next = applyTmdbPatch(readTmdbStore(await port.configRead<TmdbMetadataStore>(TMDB_METADATA_STORE)), patch)
-  await port.configWrite(TMDB_METADATA_STORE, next)
+export async function saveTmdbPatch(port: TmdbStorePort, patch: TmdbPatch, language?: string): Promise<TmdbMetadataStore> {   // 0.27.0: its language's document
+  const name = tmdbStoreName(language)
+  const next = applyTmdbPatch(readTmdbStore(await port.configRead<TmdbMetadataStore>(name)), patch)
+  await port.configWrite(name, next)
   return next
 }
 
@@ -171,5 +181,5 @@ export function queueTmdbParams(queued: TmdbParams | null, next: TmdbParams): Tm
   if (!queued) return next
   const byPath = new Map<string,MovieItem>()
   for (const item of [...queued.items, ...next.items]) byPath.set(item.path ?? item.id, item)
-  return { mode:queued.mode === 'all' || next.mode === 'all' ? 'all' : 'new', items:[...byPath.values()] }
+  return { mode:queued.mode === 'all' || next.mode === 'all' ? 'all' : 'new', items:[...byPath.values()], language:next.language ?? queued.language }
 }

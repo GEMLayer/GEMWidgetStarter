@@ -15,6 +15,7 @@ import type { MediaTracks, VideoHandle, WidgetSdk } from 'gem/widgets'
 import { audioTrackLabel, subtitleTrackLabel } from './track-labels'
 import type { MovieItem } from './movie-types'
 import { trace } from './context'
+import { t as tr, num } from './words.ts'   // NEW (0.27.0, GEM Layer's V3)
 
 const props = defineProps<{
   item: MovieItem | null
@@ -248,7 +249,7 @@ function openElsewhere(event: MouseEvent) {
 function capture() {
   if (!video || props.coverBusy) return
   if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !Number.isFinite(video.currentTime)) {
-    void sdk?.ui?.().snack({ id:'media-library-cover', dedupe:'replace', text:'Wait until the movie picture is visible, then try again.', timeoutMs:5000 })
+    void sdk?.ui?.().snack({ id:'media-library-cover', dedupe:'replace', text:tr('Wait until the movie picture is visible, then try again.'), timeoutMs:5000 })
     return
   }
   emit('capture', Math.max(0, Math.round(video.currentTime * 1000)))
@@ -264,8 +265,8 @@ function playbackError() {
   if (!path) return
   void sdk?.ui?.().snack({
     id:'media-library-codec', dedupe:'replace',
-    text:'This video format or codec is not supported by the embedded player.', timeoutMs:6000,
-    actions:sdk?.openPath ? [{ label:'Open with default app', onClick:() => { void sdk.openPath!(path) } }] : undefined,
+    text:tr('This video format or codec is not supported by the embedded player.'), timeoutMs:6000,
+    actions:sdk?.openPath ? [{ label:tr('Open with default app'), onClick:() => { void sdk.openPath!(path) } }] : undefined,
   })
 }
 
@@ -345,32 +346,32 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="media-library-player" data-gem-skin="player" aria-label="Video player" @pointerdown.capture="closeMenuOutside">
+  <section class="media-library-player" data-gem-skin="player" :aria-label="tr('Video player')" @pointerdown.capture="closeMenuOutside">
     <header>
-      <button type="button" class="glu-back-icon" aria-label="Back" v-gem-tooltip="'Back'" @click="emit('close')"><span aria-hidden="true">←</span></button>
-      <strong>{{ item?.title || 'Preparing movie…' }}</strong>
+      <button type="button" class="glu-back-icon" :aria-label="tr('Back')" v-gem-tooltip="tr('Back')" @click="emit('close')"><span aria-hidden="true">←</span></button>
+      <strong>{{ item?.title || tr('Preparing movie…') }}</strong>
       <div class="media-library-player-actions">
         <template v-if="tracks && url">
-          <label class="media-library-track" :class="{ off:tracks.audio.length < 2 }" v-gem-tooltip="tracks.audio.length < 2 ? 'This movie has one audio track' : 'Audio track'">
+          <label class="media-library-track" :class="{ off:tracks.audio.length < 2 }" v-gem-tooltip="tracks.audio.length < 2 ? tr('This movie has one audio track') : tr('Audio track')">
             <span aria-hidden="true">♪</span>
-            <select :disabled="tracks.audio.length < 2" :value="audioTrack ?? 0" aria-label="Audio track" @change="chooseAudio">
+            <select :disabled="tracks.audio.length < 2" :value="audioTrack ?? 0" :aria-label="tr('Audio track')" @change="chooseAudio">
               <option v-for="(track, index) in tracks.audio" :key="index" :value="index">{{ audioTrackLabel(track, index) }}</option>
             </select>
           </label>
-          <label class="media-library-track" :class="{ off:!tracks.subtitles.length }" v-gem-tooltip="tracks.subtitles.length ? 'Subtitles' : 'This movie has no subtitles'">
+          <label class="media-library-track" :class="{ off:!tracks.subtitles.length }" v-gem-tooltip="tracks.subtitles.length ? tr('Subtitles') : tr('This movie has no subtitles')">
             <span aria-hidden="true">CC</span>
-            <select :disabled="!tracks.subtitles.length" :value="subtitleTrack ?? -1" aria-label="Subtitles" @change="chooseSubtitle">
-              <option :value="-1">Subtitles off</option>
+            <select :disabled="!tracks.subtitles.length" :value="subtitleTrack ?? -1" :aria-label="tr('Subtitles')" @change="chooseSubtitle">
+              <option :value="-1">{{ tr('Subtitles off') }}</option>
               <option v-for="(track, index) in tracks.subtitles" :key="index" :value="index" :disabled="!track.vtt && !track.image">{{ subtitleTrackLabel(track, index) }}</option>
             </select>
           </label>
         </template>
-        <button v-if="url && item?.path && sdk?.mediaVideoFramesCreate" type="button" :disabled="coverBusy" @click="capture">Use current frame as cover</button>
-        <button v-if="url && item?.path && sdk?.mediaImageCreate" type="button" :disabled="coverBusy" @click="chooseImage">Choose image…</button>
-        <button v-if="item?.path && (sdk?.openPath || sdk?.ui?.().openWith)" type="button" @click="openElsewhere($event)">{{ sdk?.ui?.().openWith ? 'Open with…' : 'Open externally' }}</button>
+        <button v-if="url && item?.path && sdk?.mediaVideoFramesCreate" type="button" :disabled="coverBusy" @click="capture">{{ tr('Use current frame as cover') }}</button>
+        <button v-if="url && item?.path && sdk?.mediaImageCreate" type="button" :disabled="coverBusy" @click="chooseImage">{{ tr('Choose image…') }}</button>
+        <button v-if="item?.path && (sdk?.openPath || sdk?.ui?.().openWith)" type="button" @click="openElsewhere($event)">{{ sdk?.ui?.().openWith ? tr('Open with…') : tr('Open externally') }}</button>
       </div>
     </header>
-    <div v-if="loading || !url" class="media-library-player-loading"><span>◌</span>Preparing playback…</div>
+    <div v-if="loading || !url" class="media-library-player-loading"><span>◌</span>{{ tr('Preparing playback…') }}</div>
     <gem-video-surface v-else-if="videoHandle" class="media-library-player-surface" :video="videoHandle" @contextmenu="openCoverMenu" />
     <video
       v-else
@@ -386,39 +387,39 @@ onBeforeUnmount(() => {
       @contextmenu="openCoverMenu"
     ></video>
     <!-- After the loading / surface / video chain (v-if / v-else-if / v-else must stay adjacent) -->
-    <div v-if="converting && url && !loading" class="media-library-converting" role="status" aria-live="polite"><span aria-hidden="true">◌</span><strong>Converting…</strong><small>GEM Layer is preparing this part of the video.</small></div>
+    <div v-if="converting && url && !loading" class="media-library-converting" role="status" aria-live="polite"><span aria-hidden="true">◌</span><strong>{{ tr('Converting…') }}</strong><small>{{ tr('GEM Layer is preparing this part of the video.') }}</small></div>
     <div v-if="upNext !== null && nextTitle" class="media-library-up-next" role="status" aria-live="polite">
-      <small>Up next</small>
+      <small>{{ tr('Up next') }}</small>
       <strong>{{ nextTitle }}</strong>
-      <div><button type="button" class="primary" @click="playNext">Play now · {{ upNext }}</button><button type="button" @click="cancelUpNext">Cancel</button></div>
+      <div><button type="button" class="primary" @click="playNext">{{ tr('Play now · {seconds}', { seconds: upNext }) }}</button><button type="button" @click="cancelUpNext">{{ tr('Cancel') }}</button></div>
     </div>
-    <div v-if="focusImage" class="media-library-cover-editor" role="dialog" aria-modal="true" aria-label="Choose the cover area">
+    <div v-if="focusImage" class="media-library-cover-editor" role="dialog" aria-modal="true" :aria-label="tr('Choose the cover area')">
       <div class="media-library-cover-editor-panel">
-        <header><div><strong>Choose the cover area</strong><small>Click or drag to keep the important part visible on the case.</small></div></header>
+        <header><div><strong>{{ tr('Choose the cover area') }}</strong><small>{{ tr('Click or drag to keep the important part visible on the case.') }}</small></div></header>
         <div class="media-library-cover-editor-body">
           <div
             class="media-library-cover-frame"
             role="application"
             tabindex="0"
-            aria-label="Choose the focal point. Arrow keys move it; hold Shift for larger steps."
+            :aria-label="tr('Choose the focal point. Arrow keys move it; hold Shift for larger steps.')"
             @pointerdown.prevent="setFocus"
             @pointermove="dragFocus"
             @keydown="moveFocus"
           >
-            <img :src="focusImage" alt="Extracted movie frame" draggable="false" />
+            <img :src="focusImage" :alt="tr('Extracted movie frame')" draggable="false" />
             <span class="media-library-cover-focus" :style="{ left:`${focus.x}%`, top:`${focus.y}%` }" aria-hidden="true"></span>
           </div>
-          <div class="media-library-cover-sample"><span :style="{ backgroundImage:`url(${focusImage})`, backgroundPosition:`${focus.x}% ${focus.y}%` }"></span><small>Case preview</small></div>
+          <div class="media-library-cover-sample"><span :style="{ backgroundImage:`url(${focusImage})`, backgroundPosition:`${focus.x}% ${focus.y}%` }"></span><small>{{ tr('Case preview') }}</small></div>
         </div>
-        <footer><button type="button" :disabled="coverBusy" @click="emit('focus-cancel')">Cancel</button><button type="button" class="primary" :disabled="coverBusy" @click="saveFocus">{{ coverBusy ? 'Saving…' : 'Use this area' }}</button></footer>
+        <footer><button type="button" :disabled="coverBusy" @click="emit('focus-cancel')">{{ tr('Cancel') }}</button><button type="button" class="primary" :disabled="coverBusy" @click="saveFocus">{{ coverBusy ? tr('Saving…') : tr('Use this area') }}</button></footer>
       </div>
     </div>
     <div v-if="coverMenu && url" class="media-library-player-cover-menu" :style="{ left:`${coverMenu.x}px`, top:`${coverMenu.y}px` }">
-      <p>Use artwork from a file or the exact frame currently on screen.</p>
-      <button type="button" :disabled="coverBusy || !sdk?.mediaVideoFramesCreate" @click="capture">{{ coverBusy ? 'Saving cover…' : 'Use current frame as cover' }}</button>
-      <button type="button" :disabled="coverBusy || !sdk?.mediaImageCreate" @click="chooseImage">Choose an image file…</button>
-      <span>Playback speed</span>
-      <div><button v-for="rate in [.75,1,1.25,1.5,2]" :key="rate" type="button" @click="setPlaybackRate(rate)">{{ rate }}×</button></div>
+      <p>{{ tr('Use artwork from a file or the exact frame currently on screen.') }}</p>
+      <button type="button" :disabled="coverBusy || !sdk?.mediaVideoFramesCreate" @click="capture">{{ coverBusy ? tr('Saving cover…') : tr('Use current frame as cover') }}</button>
+      <button type="button" :disabled="coverBusy || !sdk?.mediaImageCreate" @click="chooseImage">{{ tr('Choose an image file…') }}</button>
+      <span>{{ tr('Playback speed') }}</span>
+      <div><button v-for="rate in [.75,1,1.25,1.5,2]" :key="rate" type="button" @click="setPlaybackRate(rate)">{{ num(rate) }}×</button></div>
     </div>
   </section>
 </template>

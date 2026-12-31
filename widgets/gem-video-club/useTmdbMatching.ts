@@ -11,7 +11,7 @@
 // what it matches itself. Asked while it runs (a new scan), it does one more pass after this one. Every copy on screen
 // follows it (TmdbMessage): shows each batch and imports its artwork. This copy's own changes to the document (a scan's
 // file notes, one title matched by hand) are written as patches: to the worker while it runs, else straight here.
-import { onBeforeUnmount, ref, type Ref } from 'vue'
+import { computed, onBeforeUnmount, ref, type Ref } from 'vue'
 import type { WidgetJob, WidgetSecrets } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import { errorText, type LibraryContext } from './context'
@@ -20,16 +20,17 @@ import type { MetadataEdits } from './useMetadataEdits'
 import { bundleMovieExtras, flattenLibraryExtras } from './media'
 import { videoFingerprint, type ScannedVideo } from './scanner'
 import {
-  applyPersistedTmdbMetadata, diagnoseTmdbItem, enrichWithTmdb, persistedTmdbMetadata,
+  applyPersistedTmdbMetadata, createTmdbSession, diagnoseTmdbItem, enrichWithTmdb, persistedTmdbMetadata,
   TMDB_SECRET_HOSTS, TMDB_SECRET_NAME,
   type PersistedTmdbMetadata, type TmdbProgress,
 } from './tmdb'
 import {
-  agingTmdbPaths, applyTmdbPatch, PARSER_VERSION, patchOfResults, readTmdbStore, saveTmdbPatch, TMDB_JOB, TMDB_METADATA_STORE,
+  agingTmdbPaths, applyTmdbPatch, PARSER_VERSION, patchOfResults, readTmdbStore, saveTmdbPatch, TMDB_JOB, TMDB_METADATA_STORE, tmdbStoreName,
   TMDB_REFRESH_BATCH,
   TMDB_PROGRESS_CELL, TMDB_STATE_CELL, tmdbJobTitle,
   type TmdbMessage, type TmdbMetadataStore, type TmdbMode, type TmdbParams, type TmdbPatch, type TmdbTotals,
 } from './tmdb-job'
+import { t as tr, tn, num, tmdbLanguage } from './words.ts'   // NEW (0.27.0, GEM Layer's V3)
 
 // Moved to tmdb-job.ts (0.19.0): the worker shares them; still exported from here
 export { TMDB_JOB, TMDB_PROGRESS_CELL, TMDB_STATE_CELL }
@@ -37,9 +38,6 @@ export { TMDB_JOB, TMDB_PROGRESS_CELL, TMDB_STATE_CELL }
 type SecretStatus = Awaited<ReturnType<WidgetSecrets['status']>>
 export type TmdbState = 'idle' | 'matching' | 'ready' | 'error'
 
-function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count.toLocaleString()} ${count === 1 ? one : many}`
-}
 
 /** A plain copy: Vue's reactive objects can't be sent to a worker. */
 function plain<T>(value: T): T {
@@ -48,7 +46,20 @@ function plain<T>(value: T): T {
 
 export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: MetadataEdits) {
   const { sdk, items } = ctx
+  /**
+   * NEW (0.27.0, Guillaume: TMDB follows the language, kept per language): the language TMDB is asked in (GEM Layer's
+   * when the Video Club opened: a language change opens it again), and its document (tmdb-job.ts tmdbStoreName).
+   */
+  const language = tmdbLanguage()
+  const storeName = tmdbStoreName(language)
+  /** This language's records (its document). */
   const records = ref<Record<string,PersistedTmdbMetadata>>({})
+  /**
+   * NEW (0.27.0): another language's records (English's, what was matched before), shown while this language's aren't
+   * there yet: the shelves stay sorted, and those titles are asked again in this language at the next scan (matchNew).
+   */
+  const fallback = ref<Record<string,PersistedTmdbMetadata>>({})
+  const shownRecords = computed(() => ({ ...fallback.value, ...records.value }))
   let misses = new Set<string>()
   let fingerprints: Record<string,string> = {}
   /** NEW (0.24.0): when each record was fetched (tmdb-job.ts TMDB_KEEP_MS). */
@@ -78,17 +89,19 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   async function writeStore(change: TmdbPatch) {
     const worker = sdk?.jobs?.().current(TMDB_JOB)?.worker
     if (worker?.alive) {
-      try { await worker.call('patch', plain(change)); return } catch { /* it just ended: saved here */ }
+      try { await worker.call('patch', plain({ patch:change, language })); return } catch { /* it just ended: saved here */ }
     }
     if (!sdk?.configRead || !sdk.configWrite) return
-    await saveTmdbPatch({ configRead:sdk.configRead, configWrite:sdk.configWrite }, change)
+    await saveTmdbPatch({ configRead:sdk.configRead, configWrite:sdk.configWrite }, change, language)
   }
 
   /** CHANGED (0.19.0): read again on every mount (the worker saved what it matched while the Video Club was away). */
   async function load() {
     if (sdk?.configRead) {
       try {
-        const doc = readTmdbStore(await sdk.configRead<TmdbMetadataStore>(TMDB_METADATA_STORE))
+        const doc = readTmdbStore(await sdk.configRead<TmdbMetadataStore>(storeName))
+        // 0.27.0: in another language than English, English's records stand in until this language's come
+        if (storeName !== TMDB_METADATA_STORE) fallback.value = readTmdbStore(await sdk.configRead<TmdbMetadataStore>(TMDB_METADATA_STORE)).records
         records.value = doc.records
         // Misses found by an older parser get one more chance (Batman Beyond, 2026-10-26): readTmdbStore drops them
         misses = new Set(doc.misses)
@@ -141,8 +154,8 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     if (count === 'cache' || count > 0) {
       state.value = 'ready'
       message.value = count === 'cache'
-        ? 'Restored the current library from the lifecycle cache.'
-        : `${count} TMDB ${count === 1 ? 'match' : 'matches'} restored from cache.`
+        ? tr('Restored the current library from the lifecycle cache.')
+        : tn('{count} TMDB match restored from cache.', '{count} TMDB matches restored from cache.', count)
     } else if (state.value === 'ready') {
       state.value = 'idle'
       message.value = ''
@@ -158,11 +171,12 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   const canMatch = () => !!sdk?.networkFetch && secret.value.set && state.value !== 'matching'
 
   function summary(totals: TmdbTotals, fresh: boolean, images: number): string {
+    // CHANGED (0.27.0): each part a whole text (joined by " · ", a list)
     return [
-      `${plural(totals.matched, fresh ? 'new title' : 'title')} matched`,
-      totals.unmatched ? `${totals.unmatched.toLocaleString()} not recognized` : '',
-      totals.failed ? `${totals.failed.toLocaleString()} to retry later` : '',
-      images ? plural(images, 'image') : '',
+      fresh ? tn('{count} new title matched', '{count} new titles matched', totals.matched, { count:num(totals.matched) }) : tn('{count} title matched', '{count} titles matched', totals.matched, { count:num(totals.matched) }),
+      totals.unmatched ? tn('{count} not recognized', '{count} not recognized', totals.unmatched, { count:num(totals.unmatched) }) : '',
+      totals.failed ? tn('{count} to retry later', '{count} to retry later', totals.failed, { count:num(totals.failed) }) : '',
+      images ? tn('{count} image', '{count} images', images, { count:num(images) }) : '',
     ].filter(Boolean).join(' · ')
   }
 
@@ -197,17 +211,19 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
 
   function tookOutcome(mode: TmdbMode, totals: TmdbTotals, stopped: boolean, error: string | undefined) {
     if (error) {
-      message.value = error
-      ctx.snack('tmdb', error, 6000)
+      message.value = tr(error)   // 0.27.0: tmdb.ts's messages are English (the worker's): translated here
+      ctx.snack('tmdb', message.value, 6000)
       return
     }
     void artwork.then(() => {
       const images = imagesThisPass
       imagesThisPass = 0
       message.value = stopped
-        ? `Stopped: ${summary(totals, mode === 'new', images)}. The rest at the next scan or "Refresh matches".`
+        ? tr('Stopped: {summary}. The rest at the next scan or “Refresh matches”.', { summary:summary(totals, mode === 'new', images) })
         : summary(totals, mode === 'new', images)
-      if (!stopped && (mode === 'all' || totals.matched)) ctx.snack('tmdb', `TMDB matched ${plural(totals.matched, mode === 'new' ? 'new title' : 'title')}.`, 4000)
+      if (!stopped && (mode === 'all' || totals.matched)) ctx.snack('tmdb', mode === 'new'
+        ? tn('TMDB matched {count} new title.', 'TMDB matched {count} new titles.', totals.matched, { count:num(totals.matched) })
+        : tn('TMDB matched {count} title.', 'TMDB matched {count} titles.', totals.matched, { count:num(totals.matched) }), 4000)
     })
   }
 
@@ -256,7 +272,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   async function start(params: TmdbParams): Promise<boolean> {
     const jobs = sdk?.jobs?.()
     if (!jobs) return false
-    const sent = plain(params)
+    const sent = plain({ ...params, language })   // 0.27.0: asked in this language, saved in its document
     const running = jobs.current(TMDB_JOB)
     if (running?.worker?.alive) {
       try { await running.worker.call('again', sent) } catch (error) { console.warn('[Media Library] the TMDB matching running didn\'t take it', error) }
@@ -271,7 +287,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     if (!job.worker) {
       job.end()
       state.value = 'error'
-      message.value = 'TMDB matching needs a newer GEM Layer (one that runs work off its page).'
+      message.value = tr('TMDB matching needs a newer GEM Layer (one that runs work off its page).')
       return false
     }
     message.value = ''
@@ -293,7 +309,8 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   async function matchNew(): Promise<number> {
     if (!sdk?.networkFetch || !secret.value.set) return 0
     const all = flattenLibraryExtras(items.value)
-    const fresh = all.filter(item => item.path && !item.tmdbMatchAttempted)
+    // CHANGED (0.27.0): and those shown with another language's record (not asked in this one yet)
+    const fresh = all.filter(item => item.path && (!item.tmdbMatchAttempted || (fallback.value[item.path] && !records.value[item.path] && !misses.has(item.path))))
     // NEW (0.24.0): and quietly, the titles matched over 5 months ago (a few a pass), before TMDB's 6 months run out
     const aging = new Set(agingTmdbPaths(askedAt).slice(0, TMDB_REFRESH_BATCH))
     const refresh = aging.size ? all.filter(item => item.path && item.tmdbMatchAttempted && aging.has(item.path)) : []
@@ -309,14 +326,14 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
     const revision = ctx.revision()
     queryBusy.value = true
     try {
-      const attempts = await diagnoseTmdbItem(sdk, item)
+      const attempts = await diagnoseTmdbItem(sdk, item, language)
       const matched = attempts.find(attempt => attempt.chosen)
       const label = matched?.chosen?.title || matched?.chosen?.name
       if (!matched) {
-        message.value = `No TMDB match for ${item.title}. Rename the title to the movie's real name, then try again.`
+        message.value = tr("No TMDB match for {title}. Rename the title to the movie's real name, then try again.", { title:item.title })
       } else {
         const current = items.value.find(candidate => candidate.path && candidate.path === item.path) ?? item
-        const result = await enrichWithTmdb(sdk, [providerBase(current)])
+        const result = await enrichWithTmdb(sdk, [providerBase(current)], undefined, createTmdbSession(sdk, { language }))
         if (revision !== ctx.revision()) return
         const providerItem = result.items[0]
         const metadata = providerItem ? persistedTmdbMetadata(providerItem) : undefined
@@ -331,15 +348,17 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
           if (preferArtwork && providerItem.tmdbPosterPath) await covers.useTmdbPoster(applied)
           ctx.sync()
           state.value = 'ready'
-          message.value = `Matched ${label || item.title} (${matched.validation.resultYear || 'year unknown'})${preferArtwork && providerItem.tmdbPosterPath ? ' with its TMDB artwork' : ''}.`
+          message.value = preferArtwork && providerItem.tmdbPosterPath
+            ? tr('Matched {title} ({year}) with its TMDB artwork.', { title:label || item.title, year:matched.validation.resultYear || tr('year unknown') })
+            : tr('Matched {title} ({year}).', { title:label || item.title, year:matched.validation.resultYear || tr('year unknown') })
         } else {
-          message.value = `TMDB suggested ${label || 'a title'}, but it did not pass the match check.`
+          message.value = label ? tr('TMDB suggested {title}, but it did not pass the match check.', { title:label }) : tr('TMDB suggested a title, but it did not pass the match check.')
         }
       }
       ctx.snack('tmdb-query', message.value, 7000)
     } catch (error) {
       message.value = errorText(error)
-      ctx.snack('tmdb-query', `TMDB lookup failed: ${message.value}`, 7000)
+      ctx.snack('tmdb-query', tr('TMDB lookup failed: {why}', { why:message.value }), 7000)
     } finally {
       queryBusy.value = false
     }
@@ -363,22 +382,23 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
       // CHANGED (0.23.0): with GEM Layer's "Don't have one?" help (GEM Layer 2026-12-23; older shells ignore it): TMDB's
       // API page opens in a GEM Navigator window, and the box comes back when it closes, for the token to be pasted
       const result = await sdk.secrets().prompt({
-        name:TMDB_SECRET_NAME, label:'TMDB API Read Access Token', hosts:[...TMDB_SECRET_HOSTS],
+        name:TMDB_SECRET_NAME, label:tr('TMDB API Read Access Token'), hosts:[...TMDB_SECRET_HOSTS],
         help:{
           url:'https://www.themoviedb.org/signup',
-          goal:{ label:'Go to the API page', url:'https://www.themoviedb.org/settings/api' },
+          goal:{ label:tr('Go to the API page'), url:'https://www.themoviedb.org/settings/api' },
+          // 0.27.0: TMDB's own pages stay in its words ("API Read Access Token"); GEM Layer's button is « Je l’ai copiée » in French
           steps:[
-            'Create a free TMDB account (or log in), and confirm your email if TMDB asks.',
-            'Click "Go to the API page" in the window\'s bar, and request a key. For your own video library, that is personal use.',
-            'Copy the "API Read Access Token" (the long one), then click "I\'ve copied it".',
-            'Paste it in the field below (Ctrl+V) and save.',
+            tr('Create a free TMDB account (or log in), and confirm your email if TMDB asks.'),
+            tr('Click “Go to the API page” in the window’s bar, and request a key. For your own video library, that is personal use.'),
+            tr('Copy the “API Read Access Token” (the long one), then click “I’ve copied it”.'),
+            tr('Paste it in the field below (Ctrl+V) and save.'),
           ],
         },
       })
       if (result.saved) {
         await refreshSecret()
         state.value = 'idle'
-        message.value = 'TMDB token saved securely by GEM Layer.'
+        message.value = tr('TMDB token saved securely by GEM Layer.')
       }
     } catch (error) {
       state.value = 'error'
@@ -395,7 +415,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
       await sdk.secrets().delete(TMDB_SECRET_NAME)
       await refreshSecret()
       state.value = 'idle'
-      message.value = 'TMDB token removed.'
+      message.value = tr('TMDB token removed.')
     } catch (error) {
       state.value = 'error'
       message.value = errorText(error)
@@ -407,7 +427,7 @@ export function useTmdbMatching(ctx: LibraryContext, covers: Covers, edits: Meta
   onBeforeUnmount(unfollow)
 
   return {
-    records, secret, secretBusy, queryBusy, state, progress, message,
+    records, shownRecords, secret, secretBusy, queryBusy, state, progress, message,
     load, noteRestored, noteScanned, markMisses, canMatch, matchAll, matchNew, matchOne, refreshSecret, promptSecret, forgetSecret,
   }
 }

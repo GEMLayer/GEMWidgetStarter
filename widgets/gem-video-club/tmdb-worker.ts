@@ -28,6 +28,8 @@ const port: TmdbPort = { networkFetch: (url, options) => net.fetch(url, options 
 const docs: TmdbStorePort = { configRead: <T>(name: string) => store.read<T>(name), configWrite: (name, data) => store.write(name, data) }
 
 let queued: TmdbParams | null = null
+/** NEW (0.27.0): the language of the run going on (its document gets what it matches). */
+let language: string | undefined
 let unsaved: TmdbPatch = {}
 let saveTimer: ReturnType<typeof setTimeout> | undefined
 let saving: Promise<void> = Promise.resolve()
@@ -44,7 +46,7 @@ function flush(): Promise<void> {
     const patch = unsaved
     if (!tmdbPatchSize(patch)) return
     unsaved = {}
-    try { await saveTmdbPatch(docs, patch) } catch (error) {
+    try { await saveTmdbPatch(docs, patch, language) } catch (error) {
       // Kept for the next save
       unsaved = mergeTmdbPatches(patch, unsaved)
       console.warn('[Media Library] the TMDB matches were not saved', error)
@@ -57,8 +59,15 @@ export function again(params: TmdbParams): void {
   queued = queueTmdbParams(queued, params)
 }
 
-export function patch(p: TmdbPatch): void {
-  unsaved = mergeTmdbPatches(unsaved, p)
+/** CHANGED (0.27.0): a page's change, with its language: another language's is saved in its document at once. */
+export function patch(p: TmdbPatch | { patch: TmdbPatch; language?: string }): void {
+  const change = 'patch' in p ? p.patch : p
+  const lang = 'patch' in p ? p.language : undefined
+  if ((lang || 'en-US') !== (language || 'en-US')) {
+    saving = saving.then(() => saveTmdbPatch(docs, change, lang).then(() => {}, error => console.warn('[Media Library] the TMDB notes were not saved', error)))
+    return
+  }
+  unsaved = mergeTmdbPatches(unsaved, change)
   saveSoon()
 }
 
@@ -66,10 +75,13 @@ export async function run(job: WorkerJob<TmdbParams>): Promise<void> {
   const post = (m: TmdbMessage) => job.post(m)
   job.onStop(() => { void flush() })
   // One paced session for the whole run: each show, season and genre list asked once
-  const session = createTmdbSession(port)
+  language = job.params.language
+  let session = createTmdbSession(port, { language })
   let params: TmdbParams | null = job.params
   try {
     while (params && !job.stopped) {
+      // 0.27.0: a pass asked in another language (the language changed meanwhile): what's matched saved first, then a new session
+      if ((params.language || 'en-US') !== (language || 'en-US')) { await flush(); language = params.language; session = createTmdbSession(port, { language }) }
       const { mode, items } = params
       const totals: TmdbTotals = { matched:0, unmatched:0, failed:0 }
       let error: string | undefined

@@ -10,6 +10,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { startRename, observeSize } from 'gem/widgets'
 import { ArtworkFrame, StoreDetail, formatYear } from '@shared/library-ui'
 import { extraDisplayName, formatCue, formatRuntime, type MovieItem } from './movie-types'
+import { t as tr, tn, num } from './words.ts'   // NEW (0.27.0, GEM Layer's V3)
 
 const props = defineProps<{
   item: MovieItem
@@ -138,7 +139,7 @@ function bindPreviewVideo(element: unknown) {
 
 function previewStalled() {
   if (previewReady.value || !liveVideo) return
-  previewError.value = 'Motion preview is too slow for this file'
+  previewError.value = tr('Motion preview is too slow for this file')
   console.warn(`[Media Library] ${previewError.value}: ${props.item.title}`)
   stopAllPreview()
 }
@@ -153,7 +154,7 @@ function stopAllPreview() {
   emit('preview', null)
 }
 
-const resumeLabel = computed(() => props.item.resumeSeconds ? `Resume at ${formatPosition(props.item.resumeSeconds)}` : '')
+const resumeLabel = computed(() => props.item.resumeSeconds ? tr('Resume at {time}', { time: formatPosition(props.item.resumeSeconds) }) : '')
 const backdropSource = computed(() => props.previewImageSrcs?.find(Boolean) || props.item.previewImageSrc || '')
 const tmdbRatingPercent = computed(() => `${Math.max(0,Math.min(100,(props.item.tmdbRating ?? 0) * 10))}%`)
 const hasTmdbPage = computed(() => Number.isInteger(props.item.tmdbId) && Number(props.item.tmdbId) > 0 && !!props.item.tmdbType)
@@ -342,10 +343,10 @@ function saveGenres() {
 function previewFailed(event: Event) {
   const code = (event.currentTarget as HTMLVideoElement).error?.code
   previewError.value = code === MediaError.MEDIA_ERR_DECODE || code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED
-    ? 'Motion preview unavailable for this codec'
+    ? tr('Motion preview unavailable for this codec')
     : code === MediaError.MEDIA_ERR_NETWORK
-      ? 'Preview stream could not be read'
-      : 'Preview could not be loaded'
+      ? tr('Preview stream could not be read')
+      : tr('Preview could not be loaded')
   stopAllPreview()
   console.warn(`[Media Library] ${previewError.value}: ${props.item.title} (media error ${code ?? 'unknown'})`)
 }
@@ -379,26 +380,26 @@ onBeforeUnmount(() => {
     class="vc-store-detail"
     :class="{ ejecting }"
     :item="item"
-    :kicker="`From ${item.primaryGenre}`"
+    :kicker="tr('From {genre}', { genre: tr(item.primaryGenre) })"
     :flipped="flipped"
     @update:flipped="emit('flip')"
     @close="emit('close')"
   >
     <template #controls>
-      <button type="button" class="primary" :disabled="ejecting" v-gem-tooltip="resumeLabel || undefined" @click="playMedia"><span aria-hidden="true">▶</span><b>{{ item.resumeSeconds ? 'Resume' : item.watched ? 'Watch again' : 'Play' }}</b></button>
-      <button v-if="item.resumeSeconds" type="button" @click="emit('play-from-start')"><span aria-hidden="true">⏮</span><b>Start over</b></button>
-      <button v-if="item.path && canOpenExternally" type="button" v-gem-tooltip="openWithChoice ? 'Open it in another app' : 'Open with your default video app'" @click="emit('open-external', $event.currentTarget as HTMLElement)"><span aria-hidden="true">⧉</span><b>{{ openWithChoice ? 'Open with…' : 'Default app' }}</b></button>
-      <button v-if="item.path && canShowInFolder" type="button" @click="emit('show-in-folder')"><span aria-hidden="true">⌖</span><b>Show media file</b></button>
+      <button type="button" class="primary" :disabled="ejecting" v-gem-tooltip="resumeLabel || undefined" @click="playMedia"><span aria-hidden="true">▶</span><b>{{ item.resumeSeconds ? tr('Resume') : item.watched ? tr('Watch again') : tr('Play') }}</b></button>
+      <button v-if="item.resumeSeconds" type="button" @click="emit('play-from-start')"><span aria-hidden="true">⏮</span><b>{{ tr('Start over') }}</b></button>
+      <button v-if="item.path && canOpenExternally" type="button" v-gem-tooltip="openWithChoice ? tr('Open it in another app') : tr('Open with your default video app')" @click="emit('open-external', $event.currentTarget as HTMLElement)"><span aria-hidden="true">⧉</span><b>{{ openWithChoice ? tr('Open with…') : tr('Default app') }}</b></button>
+      <button v-if="item.path && canShowInFolder" type="button" @click="emit('show-in-folder')"><span aria-hidden="true">⌖</span><b>{{ tr('Show media file') }}</b></button>
     </template>
 
     <template #behind>
       <span class="glu-dvd-disc" aria-hidden="true"><i></i></span>
       <!-- 0.17.5: not while the back is shown (its T / G / ¶ buttons are in that corner) -->
-      <button v-if="item.path && !flipped" type="button" class="glu-artwork-edit" v-gem-tooltip="'Change artwork'" aria-label="Change artwork" @click="emit('edit-artwork')">✎</button>
+      <button v-if="item.path && !flipped" type="button" class="glu-artwork-edit" v-gem-tooltip="tr('Change artwork')" :aria-label="tr('Change artwork')" @click="emit('edit-artwork')">✎</button>
     </template>
 
     <template #front>
-      <span class="glu-detail-title"><strong>{{ item.title }}</strong><small>A GEM VIDEO SELECTION</small></span>
+      <span class="glu-detail-title"><strong>{{ item.title }}</strong><small>{{ tr('A GEM VIDEO SELECTION') }}</small></span>
     </template>
 
     <template #back>
@@ -410,12 +411,12 @@ onBeforeUnmount(() => {
         :class="{ playing:activePreview === index }"
         :style="storePreviewStyle(index)"
         role="img"
-        :aria-label="`${cue.label} preview at ${formatCue(cue.seconds)}`"
+        :aria-label="tr('{scene} preview at {time}', { scene: tr(cue.label), time: formatCue(cue.seconds) })"
         @pointerenter.stop="queuePreview(index)"
         @pointerleave.stop="stopPreview()"
         @click.stop
       >
-        <small>{{ activePreview === index ? (previewReady ? 'Playing' : 'Loading…') : cue.label }}</small>
+        <small>{{ activePreview === index ? (previewReady ? tr('Playing') : tr('Loading…')) : tr(cue.label) }}</small>
         <i v-if="activePreview === index" :style="{ transform:`scaleX(${activeProgress(index)})` }" aria-hidden="true"></i>
       </span>
       <span class="glu-sd-back-copy">
@@ -450,45 +451,45 @@ onBeforeUnmount(() => {
           @error="previewFailed"
           @contextmenu.prevent
         ></video>
-        <small>{{ previewReady ? 'Playing' : 'Loading…' }}</small>
+        <small>{{ previewReady ? tr('Playing') : tr('Loading…') }}</small>
         <i :style="{ transform:`scaleX(${activeProgress(activeStorePreview.index)})` }"></i>
       </span>
-      <div v-if="flipped && item.path" class="glu-sd-edit-tools" aria-label="Edit case details" @click.stop>
-        <button type="button" v-gem-tooltip="'Rename title'" aria-label="Rename title" @click="beginTitleRename">T</button>
-        <button type="button" v-gem-tooltip="'Edit genres locally'" aria-label="Edit genres locally" @click="beginGenresEdit">G</button>
-        <button type="button" v-gem-tooltip="'Edit synopsis locally'" aria-label="Edit synopsis locally" @click="beginSynopsisEdit">¶</button>
+      <div v-if="flipped && item.path" class="glu-sd-edit-tools" :aria-label="tr('Edit case details')" @click.stop>
+        <button type="button" v-gem-tooltip="tr('Rename title')" :aria-label="tr('Rename title')" @click="beginTitleRename">T</button>
+        <button type="button" v-gem-tooltip="tr('Edit genres locally')" :aria-label="tr('Edit genres locally')" @click="beginGenresEdit">G</button>
+        <button type="button" v-gem-tooltip="tr('Edit synopsis locally')" :aria-label="tr('Edit synopsis locally')" @click="beginSynopsisEdit">¶</button>
       </div>
-      <form v-if="flipped && editingGenres" class="glu-sd-editor" aria-label="Edit genres" @click.stop @submit.prevent="saveGenres">
-        <label for="glu-store-genres">Genres, separated by commas</label>
+      <form v-if="flipped && editingGenres" class="glu-sd-editor" :aria-label="tr('Edit genres')" @click.stop @submit.prevent="saveGenres">
+        <label for="glu-store-genres">{{ tr('Genres, separated by commas') }}</label>
         <input id="glu-store-genres" v-model="genresDraft" autofocus @keydown.esc.stop.prevent="editingGenres = false" />
-        <div><button type="button" @click="editingGenres = false">Cancel</button><button type="submit" class="primary">Save</button></div>
+        <div><button type="button" @click="editingGenres = false">{{ tr('Cancel') }}</button><button type="submit" class="primary">{{ tr('Save') }}</button></div>
       </form>
-      <form v-if="flipped && editingSynopsis" class="glu-sd-editor tall" aria-label="Edit synopsis" @click.stop @submit.prevent="saveSynopsis">
-        <label for="glu-store-synopsis">Synopsis</label>
-        <textarea id="glu-store-synopsis" v-model="synopsisDraft" rows="6" autofocus aria-label="Local media description" @keydown.esc.stop.prevent="editingSynopsis = false"></textarea>
-        <div><button type="button" @click="editingSynopsis = false">Cancel</button><button type="submit" class="primary">Save</button></div>
+      <form v-if="flipped && editingSynopsis" class="glu-sd-editor tall" :aria-label="tr('Edit synopsis')" @click.stop @submit.prevent="saveSynopsis">
+        <label for="glu-store-synopsis">{{ tr('Synopsis') }}</label>
+        <textarea id="glu-store-synopsis" v-model="synopsisDraft" rows="6" autofocus :aria-label="tr('Local media description')" @keydown.esc.stop.prevent="editingSynopsis = false"></textarea>
+        <div><button type="button" @click="editingSynopsis = false">{{ tr('Cancel') }}</button><button type="submit" class="primary">{{ tr('Save') }}</button></div>
       </form>
     </template>
 
     <template #side>
-      <button v-if="hasTmdbPage" type="button" class="glu-sd-rating" v-gem-tooltip="'Read reviews on TMDB'" @click="emit('open-tmdb')">
+      <button v-if="hasTmdbPage" type="button" class="glu-sd-rating" v-gem-tooltip="tr('Read reviews on TMDB')" @click="emit('open-tmdb')">
         <span class="glu-sd-stars" aria-hidden="true"><i :style="{ width:tmdbRatingPercent }">★★★★★</i>★★★★★</span>
         <strong>{{ item.tmdbRating ? item.tmdbRating.toFixed(1) : '—' }}<small>/10</small></strong>
-        <span>TMDB rating</span>
-        <em>Read reviews ↗</em>
+        <span>{{ tr('TMDB rating') }}</span>
+        <em>{{ tr('Read reviews ↗') }}</em>
       </button>
       <div v-else class="glu-sd-rating static">
         <span class="glu-sd-stars" aria-hidden="true">★★★★★</span>
-        <strong>Not rated</strong>
-        <small>Match this title with TMDB to see its rating.</small>
+        <strong>{{ tr('Not rated') }}</strong>
+        <small>{{ tr('Match this title with TMDB to see its rating.') }}</small>
       </div>
-      <section v-if="item.extras?.length" ref="extrasPanel" class="glu-store-extras-panel" aria-label="Extras">
+      <section v-if="item.extras?.length" ref="extrasPanel" class="glu-store-extras-panel" :aria-label="tr('Extras')">
         <header>
-          <span>Extras</span>
+          <span>{{ tr('Extras') }}</span>
           <span v-if="extrasPages > 1" class="glu-store-extras-pager">
-            <button type="button" aria-label="Previous extras" v-gem-tooltip="'Previous'" @click="turnExtras(-1)">‹</button>
-            <small :aria-label="`Page ${extrasPage + 1} of ${extrasPages}, ${item.extras.length} extras`">{{ extrasPage + 1 }}/{{ extrasPages }}</small>
-            <button type="button" aria-label="More extras" v-gem-tooltip="'More'" @click="turnExtras(1)">›</button>
+            <button type="button" :aria-label="tr('Previous extras')" v-gem-tooltip="tr('Previous')" @click="turnExtras(-1)">‹</button>
+            <small :aria-label="tn('Page {page} of {pages}, {count} extra', 'Page {page} of {pages}, {count} extras', item.extras.length, { page: extrasPage + 1, pages: extrasPages })">{{ extrasPage + 1 }}/{{ extrasPages }}</small>
+            <button type="button" :aria-label="tr('More extras')" v-gem-tooltip="tr('More')" @click="turnExtras(1)">›</button>
           </span>
           <small v-else>{{ item.extras.length }}</small>
         </header>
@@ -500,11 +501,11 @@ onBeforeUnmount(() => {
               :class="{ bare:!extraThumbs?.[extra.path ?? ''] }"
               :style="extraThumbs?.[extra.path ?? ''] ? { backgroundImage:`url(${JSON.stringify(extraThumbs[extra.path ?? ''])})` } : undefined"
             >
-              <button type="button" class="glu-store-extra-play" :aria-label="`Play ${extraDisplayName(extra, item.title)}`" v-gem-tooltip="`Play ${fileName(extra)}`" @click="emit('play-extra', extra)">
+              <button type="button" class="glu-store-extra-play" :aria-label="tr('Play {name}', { name: extraDisplayName(extra, item.title) })" v-gem-tooltip="tr('Play {name}', { name: fileName(extra) })" @click="emit('play-extra', extra)">
                 <span class="glu-store-extra-icon" aria-hidden="true">▶</span>
                 <small>{{ formatRuntime(extra.runtimeMinutes) }}</small>
               </button>
-              <button v-if="extra.path && canShowInFolder" type="button" class="glu-store-extra-find" :aria-label="`Show ${extraDisplayName(extra, item.title)} in GemLayer`" v-gem-tooltip="'Show in GemLayer'" @click="emit('show-extra-in-folder', extra)"><span aria-hidden="true">⌖</span><b>Find</b></button>
+              <button v-if="extra.path && canShowInFolder" type="button" class="glu-store-extra-find" :aria-label="tr('Show {name} in GEM Layer', { name: extraDisplayName(extra, item.title) })" v-gem-tooltip="tr('Show in GEM Layer')" @click="emit('show-extra-in-folder', extra)"><span aria-hidden="true">⌖</span><b>{{ tr('Find') }}</b></button>
             </div>
           </div>
         </div>
@@ -512,10 +513,10 @@ onBeforeUnmount(() => {
     </template>
   </StoreDetail>
 
-  <article v-else class="glu-detail" :aria-label="`${item.title} details`">
+  <article v-else class="glu-detail" :aria-label="tr('{title} details', { title: item.title })">
     <header class="glu-detail-header">
-      <button type="button" class="glu-back-icon" aria-label="Back" v-gem-tooltip="'Back'" @click="emit('close')"><span aria-hidden="true">←</span></button>
-      <span>From {{ item.primaryGenre }}</span>
+      <button type="button" class="glu-back-icon" :aria-label="tr('Back')" v-gem-tooltip="tr('Back')" @click="emit('close')"><span aria-hidden="true">←</span></button>
+      <span>{{ tr('From {genre}', { genre: tr(item.primaryGenre) }) }}</span>
       <span aria-hidden="true"></span>
     </header>
     <div class="glu-detail-body">
@@ -525,12 +526,12 @@ onBeforeUnmount(() => {
             type="button"
             class="glu-detail-case"
             :class="{ flipped }"
-            :aria-label="flipped ? `Show the front of ${item.title}` : `Turn ${item.title} over for its synopsis`"
+            :aria-label="flipped ? tr('Show the front of {title}', { title: item.title }) : tr('Turn {title} over for its synopsis', { title: item.title })"
             @click="emit('flip')"
           >
             <span class="glu-detail-face glu-detail-front">
-              <ArtworkFrame :artwork="item.artwork" :alt="`${item.title} front artwork`" />
-              <span class="glu-detail-title"><strong>{{ item.title }}</strong><small>A GEM VIDEO SELECTION</small></span>
+              <ArtworkFrame :artwork="item.artwork" :alt="tr('{title} front artwork', { title: item.title })" />
+              <span class="glu-detail-title"><strong>{{ item.title }}</strong><small>{{ tr('A GEM VIDEO SELECTION') }}</small></span>
             </span>
             <span class="glu-detail-face glu-detail-back">
               <span class="glu-back-kicker">{{ item.genres.join(' · ') }}</span>
@@ -541,45 +542,45 @@ onBeforeUnmount(() => {
             </span>
           </button>
         </div>
-        <button v-if="item.path" type="button" class="glu-artwork-edit" v-gem-tooltip="'Change artwork'" aria-label="Change artwork" @click="emit('edit-artwork')">✎</button>
-        <button type="button" class="glu-turn" @click="emit('flip')">{{ flipped ? 'Show front' : 'Turn case over' }}</button>
+        <button v-if="item.path" type="button" class="glu-artwork-edit" v-gem-tooltip="tr('Change artwork')" :aria-label="tr('Change artwork')" @click="emit('edit-artwork')">✎</button>
+        <button type="button" class="glu-turn" @click="emit('flip')">{{ flipped ? tr('Show front') : tr('Turn case over') }}</button>
       </div>
       <div class="glu-detail-copy">
-        <p class="glu-eyebrow">{{ item.seriesTitle ? `${item.seriesTitle} · Season ${item.seasonNumber}` : item.primaryGenre }} · {{ formatYear(item.year) }}</p>
+        <p class="glu-eyebrow">{{ item.seriesTitle ? `${item.seriesTitle} · ${tr('Season {n}', { n: item.seasonNumber })}` : tr(item.primaryGenre) }} · {{ formatYear(item.year) }}</p>
         <h1>{{ item.title }}</h1>
-        <p class="glu-meta">{{ formatRuntime(item.runtimeMinutes) }} <span>•</span> {{ item.rating }} <template v-if="item.tmdbRating"><span>•</span> ★ {{ item.tmdbRating.toFixed(1) }}</template> <template v-if="item.watched"><span>•</span> ✓ Watched</template> <span v-if="item.resolution">•</span> {{ item.resolution }} <span>•</span> {{ item.genres.join(', ') }} <button v-if="item.path" type="button" class="glu-edit-icon" v-gem-tooltip="'Edit genres locally'" aria-label="Edit genres locally" @click="beginGenresEdit">✎</button></p>
+        <p class="glu-meta">{{ formatRuntime(item.runtimeMinutes) }} <span>•</span> {{ item.rating }} <template v-if="item.tmdbRating"><span>•</span> ★ {{ num(item.tmdbRating, 1) }}</template> <template v-if="item.watched"><span>•</span> ✓ {{ tr('Watched') }}</template> <span v-if="item.resolution">•</span> {{ item.resolution }} <span>•</span> {{ item.genres.map(g => tr(g)).join(', ') }} <button v-if="item.path" type="button" class="glu-edit-icon" v-gem-tooltip="tr('Edit genres locally')" :aria-label="tr('Edit genres locally')" @click="beginGenresEdit">✎</button></p>
         <div v-if="editingGenres" class="glu-local-editor glu-genre-editor">
-          <input v-model="genresDraft" aria-label="Genres separated by commas" @keydown.enter.prevent="saveGenres" @keydown.escape.stop.prevent="editingGenres = false" />
-          <button type="button" class="primary" @click="saveGenres">Save</button><button type="button" @click="editingGenres = false">Cancel</button>
+          <input v-model="genresDraft" :aria-label="tr('Genres separated by commas')" @keydown.enter.prevent="saveGenres" @keydown.escape.stop.prevent="editingGenres = false" />
+          <button type="button" class="primary" @click="saveGenres">{{ tr('Save') }}</button><button type="button" @click="editingGenres = false">{{ tr('Cancel') }}</button>
         </div>
         <div v-if="!editingSynopsis" class="glu-synopsis-row">
           <p class="glu-synopsis">{{ item.synopsis }}</p>
-          <button v-if="item.path" type="button" class="glu-edit-icon" v-gem-tooltip="'Edit description locally'" aria-label="Edit description locally" @click="beginSynopsisEdit">✎</button>
+          <button v-if="item.path" type="button" class="glu-edit-icon" v-gem-tooltip="tr('Edit description locally')" :aria-label="tr('Edit description locally')" @click="beginSynopsisEdit">✎</button>
         </div>
         <div v-else class="glu-local-editor glu-synopsis-editor">
-          <textarea v-model="synopsisDraft" rows="5" aria-label="Local media description" @keydown.escape.stop.prevent="editingSynopsis = false"></textarea>
-          <div><button type="button" class="primary" @click="saveSynopsis">Save</button><button type="button" @click="editingSynopsis = false">Cancel</button></div>
+          <textarea v-model="synopsisDraft" rows="5" :aria-label="tr('Local media description')" @keydown.escape.stop.prevent="editingSynopsis = false"></textarea>
+          <div><button type="button" class="primary" @click="saveSynopsis">{{ tr('Save') }}</button><button type="button" @click="editingSynopsis = false">{{ tr('Cancel') }}</button></div>
         </div>
-        <p v-if="item.metadataSource === 'tmdb'" class="glu-metadata-credit">{{ item.localMetadataOverride ? 'Base metadata supplied by TMDB · local edits applied.' : 'Metadata supplied by TMDB.' }}</p>
+        <p v-if="item.metadataSource === 'tmdb'" class="glu-metadata-credit">{{ item.localMetadataOverride ? tr('Base metadata supplied by TMDB · local edits applied.') : tr('Metadata supplied by TMDB.') }}</p>
         <div class="glu-actions">
-          <button type="button" class="primary" v-gem-tooltip="resumeLabel || undefined" @click="playMedia">{{ item.resumeSeconds ? `▶ ${resumeLabel}` : item.mediaKind === 'episode' ? '▶ Play episode' : '▶ Play movie' }}</button>
-          <button v-if="item.resumeSeconds" type="button" @click="emit('play-from-start')">⏮ Start over</button>
-          <button v-if="item.path && canOpenExternally" type="button" v-gem-tooltip="openWithChoice ? 'Open it in another app' : 'Open with your default video app'" @click="emit('open-external', $event.currentTarget as HTMLElement)">⧉ {{ openWithChoice ? 'Open with…' : 'Open in default app' }}</button>
-          <button v-if="item.path && canShowInFolder" type="button" @click="emit('show-in-folder')">Show media file</button>
+          <button type="button" class="primary" v-gem-tooltip="resumeLabel || undefined" @click="playMedia">{{ item.resumeSeconds ? `▶ ${resumeLabel}` : item.mediaKind === 'episode' ? `▶ ${tr('Play episode')}` : `▶ ${tr('Play movie')}` }}</button>
+          <button v-if="item.resumeSeconds" type="button" @click="emit('play-from-start')">⏮ {{ tr('Start over') }}</button>
+          <button v-if="item.path && canOpenExternally" type="button" v-gem-tooltip="openWithChoice ? tr('Open it in another app') : tr('Open with your default video app')" @click="emit('open-external', $event.currentTarget as HTMLElement)">⧉ {{ openWithChoice ? tr('Open with…') : tr('Open in default app') }}</button>
+          <button v-if="item.path && canShowInFolder" type="button" @click="emit('show-in-folder')">{{ tr('Show media file') }}</button>
         </div>
 
-        <section v-if="item.extras?.length" class="glu-extras" aria-label="Movie extras">
-          <div class="glu-extras-heading"><h2>Extras</h2><span>{{ item.extras.length }} {{ item.extras.length === 1 ? 'video' : 'videos' }} found {{ item.seriesTitle ? `with ${item.seriesTitle}` : 'beside this movie' }}</span></div>
+        <section v-if="item.extras?.length" class="glu-extras" :aria-label="tr('Movie extras')">
+          <div class="glu-extras-heading"><h2>{{ tr('Extras') }}</h2><span>{{ item.seriesTitle ? tn('{count} video found with {series}', '{count} videos found with {series}', item.extras.length, { series: item.seriesTitle }) : tn('{count} video found beside this movie', '{count} videos found beside this movie', item.extras.length) }}</span></div>
           <div class="glu-extra-list">
             <article v-for="extra in item.extras" :key="extra.id" class="glu-extra">
               <div><strong>{{ extra.title }}</strong><small>{{ formatRuntime(extra.runtimeMinutes) }}<template v-if="extra.resolution"> · {{ extra.resolution }}</template></small></div>
-              <div class="glu-extra-actions"><button type="button" class="primary" @click="emit('play-extra',extra)">▶ Play</button><button v-if="extra.path && canShowInFolder" type="button" @click="emit('show-extra-in-folder',extra)">Show file</button></div>
+              <div class="glu-extra-actions"><button type="button" class="primary" @click="emit('play-extra',extra)">▶ {{ tr('Play') }}</button><button v-if="extra.path && canShowInFolder" type="button" @click="emit('show-extra-in-folder',extra)">{{ tr('Show file') }}</button></div>
             </article>
           </div>
         </section>
 
-        <section class="glu-previews" aria-label="Scene previews">
-          <div class="glu-preview-heading"><h2>Look inside</h2><span>{{ previewError || previewFramesMessage || (previewFramesLoading ? 'Preparing scene stills…' : item.path ? 'Hover or focus to play' : 'Artwork preview') }}</span></div>
+        <section class="glu-previews" :aria-label="tr('Scene previews')">
+          <div class="glu-preview-heading"><h2>{{ tr('Look inside') }}</h2><span>{{ previewError || previewFramesMessage || (previewFramesLoading ? tr('Preparing scene stills…') : item.path ? tr('Hover or focus to play') : tr('Artwork preview')) }}</span></div>
           <div class="glu-preview-grid">
             <button
               v-for="(cue, index) in item.previews"
@@ -588,20 +589,20 @@ onBeforeUnmount(() => {
               class="glu-preview"
               :class="{ playing: activePreview === index }"
               :style="previewStyle(cue.tone,index)"
-              :aria-label="`Preview ${cue.label} at ${formatCue(cue.seconds)}`"
+              :aria-label="tr('Preview {scene} at {time}', { scene: tr(cue.label), time: formatCue(cue.seconds) })"
               @pointerenter="queuePreview(index)"
               @pointerleave="stopPreview()"
               @focus="queuePreview(index)"
               @blur="stopPreview()"
             >
-              <ArtworkFrame v-if="!item.path" :artwork="item.artwork" :alt="`${item.title}, ${cue.label}`" wide />
+              <ArtworkFrame v-if="!item.path" :artwork="item.artwork" :alt="`${item.title}, ${tr(cue.label)}`" wide />
               <span
                 v-else
                 class="glu-preview-frame"
                 :class="{ loading:previewFramesLoading && !(previewImageSrcs?.[index] || item.previewImageSrc || item.artwork.src) }"
                 :style="previewBackground(index)"
                 role="img"
-                :aria-label="`${cue.label} frame from ${item.title}`"
+                :aria-label="tr('{scene} frame from {title}', { scene: tr(cue.label), title: item.title })"
               ></span>
               <video
                 v-if="item.path && previewStreamUrl && activePreview === index && !previewError"
@@ -622,7 +623,7 @@ onBeforeUnmount(() => {
                 @contextmenu.prevent
               ></video>
               <span class="glu-preview-vignette" aria-hidden="true"></span>
-              <span class="glu-preview-label"><b>{{ activePreview === index ? (previewReady ? (item.path ? 'Playing' : 'Preview motion') : 'Loading…') : cue.label }}</b><small>{{ formatCue(cue.seconds) }}</small></span>
+              <span class="glu-preview-label"><b>{{ activePreview === index ? (previewReady ? (item.path ? tr('Playing') : tr('Preview motion')) : tr('Loading…')) : tr(cue.label) }}</b><small>{{ formatCue(cue.seconds) }}</small></span>
               <i v-if="activePreview === index" aria-hidden="true"></i>
             </button>
           </div>

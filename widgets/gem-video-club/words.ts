@@ -36,6 +36,14 @@ export function isFrench(): boolean {
   return i18n?.lang() === 'fr'
 }
 
+/**
+ * NEW (0.27.0, Guillaume: "TMDB requests should follow the language"): the language TMDB is asked in, as TMDB writes it.
+ * French is asked as fr-FR, TMDB's best-filled French (its fr-CA has few translations). English (and pseudo): en-US.
+ */
+export function tmdbLanguage(): string {
+  return i18n?.lang?.() === 'fr' ? 'fr-FR' : 'en-US'
+}
+
 /** A number as the language writes it, with <digits> decimals if given (1,5 / 1.5). */
 export function num(n: number, digits?: number): string {
   const v = Number(n) || 0

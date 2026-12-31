@@ -187,13 +187,13 @@ async function search(
   return undefined
 }
 
-export async function diagnoseTmdbItem(sdk: TmdbPort, item: MovieItem): Promise<TmdbDiagnosticAttempt[]> {
-  const session = createTmdbSession(sdk)
+export async function diagnoseTmdbItem(sdk: TmdbPort, item: MovieItem, language = 'en-US'): Promise<TmdbDiagnosticAttempt[]> {   // 0.27.0: language
+  const session = createTmdbSession(sdk, { language })
   const type = item.mediaKind === 'episode' ? 'tv' : 'movie'
   const primary = type === 'tv' && item.seriesTitle ? item.seriesTitle : item.title
   const attempts:TmdbDiagnosticAttempt[] = []
   for (const title of searchTitles(item,primary)) {
-    const params = { language:'en-US', query:title, include_adult:'false' }
+    const params = { language, query:title, include_adult:'false' }
     const url = `${API}/search/${type}?${new URLSearchParams(params)}`
     const responseBody = await session.json<SearchResponse>(`/search/${type}`,{ query:title, include_adult:'false' })
     const chosen = bestResult(responseBody.results ?? [],title,item.year)
@@ -230,6 +230,8 @@ export type TmdbSessionOptions = {
   concurrency?: number
   /** Waits; tests replace it. */
   sleep?: (ms: number) => Promise<void>
+  /** NEW (0.27.0): the language TMDB answers in (titles, synopses, genres), as TMDB writes it (default en-US). */
+  language?: string
 }
 
 /**
@@ -244,6 +246,7 @@ export function createTmdbSession(sdk: TmdbPort, options: TmdbSessionOptions = {
   const minGapMs = options.minGapMs ?? 220
   const concurrency = Math.max(1, options.concurrency ?? 2)
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)))
+  const language = options.language || 'en-US'
   let nextStart = 0
   let active = 0
   const waiting: Array<() => void> = []
@@ -265,8 +268,9 @@ export function createTmdbSession(sdk: TmdbPort, options: TmdbSessionOptions = {
   }
 
   async function once<T>(path: string, params: Record<string,string>): Promise<T> {
-    if (!sdk.networkFetch) throw new TmdbFatalError('The Network capability is unavailable.')
-    const query = new URLSearchParams({ language:'en-US', ...params })
+    // CHANGED (0.27.0): messages kept in English (words: the worker has no words), translated by the page that shows them
+    if (!sdk.networkFetch) throw new TmdbFatalError(words('The Network capability is unavailable.'))
+    const query = new URLSearchParams({ language, ...params })
     const url = `${API}${path}?${query}`
     const rateWaits = [2000, 4000, 8000, 16000, 30000]
     const errorWaits = [1000, 3000, 9000]
@@ -292,7 +296,7 @@ export function createTmdbSession(sdk: TmdbPort, options: TmdbSessionOptions = {
       }
       release()
       if (response.ok) return response.json() as Promise<T>
-      if (response.status === 401) throw new TmdbFatalError('TMDB rejected the API Read Access Token.')
+      if (response.status === 401) throw new TmdbFatalError(words('TMDB rejected the API Read Access Token.'))
       if (response.status === 429 && rateTries < rateWaits.length) {
         retries += 1
         console.info(`[Media Library] TMDB asked to slow down; waiting ${rateWaits[rateTries] / 1000} s.`)

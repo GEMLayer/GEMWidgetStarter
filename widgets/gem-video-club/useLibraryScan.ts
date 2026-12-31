@@ -105,7 +105,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
     if (!now && Date.now() - shownAt < SHOW_FOUND_MS) return
     shownAt = Date.now()
     const playable = videos.filter(video => video.extension !== '.ts')
-    const restored = restorePersistedTmdbMetadata(createScannedLibrary(playable, ['',''], new Map()), tmdb.records.value)
+    const restored = restorePersistedTmdbMetadata(createScannedLibrary(playable, ['',''], new Map()), tmdb.shownRecords.value)
     items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(decorate))
   }
 
@@ -162,7 +162,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
     // 0.25.0: the shelves were up already: what changed, in a word (the strip only showed while folders were listed)
     if (before.length) noteChanges(discovered.size, before, result.videos)
     added.value = discovered.size
-    const restored = restorePersistedTmdbMetadata(createScannedLibrary(result.videos, ['',''], new Map()), tmdb.records.value)
+    const restored = restorePersistedTmdbMetadata(createScannedLibrary(result.videos, ['',''], new Map()), tmdb.shownRecords.value)
     items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(item => {
       const decorated = decorate(item)
       return decorated.path ? { ...decorated, newArrival:discovered.has(mediaPathKey(decorated.path)) } : decorated
@@ -223,7 +223,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
 
   /** 0.25.0: the saved scan on the shelves (a new start: no scan of this session yet) */
   function showIndex(saved: ScanIndex, revision: number, key: string) {
-    const restored = restorePersistedTmdbMetadata(createScannedLibrary(saved.videos, ['',''], new Map()), tmdb.records.value)
+    const restored = restorePersistedTmdbMetadata(createScannedLibrary(saved.videos, ['',''], new Map()), tmdb.shownRecords.value)
     items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(decorate))
     tmdb.noteRestored(restored.restored)
     warnings.value = [...saved.warnings]
@@ -369,7 +369,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   /** The last completed scan of these sources, on the shelves again (a remount). */
   function restoreCached(cached: NonNullable<typeof scanShelf.value>, revision: number) {
     // CHANGED (0.19.0): the saved matches on again (TMDB's worker may have matched more while the Video Club was away)
-    const restored = restorePersistedTmdbMetadata(flattenLibraryExtras(copyItems(cached.items)), tmdb.records.value)
+    const restored = restorePersistedTmdbMetadata(flattenLibraryExtras(copyItems(cached.items)), tmdb.shownRecords.value)
     items.value = bundleMovieExtras(tmdb.markMisses(restored.items).map(decorate))
     warnings.value = [...cached.warnings]
     truncated.value = cached.truncated

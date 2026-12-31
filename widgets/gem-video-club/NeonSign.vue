@@ -5,6 +5,7 @@
 // pink tube, "GEM" (and, on the showroom's sign, "OPEN LATE") in a cyan one. It flickers on once when it appears
 // (not with reduced motion): on purpose, a tube coming on. The tube lettering is the font Tilt Neon (OFL, 0.14.1:
 // assets/TiltNeon-Regular-VariableFont_XROT,YROT.ttf, @font-face in media-library.css).
+import { t as tr } from './words.ts'   // NEW (0.27.0, GEM Layer's V3)
 withDefaults(defineProps<{ size?: 'bar' | 'sign' }>(), { size: 'bar' })
 </script>
 
@@ -12,7 +13,7 @@ withDefaults(defineProps<{ size?: 'bar' | 'sign' }>(), { size: 'bar' })
   <span class="media-neon" :class="size" role="img" aria-label="GEM Video Club">
     <span class="media-neon-gem" aria-hidden="true">GEM</span>
     <span class="media-neon-name" aria-hidden="true">Video Club</span>
-    <span v-if="size === 'sign'" class="media-neon-late" aria-hidden="true">OPEN LATE</span>
+    <span v-if="size === 'sign'" class="media-neon-late" aria-hidden="true">{{ tr('OPEN LATE') }}</span>   <!-- 0.27.0: « OUVERT TARD » (Guillaume) -->
   </span>
 </template>
 
