@@ -8,6 +8,7 @@
 // The covers come through the widget's art (useGameArt 'pick'): the widget asks for them (want-covers).
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { IGDB_PLATFORMS, platformLabel, type IgdbGame } from './online/igdb'
+import { t } from './words.ts'   // NEW (0.31.2, GEM Layer's V3)
 
 const props = defineProps<{
   title: string
@@ -55,13 +56,14 @@ async function find() {
 watch(platform, () => { void find() })
 
 const year = (g: IgdbGame) => (g.released ? new Date(g.released).getUTCFullYear() : undefined)
-const platforms = (g: IgdbGame) => g.platforms.map(platformLabel).filter(Boolean).slice(0, 3).join(', ')
+const platforms = (g: IgdbGame) => g.platforms.map(id => t(platformLabel(id))).filter(Boolean).slice(0, 3).join(', ')
 const status = computed(() => {
-  if (!props.connected) return "IGDB isn't connected: add your Twitch app on the Game Shop's page in GEM Layer's settings."
-  if (state.value === 'searching') return 'Looking on IGDB…'
-  if (state.value === 'error') return `IGDB didn't answer: ${message.value}`
-  if (state.value === 'done' && !results.value.length) return 'Nothing found: try fewer words, or another platform.'
-  if (state.value === 'done') return 'Pick the game this box is.'
+  // CHANGED (0.31.2): in GEM Layer's language
+  if (!props.connected) return t("IGDB isn't connected: add your Twitch app on the Game Shop's page in GEM Layer's settings.")
+  if (state.value === 'searching') return t('Looking on IGDB…')
+  if (state.value === 'error') return t("IGDB didn't answer: {error}", { error: message.value })
+  if (state.value === 'done' && !results.value.length) return t('Nothing found: try fewer words, or another platform.')
+  if (state.value === 'done') return t('Pick the game this box is.')
   return ''
 })
 
@@ -73,18 +75,18 @@ onMounted(() => {
 
 <template>
   <div class="gl-link-scrim" @click.self="emit('close')" @keydown.esc.stop.prevent="emit('close')">
-    <section class="gl-link" role="dialog" aria-modal="true" :aria-label="`Find the details of ${title}`">
+    <section class="gl-link" role="dialog" aria-modal="true" :aria-label="t('Find the details of {title}', { title })">
       <header>
-        <b>Find its details</b>
+        <b>{{ t('Find its details') }}</b>
         <small>{{ title }}</small>
-        <button type="button" class="gl-link-x" aria-label="Close" v-gem-tooltip="'Close'" @click="emit('close')">×</button>
+        <button type="button" class="gl-link-x" :aria-label="t('Close')" v-gem-tooltip="t('Close')" @click="emit('close')">×</button>
       </header>
       <form class="gl-link-search" role="search" @submit.prevent="find">
-        <input ref="input" v-model="query" type="text" :spellcheck="false" autocomplete="off" aria-label="The game's name" placeholder="The game's name" :disabled="!connected" />
-        <select v-model="platform" aria-label="Platform" :disabled="!connected">
-          <option v-for="p in IGDB_PLATFORMS" :key="p.id" :value="p.id">{{ p.label }}</option>
+        <input ref="input" v-model="query" type="text" :spellcheck="false" autocomplete="off" :aria-label="t('The game\'s name')" :placeholder="t('The game\'s name')" :disabled="!connected" />
+        <select v-model="platform" :aria-label="t('Platform')" :disabled="!connected">
+          <option v-for="p in IGDB_PLATFORMS" :key="p.id" :value="p.id">{{ t(p.label) }}</option>
         </select>
-        <button type="submit" class="primary" data-gem-control="button-primary" :disabled="!connected || !query.trim() || state === 'searching'">Search</button>
+        <button type="submit" class="primary" data-gem-control="button-primary" :disabled="!connected || !query.trim() || state === 'searching'">{{ t('Search') }}</button>
       </form>
       <p class="gl-link-status" :class="{ warn: state === 'error' || !connected }" role="status" aria-live="polite">{{ status }}</p>
       <ul v-if="results.length" class="gl-link-results">
@@ -98,14 +100,14 @@ onMounted(() => {
               <small>{{ [year(g), platforms(g)].filter(Boolean).join(' · ') }}</small>
               <small v-if="g.rating" class="gl-link-rating">★ {{ g.rating }}/100</small>
             </span>
-            <span v-if="g.id === linkedId" class="gl-link-mark">Linked</span>
+            <span v-if="g.id === linkedId" class="gl-link-mark">{{ t('Linked') }}</span>
           </button>
         </li>
       </ul>
       <footer>
-        <button v-if="linkedId" type="button" class="quiet" v-gem-tooltip="'Its details come from Steam and IGDB\'s own guess again'" @click="emit('unlink')">Back to automatic</button>
+        <button v-if="linkedId" type="button" class="quiet" v-gem-tooltip="t('Its details come from Steam and IGDB\'s own guess again')" @click="emit('unlink')">{{ t('Back to automatic') }}</button>
         <span></span>
-        <button type="button" @click="emit('close')">Close</button>
+        <button type="button" @click="emit('close')">{{ t('Close') }}</button>
       </footer>
     </section>
   </div>

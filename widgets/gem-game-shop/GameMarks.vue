@@ -9,6 +9,7 @@
 // 0.23.0: badge: a small picture in the box's corner (a modpack's: Minecraft's own icon, from its program here).
 import { computed } from 'vue'
 import { installableRelease, playableRelease, STORE_LABELS, type GameItem } from './games'
+import { t } from './words.ts'   // NEW (0.31.2, GEM Layer's V3; the stickers stay: brands)
 
 const props = defineProps<{ game: GameItem; launching?: boolean; badge?: string }>()
 const emit = defineEmits<{ (e: 'play', game: GameItem): void }>()
@@ -31,17 +32,17 @@ function play(event: Event) {
 <template>
   <img v-if="badge" class="gl-badge" :src="badge" alt="" aria-hidden="true" draggable="false" />
   <span v-if="plain" class="gl-box-print" aria-hidden="true"><b>{{ game.title }}</b></span>
-  <span v-if="wrapped" class="gl-wrap" aria-hidden="true"><span class="gl-wrap-sticker">Not installed</span></span>
+  <span v-if="wrapped" class="gl-wrap" aria-hidden="true"><span class="gl-wrap-sticker">{{ t('Not installed') }}</span></span>
   <span v-if="launching" class="gl-launching" aria-hidden="true"><span class="gl-disc"></span></span>
   <span class="gl-stickers">
-    <span v-for="store in stores" :key="store" class="gl-sticker" :class="`gl-sticker-${store}`" v-gem-tooltip="STORE_LABELS[store]">{{ STICKERS[store] }}</span>
+    <span v-for="store in stores" :key="store" class="gl-sticker" :class="`gl-sticker-${store}`" v-gem-tooltip="t(STORE_LABELS[store])">{{ STICKERS[store] }}</span>
   </span>
   <span
     v-if="canPlay"
     class="gl-play"
     role="button"
-    :aria-label="`Play ${game.title}`"
-    v-gem-tooltip="'Play'"
+    :aria-label="t('Play {title}', { title: game.title })"
+    v-gem-tooltip="t('Play')"
     @click="play"
     @keydown.enter="play"
   >▶</span>

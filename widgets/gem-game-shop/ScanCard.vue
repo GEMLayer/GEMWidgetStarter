@@ -6,9 +6,12 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
+import { setShopWords, t, tn } from './words.ts'   // NEW (0.31.2, GEM Layer's V3)
 import { SCAN_JOB, SCAN_PROGRESS_CELL, type ScanMessage, type ScanProgressNote } from './scan-job'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.31.2): the card can show with the Game Shop off screen: its words from here too
+setShopWords(sdk)
 const saved = sdk?.lifecycle?.().persistRef<ScanProgressNote | null>(SCAN_PROGRESS_CELL, null, { transient: true })
 const progress = ref<ScanProgressNote | null>(saved?.value ?? null)
 const games = ref(0)
@@ -25,11 +28,11 @@ const percent = computed(() => Math.min(100, (stage.value / stages.value) * 100)
 <template>
   <div class="glc">
     <div class="glc-row">
-      <span>{{ progress?.store ? `Looking in ${progress.store}` : 'Looking for games' }}</span>
-      <span class="glc-count">{{ stage }} of {{ stages }}</span>
+      <span>{{ progress?.store ? t('Looking in {store}', { store: t(progress.store) }) : t('Looking for games') }}</span>
+      <span class="glc-count">{{ t('{done} of {total}', { done: stage, total: stages }) }}</span>
     </div>
     <div class="glc-bar" role="progressbar" :aria-valuenow="stage" aria-valuemin="0" :aria-valuemax="stages"><div class="glc-fill" :style="{ width: percent + '%' }"></div></div>
-    <small class="glc-note">{{ games ? `${games} ${games === 1 ? 'game' : 'games'} found so far · ` : '' }}Stop: what's found stays on the shelves</small>
+    <small class="glc-note">{{ games ? tn('{count} game found so far', '{count} games found so far', games) + ' · ' : '' }}{{ t("Stop: what's found stays on the shelves") }}</small>
   </div>
 </template>
 

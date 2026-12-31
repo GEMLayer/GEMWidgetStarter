@@ -6,9 +6,12 @@
 <script setup lang="ts">
 import { computed, inject, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
+import { setShopWords, t } from './words.ts'   // NEW (0.31.2, GEM Layer's V3)
 import { STOCK_MADE_CELL, STOCK_REMAINING_CELL } from './useGameArt'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.31.2): the card can show with the Game Shop off screen: its words from here too
+setShopWords(sdk)
 const life = sdk?.lifecycle?.()
 const made = life?.persistRef<number>(STOCK_MADE_CELL, 0, { transient: true }) ?? ref(0)
 const remaining = life?.persistRef<number>(STOCK_REMAINING_CELL, 0, { transient: true }) ?? ref(0)
@@ -19,11 +22,11 @@ const percent = computed(() => total.value ? Math.min(100, (made.value / total.v
 <template>
   <div class="glc">
     <div class="glc-row">
-      <span>Putting the boxes on the shelves</span>
-      <span class="glc-count">{{ made }} of {{ total }}</span>
+      <span>{{ t('Putting the boxes on the shelves') }}</span>
+      <span class="glc-count">{{ t('{done} of {total}', { done: made, total }) }}</span>
     </div>
     <div class="glc-bar" role="progressbar" :aria-valuenow="made" aria-valuemin="0" :aria-valuemax="total"><div class="glc-fill" :style="{ width: percent + '%' }"></div></div>
-    <small class="glc-note">Box art from this computer and the web · Stop: the rest when you next open the shop</small>
+    <small class="glc-note">{{ t('Box art from this computer and the web · Stop: the rest when you next open the shop') }}</small>
   </div>
 </template>
 

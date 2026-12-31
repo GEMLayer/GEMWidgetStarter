@@ -8,9 +8,12 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
+import { setShopWords, t } from './words.ts'   // NEW (0.31.2, GEM Layer's V3)
 import { LOOKUP_JOB, LOOKUP_PROGRESS_CELL, timeLeft, type LookUpMessage, type LookUpProgress } from './online/lookup-job'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+// NEW (0.31.2): the card can show with the Game Shop off screen: its words from here too
+setShopWords(sdk)
 const saved = sdk?.lifecycle?.().persistRef<LookUpProgress | null>(LOOKUP_PROGRESS_CELL, null, { transient: true })
 const progress = ref<LookUpProgress | null>(saved?.value ?? null)
 const off = sdk?.jobs?.().current(LOOKUP_JOB)?.worker?.onMessage(raw => {
@@ -27,11 +30,11 @@ const percent = computed(() => total.value ? Math.min(100, (done.value / total.v
 <template>
   <div class="glc">
     <div class="glc-row">
-      <span>{{ force ? 'Looking up every game again' : 'Looking up covers and details' }}</span>
-      <span class="glc-count">{{ done }} of {{ total }}</span>
+      <span>{{ force ? t('Looking up every game again') : t('Looking up covers and details') }}</span>
+      <span class="glc-count">{{ t('{done} of {total}', { done, total }) }}</span>
     </div>
     <div class="glc-bar" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="total"><div class="glc-fill" :style="{ width: percent + '%' }"></div></div>
-    <small class="glc-note">{{ total ? timeLeft(done, total) : '' }} · Steam, SteamGridDB and IGDB · Stop: the rest at the next start</small>
+    <small class="glc-note">{{ total ? timeLeft(done, total) : '' }} · {{ t('Steam, SteamGridDB and IGDB · Stop: the rest at the next start') }}</small>
   </div>
 </template>
 

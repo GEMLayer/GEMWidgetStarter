@@ -48,6 +48,11 @@ export function percent(n: number, digits?: number): string {
   return `${num(n, digits)}${isFrench() ? '\u00a0' : ''}%`
 }
 
+/** NEW (0.31.2): a date as the language writes it (« 3 déc. 2026 »). */
+export function date(d: Date | number, opts?: Intl.DateTimeFormatOptions): string {
+  return i18n ? i18n.formatDate(d, opts) : new Date(d).toLocaleDateString(undefined, opts)
+}
+
 /** A date and time, and a time, as the language writes them. */
 export function dateTime(d: Date | number): string {
   return i18n ? i18n.formatDateTime(d) : new Date(d).toLocaleString()

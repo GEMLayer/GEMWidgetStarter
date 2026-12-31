@@ -6,6 +6,7 @@
 // our own: no font to ship or license). size 'bar': the top bar's (one line); 'sign': the showroom's, bigger, with a
 // line under it.
 import { computed } from 'vue'
+import { t } from './words.ts'   // NEW (0.31.2, GEM Layer's V3: the name and the tagline; the pixel letters stay: a logo)
 
 const props = withDefaults(defineProps<{ size?: 'bar' | 'sign' }>(), { size: 'bar' })
 
@@ -42,7 +43,7 @@ const height = computed(() => (props.size === 'sign' ? 64 : 30))
 </script>
 
 <template>
-  <span class="gl-logo" :class="size" role="img" aria-label="GEM Game Shop">
+  <span class="gl-logo" :class="size" role="img" :aria-label="t('GEM Game Shop')">
     <svg :height="height" :viewBox="`0 0 ${20 + WORD.width * 2} 16`" aria-hidden="true">
       <!-- The floppy: its body, the metal shutter and its slot, the label with GEM on it -->
       <rect x=".4" y=".4" width="15.2" height="15.2" rx=".8" fill="#262b31" stroke="#3fd0c9" stroke-width=".8" />
@@ -54,7 +55,7 @@ const height = computed(() => (props.size === 'sign' ? 64 : 30))
       <path :d="WORD.d" transform="translate(20.6 1.6) scale(2)" fill="#e05bb4" />
       <path :d="WORD.d" transform="translate(20 1) scale(2)" fill="#eef3f4" />
     </svg>
-    <small v-if="size === 'sign'">EVERY GAME · ONE AISLE</small>
+    <small v-if="size === 'sign'">{{ t('EVERY GAME · ONE AISLE') }}</small>
   </span>
 </template>
 

@@ -11,6 +11,7 @@
 // (nothing to resume: each game says when it was asked).
 // The run's state is in the lifecycle's cells (these keys): the Game Shop once back on screen and the card read them.
 
+import { t } from '../words.ts'   // NEW (0.31.2, GEM Layer's V3: timeLeft; .ts: its tests run in plain Node)
 import type { GameItem } from '../games.ts'
 import type { GameDetails, LookUpResult } from './details.ts'
 
@@ -48,6 +49,7 @@ export function lookUpTitle(done: number, total: number): string {
 /** About how long the rest takes (two games at a time, ~1.8 s a request, ~2 requests a game): "about 4 min". */
 export function timeLeft(done: number, total: number): string {
   const seconds = Math.max(0, total - done) * 1.8
-  if (seconds < 60) return 'under a minute'
-  return `about ${Math.round(seconds / 60)} min`
+  // CHANGED (0.31.2): in GEM Layer's language (the card's; English in the worker and the tests)
+  if (seconds < 60) return t('under a minute')
+  return t('about {minutes} min', { minutes: Math.round(seconds / 60) })
 }
