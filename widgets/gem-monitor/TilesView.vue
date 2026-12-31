@@ -12,7 +12,7 @@
         <!-- the bar, on top like the details' (its ☰ where their ▦ is: the two swap in place): the pages (when there
              are several, or while arranging), then the tools; never over a tile -->
         <div v-if="store.st.state === 'ready'" class="gm-pages" data-gem-skin="bar">
-            <div v-if="showPages" class="gm-pages-list" role="radiogroup" aria-label="Pages" @keydown="pageKeys">
+            <div v-if="showPages" class="gm-pages-list" role="radiogroup" :aria-label="tr('Pages')" @keydown="pageKeys">
                 <!-- 1.3.1: the page buttons are a skin's (page, page-dot), each in its own colour (--my-page: a colour from data) -->
                 <button v-for="(pg, i) in pages" :key="pg.id" type="button" role="radio" class="gm-page" data-gem-skin="page"
                         :data-gem-state="pg.id === current.id ? 'current' : undefined" :aria-checked="pg.id === current.id"
@@ -23,34 +23,34 @@
             </div>
             <template v-if="arranging">
                 <span class="gm-pages-sep"></span>
-                <button type="button" class="gm-ib gm-page-color" data-gem-skin="icon-button" v-gem-tooltip="'This page\'s colour'" aria-label="This page's colour"
+                <button type="button" class="gm-ib gm-page-color" data-gem-skin="icon-button" v-gem-tooltip="tr('This page’s colour')" :aria-label="tr('This page’s colour')"
                         :style="{ '--my-page': PAGE_COLORS[current.color % PAGE_COLORS.length] }" @click="recolor"><span class="gm-page-dot" data-gem-skin="page-dot" data-gem-skin-decor data-gem-state="filled"></span></button>
-                <input v-model="nameDraft" class="gm-input gm-page-input" maxlength="24" placeholder="Name (optional)"
-                       aria-label="This page's name" @change="rename(nameDraft)" @keydown.enter="($event.target as HTMLInputElement).blur()"
+                <input v-model="nameDraft" class="gm-input gm-page-input" maxlength="24" :placeholder="tr('Name (optional)')"
+                       :aria-label="tr('This page’s name')" @change="rename(nameDraft)" @keydown.enter="($event.target as HTMLInputElement).blur()"
                        @keydown.escape.stop="nameDraft = current.name; ($event.target as HTMLInputElement).blur()" />
-                <button v-if="pages.length > 1" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Remove this page'" aria-label="Remove this page" @click="removePage">🗑</button>
-                <button v-if="pages.length < MAX_PAGES" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Add a page'" aria-label="Add a page" @click="addPage">＋ Page</button>
+                <button v-if="pages.length > 1" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="tr('Remove this page')" :aria-label="tr('Remove this page')" @click="removePage">🗑</button>
+                <button v-if="pages.length < MAX_PAGES" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="tr('Add a page')" :aria-label="tr('Add a page')" @click="addPage">＋ {{ tr('Page') }}</button>
             </template>
             <span class="gm-spacer"></span>
             <span class="gm-tiles-tools">
                 <button v-if="recorder && recorder.st.state !== 'idle'" type="button" class="gm-ib gm-tb-rec" data-gem-skin="icon-button.clock" :data-gem-state="recorder.st.state === 'done' ? 'done' : undefined"
-                        v-gem-tooltip="recorder.st.state === 'recording' ? 'Recording (the details: stop, markers)' : 'A recording waits to be saved'"
+                        v-gem-tooltip="recorder.st.state === 'recording' ? tr('Recording (the details: stop, markers)') : tr('A recording waits to be saved')"
                         @click="emit('details')"><span v-if="recorder.st.state === 'recording'" class="gm-rec-dot"></span>{{ recorder.st.state === 'recording' ? recClock : '💾' }}</button>
-                <button v-if="arranging" ref="addBtn" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="'Tiles on this page'" aria-label="Tiles on this page" @click="addTile">＋</button>
-                <button type="button" class="gm-ib" data-gem-skin="icon-button" :data-gem-state="arranging ? 'on' : undefined" v-gem-tooltip="arranging ? 'Done' : 'Arrange the tiles and pages'"
-                        :aria-label="arranging ? 'Done' : 'Arrange the tiles'" @click="arranging = !arranging">{{ arranging ? '✓' : '✎' }}</button>
-                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gem-tooltip="'Details (tabs: overview, processes, GEM Layer)'"
-                        aria-label="Details" @click="arranging = false; emit('details')">☰</button>
+                <button v-if="arranging" ref="addBtn" type="button" class="gm-ib" data-gem-skin="icon-button" v-gem-tooltip="tr('Tiles on this page')" :aria-label="tr('Tiles on this page')" @click="addTile">＋</button>
+                <button type="button" class="gm-ib" data-gem-skin="icon-button" :data-gem-state="arranging ? 'on' : undefined" v-gem-tooltip="arranging ? tr('Done') : tr('Arrange the tiles and pages')"
+                        :aria-label="arranging ? tr('Done') : tr('Arrange the tiles')" @click="arranging = !arranging">{{ arranging ? '✓' : '✎' }}</button>
+                <button type="button" class="gm-ib gm-corner" data-gem-skin="icon-button" v-gem-tooltip="tr('Details (tabs: overview, processes, GEM Layer)')"
+                        :aria-label="tr('Details')" @click="arranging = false; emit('details')">☰</button>
             </span>
         </div>
 
         <div v-if="store.st.state !== 'ready'" class="gm-empty">
             <template v-if="store.st.state === 'declined'">
-                <p>GEM Monitor needs your permission to see this computer's resources.</p>
-                <button type="button" class="gm-btn" @click="store.retry()">Allow…</button>
+                <p>{{ tr('GEM Monitor needs your permission to see this computer’s resources.') }}</p>
+                <button type="button" class="gm-btn" @click="store.retry()">{{ tr('Allow…') }}</button>
             </template>
-            <p v-else-if="store.st.state === 'unavailable' || store.st.state === 'no-api'">{{ store.st.reason || 'Not available on this system yet.' }}</p>
-            <span v-else class="gm-dim">Reading…</span>
+            <p v-else-if="store.st.state === 'unavailable' || store.st.state === 'no-api'">{{ store.st.reason || tr('Not available on this system yet.') }}</p>
+            <span v-else class="gm-dim">{{ tr('Reading…') }}</span>
         </div>
 
         <div v-else ref="gridEl" class="gm-tiles-grid" :style="gridStyle">
@@ -58,57 +58,57 @@
                  v-bind="grid.item(t.id)" @pointerdown="grid.move($event, t.id)">
                 <!-- NEW (1.6.0): a temperature gauge (°C, 0–100, the red zone from 85 °C); the reading's source in its tooltip -->
                 <template v-if="t.kind === 'cpu-temp' || t.kind === 'gpu-temp'">
-                    <Gauge v-gem-tooltip="tempTip(t.kind)" :value="tempOf(t.kind)?.celsius ?? 0" :label="GAUGE_LABEL[t.kind]" :text="tempText(t.kind)" :size="gaugeSize(t.rect)" :red-from="85" />
+                    <Gauge v-gem-tooltip="tempTip(t.kind)" :value="tempOf(t.kind)?.celsius ?? 0" :label="tr(GAUGE_LABEL[t.kind] ?? '')" :text="tempText(t.kind)" :size="gaugeSize(t.rect)" :red-from="85" />
                     <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gem-tooltip="tempTip(t.kind)">{{ tempSub(t.kind) }}</div>
                 </template>
                 <!-- a gauge -->
                 <template v-else-if="t.kind === 'cpu' || t.kind === 'ram' || t.kind === 'gpu' || t.kind === 'self' || t.kind === 'follow'">
-                    <Gauge :value="gaugeValue(t.kind)" :label="t.kind === 'follow' ? (followName().slice(0, 11) || 'Followed') : GAUGE_LABEL[t.kind]" :text="gaugeText(t.kind)" :size="gaugeSize(t.rect)" />
+                    <Gauge :value="gaugeValue(t.kind)" :label="t.kind === 'follow' ? (followName().slice(0, 11) || tr('Followed')) : tr(GAUGE_LABEL[t.kind] ?? '')" :text="gaugeText(t.kind)" :size="gaugeSize(t.rect)" />
                     <div v-if="t.rect.colSpan > 1 || t.rect.rowSpan > 1" class="gm-tile-sub" v-gem-tooltip="tileSub(t.kind)">{{ tileSub(t.kind) }}</div>
                 </template>
                 <!-- a graph: its title and value, what it is behind it (the processor's name, the memory in use…) -->
                 <template v-else-if="isGraph(t.kind)">
-                    <div class="gm-tile-head"><span>{{ GRAPH_TITLE[t.kind] }}</span><b>{{ graphText(t.kind, t.rect.colSpan < 2) }}</b></div>
+                    <div class="gm-tile-head"><span>{{ tr(GRAPH_TITLE[t.kind] ?? '') }}</span><b>{{ graphText(t.kind, t.rect.colSpan < 2) }}</b></div>
                     <div class="gm-tile-bg" v-gem-tooltip="graphInfo(t.kind)">{{ graphInfo(t.kind) }}</div>
                     <Spark :values="graph(t.kind)[0]" :values2="graph(t.kind)[1]" :tick="tick" :max="graphMax(t.kind)" :color="graphColor(t.kind)" class="gm-tile-spark"
                            selectable :format="graphFormat(t.kind)" />
                 </template>
                 <!-- the cores -->
                 <template v-else-if="t.kind === 'cores'">
-                    <div class="gm-tile-head"><span>Cores</span><b>{{ s?.cpu?.cores.length ?? 0 }}</b></div>
+                    <div class="gm-tile-head"><span>{{ tr('Cores') }}</span><b>{{ s?.cpu?.cores.length ?? 0 }}</b></div>
                     <CoreStrip :cores="s?.cpu?.cores ?? []" :columns="coreColumns(t.rect)" class="gm-tile-cores" />
                 </template>
                 <!-- the busiest programs -->
                 <template v-else-if="t.kind === 'top'">
-                    <div class="gm-tile-head"><span>Busiest programs</span></div>
+                    <div class="gm-tile-head"><span>{{ tr('Busiest programs') }}</span></div>
                     <div v-if="store.st.processesDenied" class="gm-tile-ask">
-                        <button type="button" class="gm-btn" @pointerdown.stop @click="store.retry(true)">Allow…</button>
+                        <button type="button" class="gm-btn" @pointerdown.stop @click="store.retry(true)">{{ tr('Allow…') }}</button>
                     </div>
                     <ol v-else class="gm-top">
                         <li v-for="p in topProcs(t.rect)" :key="p.pid" v-gem-tooltip="`${p.name} (pid ${p.pid})`">
-                            <span class="gm-top-name">{{ p.name }}</span><b>{{ p.cpu.toFixed(1) }}%</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
+                            <span class="gm-top-name">{{ p.name }}</span><b>{{ percent(p.cpu, 1) }}</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
                         </li>
                     </ol>
                 </template>
                 <!-- GEM Layer's processes (itself, its web view's) -->
                 <template v-else-if="t.kind === 'gem'">
-                    <div class="gm-tile-head"><span>GEM Layer's processes</span><b>{{ s?.self?.count ?? 0 }}</b></div>
+                    <div class="gm-tile-head"><span>{{ tr('GEM Layer’s processes') }}</span><b>{{ s?.self?.count ?? 0 }}</b></div>
                     <ol class="gm-top">
                         <li v-for="p in gemProcs(t.rect)" :key="p.pid" v-gem-tooltip="`${p.name} (pid ${p.pid})`">
-                            <span class="gm-top-name">{{ p.name }}</span><b>{{ p.cpu.toFixed(1) }}%</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
+                            <span class="gm-top-name">{{ p.name }}</span><b>{{ percent(p.cpu, 1) }}</b><span class="gm-dim">{{ bytes(p.priv, 0) }}</span>
                         </li>
                     </ol>
                 </template>
 
                 <template v-if="arranging">
-                    <button type="button" class="gm-tile-x" data-gem-skin="icon-button.remove" v-gem-tooltip="'Remove this tile'" aria-label="Remove this tile" @pointerdown.stop @click="remove(t.id)">×</button>
-                    <span class="gm-tile-grip" v-gem-tooltip="'Resize'" @pointerdown.stop="grid.resize($event, t.id)"></span>
+                    <button type="button" class="gm-tile-x" data-gem-skin="icon-button.remove" v-gem-tooltip="tr('Remove this tile')" :aria-label="tr('Remove this tile')" @pointerdown.stop @click="remove(t.id)">×</button>
+                    <span class="gm-tile-grip" v-gem-tooltip="tr('Resize')" @pointerdown.stop="grid.resize($event, t.id)"></span>
                 </template>
             </div>
             <div v-if="!placed.length" class="gm-empty gm-tiles-none">
-                <p>No tiles on this page.</p>
-                <button v-if="pages.length === 1" type="button" class="gm-btn" @click="resetTiles">Put the usual ones back</button>
-                <span v-else class="gm-dim">✎ then ＋ adds some.</span>
+                <p>{{ tr('No tiles on this page.') }}</p>
+                <button v-if="pages.length === 1" type="button" class="gm-btn" @click="resetTiles">{{ tr('Put the usual ones back') }}</button>
+                <span v-else class="gm-dim">{{ tr('✎ then ＋ adds some.') }}</span>
             </div>
         </div>
 
@@ -124,7 +124,8 @@ import Gauge from './Gauge.vue'
 import Spark from './Spark.vue'
 import CoreStrip from './CoreStrip.vue'
 import { pct, bytes, rate, clock, followTree, cpuTempOf, gpuTempOf, type Store } from './store'
-import { percent } from './words'   // NEW (1.11.1): its figures as the others (its words: part 3)
+// CHANGED (1.11.2): its words too; tr, as `t` is a tile in this file (the template's v-for, the loops)
+import { t as tr, tn, words, percent } from './words'
 import type { Recorder } from './recorder'
 import InlineMenu from './InlineMenu.vue'
 import { useInlineMenu, type InlineMenuItem } from './inlineMenu'
@@ -170,20 +171,21 @@ const CELL_W = 150, MIN_H = 96, MAX_H = 360, GAP = 6, PAD = 6, PAGES_H = 33   //
  *  100 % text: times the text scale, so at large text the cells grow and fewer columns fit (was: text over text). */
 const textK = computed(() => props.textScale && props.textScale > 0 ? props.textScale : 1)
 const KINDS: TileKind[] = ['cpu', 'cpu-graph', 'cores', 'ram', 'ram-graph', 'gpu', 'gpu-graph', 'cpu-temp', 'gpu-temp', 'temp-graph', 'disk', 'net', 'top', 'follow', 'follow-graph', 'self', 'self-graph', 'self-mem', 'gem']
+// CHANGED (1.11.2): kept in English, translated where shown (tr(TITLES[k]), tr(GRAPH_TITLE[k]), tr(GAUGE_LABEL[k]))
 const TITLES: Record<TileKind, string> = {
-    cpu: 'CPU gauge', 'cpu-graph': 'CPU graph', cores: 'Cores', ram: 'Memory gauge', 'ram-graph': 'Memory graph', gpu: 'GPU gauge',
-    'gpu-graph': 'GPU graph', disk: 'Disks graph', net: 'Network graph', top: 'Busiest programs',
-    self: 'GEM Layer gauge', 'self-graph': 'GEM Layer CPU graph', 'self-mem': 'GEM Layer memory graph', gem: 'GEM Layer\'s processes',
-    follow: 'Followed program gauge', 'follow-graph': 'Followed program graph',
-    'cpu-temp': 'CPU temperature gauge', 'gpu-temp': 'GPU temperature gauge', 'temp-graph': 'Temperatures graph',
+    cpu: words('CPU gauge'), 'cpu-graph': words('CPU graph'), cores: words('Cores'), ram: words('Memory gauge'), 'ram-graph': words('Memory graph'), gpu: words('GPU gauge'),
+    'gpu-graph': words('GPU graph'), disk: words('Disks graph'), net: words('Network graph'), top: words('Busiest programs'),
+    self: words('GEM Layer gauge'), 'self-graph': words('GEM Layer CPU graph'), 'self-mem': words('GEM Layer memory graph'), gem: words('GEM Layer’s processes'),
+    follow: words('Followed program gauge'), 'follow-graph': words('Followed program graph'),
+    'cpu-temp': words('CPU temperature gauge'), 'gpu-temp': words('GPU temperature gauge'), 'temp-graph': words('Temperatures graph'),
 }
 const GRAPH_TITLE: Partial<Record<TileKind, string>> = {
-    'cpu-graph': 'CPU', 'ram-graph': 'Memory', 'gpu-graph': 'GPU', disk: 'Disks', net: 'Network', 'self-graph': 'GEM Layer CPU', 'self-mem': 'GEM Layer memory',
-    'follow-graph': 'Followed', 'temp-graph': 'Temperatures',
+    'cpu-graph': words('CPU'), 'ram-graph': words('Memory'), 'gpu-graph': words('GPU'), disk: words('Disks'), net: words('Network'), 'self-graph': words('GEM Layer CPU'), 'self-mem': words('GEM Layer memory'),
+    'follow-graph': words('Followed'), 'temp-graph': words('Temperatures'),
 }
 const GRAPHS: TileKind[] = ['cpu-graph', 'ram-graph', 'gpu-graph', 'disk', 'net', 'self-graph', 'self-mem', 'follow-graph', 'temp-graph']
 const isGraph = (k: TileKind) => GRAPHS.includes(k)
-const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: 'CPU', ram: 'Memory', gpu: 'GPU', self: 'GEM Layer', follow: 'Followed', 'cpu-temp': 'CPU temp', 'gpu-temp': 'GPU temp' }
+const GAUGE_LABEL: Partial<Record<TileKind, string>> = { cpu: words('CPU'), ram: words('Memory'), gpu: words('GPU'), self: 'GEM Layer', follow: words('Followed'), 'cpu-temp': words('CPU temp'), 'gpu-temp': words('GPU temp') }
 const SETS: Record<TileKind, MonitorSet[]> = {
     cpu: ['cpu'], 'cpu-graph': ['cpu'], cores: ['cpu'], ram: ['memory'], 'ram-graph': ['memory'], gpu: ['gpu'], 'gpu-graph': ['gpu'],
     disk: ['disks'], net: ['network'], self: ['self'], 'self-graph': ['self'], 'self-mem': ['self'], gem: ['self'], top: ['processes'],
@@ -251,7 +253,8 @@ const USUAL_GEM_W: Array<{ kind: TileKind; rect: GridRect }> = [
 const usualOverview = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL), medium: fresh(USUAL_M), wide: fresh(USUAL_W) })
 const usualGem = (): GridBandLayouts<Tile> => ({ narrow: fresh(USUAL_GEM), medium: fresh(USUAL_GEM_M), wide: fresh(USUAL_GEM_W) })
 const usualPages = (): TilePage[] => [
-    { id: newId(), name: 'Overview', color: 0, layouts: usualOverview() },
+    // CHANGED (1.11.2): named in the language shown when they're made (then the user's own names)
+    { id: newId(), name: tr('Overview'), color: 0, layouts: usualOverview() },
     { id: newId(), name: 'GEM Layer', color: 1, layouts: usualGem() },
 ]
 
@@ -419,7 +422,7 @@ function save(list: Tile[]) {
 
 // ── Pages ───────────────────────────────────────────────────────────────────
 
-const pageTitle = (p: TilePage, i: number) => `${p.name || `Page ${i + 1}`} (${tilesOf(p).length} tiles)`
+const pageTitle = (p: TilePage, i: number) => `${p.name || tr('Page {n}', { n: i + 1 })} (${tn('{count} tile', '{count} tiles', tilesOf(p).length)})`
 function goPage(id: string) {
     if (id === current.value.id) return
     persist(pages.value, id)
@@ -452,7 +455,7 @@ async function removePage() {
     if (pages.value.length < 2) return
     const p = current.value
     const n = Object.values(p.layouts).reduce((m, list) => Math.max(m, list?.length ?? 0), 0)
-    if (n && !(await ui.confirm(`Remove the page "${p.name || 'this page'}" and its ${n} tiles?`, { title: 'Remove a page', okLabel: 'Remove', danger: true }))) return
+    if (n && !(await ui.confirm(p.name ? tn('Remove the page “{name}” and its {count} tile?', 'Remove the page “{name}” and its {count} tiles?', n, { name: p.name }) : tn('Remove this page and its {count} tile?', 'Remove this page and its {count} tiles?', n), { title: tr('Remove a page'), okLabel: tr('Remove'), danger: true }))) return
     const i = pages.value.findIndex(x => x.id === p.id)
     const next = pages.value.filter(x => x.id !== p.id)
     persist(next, next[Math.max(0, i - 1)].id)
@@ -493,31 +496,31 @@ function gaugeText(k: TileKind): string {
 function tileSub(k: TileKind): string {
     const x = s.value
     if (k === 'cpu') return store.st.info?.cpuName ?? ''
-    if (k === 'ram') return x?.memory ? `${bytes(x.memory.total - x.memory.available)} of ${bytes(x.memory.total)}` : ''
-    if (k === 'gpu') return x?.gpu?.[0] ? `${x.gpu[0].name} · ${bytes(x.gpu[0].dedicated)}` : 'No GPU reading'
-    if (k === 'follow') return !store.st.follow ? 'Follow a program: ☰, Processes, ◎' : store.st.follow.gone ? `${store.st.follow.name} ended` : `${store.st.follow.name} · ${bytes(ft.value?.priv)}`
-    return x?.self ? `${bytes(x.self.priv)} in ${x.self.count} processes` : ''
+    if (k === 'ram') return x?.memory ? tr('{used} of {total}', { used: bytes(x.memory.total - x.memory.available), total: bytes(x.memory.total) }) : ''
+    if (k === 'gpu') return x?.gpu?.[0] ? `${x.gpu[0].name} · ${bytes(x.gpu[0].dedicated)}` : tr('No GPU reading')
+    if (k === 'follow') return !store.st.follow ? tr('Follow a program: ☰, Processes, ◎') : store.st.follow.gone ? tr('{name} ended', { name: store.st.follow.name }) : `${store.st.follow.name} · ${bytes(ft.value?.priv)}`
+    return x?.self ? tn('{memory} in {count} process', '{memory} in {count} processes', x.self.count, { memory: bytes(x.self.priv) }) : ''
 }
 // ── Temperatures (NEW 1.6.0) ────────────────────────────────────────────────
 
 function tempOf(k: TileKind) { return k === 'cpu-temp' ? cpuTempOf(s.value) : gpuTempOf(s.value) }
 function tempText(k: TileKind): string {
     const t = tempOf(k)
-    return t ? `${Math.round(t.celsius)} °C` : 'Not reported'
+    return t ? `${Math.round(t.celsius)} °C` : tr('Not reported')
 }
 function tempSub(k: TileKind): string {
-    if (k === 'cpu-temp') return cpuTempOf(s.value)?.name ?? 'The system reports no CPU temperature'
+    if (k === 'cpu-temp') return cpuTempOf(s.value)?.name ?? tr('The system reports no CPU temperature')
     const g = gpuTempOf(s.value)
-    if (!g) return 'The graphics driver reports no temperature'
-    return [g.name, g.powerW != null ? `${Math.round(g.powerW)} W` : '', g.fanPct != null ? `fan ${Math.round(g.fanPct)}%` : ''].filter(Boolean).join(' · ')
+    if (!g) return tr('The graphics driver reports no temperature')
+    return [g.name, g.powerW != null ? `${Math.round(g.powerW)} W` : '', g.fanPct != null ? tr('fan {value}', { value: percent(Math.round(g.fanPct)) }) : ''].filter(Boolean).join(' · ')
 }
 function tempTip(k: TileKind): string {
     if (k === 'cpu-temp') {
         const c = cpuTempOf(s.value)
         if (c) return `${c.name}: ${Math.round(c.celsius)} °C`
         const zones = (s.value?.temps ?? []).filter(t => t.kind === 'zone')
-        return 'The system reports no temperature for the processor here (on many computers it needs administrator rights or the hardware\'s own drivers).'
-            + (zones.length ? ` Other readings it reports: ${zones.map(z => `${z.name} ${Math.round(z.celsius)} °C`).join(', ')} (☰, Overview).` : '')
+        return tr('The system reports no temperature for the processor here (on many computers it needs administrator rights or the hardware’s own drivers).')
+            + (zones.length ? ' ' + tr('Other readings it reports: {list} (☰, Overview).', { list: zones.map(z => `${z.name} ${Math.round(z.celsius)} °C`).join(', ') }) : '')
     }
     return tempSub(k)
 }
@@ -576,23 +579,23 @@ function graphText(k: TileKind, narrow = false): string {
 function graphInfo(k: TileKind): string {
     const x = s.value, info = store.st.info
     switch (k) {
-        case 'cpu-graph': return info ? `${info.cpuName} · ${info.logicalCores} threads · kernel ${pct(x?.cpu?.kernel)}` : ''
-        case 'ram-graph': return x?.memory ? `${bytes(x.memory.total - x.memory.available)} of ${bytes(x.memory.total)} · commit ${bytes(x.memory.committed)}` : ''
+        case 'cpu-graph': return info ? `${info.cpuName} · ${tn('{count} thread', '{count} threads', info.logicalCores)} · ${tr('kernel {value}', { value: pct(x?.cpu?.kernel) })}` : ''
+        case 'ram-graph': return x?.memory ? `${tr('{used} of {total}', { used: bytes(x.memory.total - x.memory.available), total: bytes(x.memory.total) })} · ${tr('commit {value}', { value: bytes(x.memory.committed) })}` : ''
         case 'gpu-graph': return x?.gpu?.length ? x.gpu.map(g => `${g.name} · ${bytes(g.dedicated)}`).join(' / ') : (info?.gpus.join(' / ') ?? '')
         case 'disk': return x?.disks?.length ? x.disks.map(d => `${d.name} ${percent(Math.round(d.active))}`).join(' · ') : ''
         case 'net': return x?.network?.length ? x.network.map(n => n.name).join(' · ') : ''
-        case 'self-graph': return x?.self ? `${x.self.count} processes · ${x.self.threads} threads` : ''
-        case 'self-mem': return x?.self ? `working set ${bytes(x.self.ws)}` : ''
+        case 'self-graph': return x?.self ? `${tn('{count} process', '{count} processes', x.self.count)} · ${tn('{count} thread', '{count} threads', x.self.threads)}` : ''
+        case 'self-mem': return x?.self ? tr('working set {value}', { value: bytes(x.self.ws) }) : ''
         case 'follow-graph': {
             const f = store.st.follow
-            if (!f) return 'Follow a program: ☰, Processes, ◎'
-            if (f.gone) return `${f.name} ended`
+            if (!f) return tr('Follow a program: ☰, Processes, ◎')
+            if (f.gone) return tr('{name} ended', { name: f.name })
             const t = ft.value
-            return t ? `${f.name} · ${bytes(t.priv)} · GPU ${percent(t.gpu, 0)} (dashed)${t.count > 1 ? ` · ${t.count} processes` : ''}` : f.name
+            return t ? `${f.name} · ${bytes(t.priv)} · ${tr('GPU {value} (dashed)', { value: percent(t.gpu, 0) })}${t.count > 1 ? ` · ${tn('{count} process', '{count} processes', t.count)}` : ''}` : f.name
         }
         case 'temp-graph': {
             const c = cpuTempOf(x), g = gpuTempOf(x)
-            return `CPU: ${c ? c.name : 'not reported'} · GPU (dashed): ${g ? g.name : 'not reported'}`
+            return tr('CPU: {cpu} · GPU (dashed): {gpu}', { cpu: c ? c.name : tr('not reported'), gpu: g ? g.name : tr('not reported') })
         }
         default: return ''
     }
@@ -627,17 +630,17 @@ async function addTile() {
         if (p.id === current.value.id) continue
         for (const t of tilesOf(p)) if (!on.has(t.kind)) elsewhere.set(t.kind, [...(elsewhere.get(t.kind) ?? []).filter(x => x.id !== p.id), p])
     }
-    const pageName = (p: TilePage) => p.name || `page ${pages.value.indexOf(p) + 1}`
+    const pageName = (p: TilePage) => p.name || tr('page {n}', { n: pages.value.indexOf(p) + 1 })
     const items: InlineMenuItem[] = KINDS.map(k => {
         const other = elsewhere.get(k)
         return {
-            id: k, label: TITLES[k],
+            id: k, label: tr(TITLES[k]),
             check: on.has(k) ? 'on' as const : other ? 'faint' as const : false,
             dot: !on.has(k) && other ? PAGE_COLORS[other[0].color % PAGE_COLORS.length] : undefined,
-            title: on.has(k) ? 'On this page: pick it to remove it' : other ? `On ${other.map(pageName).join(', ')}: pick it to add it here too` : undefined,
+            title: on.has(k) ? tr('On this page: pick it to remove it') : other ? tr('On {pages}: pick it to add it here too', { pages: other.map(pageName).join(', ') }) : undefined,
         }
     })
-    const id = await imenu.open(addBtn.value, items, 'Tiles on this page')
+    const id = await imenu.open(addBtn.value, items, tr('Tiles on this page'))
     if (!id) return
     const kind = id as TileKind
     if (on.has(kind)) { save(committed.value.filter(t => t.kind !== kind)); return }

@@ -7,6 +7,9 @@
 import type { MonitorInfo } from 'gem/widgets'
 import type { Recording, RecRow } from './recorder'
 import { bytes, rate, clock } from './store'
+// NEW (1.11.2, GEM Layer's V3): the report in the language shown when it's saved (its words, numbers, dates); tr, as
+// `t` is a moment in this file. The CSV stays as it is: its columns and numbers are for spreadsheets and scripts.
+import { t as tr, tn, num, percent, dateTime, time, isFrench } from './words'
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as Record<string, string>)[c])
 
@@ -18,7 +21,8 @@ function stats(vs: number[]): Stat | null {
     return { min: s[0], max: s[s.length - 1], avg: v.reduce((a, b) => a + b, 0) / v.length, p95: s[Math.min(s.length - 1, Math.floor(s.length * 0.95))] }
 }
 
-const pctF = (v: number) => `${v.toFixed(v < 10 ? 1 : 0)}%`
+const pctF = (v: number) => percent(v, v < 10 ? 1 : 0)
+const pct0 = (v: number) => percent(Math.round(v))
 const bytesF = (v: number) => bytes(v)
 const rateF = (v: number) => rate(v)
 
@@ -82,26 +86,26 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
     const span = rows.length ? rows[rows.length - 1].t : 0
 
     const lines: Array<[string, (r: RecRow) => number | undefined, (v: number) => string]> = [
-        ['Processor', r => r.cpu, pctF],
-        ['Processor (kernel)', r => r.kernel, pctF],
-        ['Memory in use', r => r.ramUsed, bytesF],
-        ['Memory in use (%)', r => r.ramPct, pctF],
-        ['Commit', r => r.commit, bytesF],
-        ['Graphics card', r => r.gpu, pctF],
-        ['Video memory', r => r.gpuMem, bytesF],
-        ['Disks: read', r => r.diskRead, rateF],
-        ['Disks: write', r => r.diskWrite, rateF],
-        ['Disks: busiest (active)', r => r.diskActive, pctF],
-        ['Network: in', r => r.netIn, rateF],
-        ['Network: out', r => r.netOut, rateF],
-        ['GEM Layer: CPU', r => r.selfCpu, pctF],
-        ['GEM Layer: memory', r => r.selfMem, bytesF],
+        [tr('Processor'), r => r.cpu, pctF],
+        [tr('Processor (kernel)'), r => r.kernel, pctF],
+        [tr('Memory in use'), r => r.ramUsed, bytesF],
+        [tr('Memory in use (%)'), r => r.ramPct, pctF],
+        [tr('Commit'), r => r.commit, bytesF],
+        [tr('Graphics card'), r => r.gpu, pctF],
+        [tr('Video memory'), r => r.gpuMem, bytesF],
+        [tr('Disks: read'), r => r.diskRead, rateF],
+        [tr('Disks: write'), r => r.diskWrite, rateF],
+        [tr('Disks: busiest (active)'), r => r.diskActive, pctF],
+        [tr('Network: in'), r => r.netIn, rateF],
+        [tr('Network: out'), r => r.netOut, rateF],
+        [tr('GEM Layer: CPU'), r => r.selfCpu, pctF],
+        [tr('GEM Layer: memory'), r => r.selfMem, bytesF],
     ]
     if (fname) lines.push(
-        [`${fname}: CPU`, r => r.fCpu, pctF],
-        [`${fname}: memory`, r => r.fMem, bytesF],
-        [`${fname}: GPU`, r => r.fGpu, pctF],
-        [`${fname}: I/O (files and pipes)`, r => r.fIo, rateF],
+        [tr('{name}: CPU', { name: fname }), r => r.fCpu, pctF],
+        [tr('{name}: memory', { name: fname }), r => r.fMem, bytesF],
+        [tr('{name}: GPU', { name: fname }), r => r.fGpu, pctF],
+        [tr('{name}: I/O (files and pipes)', { name: fname }), r => r.fIo, rateF],
     )
     const table = lines.map(([name, get, f]) => {
         const s = stats(rows.map(get).filter((v): v is number => v !== undefined))
@@ -109,25 +113,25 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
     }).join('')
 
     const charts: ChartDef[] = [
-        { title: 'Processor', sub: info?.cpuName, max: 100, fmt: v => `${Math.round(v)}%`, series: [
-            { name: 'Total', color: '#3d8fc4', get: r => r.cpu }, { name: 'Kernel', color: '#3d8fc4', get: r => r.kernel, dashed: true }] },
-        { title: 'Memory', sub: info ? `of ${bytes(info.totalMemory)}` : undefined, max: 100, fmt: v => `${Math.round(v)}%`, series: [
-            { name: 'In use', color: '#9a63d6', get: r => r.ramPct }] },
-        { title: 'Graphics card', sub: info?.gpus.join(' / '), max: 100, fmt: v => `${Math.round(v)}%`, series: [
-            { name: 'Busiest engine', color: '#3f9e5f', get: r => r.gpu }] },
-        { title: 'Disks', fmt: rateF, series: [
-            { name: 'Read', color: '#c98a1e', get: r => r.diskRead }, { name: 'Write', color: '#c98a1e', get: r => r.diskWrite, dashed: true }] },
-        { title: 'Network', fmt: rateF, series: [
-            { name: 'In', color: '#cf4f74', get: r => r.netIn }, { name: 'Out', color: '#cf4f74', get: r => r.netOut, dashed: true }] },
+        { title: tr('Processor'), sub: info?.cpuName, max: 100, fmt: pct0, series: [
+            { name: tr('Total'), color: '#3d8fc4', get: r => r.cpu }, { name: tr('Kernel'), color: '#3d8fc4', get: r => r.kernel, dashed: true }] },
+        { title: tr('Memory'), sub: info ? tr('of {total}', { total: bytes(info.totalMemory) }) : undefined, max: 100, fmt: pct0, series: [
+            { name: tr('In use'), color: '#9a63d6', get: r => r.ramPct }] },
+        { title: tr('Graphics card'), sub: info?.gpus.join(' / '), max: 100, fmt: pct0, series: [
+            { name: tr('Busiest engine'), color: '#3f9e5f', get: r => r.gpu }] },
+        { title: tr('Disks'), fmt: rateF, series: [
+            { name: tr('Read'), color: '#c98a1e', get: r => r.diskRead }, { name: tr('Write'), color: '#c98a1e', get: r => r.diskWrite, dashed: true }] },
+        { title: tr('Network'), fmt: rateF, series: [
+            { name: tr('In'), color: '#cf4f74', get: r => r.netIn }, { name: tr('Out'), color: '#cf4f74', get: r => r.netOut, dashed: true }] },
     ]
     if (fname && has(r => r.fCpu)) {
         charts.unshift(
-            { title: `${fname}: processor`, sub: `pid ${rec.follow!.pid}, with the programs it started`, max: 100, fmt: v => `${Math.round(v)}%`, series: [
-                { name: 'CPU (of the whole computer)', color: '#b8862f', get: r => r.fCpu }, { name: 'GPU', color: '#3f9e5f', get: r => r.fGpu, dashed: true }] },
-            { title: `${fname}: memory`, fmt: bytesF, series: [{ name: 'Private memory', color: '#9a63d6', get: r => r.fMem }] },
+            { title: tr('{name}: processor', { name: fname }), sub: tr('pid {pid}, with the programs it started', { pid: rec.follow!.pid }), max: 100, fmt: pct0, series: [
+                { name: tr('CPU (of the whole computer)'), color: '#b8862f', get: r => r.fCpu }, { name: tr('GPU'), color: '#3f9e5f', get: r => r.fGpu, dashed: true }] },
+            { title: tr('{name}: memory', { name: fname }), fmt: bytesF, series: [{ name: tr('Private memory'), color: '#9a63d6', get: r => r.fMem }] },
         )
     }
-    charts.push({ title: 'GEM Layer', sub: 'itself and its web view', fmt: pctF, series: [{ name: 'CPU', color: '#3d8fc4', get: r => r.selfCpu }] })
+    charts.push({ title: 'GEM Layer', sub: tr('itself and its web view'), fmt: pctF, series: [{ name: tr('CPU'), color: '#3d8fc4', get: r => r.selfCpu }] })
 
     // each core's average
     const nCores = Math.max(0, ...rows.map(r => r.cores.length))
@@ -136,17 +140,17 @@ export function buildReport(rec: Recording, info: MonitorInfo | null): string {
         return vs.length ? vs.reduce((a, b) => a + b, 0) / vs.length : 0
     })
     const coreMax = Array.from({ length: nCores }, (_, i) => Math.max(0, ...rows.map(r => r.cores[i]).filter(Number.isFinite)))
-    const cores = nCores ? `<section class="chart"><h3>Each core <small>average (the line: its busiest moment)</small></h3><div class="cores">${coreAvg.map((v, i) =>
-        `<div class="core" title="Core ${i}: average ${pctF(v)}, busiest ${pctF(coreMax[i])}"><div class="cmax" style="bottom:${coreMax[i].toFixed(1)}%"></div><div class="cfill" style="height:${v.toFixed(1)}%"></div><span>${i}</span></div>`).join('')}</div></section>` : ''
+    const cores = nCores ? `<section class="chart"><h3>${esc(tr('Each core'))} <small>${esc(tr('average (the line: its busiest moment)'))}</small></h3><div class="cores">${coreAvg.map((v, i) =>
+        `<div class="core" title="${esc(tr('Core {n}: average {avg}, busiest {max}', { n: i, avg: pctF(v), max: pctF(coreMax[i]) }))}"><div class="cmax" style="bottom:${coreMax[i].toFixed(1)}%"></div><div class="cfill" style="height:${v.toFixed(1)}%"></div><span>${i}</span></div>`).join('')}</div></section>` : ''
 
-    const markers = rec.markers.length ? `<section><h2>Markers</h2><table class="t"><tr><th>When</th><th>Marker</th></tr>${rec.markers.map(m =>
+    const markers = rec.markers.length ? `<section><h2>${esc(tr('Markers'))}</h2><table class="t"><tr><th>${esc(tr('When'))}</th><th>${esc(tr('Marker'))}</th></tr>${rec.markers.map(m =>
         `<tr><td>${clock(m.t)}</td><td>${esc(m.label)}</td></tr>`).join('')}</table></section>` : ''
 
-    const stopped = { you: 'stopped by you', limit: 'stopped at its time limit', size: 'stopped: it was full', ended: 'stopped: the monitor was closed' }[rec.stoppedBy]
-    const title = `GEM Monitor: ${fname ? `${fname}, ` : ''}${start.toLocaleString()}`
+    const stopped = { you: tr('stopped by you'), limit: tr('stopped at its time limit'), size: tr('stopped: it was full'), ended: tr('stopped: the monitor was closed') }[rec.stoppedBy]
+    const title = `GEM Monitor: ${fname ? `${fname}, ` : ''}${dateTime(start)}`
 
     return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${isFrench() ? 'fr' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <style>
 /* px-ok:begin: a saved HTML file, opened outside GEM Layer (no Appearance settings there): its sizes stay px */
@@ -179,27 +183,27 @@ footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
 </style></head>
 <body><main>
 <header>
-<h1><span>⏲</span> GEM Monitor report${fname ? `: ${esc(fname)}` : ''}</h1>
+<h1><span>⏲</span> ${esc(fname ? tr('GEM Monitor report: {name}', { name: fname }) : tr('GEM Monitor report'))}</h1>
 <div class="meta">
-<div>Started <b>${esc(start.toLocaleString())}</b></div>
-<div>Lasted <b>${clock(span)}</b> <small>(${esc(stopped)})</small></div>
-<div>Samples <b>${rows.length.toLocaleString()}</b>, every <b>${rec.intervalMs >= 1000 ? `${rec.intervalMs / 1000} s` : `${rec.intervalMs} ms`}</b></div>
-<div>Ended <b>${esc(end.toLocaleTimeString())}</b></div>
-${info ? `<div>Processor <b>${esc(info.cpuName)}</b> (${info.logicalCores} threads)</div>
-<div>Memory <b>${esc(bytes(info.totalMemory))}</b></div>
-${info.gpus.length ? `<div>Graphics <b>${esc(info.gpus.join(' / '))}</b></div>` : ''}
-<div>System <b>${esc(info.os)}</b></div>` : ''}
-${rec.follow ? `<div>Followed <b>${esc(rec.follow.name)}</b> (pid ${rec.follow.pid}, with the programs it started)</div>` : ''}
+<div>${esc(tr('Started'))} <b>${esc(dateTime(start))}</b></div>
+<div>${esc(tr('Lasted'))} <b>${clock(span)}</b> <small>(${esc(stopped)})</small></div>
+<div>${esc(tr('Samples'))} <b>${esc(num(rows.length))}</b>, ${esc(tr('every'))} <b>${esc(rec.intervalMs >= 1000 ? `${num(rec.intervalMs / 1000)} s` : `${num(rec.intervalMs)} ms`)}</b></div>
+<div>${esc(tr('Ended'))} <b>${esc(time(end))}</b></div>
+${info ? `<div>${esc(tr('Processor'))} <b>${esc(info.cpuName)}</b> (${esc(tn('{count} thread', '{count} threads', info.logicalCores))})</div>
+<div>${esc(tr('Memory'))} <b>${esc(bytes(info.totalMemory))}</b></div>
+${info.gpus.length ? `<div>${esc(tr('Graphics'))} <b>${esc(info.gpus.join(' / '))}</b></div>` : ''}
+<div>${esc(tr('System'))} <b>${esc(info.os)}</b></div>` : ''}
+${rec.follow ? `<div>${esc(tr('Followed'))} <b>${esc(rec.follow.name)}</b> (${esc(tr('pid {pid}, with the programs it started', { pid: rec.follow.pid }))})</div>` : ''}
 </div>
 </header>
 
-<h2>The figures</h2>
-<table class="t"><tr><th></th><th>Min</th><th>Average</th><th>Max</th><th title="What the busiest 5% of the moments reached">95th percentile</th></tr>${table}</table>
+<h2>${esc(tr('The figures'))}</h2>
+<table class="t"><tr><th></th><th>${esc(tr('Min'))}</th><th>${esc(tr('Average'))}</th><th>${esc(tr('Max'))}</th><th title="${esc(tr('What the busiest 5% of the moments reached'))}">${esc(tr('95th percentile'))}</th></tr>${table}</table>
 ${markers}
-<h2>Over time</h2>
+<h2>${esc(tr('Over time'))}</h2>
 ${charts.map(c => chart(rec, c)).join('\n')}
 ${cores}
-<footer>Made by GEM Monitor in GEM Layer. A program's CPU is a share of the whole computer (100% = every core busy). The bands show the range in each slice of time when there are more samples than room.</footer>
+<footer>${esc(tr('Made by GEM Monitor in GEM Layer. A program’s CPU is a share of the whole computer (100% = every core busy). The bands show the range in each slice of time when there are more samples than room.'))}</footer>
 </main></body></html>
 `
 }
