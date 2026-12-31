@@ -8,8 +8,10 @@ import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 import type { ScanProgress } from './scanner'
 import { SCAN_JOB, SCAN_PROGRESS_CELL, scanLine, type ScanMessage } from './scan-job'
+import { setClubWords, t as tr, num } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+setClubWords(sdk)   // NEW (0.26.1): this card shows in the operations tray, with no Video Club open (its own SDK)
 const saved = sdk?.lifecycle?.().persistRef<ScanProgress | null>(SCAN_PROGRESS_CELL, null, { transient: true })
 const progress = ref<ScanProgress | null>(saved?.value ?? null)
 const off = sdk?.jobs?.().current(SCAN_JOB)?.worker?.onMessage(raw => {
@@ -25,11 +27,11 @@ const percent = computed(() => line.value.total ? Math.min(100, ((line.value.don
   <div class="mtc">
     <div class="mtc-row">
       <span class="mtc-title" v-gem-tooltip="progress?.current || ''">{{ line.text }}</span>
-      <span v-if="line.total" class="mtc-count">{{ (line.done ?? 0).toLocaleString() }} of {{ line.total.toLocaleString() }}</span>
+      <span v-if="line.total" class="mtc-count">{{ tr('{done} of {total}', { done: num(line.done ?? 0), total: num(line.total) }) }}</span>
     </div>
     <!-- Searching the folders: how many there are isn't known yet, so no bar (the count of videos found says it) -->
     <div v-if="line.total" class="mtc-bar" role="progressbar" :aria-valuenow="line.done ?? 0" aria-valuemin="0" :aria-valuemax="line.total"><div class="mtc-fill" :style="{ width: percent + '%' }"></div></div>
-    <small class="mtc-note">Your media folders · Stop keeps what's found on the shelves</small>
+    <small class="mtc-note">{{ tr("Your media folders · Stop keeps what's found on the shelves") }}</small>
   </div>
 </template>
 

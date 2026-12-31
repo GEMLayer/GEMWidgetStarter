@@ -2,6 +2,7 @@
 //
 // What the opened title's "look inside" needs: four scene stills decoded by GEM Layer's ffmpeg
 // service (cached image assets) and one stream URL the hover previews play from.
+import { t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import { ref } from 'vue'
 import type { MovieItem } from './movie-types'
 import { errorText, type LibraryContext } from './context'
@@ -60,11 +61,11 @@ export function usePreviewMedia(ctx: LibraryContext) {
         [path]:{
           images,
           loading:false,
-          message:count === timesMs.length ? 'Hover or focus to play' : count ? `${count} of ${timesMs.length} scene stills ready · hover to play` : 'Scene stills unavailable · hover to play',
+          message:count === timesMs.length ? tr('Hover or focus to play') : count ? tr('{count} of {all} scene stills ready · hover to play', { count, all:timesMs.length }) : tr('Scene stills unavailable · hover to play'),
         },
       }
     }).catch(error => {
-      frames.value = { ...frames.value, [path]:{ images:existing?.images ?? [], loading:false, message:'Scene stills unavailable · hover to play' } }
+      frames.value = { ...frames.value, [path]:{ images:existing?.images ?? [], loading:false, message:tr('Scene stills unavailable · hover to play') } }
       console.warn(`[Media Library] Could not prepare scene stills for ${item.title}:`, error)
       if ((error as { code?:string })?.code === 'E_UNSUPPORTED') ctx.snack('ffmpeg', errorText(error), 7000)
     }).finally(() => {

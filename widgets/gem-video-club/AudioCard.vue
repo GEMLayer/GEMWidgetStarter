@@ -11,11 +11,13 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
+import { setClubWords, t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import { BACKGROUND_AUDIO_KEY, SESSION_CELL, type PlaybackSession } from './useBackgroundPlayback'
 import { MOVIE_VIDEO_KEY, PARKED_CELL, type ParkedSession } from './useParkedPlayback'
 
 const sdk = inject<WidgetSdk>('widgetSdk')
 if (!sdk?.lifecycle || (!sdk.video && !sdk.audio)) throw new Error('[media-library] card: widgetSdk is not available')
+setClubWords(sdk)   // NEW (0.26.1): this card shows in the operations tray, with no Video Club open (its own SDK)
 
 const parkedVideo = sdk.video?.().find(MOVIE_VIDEO_KEY) ?? null
 const session = parkedVideo
@@ -34,7 +36,7 @@ const canPip = !!parkedVideo && 'pictureInPicture' in parkedVideo && typeof docu
 const playing = ref(!sound.paused)
 const time = ref(sound.currentTime || 0)
 const duration = ref(Number.isFinite(sound.duration) ? sound.duration : 0)
-const title = computed(() => session.value?.item.seriesTitle ? `${session.value.item.seriesTitle} · ${session.value.item.title}` : session.value?.item.title || 'Movie')
+const title = computed(() => session.value?.item.seriesTitle ? `${session.value.item.seriesTitle} · ${session.value.item.title}` : session.value?.item.title || tr('Movie'))
 const progress = computed(() => duration.value > 0 ? Math.min(100, (time.value / duration.value) * 100) : 0)
 
 function clock(seconds: number) {
@@ -87,10 +89,10 @@ onBeforeUnmount(() => {
       <gem-video-surface :video="parkedVideo" />
     </div>
     <div class="mlc-row">
-      <button class="mlc-btn" aria-label="Back 10 seconds" v-gem-tooltip="'Back 10 s'" @click="skip(-10)">↺</button>
-      <button class="mlc-btn mlc-main" :aria-label="playing ? 'Pause' : 'Play'" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="toggle">{{ playing ? '⏸' : '▶' }}</button>
-      <button class="mlc-btn" aria-label="Forward 30 seconds" v-gem-tooltip="'Forward 30 s'" @click="skip(30)">↻</button>
-      <button v-if="canPip" class="mlc-btn" :class="{ active:pip }" :aria-label="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" v-gem-tooltip="pip ? 'Back from picture-in-picture' : 'Picture-in-picture'" @click="togglePip">⧉</button>
+      <button class="mlc-btn" :aria-label="tr('Back 10 seconds')" v-gem-tooltip="tr('Back 10 s')" @click="skip(-10)">↺</button>
+      <button class="mlc-btn mlc-main" :aria-label="playing ? tr('Pause') : tr('Play')" v-gem-tooltip="playing ? tr('Pause') : tr('Play')" @click="toggle">{{ playing ? '⏸' : '▶' }}</button>
+      <button class="mlc-btn" :aria-label="tr('Forward 30 seconds')" v-gem-tooltip="tr('Forward 30 s')" @click="skip(30)">↻</button>
+      <button v-if="canPip" class="mlc-btn" :class="{ active:pip }" :aria-label="pip ? tr('Back from picture-in-picture') : tr('Picture-in-picture')" v-gem-tooltip="pip ? tr('Back from picture-in-picture') : tr('Picture-in-picture')" @click="togglePip">⧉</button>
       <span class="mlc-time">{{ clock(time) }}<template v-if="duration"> / {{ clock(duration) }}</template></span>
     </div>
     <div class="mlc-bar" aria-hidden="true"><div class="mlc-fill" :style="{ width:progress + '%' }"></div></div>

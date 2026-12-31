@@ -3,17 +3,18 @@
 //
 // The Video Club's membership card (0.14.0; Guillaume, 2026-11-02: "nice and funny"): on the empty club, before any
 // folder, as the club's welcome. Drawn in CSS; the number and the year are this copy's (the year the card is shown).
+import { t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 const since = new Date().getFullYear()
 </script>
 
 <template>
-  <figure class="media-member-card" aria-label="GEM Video Club membership card">
+  <figure class="media-member-card" :aria-label="tr('GEM Video Club membership card')">
     <span class="media-member-band" aria-hidden="true"><b>VIDEO CLUB</b></span>
     <span class="media-member-kind" aria-hidden="true">MEMBER</span>
     <span class="media-member-name" aria-hidden="true">GEM</span>
-    <span class="media-member-number" aria-hidden="true">No. 0001 · Since {{ since }}</span>
+    <span class="media-member-number" aria-hidden="true">{{ tr('No. 0001 · Since {year}', { year: since }) }}</span>
     <span class="media-member-barcode" aria-hidden="true"></span>
-    <figcaption class="media-member-sr">Membership card, number 0001, member since {{ since }}</figcaption>
+    <figcaption class="media-member-sr">{{ tr('Membership card, number 0001, member since {year}', { year: since }) }}</figcaption>
   </figure>
 </template>
 

@@ -2,6 +2,7 @@
 //
 // The user's own title / synopsis / genre edits, kept by media path above whatever a provider
 // (TMDB) or the scan supplied (metadata-overrides.ts holds the document format).
+import { t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import { ref } from 'vue'
 import type { MovieItem } from './movie-types'
 import type { LibraryContext } from './context'
@@ -38,7 +39,7 @@ export function useMetadataEdits(ctx: LibraryContext) {
       await saveMetadataOverrides(sdk, next)
     } catch (error) {
       console.warn('[Media Library] Could not save local metadata edits:', error)
-      ctx.snack('metadata', 'The local media edits could not be saved.', 6000)
+      ctx.snack('metadata', tr('The local media edits could not be saved.'), 6000)
     }
   }
 
@@ -52,13 +53,13 @@ export function useMetadataEdits(ctx: LibraryContext) {
       return
     }
     const result = await sdk.ui().messageBox({
-      title:'Apply genres to the whole series?',
-      message:`${item.seriesTitle} has ${seriesItems.length} local episodes.`,
-      detail:`Use ${genres.join(', ')} for this episode only, or for every episode in the series.`,
+      title:tr('Apply genres to the whole series?'),
+      message:tr('{series} has {count} local episodes.', { series:item.seriesTitle, count:seriesItems.length }),
+      detail:tr('Use {genres} for this episode only, or for every episode in the series.', { genres:genres.map(g => tr(g)).join(', ') }),
       buttons:[
-        { label:'Cancel', cancel:true },
-        { label:'This episode', id:'episode' },
-        { label:'Whole series', id:'series', default:true },
+        { label:tr('Cancel'), cancel:true },
+        { label:tr('This episode'), id:'episode' },
+        { label:tr('Whole series'), id:'series', default:true },
       ],
     })
     if (result.button === 'series') await update(seriesItems, { genres })

@@ -4,6 +4,7 @@
 // matching runs in its job's worker (tmdb-worker.ts), one for the whole Video Club wherever it's placed (entry.ts:
 // `jobs.tmdb`, `worker: 'tmdb'`, `scope: 'widget'`). What the page and the worker share: the job's params, the
 // worker's messages, and the 'tmdb-metadata' document written as patches, so neither writer undoes the other.
+import { t, num } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import type { MovieItem } from './movie-types'
 import type { PersistedTmdbMetadata, TmdbProgress } from './tmdb'
 
@@ -64,7 +65,7 @@ export type TmdbMessage =
 
 /** The card's title: "TMDB matches · 12 of 340". */
 export function tmdbJobTitle(done: number, total: number): string {
-  return `TMDB matches · ${Math.min(done, total).toLocaleString()} of ${total.toLocaleString()}`
+  return t('TMDB matches · {done} of {total}', { done: num(Math.min(done, total)), total: num(total) })   // 0.26.1: in the language shown (English in the worker)
 }
 
 export function emptyTmdbStore(): TmdbMetadataStore {

@@ -6,6 +6,7 @@ import { MediaShelf } from '@shared/library-ui'
 import CaseMarks from './CaseMarks.vue'
 import type { MovieItem } from './movie-types'
 import { itemsForSeason, seasonLabel, seasonsFor, type SeasonFilter } from './seasons'
+import { t as tr, tn } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 
 const props = defineProps<{
   title: string
@@ -22,7 +23,7 @@ const seasons = computed(() => isSeriesShelf.value ? seasonsFor(props.items) : [
 const visibleItems = computed(() => itemsForSeason(props.items,season.value))
 const visibleNote = computed(() => season.value === 'all'
   ? props.note
-  : `${seasonLabel(season.value)} · ${visibleItems.value.length} ${visibleItems.value.length === 1 ? 'episode' : 'episodes'}`)
+  : tn('{season} · {count} episode', '{season} · {count} episodes', visibleItems.value.length, { season: seasonLabel(season.value) }))
 
 watch(() => props.shelfId, () => { season.value = 'all' })
 watch(seasons, options => {
@@ -43,9 +44,9 @@ watch(seasons, options => {
   >
     <template v-if="isSeriesShelf && seasons.length" #tools>
       <label class="glu-season-filter" data-gem-skin="picker">
-        <span>Season</span>
-        <select v-model="season" :aria-label="`Filter ${title} by season`" @change="shelf?.resetPosition()">
-          <option value="all">All seasons</option>
+        <span>{{ tr('Season') }}</span>
+        <select v-model="season" :aria-label="tr('Filter {shelf} by season', { shelf: title })" @change="shelf?.resetPosition()">
+          <option value="all">{{ tr('All seasons') }}</option>
           <option v-for="option in seasons" :key="option" :value="option">{{ seasonLabel(option) }}</option>
         </select>
       </label>

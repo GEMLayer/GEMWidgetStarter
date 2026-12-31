@@ -10,6 +10,7 @@ import NeonSign from './NeonSign.vue'
 import { showroomRowsFor, showroomTitleCount, type SortMode } from './media'
 import type { MovieItem, MovieShelf } from './movie-types'
 import { itemsForSeason, seasonLabel, seasonsFor, type SeasonFilter } from './seasons'
+import { t as tr, tn, words } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 
 const props = defineProps<{
   /** Genre racks. */
@@ -35,23 +36,23 @@ const seasonOptions = computed(() => isActiveSeries.value ? seasonsFor(props.act
 const visibleActiveItems = computed(() => itemsForSeason(props.activeShelf?.items ?? [],season.value))
 const activeShelfNote = computed(() => season.value === 'all'
   ? props.activeShelf?.note
-  : `${seasonLabel(season.value)} · ${visibleActiveItems.value.length} ${visibleActiveItems.value.length === 1 ? 'episode' : 'episodes'}`)
+  : tn('{season} · {count} episode', '{season} · {count} episodes', visibleActiveItems.value.length, { season: seasonLabel(season.value) }))
 watch(() => props.activeShelf?.id, () => { season.value = 'all' })
 watch(seasonOptions, options => {
   if (season.value !== 'all' && !options.includes(season.value)) season.value = 'all'
 })
 
 // As many rows as the rack's height holds (library-ui 2.8.0)
-const rowsFor = (shelf: MovieShelf, maxRows: number) => showroomRowsFor(props.items,shelf.title,RACK_CAPACITY,props.sort,maxRows)
-const countFor = (shelf: MovieShelf) => showroomTitleCount(props.items,shelf.title)
+const rowsFor = (shelf: MovieShelf, maxRows: number) => showroomRowsFor(props.items,shelf.genre ?? shelf.title,RACK_CAPACITY,props.sort,maxRows)
+const countFor = (shelf: MovieShelf) => showroomTitleCount(props.items,shelf.genre ?? shelf.title)   // 0.26.1: by its genre (its title is translated)
 /** A row's count: a set of movies, or a series' episodes (rows without a unit). */
-const rowCount = (row: LibraryFloorRow<MovieItem>) => `${row.total} ${row.unit === 'movie' ? (row.total === 1 ? 'movie' : 'movies') : (row.total === 1 ? 'episode' : 'episodes')}`
+const rowCount = (row: LibraryFloorRow<MovieItem>) => row.unit === 'movie' ? tn('{count} movie', '{count} movies', row.total) : tn('{count} episode', '{count} episodes', row.total)
 // 0.17.0 (library-ui 3.6.0): what's written on a department's shelves: a tag under each case, the shelf's range, a
 // staff-pick card on the best rated (shelf-labels.ts)
 const picks = computed(() => staffPicks(visibleActiveItems.value, moviePickScore, { min: 75 }))
 const pickFor = (item: MovieItem) => (picks.value.has(item.id) ? moviePickNote(item) : undefined)
 const rowStrip = (items: MovieItem[]) => (props.sort === 'release' ? yearRange(items) : !props.sort || props.sort === 'title' ? titleRange(items) : undefined)
-const setCount = (count: number) => `${count} ${count === 1 ? 'movie' : 'movies'}`
+const setCount = (count: number) => tn('{count} movie', '{count} movies', count)
 </script>
 
 <template>
@@ -70,21 +71,21 @@ const setCount = (count: number) => `${count} ${count === 1 ? 'movie' : 'movies'
     :tag-for="movieTag"
     :pick-for="pickFor"
     :row-strip="isActiveSeries ? undefined : rowStrip"
-    items-noun="media files"
+    :items-noun="words('media files')"
     @select-shelf="emit('select-shelf', $event)"
     @open="emit('open', $event)"
     @menu="(item, event) => emit('menu', item, event)"
   >
     <template #intro>
-      <p>Showroom</p>
+      <p>{{ tr('Showroom') }}</p>
       <h1 class="media-neon-heading"><NeonSign size="sign" /></h1>
-      <span>Browse the aisle and step closer to a genre rack.</span>
+      <span>{{ tr('Browse the aisle and step closer to a genre rack.') }}</span>
     </template>
     <template v-if="isActiveSeries && seasonOptions.length" #focus-tools>
       <label class="media-store-season-filter" data-gem-skin="picker">
-        <span>Season</span>
-        <select v-model="season" :aria-label="`Filter ${activeShelf?.title} by season`">
-          <option value="all">All seasons</option>
+        <span>{{ tr('Season') }}</span>
+        <select v-model="season" :aria-label="tr('Filter {shelf} by season', { shelf: activeShelf?.title })">
+          <option value="all">{{ tr('All seasons') }}</option>
           <option v-for="option in seasonOptions" :key="option" :value="option">{{ seasonLabel(option) }}</option>
         </select>
       </label>

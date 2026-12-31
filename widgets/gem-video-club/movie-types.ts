@@ -52,7 +52,8 @@ export type MovieItem = LibraryItem & {
   extras?: MovieItem[]
 }
 
-export type MovieShelf = LibraryShelf<MovieItem>
+/** NEW (0.26.1) genre: a genre shelf's genre (English, the data); its title is shown in the language. */
+export type MovieShelf = LibraryShelf<MovieItem> & { genre?: string }
 
 export function formatRuntime(minutes: number): string {
   if (!minutes) return t('Runtime unknown')

@@ -10,6 +10,7 @@
 //   - Back on screen (takeBack, then follow with the new <video>): the video starts muted at the
 //     element's time, catches up, and takes the sound back (the element is muted again).
 // With "Keep playing when hidden" off, nothing follows: the player reopens paused where it was.
+import { t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import type { AudioHandle } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
 import type { LibraryContext } from './context'
@@ -113,7 +114,7 @@ export function useBackgroundPlayback(
     }
     const element = acquire(url)
     if (!element) return
-    const job = sdk.jobs().ensure(BACKGROUND_JOB, { title:`${item.title} · sound only`, params:{ path:item.path } })
+    const job = sdk.jobs().ensure(BACKGROUND_JOB, { title:tr('{title} · sound only', { title:item.title }), params:{ path:item.path } })
     job.hold(element)
     ;(element as Detachable).__mlDetach?.()
 
@@ -292,7 +293,7 @@ export function useBackgroundPlayback(
     const element = followed?.element ?? acquire(url)
     if (!element) return
     if (!followed) {
-      const job = sdk!.jobs!().ensure(BACKGROUND_JOB, { title:`${item.title} · sound only`, params:{ path:item.path } })
+      const job = sdk!.jobs!().ensure(BACKGROUND_JOB, { title:tr('{title} · sound only', { title:item.title }), params:{ path:item.path } })
       job.hold(element)
     }
     // Not armed yet (the video had just started): the sound starts from where the video was.

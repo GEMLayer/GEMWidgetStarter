@@ -16,7 +16,7 @@ import { boxDirectionOf, moveBoxFocus, useBoxFlight } from '@shared/library-ui'
 import { createLibraryContext, errorText, trace, type DetailMode, type DisplayMode, type LibraryMode } from './context'
 import { flattenLibraryExtras, nextEpisode, shelvesFor, SORT_MODES, type SortMode } from './media'
 import PlayerOverlay from './PlayerOverlay.vue'
-import { setClubWords, t as tr } from './words.ts'   // NEW (0.26.0, GEM Layer's V3); tr: t is a local here
+import { setClubWords, t as tr, num, words } from './words.ts'   // NEW (0.26.0, GEM Layer's V3); tr: t is a local here
 import { videoMime } from './scanner'
 import SettingsMenu from './SettingsMenu.vue'
 import NeonSign from './NeonSign.vue'
@@ -127,7 +127,7 @@ const libraryItems = computed(() => scansRealFolders.value ? scannedMovies.value
 const shelves = computed(() => shelvesFor(libraryItems.value, query.value, sortMode.value))
 const genres = computed(() => Array.from(new Set(libraryItems.value.map(item => item.primaryGenre))).sort())
 const completeShelves = computed(() => shelvesFor(libraryItems.value, '', sortMode.value))
-const genreShelves = computed(() => completeShelves.value.filter(shelf => genres.value.includes(shelf.title)))
+const genreShelves = computed(() => completeShelves.value.filter(shelf => genres.value.includes(shelf.genre ?? shelf.title)))   // 0.26.1: by its genre (its title is translated)
 const featuredShelves = computed(() => completeShelves.value.filter(shelf => FEATURED_SHELVES.includes(shelf.id)))
 const storeFocusedShelf = computed(() => query.value.trim()
   ? shelves.value[0] ?? null
@@ -154,20 +154,21 @@ const tmdbPanel = computed(() => ({
  * movie details, matching with TMDB, importing artwork, one after the other, "n of total".
  */
 const activity = computed<{ text:string; ratio:number | null } | null>(() => {
-  const count = (value: number) => value.toLocaleString()
-  const step = (label: string, done: number, total: number) => ({ text:`${label} ${count(done)} of ${count(total)}`, ratio:total ? Math.min(1, done / total) : null })
+  // CHANGED (0.26.1): in the language shown; a step's label is kept in English and translated here
+  const count = (value: number) => num(value)
+  const step = (label: string, done: number, total: number) => ({ text:tr('{step} {done} of {total}', { step:tr(label), done:count(done), total:count(total) }), ratio:total ? Math.min(1, done / total) : null })
   const scanning = scan.progress.value
   if (scan.state.value === 'scanning' && scanning) {
     // 0.25.0: the saved folders' dates (shown only past 2 s)
-    if (scanning.phase === 'check') return { text:'Checking the media folders for changes', ratio:null }
+    if (scanning.phase === 'check') return { text:tr('Checking the media folders for changes'), ratio:null }
     return scanning.phase === 'metadata' && scanning.total
-      ? step('Reading movie details', scanning.videos, scanning.total)
-      : { text:`Searching ${sourceLabel(scanning.current)} · ${count(scanning.videos)} found`, ratio:null }
+      ? step(words('Reading movie details'), scanning.videos, scanning.total)
+      : { text:tr('Searching {folder} · {count} found', { folder:sourceLabel(scanning.current), count:count(scanning.videos) }), ratio:null }
   }
   const matching = tmdb.progress.value
-  if (tmdb.state.value === 'matching') return matching ? step('Matching with TMDB', matching.completed, matching.total) : { text:'Matching with TMDB…', ratio:null }
+  if (tmdb.state.value === 'matching') return matching ? step(words('Matching with TMDB'), matching.completed, matching.total) : { text:tr('Matching with TMDB…'), ratio:null }
   const artwork = covers.tmdbArtworkProgress.value ?? covers.artworkProgress.value
-  if (artwork) return step(covers.tmdbArtworkProgress.value ? 'Importing TMDB artwork' : 'Preparing artwork', artwork.completed, artwork.total)
+  if (artwork) return step(covers.tmdbArtworkProgress.value ? words('Importing TMDB artwork') : words('Preparing artwork'), artwork.completed, artwork.total)
   return null
 })
 
@@ -339,7 +340,7 @@ function openElsewhere(item: MovieItem, anchor?: HTMLElement) {
 
 function openTmdbReviews(item: MovieItem) {
   const url = tmdbReviewsUrl(item)
-  if (url) void sdk?.openUrl?.(url, { title:`${item.title} reviews on TMDB` })
+  if (url) void sdk?.openUrl?.(url, { title:tr('{title} reviews on TMDB', { title:item.title }) })
 }
 
 function updateTitle(value: string) {
@@ -358,20 +359,20 @@ async function manageArtwork(item: MovieItem) {
   const ui = sdk?.ui?.()
   if (!item.path || !ui) return
   const result = await ui.messageBox({
-    title:`Artwork for ${item.title}`,
-    message:'Choose where this title’s artwork should come from.',
-    detail:'A movie frame opens playback so you can seek to the exact image before saving it.',
+    title:tr('Artwork for {title}', { title:item.title }),
+    message:tr('Choose where this title’s artwork should come from.'),
+    detail:tr('A movie frame opens playback so you can seek to the exact image before saving it.'),
     buttons:[
-      { label:'Cancel', cancel:true },
-      { label:item.tmdbPosterPath ? 'Use TMDB artwork' : 'Query TMDB', id:'tmdb' },
-      { label:'Choose image', id:'image' },
-      { label:'Choose movie frame', id:'frame', default:true },
+      { label:tr('Cancel'), cancel:true },
+      { label:item.tmdbPosterPath ? tr('Use TMDB artwork') : tr('Query TMDB'), id:'tmdb' },
+      { label:tr('Choose image'), id:'image' },
+      { label:tr('Choose movie frame'), id:'frame', default:true },
     ],
   })
   if (result.button === 'image') await covers.chooseFile(item, directoryOf(item.path))
   else if (result.button === 'frame') {
     await play(item)
-    ctx.snack('cover-frame', 'Seek to the frame you want, then choose “Use current frame as cover”.', 6500)
+    ctx.snack('cover-frame', tr('Seek to the frame you want, then choose “Use current frame as cover”.'), 6500)
   } else if (result.button === 'tmdb') {
     if (item.tmdbPosterPath) await covers.useTmdbPoster(item)
     else {
@@ -412,17 +413,17 @@ async function checkPlayable(item: MovieItem): Promise<boolean> {
   preparingTitle.value = null   // the box asks now
   const pictureLost = probe.verdict === 'video' || probe.verdict === 'none'
   const result = await ui.messageBox({
-    title:pictureLost ? `${item.title} can't play here` : `${item.title} may not play fully here`,
-    message:probe.reasons.join(' ') || 'The embedded player can\'t decode this file.',
+    title:pictureLost ? tr("{title} can't play here", { title:item.title }) : tr('{title} may not play fully here', { title:item.title }),
+    message:probe.reasons.join(' ') || tr("The embedded player can't decode this file."),
     detail:pictureLost
-      ? 'Your default video player (PotPlayer, VLC...) can play it. GEM Layer will soon convert such videos itself.'
+      ? tr('Your default video player (PotPlayer, VLC...) can play it. GEM Layer will soon convert such videos itself.')
       : probe.verdict === 'audio'
-        ? 'The picture plays without its sound here. Your default video player can play both.'
-        : 'Your default video player can play it.',
+        ? tr('The picture plays without its sound here. Your default video player can play both.')
+        : tr('Your default video player can play it.'),
     buttons:[
-      { label:'Cancel', cancel:true },
-      { label:'Play here anyway', id:'anyway' },
-      ...(sdk.openPath ? [{ label:'Open in default app', id:'external', default:true }] : []),
+      { label:tr('Cancel'), cancel:true },
+      { label:tr('Play here anyway'), id:'anyway' },
+      ...(sdk.openPath ? [{ label:tr('Open in default app'), id:'external', default:true }] : []),
     ],
   })
   if (result.button === 'external') { void sdk.openPath?.(path); return false }
@@ -437,7 +438,7 @@ async function checkPlayable(item: MovieItem): Promise<boolean> {
 async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: number; paused?: boolean; checked?: boolean } = {}) {
   emit('event', { type:'media-library:play', payload:{ id:item.id, title:item.title } })
   if (!item.path) {
-    ctx.snack('sample', `${item.title} is sample media in this design milestone.`, 3500)
+    ctx.snack('sample', tr('{title} is sample media in this design milestone.', { title:item.title }), 3500)
     return
   }
   if (!sdk?.mintStreamHttp) {
@@ -464,7 +465,7 @@ async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: n
   try {
     const stream = await Promise.race([
       sdk.mintStreamHttp(item.path, videoMime(item.mimeType ?? '')),
-      new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error('GEM Layer did not prepare the stream in time.')), PLAY_START_TIMEOUT_MS) }),
+      new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error(tr('GEM Layer did not prepare the stream in time.'))), PLAY_START_TIMEOUT_MS) }),
     ])
     if (revision !== playRevision) return   // closed (or another title started) meanwhile
     trace('play: stream ready', { mimeType:stream.mimeType })
@@ -477,7 +478,7 @@ async function play(item: MovieItem, options: { fromStart?: boolean; startAt?: n
     else background.release()
     releasePlayerQuiet?.()
     releasePlayerQuiet = null
-    ctx.snack('play', `Could not play ${item.title}: ${errorText(error)}`, 5000)
+    ctx.snack('play', tr('Could not play {title}: {why}', { title:item.title, why:errorText(error) }), 5000)
   } finally {
     window.clearTimeout(timer)
     if (revision === playRevision) playerLoading.value = false
@@ -507,10 +508,10 @@ async function captureFrame(timeMs: number) {
   try {
     const result = await sdk.mediaVideoFramesCreate({ path:item.path, timesMs:[timeMs] }, { width:1280, fit:'contain', format:'jpeg', storage:'persistent' })
     const frame = result.frames[0]
-    if (!frame?.image) throw new Error(frame?.message || frame?.error || 'The current frame could not be decoded.')
+    if (!frame?.image) throw new Error(frame?.message || frame?.error || tr('The current frame could not be decoded.'))
     coverFocusDraft.value = { item, image:frame.image }
   } catch (error) {
-    ctx.snack('cover', `Could not capture this frame: ${errorText(error)}`, 6500)
+    ctx.snack('cover', tr('Could not capture this frame: {why}', { why:errorText(error) }), 6500)
   } finally {
     covers.coverBusy.value = false
   }
@@ -523,9 +524,9 @@ async function saveCoverFocus(focus: { x:number; y:number }) {
   try {
     await covers.replace(draft.item, draft.image, focus)
     coverFocusDraft.value = null
-    ctx.snack('cover', `Current frame saved as the cover for ${draft.item.title}.`, 3500)
+    ctx.snack('cover', tr('Current frame saved as the cover for {title}.', { title:draft.item.title }), 3500)
   } catch (error) {
-    ctx.snack('cover', `Could not save this cover: ${errorText(error)}`, 6500)
+    ctx.snack('cover', tr('Could not save this cover: {why}', { why:errorText(error) }), 6500)
   } finally {
     covers.coverBusy.value = false
   }
@@ -575,13 +576,14 @@ async function scanAndMatch() {
 }
 
 /** NEW (0.25.1): what a scan without TMDB gives, after one that found new videos (until "Don't show again") */
-const TMDB_NUDGE = "New videos are on the shelves, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Layer guides you through the free setup."
+// CHANGED (0.26.1): kept in English (a constant), translated where shown
+const TMDB_NUDGE = words("New videos are on the shelves, but without TMDB they aren't sorted, and their covers are taken from the videos themselves. For the best experience, connect TMDB: GEM Layer guides you through the free setup.")
 async function nudgeTmdb() {
   const ui = sdk?.ui?.()
   if (tmdb.secret.value.set || !sdk?.secrets || !scan.added.value || !ui?.snackOnce) return
   const answer = await ui.snackOnce('media-library.tmdb-nudge', {
-    id:'media-library-tmdb-nudge', text:TMDB_NUDGE, actions:[{ id:'connect', label:'Connect TMDB' }],
-    neverLabel:"Don't show again", timeoutMs:20_000, dedupe:'replace',
+    id:'media-library-tmdb-nudge', text:tr(TMDB_NUDGE), actions:[{ id:'connect', label:tr('Connect TMDB') }],
+    neverLabel:tr("Don't show again"), timeoutMs:20_000, dedupe:'replace',
   })
   if (answer.type === 'action') await connectTmdb()
 }
@@ -785,23 +787,23 @@ onBeforeUnmount(() => {
   >
     <i class="glu-wall" data-gem-skin="wall" aria-hidden="true"></i>
     <header class="media-library-topbar" data-gem-skin="bar">
-      <nav class="media-library-navigation" aria-label="Library navigation">
-        <button type="button" :disabled="!canNavigateBack" aria-label="Go back" v-gem-tooltip="'Back'" @click="navigateBack"><span aria-hidden="true">←</span></button>
-        <button type="button" aria-label="Go to library home" v-gem-tooltip="'Home'" @click="returnHome"><span aria-hidden="true">⌂</span></button>
+      <nav class="media-library-navigation" :aria-label="tr('Library navigation')">
+        <button type="button" :disabled="!canNavigateBack" :aria-label="tr('Go back')" v-gem-tooltip="tr('Back')" @click="navigateBack"><span aria-hidden="true">←</span></button>
+        <button type="button" :aria-label="tr('Go to library home')" v-gem-tooltip="tr('Home')" @click="returnHome"><span aria-hidden="true">⌂</span></button>
         <NeonSign class="media-library-brand-neon" />
       </nav>
-      <div class="media-library-search" data-gem-skin="search" role="search"><span aria-hidden="true">⌕</span><input ref="searchInput" v-model="query" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" :spellcheck="false" placeholder="Find a movie or genre" aria-label="Find a movie or genre" /><button v-if="query" type="button" aria-label="Clear search" @click="query = ''">×</button></div>
+      <div class="media-library-search" data-gem-skin="search" role="search"><span aria-hidden="true">⌕</span><input ref="searchInput" v-model="query" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" :spellcheck="false" :placeholder="tr('Find a movie or genre')" :aria-label="tr('Find a movie or genre')" /><button v-if="query" type="button" :aria-label="tr('Clear search')" @click="query = ''">×</button></div>
       <div class="media-library-tools">
-        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="libraryMode === 'store' ? 'Go to a rack' : 'Go to a shelf'">
+        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="libraryMode === 'store' ? tr('Go to a rack') : tr('Go to a shelf')">
           <span aria-hidden="true">▦</span>
-          <select v-model="genreJump" aria-label="Jump to a genre" @change="jumpToGenre">
-            <option value="">Genres</option>
-            <option v-for="genre in genres" :key="genre" :value="genre.toLocaleLowerCase().split(' ').join('-')">{{ genre }}</option>
+          <select v-model="genreJump" :aria-label="tr('Jump to a genre')" @change="jumpToGenre">
+            <option value="">{{ tr('Genres') }}</option>
+            <option v-for="genre in genres" :key="genre" :value="genre.toLocaleLowerCase().split(' ').join('-')">{{ tr(genre) }}</option>
           </select>
         </label>
-        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="'Sort titles'">
+        <label class="glu-picker" data-gem-skin="picker" v-gem-tooltip="tr('Sort titles')">
           <span aria-hidden="true">⇅</span>
-          <select :value="sortMode" aria-label="Sort titles" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
+          <select :value="sortMode" :aria-label="tr('Sort titles')" @change="setSortMode(($event.target as HTMLSelectElement).value as SortMode)">
             <option v-for="mode in SORT_MODES" :key="mode.id" :value="mode.id">{{ tr(mode.label) }}</option>
           </select>
         </label>
@@ -902,7 +904,7 @@ onBeforeUnmount(() => {
     />
 
     <div v-if="preparingTitle && !playerLoading" class="media-library-preparing" role="status" aria-live="polite">
-      <span aria-hidden="true">◌</span><strong>Opening {{ preparingTitle }}…</strong><small>GEM Layer is checking the file.</small>
+      <span aria-hidden="true">◌</span><strong>{{ tr('Opening {title}…', { title: preparingTitle }) }}</strong><small>{{ tr('GEM Layer is checking the file.') }}</small>
     </div>
 
     <PlayerOverlay

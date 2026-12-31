@@ -6,6 +6,7 @@
 // CHANGED (0.25.0, 2026-12-23): the pictures made this session are remembered (a lifecycle cell): a return to the
 // Video Club puts them back at once, with no request and no strip; only new titles get a picture made. (Every return
 // asked GEM Layer again for every poster, still and thumbnail: ~450 requests, "Importing TMDB artwork".)
+import { t as tr } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import { ref, type Ref } from 'vue'
 import type { MediaImage, MediaImageOptions } from 'gem/widgets'
 import type { LibraryArtwork } from '@shared/library-ui'
@@ -332,22 +333,22 @@ export function useCovers(ctx: LibraryContext) {
     const ui = sdk?.ui?.()
     if (!item.path || !ui?.openFiles || !sdk?.mediaImageCreate || coverBusy.value) return false
     const paths = await ui.openFiles({
-      title:`Choose cover for ${item.title}`,
+      title:tr('Choose cover for {title}', { title:item.title }),
       startIn,
       multiple:false,
       acceptLabel:'Use as cover',
       access:'read',
-      filters:[{ label:'Images', extensions:['jpg','jpeg','png','gif','bmp','tif','tiff'] }],
+      filters:[{ label:tr('Images'), extensions:['jpg','jpeg','png','gif','bmp','tif','tiff'] }],
     })
     if (!paths?.[0]) return false
     coverBusy.value = true
     try {
       const image = await sdk.mediaImageCreate({ type:'file', path:paths[0] }, { ...POSTER, storage:'persistent' })
       await replace(item, image)
-      ctx.snack('cover', `Cover updated for ${item.title}.`, 3200)
+      ctx.snack('cover', tr('Cover updated for {title}.', { title:item.title }), 3200)
       return true
     } catch (error) {
-      ctx.snack('cover', `Could not use that cover: ${errorText(error)}`, 6000)
+      ctx.snack('cover', tr('Could not use that cover: {why}', { why:errorText(error) }), 6000)
       return false
     } finally {
       coverBusy.value = false

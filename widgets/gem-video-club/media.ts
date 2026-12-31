@@ -159,7 +159,7 @@ export function shelvesFor(items: MovieItem[], query = '', sort: SortMode = 'tit
       seenSeries.add(key)
       return [seriesGenreCard(matches.filter(candidate => candidate.seriesTitle?.toLocaleLowerCase() === key),item.seriesTitle,genre)]
     })
-    if (genreItems.length) shelves.push({ id:slug(genre), title:t(genre), note:tn('{count} title', '{count} titles', genreItems.length),   // 0.26.0: the genre's name (English, TMDB's) in the language shown
+    if (genreItems.length) shelves.push({ id:slug(genre), genre, title:t(genre), note:tn('{count} title', '{count} titles', genreItems.length),   // 0.26.0: the genre's name (English, TMDB's) in the language shown
       items:sortItems(genreItems, sort) })
   }
   return shelves.filter(shelf => shelf.items.length)

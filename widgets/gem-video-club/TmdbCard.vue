@@ -10,8 +10,10 @@ import { computed, inject, onBeforeUnmount, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 import type { TmdbProgress } from './tmdb'
 import { TMDB_JOB, TMDB_PROGRESS_CELL, type TmdbMessage } from './tmdb-job'
+import { setClubWords, t as tr, num } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+setClubWords(sdk)   // NEW (0.26.1): this card shows in the operations tray, with no Video Club open (its own SDK)
 const saved = sdk?.lifecycle?.().persistRef<TmdbProgress | null>(TMDB_PROGRESS_CELL, null, { transient: true })
 const progress = ref<TmdbProgress | null>(saved?.value ?? null)
 const off = sdk?.jobs?.().current(TMDB_JOB)?.worker?.onMessage(raw => {
@@ -28,11 +30,11 @@ const percent = computed(() => total.value ? Math.min(100, (done.value / total.v
 <template>
   <div class="mtc">
     <div class="mtc-row">
-      <span class="mtc-title" v-gem-tooltip="current">{{ current || 'Matching with TMDB' }}</span>
-      <span class="mtc-count">{{ done.toLocaleString() }} of {{ total.toLocaleString() }}</span>
+      <span class="mtc-title" v-gem-tooltip="current">{{ current || tr('Matching with TMDB') }}</span>
+      <span class="mtc-count">{{ tr('{done} of {total}', { done: num(done), total: num(total) }) }}</span>
     </div>
     <div class="mtc-bar" role="progressbar" :aria-valuenow="done" aria-valuemin="0" :aria-valuemax="total"><div class="mtc-fill" :style="{ width: percent + '%' }"></div></div>
-    <small class="mtc-note">Titles, posters and synopses from TMDB · Stop keeps what's matched</small>
+    <small class="mtc-note">{{ tr("Titles, posters and synopses from TMDB · Stop keeps what's matched") }}</small>
   </div>
 </template>
 

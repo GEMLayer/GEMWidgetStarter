@@ -8,6 +8,7 @@
 //
 // The folders and the previous scan's videos aren't the job's params (GEM Layer keeps a job's params small): the Video
 // Club hands them over with the worker's `begin` call, at once.
+import { t, num } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import type { ScannedVideo, ScanProgress, ScanResult, ScanSeed } from './scanner'
 
 export const SCAN_JOB = 'scan'
@@ -30,9 +31,10 @@ export type ScanDone = { sourceKey: string; result: ScanResult }
 
 /** The card's and the job's line: "Searching Movies · 1,204 found", "Reading movie details 300 of 1,200" */
 export function scanLine(p: ScanProgress | null): { text: string; done: number | null; total: number | null } {
-  if (!p) return { text: 'Scanning the media folders', done: null, total: null }
-  if (p.phase === 'check') return { text: 'Checking the media folders for changes', done: null, total: null }
-  if (p.phase === 'metadata' && p.total) return { text: 'Reading movie details', done: p.videos, total: p.total }
+  // CHANGED (0.26.1): in the language shown (in the worker, which has no words: English)
+  if (!p) return { text: t('Scanning the media folders'), done: null, total: null }
+  if (p.phase === 'check') return { text: t('Checking the media folders for changes'), done: null, total: null }
+  if (p.phase === 'metadata' && p.total) return { text: t('Reading movie details'), done: p.videos, total: p.total }
   const folder = p.current.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || p.current
-  return { text: `Searching ${folder || 'the media folders'} · ${p.videos.toLocaleString()} found`, done: null, total: null }
+  return { text: folder ? t('Searching {folder} · {count} found', { folder, count: num(p.videos) }) : t('Searching the media folders · {count} found', { count: num(p.videos) }), done: null, total: null }
 }

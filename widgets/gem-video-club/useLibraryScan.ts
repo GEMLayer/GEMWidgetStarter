@@ -12,6 +12,7 @@
 // scan, else the saved one), then the folders' dates are read in one call: nothing changed, nothing more (no strip;
 // "Checking the media folders" only past QUIET_MS); else only the changed folders are listed, with any new folder
 // under them. A full scan once a day (FULL_SCAN_MS), and ⚙ ▸ Scan again. Adding or removing a source lists only it.
+import { t as tr, tn, num } from './words.ts'   // NEW (0.26.1, GEM Layer's V3)
 import { onBeforeUnmount, ref, type Ref } from 'vue'
 import type { WidgetJob } from 'gem/widgets'
 import type { MovieItem } from './movie-types'
@@ -73,7 +74,7 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
       await saveMediaSources(sdk, ctx.owner, sources.value)
     } catch (failure) {
       console.warn('[Media Library] Could not save media sources:', failure)
-      ctx.snack('sources', 'The media folder list could not be saved.', 6000)
+      ctx.snack('sources', tr('The media folder list could not be saved.'), 6000)
     }
   }
 
@@ -215,8 +216,8 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   function noteChanges(added: number, before: ScannedVideo[], after: ScannedVideo[]) {
     const now = new Set(after.map(video => mediaPathKey(video.path)))
     const gone = before.filter(video => !now.has(mediaPathKey(video.path))).length
-    const plural = (n: number) => `${n.toLocaleString()} ${n === 1 ? 'video' : 'videos'}`
-    const parts = [added ? `${plural(added)} new on the shelves` : '', gone ? `${plural(gone)} gone` : ''].filter(Boolean)
+    // CHANGED (0.26.1): each part a whole text (joined by ", ", a list)
+    const parts = [added ? tn('{count} video new on the shelves', '{count} videos new on the shelves', added, { count: num(added) }) : '', gone ? tn('{count} video gone', '{count} videos gone', gone, { count: num(gone) }) : ''].filter(Boolean)
     if (parts.length) ctx.snack('changes', `${parts.join(', ')}.`, 4000)
   }
 
@@ -395,11 +396,11 @@ export function useLibraryScan(ctx: LibraryContext, covers: Covers, edits: Metad
   async function addSource(): Promise<string | null> {
     const ui = sdk?.ui?.()
     if (!ui) return null
-    const path = await ui.pickFolder({ title:'Add a media source', startIn:sources.value[sources.value.length - 1], access:'read' })
+    const path = await ui.pickFolder({ title:tr('Add a media source'), startIn:sources.value[sources.value.length - 1], access:'read' })
     if (!path || sources.value.some(source => source.toLocaleLowerCase() === path.toLocaleLowerCase())) return null
     sources.value = [...sources.value, path]
     await persistSources()
-    ctx.snack('source', `Added ${sourceLabel(path)}. Looking for videos now.`, 3200)
+    ctx.snack('source', tr('Added {folder}. Looking for videos now.', { folder: sourceLabel(path) }), 3200)
     return path
   }
 
