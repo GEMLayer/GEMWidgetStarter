@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { observeSize } from 'gem/widgets'
 import ListTabs from './ListTabs.vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { ListTab } from './listTabs'
 
 const props = defineProps<{
@@ -45,9 +46,9 @@ onBeforeUnmount(() => { props.onBody(null, 0, 0) })
       </template>
       <gem-marquee v-else class="now" :text="title" :tip="true" />
       <span class="spacer"></span>
-      <button v-if="watching" class="btn" data-gem-skin="panel-button" v-gem-tooltip="view === 'video' ? 'Up next and your queue, here' : 'The video, here'"
+      <button v-if="watching" class="btn" data-gem-skin="panel-button" v-gem-tooltip="view === 'video' ? t('Up next and your queue, here') : t('The video, here')"
               @click="onView(view === 'video' ? 'list' : 'video')">{{ view === 'video' ? '☰' : '▣' }}</button>
-      <button class="btn" data-gem-skin="panel-button" v-gem-tooltip="'Close (the sound keeps playing)'" @click="close?.()">✕</button>
+      <button class="btn" data-gem-skin="panel-button" v-gem-tooltip="t('Close (the sound keeps playing)')" @click="close?.()">✕</button>
     </div>
     <div ref="body" class="body"></div>
   </div>

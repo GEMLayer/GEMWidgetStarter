@@ -2,6 +2,7 @@
 // The compact players' list tabs (CompactTiles in the sidebar, ToolbarPanel in the toolbar): Up next, Queue (while
 // YouTube has one, with its count) and Description.
 import type { ListTab } from './listTabs'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 defineProps<{ tab: ListTab; queue?: string | null }>()
 const emit = defineEmits<{ select: [tab: ListTab] }>()
@@ -9,13 +10,13 @@ const emit = defineEmits<{ select: [tab: ListTab] }>()
 
 <template>
   <div class="tabs" role="tablist">
-    <button class="tab" data-gem-skin="tile-tab" role="tab" :aria-selected="tab === 'upNext'" @click="emit('select', 'upNext')">Up next</button>
+    <button class="tab" data-gem-skin="tile-tab" role="tab" :aria-selected="tab === 'upNext'" @click="emit('select', 'upNext')">{{ t('Up next') }}</button>
     <button v-if="queue" class="tab" data-gem-skin="tile-tab" role="tab" :aria-selected="tab === 'queue'" @click="emit('select', 'queue')">
-      Queue<span class="count">{{ queue }}</span>
+      {{ t('Queue') }}<span class="count">{{ queue }}</span>
     </button>
     <button class="tab" data-gem-skin="tile-tab" role="tab" :aria-selected="tab === 'description'"
-            v-gem-tooltip="{ content: 'Description', detail: 'The channel, Subscribe, likes and the video’s description' }"
-            @click="emit('select', 'description')">Description</button>
+            v-gem-tooltip="{ content: t('Description'), detail: t('The channel, Subscribe, likes and the video’s description') }"
+            @click="emit('select', 'description')">{{ t('Description') }}</button>
   </div>
 </template>
 

@@ -8,6 +8,7 @@
 // own drawing.
 import { computed } from 'vue'
 import { nextTier, tierOf } from '../core/plaque'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 const props = defineProps<{
   look: 'banner' | 'picture' | 'theme'
@@ -22,14 +23,17 @@ const props = defineProps<{
 const emit = defineEmits<{ menu: [ev: MouseEvent] }>()
 
 const tier = computed(() => tierOf(props.encouraged ?? 0))
+// 0.31.0: in GEM Layer's language (the tiers' names translated here: core/plaque.ts keeps the English)
 const line = computed(() => props.encouraged === null
-  ? `${tier.value.name} · ${props.channels} ${props.channels === 1 ? 'channel' : 'channels'}`
-  : `${tier.value.name} · ${props.encouraged} encouraged`)
+  ? tn('{tier} · {count} channel', '{tier} · {count} channels', props.channels, { tier: t(tier.value.name) })
+  : tn('{tier} · {count} encouraged', '{tier} · {count} encouraged', props.encouraged, { tier: t(tier.value.name) }))
 const tip = computed(() => {
   const n = props.encouraged
-  if (n === null) return 'GEM YT’s plaque. Its finish grows with the creators you encourage (ads allowed for them): Gold at 1, Diamond at 5, Ruby at 10, Opal at 25.'
+  if (n === null) return t('GEM YT’s plaque. Its finish grows with the creators you encourage (ads allowed for them): Gold at 1, Diamond at 5, Ruby at 10, Opal at 25.')
   const next = nextTier(n)
-  return next ? `${tier.value.name}: ${n} encouraged. ${next.more} more for ${next.tier.name}.` : `${tier.value.name}: ${n} encouraged, the last tier.`
+  return next
+    ? tn('{tier}: {count} encouraged. {more} more for {next}.', '{tier}: {count} encouraged. {more} more for {next}.', n, { tier: t(tier.value.name), more: next.more, next: t(next.tier.name) })
+    : tn('{tier}: {count} encouraged, the last tier.', '{tier}: {count} encouraged, the last tier.', n, { tier: t(tier.value.name) })
 })
 const shown = computed(() => (props.look !== 'theme' && props.image ? props.image : undefined))
 </script>
@@ -47,7 +51,7 @@ const shown = computed(() => (props.look !== 'theme' && props.image ? props.imag
       </span>
     </div>
     <span v-if="shown && look === 'banner' && credit" class="credit" data-gem-skin="credit">{{ credit }}</span>
-    <button class="more" data-gem-skin="ribbon-button" v-gem-tooltip="'The ribbon: its look, your picture, hide it'" aria-label="The ribbon’s menu" @click="emit('menu', $event)">⋯</button>
+    <button class="more" data-gem-skin="ribbon-button" v-gem-tooltip="t('The ribbon: its look, your picture, hide it')" :aria-label="t('The ribbon’s menu')" @click="emit('menu', $event)">⋯</button>
   </div>
 </template>
 

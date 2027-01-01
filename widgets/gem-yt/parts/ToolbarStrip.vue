@@ -2,6 +2,8 @@
 // GEM YT 0.18.0 (2026-11-26, plan-2026-11-25-gem-yt-compact.md, step 4): GEM YT in the toolbar, a 36 px strip. The page
 // plays out of view (a 1 px holder: its sound keeps it running); ▣ and ☰ open a panel under the strip with the video or
 // the list (ToolbarPanel.vue: the page moved over it, GEM Layer's surface.moveTo).
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
+
 const props = defineProps<{
   title: string
   avatar?: string
@@ -29,14 +31,14 @@ function expand(view: 'video' | 'list', e: MouseEvent) { emit('expand', view, e.
     <span class="avatar" data-gem-skin="avatar"><img v-if="avatar" :src="avatar" alt="" draggable="false" /><template v-else>{{ initial }}</template></span>
     <!-- 0.21.0: GEM Layer's marquee: a long title scrolls -->
     <gem-marquee class="title" :text="props.title" :tip="true" />
-    <button class="btn" data-gem-skin="toolbar-button" :disabled="!watching || !canMedia" v-gem-tooltip="playing ? 'Pause' : 'Play'" @click="emit('toggle')">{{ playing ? '⏸' : '▶' }}</button>
-    <button class="btn" data-gem-skin="toolbar-button" :disabled="!canNext" v-gem-tooltip="{ content: 'Next video', detail: 'What YouTube plays next (your queue first)' }" @click="emit('next')">⏭</button>
-    <button class="btn" data-gem-skin="toolbar-button" v-gem-tooltip="muted ? 'Sound on' : 'Mute'" @click="emit('mute')">{{ muted ? '🔇' : '🔊' }}</button>
+    <button class="btn" data-gem-skin="toolbar-button" :disabled="!watching || !canMedia" v-gem-tooltip="playing ? t('Pause') : t('Play')" @click="emit('toggle')">{{ playing ? '⏸' : '▶' }}</button>
+    <button class="btn" data-gem-skin="toolbar-button" :disabled="!canNext" v-gem-tooltip="{ content: t('Next video'), detail: t('What YouTube plays next (your queue first)') }" @click="emit('next')">⏭</button>
+    <button class="btn" data-gem-skin="toolbar-button" v-gem-tooltip="muted ? t('Sound on') : t('Mute')" @click="emit('mute')">{{ muted ? '🔇' : '🔊' }}</button>
     <button class="btn" data-gem-skin="toolbar-button" :data-gem-state="panel === 'video' ? 'on' : undefined" :aria-pressed="panel === 'video'"
-            v-gem-tooltip="{ content: watching ? 'Show the video' : 'Show YouTube', detail: 'A panel under the toolbar; closing it keeps the sound playing' }"
+            v-gem-tooltip="{ content: watching ? t('Show the video') : t('Show YouTube'), detail: t('A panel under the toolbar; closing it keeps the sound playing') }"
             @click="expand('video', $event)">▣</button>
     <button class="btn" data-gem-skin="toolbar-button" :data-gem-state="panel === 'list' ? 'on' : undefined" :aria-pressed="panel === 'list'" :disabled="!watching"
-            v-gem-tooltip="{ content: 'Up next and your queue', detail: 'Pick what plays next; the video keeps playing' }"
+            v-gem-tooltip="{ content: t('Up next and your queue'), detail: t('Pick what plays next; the video keeps playing') }"
             @click="expand('list', $event)">☰</button>
   </div>
 </template>

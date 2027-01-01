@@ -18,7 +18,7 @@ export type OtherSort = Exclude<ChannelSort, 'latest'>
 export interface ChannelPageDeps {
   readonly MORE_MAX: number
   readonly OPEN: number
-  readonly PAGES: Array<{ value: Page; label: string; title: string }>
+  readonly PAGES: Array<{ value: Page; icon: string; label: string; title: string }>
   readonly THUMB: { width: number; height: number; }
   readonly adoptTopic: (term: string) => void
   readonly canMore: (id: string) => boolean
@@ -149,9 +149,9 @@ export function useChannelPage(d: ChannelPageDeps) {
     if (!c || !(d.videos.get(c.id)?.length) || !d.canMore(c.id)) return null
     return { label: t('More videos'), busy: d.loadingMore.value === c.id }
   })
-  // 0.31.0: the page's name without its icon (« ☰ Feed » → Feed), translated
+  // 0.31.0: the page's name, translated (its icon apart since part 2)
   const channelBackLabel = computed(() => {
-    const page = d.PAGES.find(p => p.value === d.lastPage.value)?.label.replace(/^\S+\s/, '')
+    const page = d.PAGES.find(p => p.value === d.lastPage.value)?.label
     return page ? t('Back to {page}', { page: t(page) }) : t('Back to the page')
   })
   function closeChannel() { channelView.value = null; d.showPage(d.lastPage.value) }

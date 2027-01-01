@@ -9,7 +9,7 @@ type Tags = ReturnType<typeof useTags>
 
 export interface GemYtBar extends Pick<Tags, 'tags' | 'tagId' | 'currentTag' | 'picked' | 'naming' | 'nameDraft' | 'nameInput' |
   'confirmingDelete' | 'setTag' | 'startNaming' | 'commitName' | 'deleteTag'> {
-  PAGES: ReadonlyArray<{ value: Page; label: string; title: string }>
+  PAGES: ReadonlyArray<{ value: Page; icon: string; label: string; title: string }>   // 0.31.0: label and title in English (t() where shown), the icon apart
   SORTS: ReadonlyArray<{ value: SortBy; label: string }>
   FILTERS: ReadonlyArray<{ value: Filter; label: string }>
   /** GEM Layer reads YouTube's pages (sdk.pageData): GEM YT mode is offered */

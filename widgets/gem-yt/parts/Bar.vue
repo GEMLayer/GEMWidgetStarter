@@ -4,6 +4,7 @@
 // Its look is the widget's skin (the bar's slots); its text buttons, lists and fields are GEM Layer's controls.
 import { inject } from 'vue'
 import { GEM_YT_BAR } from './barState'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 const {
   PAGES, SORTS, FILTERS, hasPages, narrow, mode, showStandard, showPage, showPages,
@@ -19,115 +20,115 @@ const {
   <div class="bar" data-gem-skin="bar" :class="{ std: mode === 'standard', narrow }">
     <template v-if="mode === 'standard'">
       <!-- 0.19.0: the standard bar restyled: the page's moves in one group, then chips -->
-      <div class="seg" data-gem-skin="seg" role="group" aria-label="Page">
-        <button data-gem-skin="seg-button" v-gem-tooltip="'Back'" @click="page.back()">‹</button>
-        <button data-gem-skin="seg-button" v-gem-tooltip="'Forward'" @click="page.forward()">›</button>
-        <button data-gem-skin="seg-button" v-gem-tooltip="'Reload'" @click="page.reload()">⟳</button>
-        <button data-gem-skin="seg-button" v-gem-tooltip="'YouTube’s home'" @click="home">⌂</button>
+      <div class="seg" data-gem-skin="seg" role="group" :aria-label="t('Page')">
+        <button data-gem-skin="seg-button" v-gem-tooltip="t('Back')" @click="page.back()">‹</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="t('Forward')" @click="page.forward()">›</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="t('Reload')" @click="page.reload()">⟳</button>
+        <button data-gem-skin="seg-button" v-gem-tooltip="t('YouTube’s home')" @click="home">⌂</button>
       </div>
       <span class="spacer"></span>
-      <span v-if="mobile" class="badge" v-gem-tooltip="{ content: 'YouTube’s mobile site', detail: 'The widget is narrow. Settings: always desktop' }">📱</span>
+      <span v-if="mobile" class="badge" v-gem-tooltip="{ content: t('YouTube’s mobile site'), detail: t('The widget is narrow. Settings: always desktop') }">📱</span>
       <button v-if="sound.playing || sound.muted" class="chip" data-gem-skin="chip" @click="page.mute(!sound.muted)"
-              v-gem-tooltip="sound.muted ? 'Sound off: turn it on' : 'Playing: turn the sound off'">{{ sound.muted ? '🔇' : '🔊' }}</button>
+              v-gem-tooltip="sound.muted ? t('Sound off: turn it on') : t('Playing: turn the sound off')">{{ sound.muted ? '🔇' : '🔊' }}</button>
       <button v-if="shield" class="chip shield" data-gem-skin="chip" :data-gem-state="shield.on ? undefined : 'off'" @click="showBlocking"
-              v-gem-tooltip="shield.on ? `${shield.page} ads and trackers blocked on this page` : 'Ad blocking is off here'">
-        🛡 {{ shield.on ? shield.page : 'off' }}
+              v-gem-tooltip="shield.on ? tn('{count} ad or tracker blocked on this page', '{count} ads and trackers blocked on this page', shield.page) : t('Ad blocking is off here')">
+        🛡 {{ shield.on ? shield.page : t('off') }}
       </button>
       <button class="chip" data-gem-skin="chip" :data-gem-state="tilesOn ? 'on' : undefined" @click="toggleTiles"
-              v-gem-tooltip="tilesOn ? { content: 'Videos in tiles', detail: 'The video, Up next, the comments, the channel. Click for YouTube’s whole page' } : { content: 'YouTube’s whole page', detail: 'Click for videos in tiles' }">▤ Tiles</button>
-      <button v-if="hasPages" class="chip" data-gem-skin="chip" data-gem-state="mode" @click="showPages" v-gem-tooltip="{ content: 'GEM YT', detail: 'Your channels: Feed, Creators, Discover' }">▦ GEM YT</button>
+              v-gem-tooltip="tilesOn ? { content: t('Videos in tiles'), detail: t('The video, Up next, the comments, the channel. Click for YouTube’s whole page') } : { content: t('YouTube’s whole page'), detail: t('Click for videos in tiles') }">▤ {{ t('Tiles') }}</button>
+      <button v-if="hasPages" class="chip" data-gem-skin="chip" data-gem-state="mode" @click="showPages" v-gem-tooltip="{ content: 'GEM YT', detail: t('Your channels: Feed, Creators, Discover') }">▦ GEM YT</button>
     </template>
     <template v-else>
       <!-- 0.4.0: GEM YT's pages -->
-      <div class="grp pages" data-gem-skin="group" role="tablist" aria-label="Page">
-        <span class="grp-label" data-gem-skin="group-label">Page</span>
+      <div class="grp pages" data-gem-skin="group" role="tablist" :aria-label="t('Page')">
+        <span class="grp-label" data-gem-skin="group-label">{{ t('Page') }}</span>
         <button v-for="p in PAGES" :key="p.value" class="page-btn" data-gem-skin="page-tab" role="tab"
-                :aria-selected="mode === p.value" v-gem-tooltip="p.title" @click="mode === p.value ? undefined : showPage(p.value)">{{ p.label }}</button>
+                :aria-selected="mode === p.value" v-gem-tooltip="t(p.title)" @click="mode === p.value ? undefined : showPage(p.value)">{{ p.icon }} {{ t(p.label) }}</button>
       </div>
       <!-- GEM Layer reading your channels once (a job: its card, with Pause and Stop, is in the operations tray while GEM YT isn't on screen) -->
       <span v-if="scanInfo?.running" class="scan-chip" data-gem-skin="scan" role="status"
-            v-gem-tooltip="{ content: 'Scanning your channels', detail: 'GEM Layer reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.' }">
+            v-gem-tooltip="{ content: t('Scanning your channels'), detail: t('GEM Layer reads each channel once (videos, tags, banner), slowly, even with GEM YT closed. Pause or stop it in the operations tray.') }">
         <span class="scan-dot" aria-hidden="true"></span>{{ scanInfo.done }} / {{ scanInfo.total }}
       </span>
       <!-- 0.3.6: the bar in labelled groups: Tag (which channels; 0.4.0: the aisles are tags), Show (which of them), the search, Channels (the list) -->
       <button v-if="mode === 'channel'" class="btn" v-gem-tooltip="channelBackLabel" @click="closeChannel">‹ {{ channelBackLabel }}</button>
       <template v-if="mode !== 'discover' && mode !== 'channel'">
-      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Tag">
-        <span class="grp-label" data-gem-skin="group-label">Tag</span>
-        <label class="pick" v-gem-tooltip="'Your tags: your channels grouped your way'">
+      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" :aria-label="t('Tag')">
+        <span class="grp-label" data-gem-skin="group-label">{{ t('Tag') }}</span>
+        <label class="pick" v-gem-tooltip="t('Your tags: your channels grouped your way')">
           <span>▤</span>
           <select :value="tagId ?? (picked.length ? '__picked' : '')" @change="setTag">
-            <option value="">Every channel ({{ channels.length }})</option>
-            <option v-if="picked.length && !tagId" value="__picked">Picked channels ({{ picked.length }})</option>
+            <option value="">{{ t('Every channel ({count})', { count: channels.length }) }}</option>
+            <option v-if="picked.length && !tagId" value="__picked">{{ t('Picked channels ({count})', { count: picked.length }) }}</option>
             <option v-for="a in tags.aisles" :key="a.id" :value="a.id">{{ a.name }} ({{ a.channels.length }})</option>
-            <optgroup v-if="tagSuggestions.length" label="Your creators’ own tags">
-              <option v-for="t in tagSuggestions" :key="t.term" :value="`topic:${t.term}`">{{ t.term }} ({{ t.channels.length }})</option>
+            <optgroup v-if="tagSuggestions.length" :label="t('Your creators’ own tags')">
+              <option v-for="s in tagSuggestions" :key="s.term" :value="`topic:${s.term}`">{{ s.term }} ({{ s.channels.length }})</option>
             </optgroup>
-            <option value="__new">+ New tag…</option>
+            <option value="__new">+ {{ t('New tag…') }}</option>
           </select>
         </label>
         <template v-if="naming">
           <input ref="nameInput" v-model="nameDraft" class="tag-name" maxlength="40"
-                 :placeholder="naming.mode === 'rename' ? 'The tag’s name' : 'New tag’s name'"
+                 :placeholder="naming.mode === 'rename' ? t('The tag’s name') : t('New tag’s name')"
                  @keydown.enter.prevent="commitName" @keydown.esc.prevent="naming = null" />
-          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Done'" @click="commitName">✓</button>
-          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Cancel'" @click="naming = null">✕</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Done')" @click="commitName">✓</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Cancel')" @click="naming = null">✕</button>
         </template>
         <template v-else-if="currentTag">
-          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Rename this tag'" @click="startNaming({ mode: 'rename' })">✎</button>
-          <button v-if="!confirmingDelete" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Delete this tag (you still follow its channels)'" @click="confirmingDelete = true">🗑</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Rename this tag')" @click="startNaming({ mode: 'rename' })">✎</button>
+          <button v-if="!confirmingDelete" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Delete this tag (you still follow its channels)')" @click="confirmingDelete = true">🗑</button>
           <template v-else>
-            <span class="hint">Delete “{{ currentTag.name }}”?</span>
-            <button class="btn danger" data-gem-skin="danger-button" @click="deleteTag">Delete</button>
-            <button class="btn" @click="confirmingDelete = false">Keep</button>
+            <span class="hint">{{ t('Delete “{name}”?', { name: currentTag.name }) }}</span>
+            <button class="btn danger" data-gem-skin="danger-button" @click="deleteTag">{{ t('Delete') }}</button>
+            <button class="btn" @click="confirmingDelete = false">{{ t('Keep') }}</button>
           </template>
         </template>
         <template v-else-if="picked.length">
-          <button class="btn" v-gem-tooltip="'Keep the picked channels as a tag'" @click="savePick">Save as tag</button>
-          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Clear the pick: every channel again'" @click="setPicked([])">✕</button>
+          <button class="btn" v-gem-tooltip="t('Keep the picked channels as a tag')" @click="savePick">{{ t('Save as tag') }}</button>
+          <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Clear the pick: every channel again')" @click="setPicked([])">✕</button>
         </template>
       </div>
       <template v-if="mode !== 'feed'">
-      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Order">
-        <span class="grp-label" data-gem-skin="group-label">Order</span>
-        <label class="pick" v-gem-tooltip="'The order of your channels'">
+      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" :aria-label="t('Order')">
+        <span class="grp-label" data-gem-skin="group-label">{{ t('Order') }}</span>
+        <label class="pick" v-gem-tooltip="t('The order of your channels')">
           <span>⇅</span>
           <select :value="sortBy" @change="setSort">
-            <option v-for="o in SORTS" :key="o.value" :value="o.value">{{ o.label }}</option>
+            <option v-for="o in SORTS" :key="o.value" :value="o.value">{{ t(o.label) }}</option>
           </select>
         </label>
-        <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Back to the start'" @click="toStart">⇤</button>
+        <button class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Back to the start')" @click="toStart">⇤</button>
       </div>
-      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Show">
-        <span class="grp-label" data-gem-skin="group-label">Show</span>
-        <label class="pick" v-gem-tooltip="'Which of your channels the page shows (and the list)'">
+      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" :aria-label="t('Show')">
+        <span class="grp-label" data-gem-skin="group-label">{{ t('Show') }}</span>
+        <label class="pick" v-gem-tooltip="t('Which of your channels the page shows (and the list)')">
           <span>⚲</span>
           <select :value="filter" @change="setFilter">
-            <option v-for="f in FILTERS" :key="f.value" :value="f.value">{{ f.label }} ({{ filterCounts.get(f.value) ?? 0 }})</option>
-            <option v-if="filter.startsWith('topic:') && !topicChoices.some(t => t.value === filter)" :value="filter">{{ filterLabel(filter) }} (0)</option>
+            <option v-for="f in FILTERS" :key="f.value" :value="f.value">{{ t(f.label) }} ({{ filterCounts.get(f.value) ?? 0 }})</option>
+            <option v-if="filter.startsWith('topic:') && !topicChoices.some(x => x.value === filter)" :value="filter">{{ filterLabel(filter) }} (0)</option>
           </select>
         </label>
         <template v-if="hiddenHere">
-          <span class="hint">{{ hiddenHere }} hidden</span>
-          <button class="btn" v-gem-tooltip="'Clear the filter and the search'" @click="showEverything">Show all</button>
+          <span class="hint">{{ tn('{count} hidden', '{count} hidden', hiddenHere) }}</span>
+          <button class="btn" v-gem-tooltip="t('Clear the filter and the search')" @click="showEverything">{{ t('Show all') }}</button>
         </template>
       </div>
       <span v-if="channels.length" class="search-wrap">
-        <input v-model="query" class="search" type="search" placeholder="⌕  Search your channels"
-               v-gem-tooltip="'Names, descriptions, keywords and the titles of the videos known'" />
+        <input v-model="query" class="search" type="search" :placeholder="`⌕  ${t('Search your channels')}`"
+               v-gem-tooltip="t('Names, descriptions, keywords and the titles of the videos known')" />
       </span>
       <span v-else class="spacer"></span>
-      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" aria-label="Channels">
-        <span class="grp-label" data-gem-skin="group-label">Channels</span>
+      <div v-if="channels.length" class="grp" data-gem-skin="group" role="group" :aria-label="t('Channels')">
+        <span class="grp-label" data-gem-skin="group-label">{{ t('Channels') }}</span>
         <button v-if="hasMenu" class="btn list-btn"
-                v-gem-tooltip="currentTag ? `Your channels: check them to put them in “${currentTag.name}”` : 'Your channels: go to one, or check some to show only those'"
+                v-gem-tooltip="currentTag ? t('Your channels: check them to put them in “{name}”', { name: currentTag.name }) : t('Your channels: go to one, or check some to show only those')"
                 @click="openChannelList">
-          ▦ {{ currentTag ? 'Edit the tag' : picked.length ? `Picked (${picked.length})` : 'Go to or pick' }} ▾
+          ▦ {{ currentTag ? t('Edit the tag') : picked.length ? t('Picked ({count})', { count: picked.length }) : t('Go to or pick') }} ▾
         </button>
-        <label v-else class="pick" v-gem-tooltip="'Open a channel’s videos'">
+        <label v-else class="pick" v-gem-tooltip="t('Open a channel’s videos')">
           <span>▦</span>
           <select :value="''" @change="jump">
-            <option value="" disabled>Go to…</option>
+            <option value="" disabled>{{ t('Go to…') }}</option>
             <option v-for="c in byName" :key="c.id" :value="c.id">{{ c.name }}</option>
           </select>
         </label>
@@ -136,11 +137,11 @@ const {
       <span v-else class="spacer"></span>
       </template>
       <span v-else class="spacer"></span>
-      <span v-if="loading || stocking" class="hint">Reading…</span>
-      <button v-if="ribbonLook === 'off'" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="'Show the ribbon (your picture, the creator’s banner, the plaque)'" @click="setRibbon('banner')">▭</button>
+      <span v-if="loading || stocking" class="hint">{{ t('Reading…') }}</span>
+      <button v-if="ribbonLook === 'off'" class="btn icon" data-gem-skin="icon-button" v-gem-tooltip="t('Show the ribbon (your picture, the creator’s banner, the plaque)')" @click="setRibbon('banner')">▭</button>
       <button class="btn icon" data-gem-skin="icon-button" @click="reloadHere"
-              :disabled="loading || stocking" v-gem-tooltip="'Read YouTube again'">⟳</button>
-      <button class="btn" @click="showStandard()" v-gem-tooltip="'Standard mode: YouTube’s own pages'">▶ YouTube</button>
+              :disabled="loading || stocking" v-gem-tooltip="t('Read YouTube again')">⟳</button>
+      <button class="btn" @click="showStandard()" v-gem-tooltip="t('Standard mode: YouTube’s own pages')">▶ YouTube</button>
     </template>
   </div>
 </template>

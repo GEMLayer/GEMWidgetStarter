@@ -55,7 +55,7 @@ import { useTiles } from './use/tiles'
 import { useStrip } from './use/strip'
 import { useStandard } from './use/standard'
 import { useChannels } from './use/channels'
-import { setYtWords } from './words'   // NEW (0.31.0, GEM Layer's V3: its words in GEM Layer's language)
+import { setYtWords, t, words } from './words'   // NEW (0.31.0, GEM Layer's V3: its words in GEM Layer's language)
 
 const HOME = 'https://www.youtube.com/'
 const THUMB = { width: 320, height: 180 }
@@ -76,11 +76,12 @@ const data = sdk?.instanceData?.()
 const state = data?.live('state', () => ({ url: HOME, mode: 'feed' as Mode, page: 'feed' as Page, filter: 'all' as Filter, aisle: null as string | null, picked: [] as string[], sortBy: 'latest' as SortBy, tiles: true, watchLayout: null as unknown, watchLayouts: null as unknown, sizesTold: [] as string[], ribbon: 'banner' as RibbonLook, ribbonPicture: null as RibbonPicture | null, ribbonChannel: null as string | null, barFolded: false, compact: null as unknown }))
 
 /** 0.4.0: GEM YT's pages and Standard mode (their types: core/pages.ts) */
-const PAGES: Array<{ value: Page; label: string; title: string }> = [
+// 0.31.0: the icon apart, the words in English here (the bar translates them: t(label), t(title))
+const PAGES: Array<{ value: Page; icon: string; label: string; title: string }> = [
   // 1.0, part 2: Feed first (what's new for you)
-  { value: 'feed', label: '☰ Feed', title: 'What’s new: since you were here, the latest from your channels, You may like' },
-  { value: 'creators', label: '◉ Creators', title: 'Your channels as tiles: their rhythm, topics and tags' },
-  { value: 'discover', label: '✦ Discover', title: 'Channels YouTube keeps suggesting that you don’t follow' },
+  { value: 'feed', icon: '☰', label: words('Feed'), title: words('What’s new: since you were here, the latest from your channels, You may like') },
+  { value: 'creators', icon: '◉', label: words('Creators'), title: words('Your channels as tiles: their rhythm, topics and tags') },
+  { value: 'discover', icon: '✦', label: words('Discover'), title: words('Channels YouTube keeps suggesting that you don’t follow') },
 ]
 const isPage = (v: unknown): v is Page => v === 'feed' || v === 'creators' || v === 'discover'
 /** The page shown last (Standard mode's way back). */
@@ -311,7 +312,7 @@ const { ribbonLook, ribbonPicture, ribbonChannel, rootEl, rootW, ribbonShown, ri
 
 // ── Life ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 onMounted(async () => {
-  if (!web) { status.value = 'GEM Layer can’t show web pages here.' }
+  if (!web) { status.value = t('GEM Layer can’t show web pages here.') }
   await state?.ready.catch(() => { })
   await settings?.ready.catch(() => { })
   const savedPage = state?.value.value?.page ?? state?.value.value?.mode
@@ -414,10 +415,10 @@ onBeforeUnmount(() => {
               :channels="channels.length" :encouraged="encouragedCount" @menu="ribbonMenu" />
       <div v-if="problem" class="note" data-gem-skin="note">
         <p>{{ problem.text }}</p>
-        <button v-if="problem.action === 'retry'" @click="retry">Try again</button>
-        <button v-if="problem.action === 'standard'" @click="showStandard()">Standard mode</button>
+        <button v-if="problem.action === 'retry'" @click="retry">{{ t('Try again') }}</button>
+        <button v-if="problem.action === 'standard'" @click="showStandard()">{{ t('Standard mode') }}</button>
       </div>
-      <div v-else-if="loading && !channels.length" class="note" data-gem-skin="note"><p>Reading your channels…</p></div>
+      <div v-else-if="loading && !channels.length" class="note" data-gem-skin="note"><p>{{ t('Reading your channels…') }}</p></div>
       <ChannelVideosPart v-else-if="mode === 'channel'" :card="channelCard" :section="channelSection" :now="now" :back-label="channelBackLabel"
                          :more="channelMore" :sorts="channelSorts" :sort="channelSort" @sort="setChannelSort" @back="closeChannel" @play="playVideo" @more="channelMoreVideos" @open-page="openChannelPage" />
       <FeedPart v-else-if="mode === 'feed'" :sections="feedSections" @play="playVideo" @open-channel="openCreator" @shown="onFeedShown" />
