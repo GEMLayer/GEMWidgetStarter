@@ -3,6 +3,7 @@
 // the video in the job's card, or paused); coming back takes the same page back (no reload). Picture in picture keeps
 // playing whatever the setting.
 import { watch, type Ref } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 type Hidden = 'audio' | 'video' | 'pause'
 
@@ -31,7 +32,7 @@ export function useWatchJob(o: {
       job = null
       return
     }
-    const title = `Watching: ${o.nowInfo.value.title || 'a YouTube video'}`
+    const title = o.nowInfo.value.title ? t('Watching: {title}', { title: o.nowInfo.value.title }) : t('Watching a YouTube video')
     try {
       job = jobs.ensure('watching', { title })
       job.update({ title })

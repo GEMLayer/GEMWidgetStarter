@@ -9,6 +9,7 @@ import type { Mode } from '../core/pages'
 import type { Channel, Video } from '../core/items'
 import type { ShownTags } from '../core/tags'
 import type { Ref, ComputedRef, Reactive } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 /** What Discover needs from the rest of GEM YT (Widget.vue passes it, read when used). */
 export interface DiscoverDeps {
@@ -58,9 +59,9 @@ export function useDiscover(d: DiscoverDeps) {
   function borrowedTags(s: Suggested): Array<{ name: string; from: string }> {
     const out: Array<{ name: string; from: string }> = []
     for (const b of s.by ?? []) {
-      for (const t of d.tags.value.aisles) {
-        if (!t.channels.includes(b.id) || out.some(x => x.name === t.name)) continue
-        out.push({ name: t.name, from: b.name })
+      for (const g of d.tags.value.aisles) {
+        if (!g.channels.includes(b.id) || out.some(x => x.name === g.name)) continue
+        out.push({ name: g.name, from: b.name })
         if (out.length >= 4) return out
       }
     }
@@ -69,7 +70,7 @@ export function useDiscover(d: DiscoverDeps) {
   function hideAllFeaturedBy(by: { id: string; name: string }) {
     hideFeaturedBy(discoverDoc.value, by)
     discoverChanged()
-    d.snack(`Discover won’t show the channels ${by.name} features (Show them brings them back).`)
+    d.snack(t('Discover won’t show the channels {name} features (Show them brings them back).', { name: by.name }))
   }
   const learning = computed(() => d.reading.has('feed:home') || [...d.reading].some(k => k.startsWith('featured:')))
   /** Your home page read (again: fresh), for Discover to learn from; then the cards' pictures. */

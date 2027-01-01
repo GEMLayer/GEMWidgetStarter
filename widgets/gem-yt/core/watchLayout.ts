@@ -7,6 +7,8 @@
 // Parts: YouTube's own (regions of the ONE page shown: the video, Up next, the comments, the description) and ours
 // (Channel: the playing video's creator, from GEM YT's ledger).
 
+import { t as tr, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
+
 /** The hub grid's default (sdk.ui().hubGrid(): 12 columns, the rows of Settings ▸ Layout). */
 export const DEFAULT_GRID = { cols: 12, rows: 8 }
 /** A tile is never smaller than this, in cells (a splitter stops there). */
@@ -15,8 +17,9 @@ const MIN_SPAN = 1
 export type PartId = 'player' | 'upNext' | 'queue' | 'comments' | 'description' | 'channel'
 /** YouTube's own parts: placed by GEM Layer (rules: "regions"). 0.5.2: its own queue too. */
 export const PAGE_PARTS: ReadonlySet<PartId> = new Set<PartId>(['player', 'upNext', 'queue', 'comments', 'description'])
+// 0.31.0: English here, translated where shown (t(PART_LABELS[id]))
 export const PART_LABELS: Record<PartId, string> = {
-  player: 'Player', upNext: 'Up next', queue: 'Queue', comments: 'Comments', description: 'Description', channel: 'Channel',
+  player: words('Player'), upNext: words('Up next'), queue: words('Queue'), comments: words('Comments'), description: words('Description'), channel: words('Channel'),
 }
 export const PART_ICONS: Record<PartId, string> = { player: '▶', upNext: '☰', queue: '≣', comments: '💬', description: '≡', channel: '◉' }
 
@@ -324,7 +327,7 @@ export function reopenPart(l: WatchLayout, part: PartId, toId: string): WatchLay
 }
 
 /** A tile's name in a menu: its parts. */
-export const tileName = (t: Tile) => t.parts.map(p => PART_LABELS[p]).join(' · ')
+export const tileName = (t: Tile) => t.parts.map(p => tr(PART_LABELS[p])).join(' · ')   // 0.31.0: translated
 
 /** A tile changed (its tab, folded or not). */
 export function withTile(layout: WatchLayout, id: string, change: (t: Tile) => Tile): WatchLayout {

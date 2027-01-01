@@ -2,6 +2,7 @@
 // plaque), whether the playing video's creator is one (the Channel part's 💛), and which of your channels are (the
 // 💛 Encouraged filter: GEM Layer answers for the ones GEM YT names, under its PageData permission).
 import { ref, type Ref } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 export function useEncourage(o: { web: any; surface: () => any; channelIds: () => string[]; status: Ref<string> }) {
   const encouragedCount = ref<number | null>(null)
@@ -31,11 +32,11 @@ export function useEncourage(o: { web: any; surface: () => any; channelIds: () =
     const s = o.surface()
     if (typeof s?.encourage === 'function') {
       const r = await s.encourage(!creatorEncouraged.value)
-      if (r && !r.ok) o.status.value = `Not changed: ${r.error ?? r.reason}`
+      if (r && !r.ok) o.status.value = t('Not changed: {why}', { why: r.error ?? r.reason })
       return
     }
     const r = await s?.showBlocking?.(at)
-    if (r && !r.ok) o.status.value = `No menu: ${r.error ?? r.reason}`
+    if (r && !r.ok) o.status.value = t('No menu: {why}', { why: r.error ?? r.reason })
   }
   return { encouragedCount, creatorEncouraged, encouragedIds, readEncouraged, readEncouragedIds, encourageMenu }
 }

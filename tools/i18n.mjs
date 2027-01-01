@@ -62,7 +62,9 @@ export function widgetTexts(dir) {
     const files = [...own, ...[...libs].flatMap(lib => { const d = path.join(ROOT, 'shared', lib); return fs.existsSync(d) ? [...sources(d)] : [] })]
     for (const f of files) {
         const raw = fs.readFileSync(f, 'utf8')
-        const text = raw.split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n')
+        // FIXED (2026-12-31): a comment's "* " or "*/" line only: a text's markdown line ("**GEM YT mode** …", GEM YT's
+        // About) isn't a comment
+        const text = raw.split('\n').filter(l => !/^\s*(\/\/|\*(?=\s|\/|$)|\/\*)/.test(l)).join('\n')
         for (const m of text.matchAll(new RegExp(String.raw`\b(?:t|tr|words)\(\s*` + q(1), 'g'))) note(unescape(m[2]), f)
         for (const m of text.matchAll(new RegExp(String.raw`\btc\(\s*` + q(1) + String.raw`\s*,\s*` + q(3), 'g')))
             note(`${unescape(m[2])}|${unescape(m[4])}`, f)

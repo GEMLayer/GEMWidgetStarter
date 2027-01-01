@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import type { Channel, Video } from '../core/items'
 import { channelParam } from '../core/items'
 import { DEEP_KEEP } from '../core/memory'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Ledger } from '../core/memory'
 import type { Ref, ShallowRef } from 'vue'
 
@@ -55,11 +56,11 @@ export function useScan(d: ScanDeps) {
     }
     const todo = neverRead()
     if (!todo.length) { if (was?.running) listenScan(was.handle); else scanInfo.value = null; return }
-    const h = (d.yt as any).scan('channel-videos', todo.map(c => ({ channel: channelParam(c)! })), { kind: SCAN_KIND, title: 'Scanning your channels' })
+    const h = (d.yt as any).scan('channel-videos', todo.map(c => ({ channel: channelParam(c)! })), { kind: SCAN_KIND, title: t('Scanning your channels') })
     if (!h?.ok) { console.warn('[GEM YT] the channels can’t be scanned here', h?.error); return }
     if (!was?.running) {
       const mins = Math.max(1, Math.round(todo.length * 18 / 60))
-      d.snack(`GEM YT is reading your ${todo.length} channel${todo.length === 1 ? '' : 's'} once, in the background (about ${mins} min). It goes on when GEM YT is closed; pause or stop it in the operations tray.`)
+      d.snack(tn('GEM YT is reading your channel once, in the background (about {mins} min). It goes on when GEM YT is closed; pause or stop it in the operations tray.', 'GEM YT is reading your {count} channels once, in the background (about {mins} min). It goes on when GEM YT is closed; pause or stop it in the operations tray.', todo.length, { mins }))
     }
     listenScan(h)
   }

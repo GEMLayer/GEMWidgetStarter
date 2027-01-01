@@ -55,6 +55,7 @@ import { useTiles } from './use/tiles'
 import { useStrip } from './use/strip'
 import { useStandard } from './use/standard'
 import { useChannels } from './use/channels'
+import { setYtWords } from './words'   // NEW (0.31.0, GEM Layer's V3: its words in GEM Layer's language)
 
 const HOME = 'https://www.youtube.com/'
 const THUMB = { width: 320, height: 180 }
@@ -63,6 +64,7 @@ const AVATAR = { width: 96, height: 96 }
 const BANNER = { width: 640, height: 104 }
 
 const sdk = inject<WidgetSdk>('widgetSdk')
+setYtWords(sdk)   // 0.31.0: before anything shows a word
 // 2026-12-03: GEM Layer's context (its box, the settled size); 0.25.0: also where GEM YT is (ctx.place)
 const gemCtx = useGemContext()
 // 0.27.0: GEM Layer's snackbar (was the ribbon's section's; every section uses it)

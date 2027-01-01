@@ -2,6 +2,7 @@
 import { ref, watch, nextTick, computed } from 'vue'
 import type { RibbonLook, RibbonPicture, Saved } from '../core/pages'
 import { sizeFor } from '../core/watchLayout'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import { observeSize } from 'gem/widgets'
 import type { WidgetSdk, GemContext } from 'gem/widgets'
 import type { Channel } from '../core/items'
@@ -88,8 +89,8 @@ export function useRibbon(d: RibbonDeps) {
   /** Your picture: the file dialog, then GEM Layer makes it ribbon-sized and keeps it (the old one deleted) */
   async function chooseRibbonPicture() {
     const ui = (d.sdk as any)?.ui?.()
-    if (!ui?.openFiles || !d.sdk?.mediaImageCreate) { d.snack('This GEM Layer can’t make pictures for GEM YT (it needs the Media permission).'); return }
-    const paths: string[] | null = await ui.openFiles({ title: 'A picture for the ribbon', filters: [{ label: 'Pictures', extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff'] }] })
+    if (!ui?.openFiles || !d.sdk?.mediaImageCreate) { d.snack(t('This GEM Layer can’t make pictures for GEM YT (it needs the Media permission).')); return }
+    const paths: string[] | null = await ui.openFiles({ title: t('A picture for the ribbon'), filters: [{ label: t('Pictures'), extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'tif', 'tiff'] }] })
     if (!paths?.length) return
     try {
       const img = await d.sdk.mediaImageCreate({ type: 'file', path: paths[0] } as any, { ...RIBBON, fit: 'cover', storage: 'persistent' })
@@ -99,7 +100,7 @@ export function useRibbon(d: RibbonDeps) {
       d.save({ ribbon: 'picture', ribbonPicture: ribbonPicture.value })
       if (old && old.assetId !== img.assetId) void d.sdk.mediaImageDelete?.(old.assetId).catch(() => { })
     } catch (e: any) {
-      d.snack(e?.code === 'E_FORMAT' || e?.code === 'E_NOT_IMAGE' ? 'GEM Layer can’t read that picture (JPEG, PNG, GIF, BMP or TIFF).' : `The picture wasn’t made (${e?.code ?? e?.message ?? e}).`)
+      d.snack(e?.code === 'E_FORMAT' || e?.code === 'E_NOT_IMAGE' ? t('GEM Layer can’t read that picture (JPEG, PNG, GIF, BMP or TIFF).') : t('The picture wasn’t made ({why}).', { why: e?.code ?? e?.message ?? e }))
     }
   }
   function ribbonMenu(ev: MouseEvent) {
@@ -108,15 +109,15 @@ export function useRibbon(d: RibbonDeps) {
     const owner = ribbonOwner.value
     ui.openMenu({
       at: ev.type === 'contextmenu' ? ev : (ev.currentTarget as HTMLElement),
-      label: 'The ribbon',
+      label: t('The ribbon'),
       items: () => [
-        { type: 'header', label: 'The ribbon' },
-        { id: 'banner', label: 'The creator’s banner', detail: owner?.name ? `${owner.name}: the last one you watched` : 'The last creator you watched', check: 'radio', checked: ribbonLook.value === 'banner' },
-        { id: 'picture', label: ribbonPicture.value ? 'Your picture' : 'Your picture…', detail: ribbonPicture.value ? undefined : 'Choose one on this computer', check: 'radio', checked: ribbonLook.value === 'picture' },
-        { id: 'theme', label: 'The theme’s colours', check: 'radio', checked: ribbonLook.value === 'theme' },
-        ...(ribbonPicture.value ? [{ id: 'another', label: 'Another picture…', icon: '🖼' }] : []),
+        { type: 'header', label: t('The ribbon') },
+        { id: 'banner', label: t('The creator’s banner'), detail: owner?.name ? t('{name}: the last one you watched', { name: owner.name }) : t('The last creator you watched'), check: 'radio', checked: ribbonLook.value === 'banner' },
+        { id: 'picture', label: ribbonPicture.value ? t('Your picture') : t('Your picture…'), detail: ribbonPicture.value ? undefined : t('Choose one on this computer'), check: 'radio', checked: ribbonLook.value === 'picture' },
+        { id: 'theme', label: t('The theme’s colours'), check: 'radio', checked: ribbonLook.value === 'theme' },
+        ...(ribbonPicture.value ? [{ id: 'another', label: t('Another picture…'), icon: '🖼' }] : []),
         { type: 'separator' },
-        { id: 'off', label: 'Hide the ribbon', icon: '✕', detail: 'The bar’s ▭ shows it again' },
+        { id: 'off', label: t('Hide the ribbon'), icon: '✕', detail: t('The bar’s ▭ shows it again') },
       ],
       onToggle: (row: { id: string }) => pickRibbon(row.id),
       onPick: (row: { id: string }) => pickRibbon(row.id),

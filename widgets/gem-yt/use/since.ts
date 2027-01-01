@@ -4,6 +4,7 @@ import type { Video, Channel } from '../core/items'
 import { channelOf, channelParam, videoOf } from '../core/items'
 import { noteSubscribers, noteRead, noteAbout, noteBanner } from '../core/memory'
 import { parseKeywords } from '../core/topics'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Filter, Mode, SortBy } from '../core/pages'
 import type { Tag } from '../core/tags'
 import type { Info } from '../use/ledger'
@@ -113,12 +114,12 @@ export function useSince(d: SinceDeps) {
   const byName = computed(() => [...d.channels.value].sort((a, b) => a.name.localeCompare(b.name)))
   function explain(r: { reason: string; error?: string }): { text: string; action?: 'standard' | 'retry' } {
     switch (r.reason) {
-      case 'declined': return { text: 'GEM YT needs your permission to read your YouTube pages (GEM Layer asks: Try again).', action: 'retry' }
-      case 'no-data': return { text: 'YouTube gave no data: you may be signed out. Sign in in Standard mode, then come back.', action: 'standard' }
-      case 'needs-update': return { text: 'YouTube changed its pages: GEM YT’s rules need an update. Standard mode still works.', action: 'standard' }
-      case 'busy': return { text: 'GEM Layer read YouTube many times today: try again tomorrow, or use Standard mode.', action: 'standard' }
-      case 'not-declared': return { text: 'This GEM Layer can’t use GEM YT’s rules (the console says why).', action: 'standard' }
-      default: return { text: `YouTube couldn’t be read (${r.error ?? r.reason}).`, action: 'retry' }
+      case 'declined': return { text: t('GEM YT needs your permission to read your YouTube pages (GEM Layer asks: Try again).'), action: 'retry' }
+      case 'no-data': return { text: t('YouTube gave no data: you may be signed out. Sign in in Standard mode, then come back.'), action: 'standard' }
+      case 'needs-update': return { text: t('YouTube changed its pages: GEM YT’s rules need an update. Standard mode still works.'), action: 'standard' }
+      case 'busy': return { text: t('GEM Layer read YouTube many times today: try again tomorrow, or use Standard mode.'), action: 'standard' }
+      case 'not-declared': return { text: t('This GEM Layer can’t use GEM YT’s rules (the console says why).'), action: 'standard' }
+      default: return { text: t('YouTube couldn’t be read ({why}).', { why: r.error ?? r.reason }), action: 'retry' }
     }
   }
 
@@ -161,14 +162,14 @@ export function useSince(d: SinceDeps) {
   }
 
   async function loadChannels(fresh: boolean) {
-    if (!d.yt) { d.problem.value = { text: 'This GEM Layer has no page data yet: update GEM Layer, or use Standard mode.', action: 'standard' }; return }
+    if (!d.yt) { d.problem.value = { text: t('This GEM Layer has no page data yet: update GEM Layer, or use Standard mode.'), action: 'standard' }; return }
     d.loading.value = true
     d.problem.value = null
     const r = await d.yt.read('subscriptions', {}, { fresh })
     d.loading.value = false
     if (!r.ok) { d.problem.value = explain(r); return }
     d.channels.value = (r.items.channel ?? []).map(channelOf).filter(Boolean) as Channel[]
-    if (!d.channels.value.length) { d.problem.value = { text: 'You follow no channel yet (or YouTube showed none).', action: 'standard' }; return }
+    if (!d.channels.value.length) { d.problem.value = { text: t('You follow no channel yet (or YouTube showed none).'), action: 'standard' }; return }
     noteSubscribers(d.ledger.value, d.channels.value, Date.now())
     d.ledgerChanged()
     // 0.3.0: ⟳ keeps what's shown (remembered) and reads every channel again as it's seen (Creators' tiles in view)

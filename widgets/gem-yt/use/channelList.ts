@@ -1,6 +1,7 @@
 // channelList — 0.3.4 / 0.3.6: the channel list (moved from Widget.vue, GEM YT 0.27.0: the same code, what it needs from the rest read through d)
 import { addTag, toggleTag as toggleChannel } from '../core/tags'
 import { agoShort } from '../core/items'
+import { subscribers, t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import { computed } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 import type { Filter, Mode, Saved } from '../core/pages'
@@ -63,7 +64,7 @@ export function useChannelList(d: ChannelListDeps) {
   }
   /** The pick kept as an aisle (named at once: its name box opens). */
   function savePick() {
-    const made = addTag(d.tagsDoc.value, 'Picked channels')
+    const made = addTag(d.tagsDoc.value, t('Picked channels'))
     if (!made) return
     for (const id of d.picked.value) toggleChannel(d.tagsDoc.value, made.id, id)
     d.tagsChanged()
@@ -82,31 +83,31 @@ export function useChannelList(d: ChannelListDeps) {
       const list = listed()
       const narrowed = d.filter.value !== 'all' || !!d.query.value.trim()
       const inIt = (id: string) => (a ? a.channels.includes(id) : d.picked.value.includes(id))
-      const head = { type: 'header', label: a ? `✓ in “${a.name}” · ${list.length} shown` : `✓ picked: Creators shows only those · ${list.length} shown` }
+      const head = { type: 'header', label: a ? tn('✓ in “{name}” · {count} shown', '✓ in “{name}” · {count} shown', list.length, { name: a.name }) : tn('✓ picked: Creators shows only those · {count} shown', '✓ picked: Creators shows only those · {count} shown', list.length) }
       const extra: unknown[] = []
       if (a) {
         const missing = list.filter(c => !inIt(c.id)).length
-        if (narrowed && missing) extra.push({ id: '__addall', label: `Put these ${missing} in “${a.name}”`, icon: '✓' })
+        if (narrowed && missing) extra.push({ id: '__addall', label: tn('Put this one in “{name}”', 'Put these {count} in “{name}”', missing, { name: a.name }), icon: '✓' })
       } else {
-        if (d.picked.value.length) extra.push({ id: '__save', label: `Save the ${d.picked.value.length} picked as a tag…`, icon: '＋' }, { id: '__clear', label: 'Clear the pick', icon: '✕' })
-        if (narrowed && list.length) extra.push({ id: '__make', label: `Make a tag of these ${list.length}`, detail: `“${suggestedName()}”`, icon: '＋' })
+        if (d.picked.value.length) extra.push({ id: '__save', label: tn('Save the one picked as a tag…', 'Save the {count} picked as a tag…', d.picked.value.length), icon: '＋' }, { id: '__clear', label: t('Clear the pick'), icon: '✕' })
+        if (narrowed && list.length) extra.push({ id: '__make', label: tn('Make a tag of this one', 'Make a tag of these {count}', list.length), detail: `“${suggestedName()}”`, icon: '＋' })
       }
       if (extra.length) extra.push({ type: 'separator' })
       return [head, ...extra, ...list.map(c => {
         const i = d.infos.value.get(c.id)
-        const detail = [c.subscribers !== undefined ? `${compactNum(c.subscribers)} subscribers` : '', i?.latest !== undefined ? agoShort(i.latest, d.now.value) : '', i?.flag ?? '']
+        const detail = [c.subscribers !== undefined ? subscribers(c.subscribers) : '', i?.latest !== undefined ? agoShort(i.latest, d.now.value) : '', i?.flag ?? '']
           .filter(Boolean).join(' · ')
         const on = inIt(c.id)
         const avatar = c.avatar ? d.pictures.get(c.avatar) : undefined
         return {
           id: c.id, label: c.name, detail: detail || undefined, ...(avatar ? { image: avatar, imageRound: true } : { icon: '◯' }),
           check: 'box', checked: on,
-          checkTooltip: a ? (on ? `Take it out of “${a.name}”` : `Put it in “${a.name}”`) : on ? 'Unpick it' : 'Pick it: Creators shows only the picked channels',
+          checkTooltip: a ? (on ? t('Take it out of “{name}”', { name: a.name }) : t('Put it in “{name}”', { name: a.name })) : on ? t('Unpick it') : t('Pick it: Creators shows only the picked channels'),
         }
       })]
     }
     listMenu = ui.openMenu({
-      at: btn, items: rows, label: 'Your channels', checkToggles: 'column',
+      at: btn, items: rows, label: t('Your channels'), checkToggles: 'column',
       onPick: (row: { id: string }) => {
         const list = listed()
         if (row.id === '__make') {
@@ -156,7 +157,6 @@ export function useChannelList(d: ChannelListDeps) {
     d.settleOrder()
   }
   const hasMenu = computed(() => !!(d.sdk as any)?.ui?.()?.openMenu)
-  const compactNum = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(n >= 1e4 ? 0 : 1)}K` : String(n)).replace('.0', '')
 
   /** 0.4.0: a channel picked in the list: its videos (1.0: its own page). */
   function pickChannel(id: string) {

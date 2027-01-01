@@ -1,6 +1,7 @@
 // topics — 0.3.5: topics and search (moved from Widget.vue, GEM YT 0.27.0: the same code, what it needs from the rest read through d)
 import { computed, ref } from 'vue'
 import { topicsOf, matches } from '../core/topics'
+import { t, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Filter, SortBy, Saved } from '../core/pages'
 import type { Channel, Video } from '../core/items'
 import type { Ledger } from '../core/memory'
@@ -28,9 +29,10 @@ export function useTopics(d: TopicsDeps) {
     for (const c of d.channels.value) { const k = d.ledger.value.channels[c.id]?.about?.k; if (k?.length) kw.set(c.id, k) }
     return topicsOf(kw)
   })
-  const topicChoices = computed(() => topics.value.map(t => ({ value: `topic:${t.term}` as Filter, label: t.term, count: t.channels.length })))
+  const topicChoices = computed(() => topics.value.map(x => ({ value: `topic:${x.term}` as Filter, label: x.term, count: x.channels.length })))
   const isFilter = (v: unknown): v is Filter => typeof v === 'string' && (FILTERS.some(x => x.value === v) || (/^topic:.{1,40}$/.test(v)))
-  const filterLabel = (f: Filter) => FILTERS.find(x => x.value === f)?.label ?? (f.startsWith('topic:') ? `About “${f.slice(6)}”` : f)
+  // 0.31.0: translated (FILTERS keeps the English)
+  const filterLabel = (f: Filter) => { const l = FILTERS.find(x => x.value === f)?.label; return l ? t(l) : f.startsWith('topic:') ? t('About “{topic}”', { topic: f.slice(6) }) : f }
   /** Search your channels: name, handle, description, keywords, the titles of the videos known. */
   const query = ref('')
   const haystack = (c: Channel) => {
@@ -38,19 +40,20 @@ export function useTopics(d: TopicsDeps) {
     return [c.name, c.handle, c.description, about?.d, about?.k?.join(' '), ...(d.videos.get(c.id) ?? []).map(v => v.title)].filter(Boolean).join(' \n ')
   }
   const found = (c: Channel) => !query.value.trim() || matches(query.value.trim(), haystack(c))
+  // 0.31.0: English here, translated where shown (Bar.vue: t(f.label); filterLabel)
   const FILTERS: Array<{ value: Filter; label: string }> = [
-    { value: 'all', label: 'All channels' },
-    { value: 'active', label: 'Posting' },
-    { value: 'overdue', label: 'Overdue' },
-    { value: 'quiet', label: 'Gone quiet' },
-    { value: 'dead', label: 'Inactive (2 years and more)' },
-    { value: 'gems', label: 'Hidden gems (under 10K)' },
-    { value: 'rising', label: 'Rising (10K to 250K)' },
-    { value: 'big', label: 'Big (250K and up)' },
-    { value: 'unknown', label: 'Not known yet' },
-    { value: 'encouraged', label: '💛 Encouraged' },
+    { value: 'all', label: words('All channels') },
+    { value: 'active', label: words('Posting') },
+    { value: 'overdue', label: words('Overdue') },
+    { value: 'quiet', label: words('Gone quiet') },
+    { value: 'dead', label: words('Inactive (2 years and more)') },
+    { value: 'gems', label: words('Hidden gems (under 10K)') },
+    { value: 'rising', label: words('Rising (10K to 250K)') },
+    { value: 'big', label: words('Big (250K and up)') },
+    { value: 'unknown', label: words('Not known yet') },
+    { value: 'encouraged', label: words('💛 Encouraged') },
   ]
-  const filterCounts = computed(() => new Map([...FILTERS.map(f => [f.value, d.channels.value.filter(c => d.passes(c, f.value)).length] as const), ...topicChoices.value.map(t => [t.value, t.count] as const)]))
+  const filterCounts = computed(() => new Map([...FILTERS.map(f => [f.value, d.channels.value.filter(c => d.passes(c, f.value)).length] as const), ...topicChoices.value.map(x => [x.value, x.count] as const)]))
   function setSort(ev: Event) {
     d.sortBy.value = (ev.target as HTMLSelectElement).value as SortBy
     d.save({ sortBy: d.sortBy.value })

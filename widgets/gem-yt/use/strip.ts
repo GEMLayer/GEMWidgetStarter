@@ -10,6 +10,7 @@ import type { CreatorCard } from '../parts/cards'
 import type { Ledger } from '../core/memory'
 import type { Media } from '../use/nowPlaying'
 import type { Ref, ComputedRef, ShallowRef } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 /** What Strip needs from the rest of GEM YT (Widget.vue passes it, read when used). */
 export interface StripDeps {
@@ -76,7 +77,7 @@ export function useStrip(d: StripDeps) {
 
   async function home() {
     const r = await d.surface?.load(d.HOME)
-    if (r && !r.ok) d.status.value = `Not loaded: ${r.error ?? r.reason}`
+    if (r && !r.ok) d.status.value = t('Not loaded: {why}', { why: r.error ?? r.reason })
   }
 
   // Encourage this creator (use/encourage.ts)
@@ -85,7 +86,7 @@ export function useStrip(d: StripDeps) {
 
   async function showBlocking(ev: MouseEvent) {
     const r = await d.surface?.showBlocking?.(ev.currentTarget as HTMLElement)
-    if (r && !r.ok) d.status.value = `No menu: ${r.error ?? r.reason}`
+    if (r && !r.ok) d.status.value = t('No menu: {why}', { why: r.error ?? r.reason })
   }
   return { watchingVideo, stripTitle, stripAvatar, stripInitial, canMedia, panelView, openPanel, toggleMedia, toggleMute, closePanel, playingChannel, playingCard, playingInfo, votes, openVotesCredit, quickComment, openPlayingChannel, openHandle, home, encouragedCount, creatorEncouraged, encouragedIds, readEncouraged, readEncouragedIds, encourageMenu, showBlocking }
 }

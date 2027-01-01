@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { PosterInfo, Channel, Video } from '../core/items'
 import { rhythmOf } from '../core/memory'
+import { t, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Filter, SortBy } from '../core/pages'
 import type { Ledger } from '../core/memory'
 import type { WidgetSettings } from 'gem/widgets'
@@ -40,7 +41,7 @@ export function useLedger(d: LedgerDeps) {
       const months = latest !== undefined ? Math.floor((now.value - latest) / MONTH_MS) : 0
       out.set(c.id, {
         latest, perWeek: quiet ? undefined : r.perWeek, bars: quiet ? undefined : r.bars, quiet, overdue, dim: quiet,
-        flag: quiet ? (months >= 24 ? `Quiet ${Math.floor(months / 12)} yr` : `Quiet ${months} mo`) : overdue ? 'Overdue' : undefined,
+        flag: quiet ? (months >= 24 ? t('Quiet {n} yr', { n: Math.floor(months / 12) }) : t('Quiet {n} mo', { n: months })) : overdue ? t('Overdue') : undefined,
       })
     }
     return out
@@ -48,12 +49,13 @@ export function useLedger(d: LedgerDeps) {
   const filter = ref<Filter>('all')
   // 0.3.7: declared here, before the aisle's watchers (they read it at once)
   const sortBy = ref<SortBy>('latest')
+  // 0.31.0: English here, translated where shown (Bar.vue: t(o.label))
   const SORTS: Array<{ value: SortBy; label: string }> = [
-    { value: 'latest', label: 'Latest video first' },
-    { value: 'name', label: 'A to Z' },
-    { value: 'subsDown', label: 'Most subscribers' },
-    { value: 'subsUp', label: 'Fewest subscribers' },
-    { value: 'rate', label: 'Posting most often' },
+    { value: 'latest', label: words('Latest video first') },
+    { value: 'name', label: words('A to Z') },
+    { value: 'subsDown', label: words('Most subscribers') },
+    { value: 'subsUp', label: words('Fewest subscribers') },
+    { value: 'rate', label: words('Posting most often') },
   ]
   const passes = (c: Channel, f: Filter): boolean => {
     const i = infos.value.get(c.id)

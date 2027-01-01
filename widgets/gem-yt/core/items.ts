@@ -1,6 +1,7 @@
 // GEM YT 0.4.0 (2026-11-24): what sdk.pageData('youtube') gives (its rules: rules/youtube.json), plain: channels and
 // videos, and the few words GEM YT's parts all use.
-// Pure: no SDK, no Vue (tests can load it).
+// Pure: no SDK, no Vue (tests can load it). 0.31.0: its words through words.ts (English without an SDK).
+import { compactNum, t, words } from '../words'
 
 /** A subscription (the rules' "channel" item). */
 export type Channel = {
@@ -40,12 +41,9 @@ export function channelParam(c: Channel): string | null {
   return null
 }
 
-/** "1.2K", "3.4M" */
+/** "1.2K", "3.4M" (0.31.0: as GEM Layer's language writes it, « 1,2 k »: words.ts compactNum) */
 export function compact(n: number): string {
-  if (n >= 1e9) return `${+(n / 1e9).toFixed(1)}B`
-  if (n >= 1e6) return `${+(n / 1e6).toFixed(1)}M`
-  if (n >= 1e3) return `${+(n / 1e3).toFixed(1)}K`
-  return String(n)
+  return compactNum(n)
 }
 
 /** 754 -> "12:34", 3723 -> "1:02:03" */
@@ -58,19 +56,20 @@ export function clock(seconds: number): string {
 /** 0.3.0: how long ago, short: "today", "3d ago", "2w ago", "5mo ago", "2y ago". */
 export function agoShort(ms: number, now = Date.now()): string {
   const d = Math.floor((now - ms) / 86_400_000)
-  if (d < 1) return 'today'
-  if (d < 14) return `${d}d ago`
-  if (d < 60) return `${Math.floor(d / 7)}w ago`
-  if (d < 730) return `${Math.floor(d / 30.4)}mo ago`
-  return `${Math.floor(d / 365)}y ago`
+  // 0.31.0: in GEM Layer's language (« il y a 3 j »)
+  if (d < 1) return t('today')
+  if (d < 14) return t('{n}d ago', { n: d })
+  if (d < 60) return t('{n}w ago', { n: Math.floor(d / 7) })
+  if (d < 730) return t('{n}mo ago', { n: Math.floor(d / 30.4) })
+  return t('{n}y ago', { n: Math.floor(d / 365) })
 }
 
 /** 0.3.1: videos a week, in words: "~2/wk", "~3/mo"; '' when rarer or not known. */
 export function rateText(perWeek: number | undefined): string {
   if (perWeek === undefined) return ''
-  if (perWeek >= 0.95) return `~${Math.round(perWeek)}/wk`
+  if (perWeek >= 0.95) return t('~{n}/wk', { n: Math.round(perWeek) })
   const month = perWeek * 4.35
-  return month >= 0.95 ? `~${Math.round(month)}/mo` : ''
+  return month >= 0.95 ? t('~{n}/mo', { n: Math.round(month) }) : ''
 }
 
 /** What the ledger says of a channel (its latest upload, rhythm, chart, a sticker, faded). */
@@ -78,7 +77,8 @@ export type PosterInfo = { latest?: number; perWeek?: number; bars?: Array<numbe
 
 /** 0.2.4: YouTube's own lists (your subscriptions' latest, your home page): Feed's sections. */
 export const FEEDS = [
-  { id: 'feed:subscriptions', page: 'subscription-feed', title: 'Fresh from your subscriptions' },
-  { id: 'feed:home', page: 'home', title: 'You may like' },
+  // 0.31.0: English here, translated where shown (t(title))
+  { id: 'feed:subscriptions', page: 'subscription-feed', title: words('Fresh from your subscriptions') },
+  { id: 'feed:home', page: 'home', title: words('You may like') },
 ] as const
 export type FeedId = (typeof FEEDS)[number]['id']

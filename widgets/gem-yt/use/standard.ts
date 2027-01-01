@@ -3,6 +3,7 @@ import { ref, watch, nextTick } from 'vue'
 import type { Saved, Page, Filter, Mode, RibbonLook, RibbonPicture, SortBy } from '../core/pages'
 import type { WidgetSettings, LiveDoc } from 'gem/widgets'
 import type { Ref } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 /** What Standard needs from the rest of GEM YT (Widget.vue passes it, read when used). */
 export interface StandardDeps {
@@ -74,7 +75,7 @@ export function useStandard(d: StandardDeps) {
     if (surface || !d.web) return
     // 0.15.0: the page kept by GEM YT's job (key "main") comes back as it is
     const s = await d.web.surface(frame.value!, { url, version: versionWanted(), key: 'main' })
-    if (!s || s.ok === false) { status.value = `YouTube can’t be shown: ${s?.error ?? s?.reason}`; return }
+    if (!s || s.ok === false) { status.value = t('YouTube can’t be shown: {why}', { why: s?.error ?? s?.reason }); return }
     surface = s
     d.canPip.value = typeof s?.pip === 'function'   // 0.14.0
     mobile.value = s.version === 'mobile'
@@ -110,7 +111,7 @@ export function useStandard(d: StandardDeps) {
     if (!surface) await openSurface(url ?? (isYouTube(d.state?.value.value?.url) ? d.state!.value.value.url : d.HOME))
     else if (url) {
       const r = await surface.load(url)
-      if (r && !r.ok) status.value = `Not loaded: ${r.error ?? r.reason}`
+      if (r && !r.ok) status.value = t('Not loaded: {why}', { why: r.error ?? r.reason })
     }
   }
 

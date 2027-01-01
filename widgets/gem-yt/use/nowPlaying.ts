@@ -1,6 +1,7 @@
 // What the page shows now (GEM Layer's sdk.web() surface: its media, the rules' "now" fields, and whose video it is from
 // YouTube's own player data), picture in picture, and the next video. Watched while tiles are on in Standard mode.
 import { computed, ref, watch } from 'vue'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 export type Media = { playing: boolean; time: number; duration: number; ended: boolean; pip?: boolean }
 
@@ -54,7 +55,7 @@ export function useNowPlaying(o: { surface: () => any; snack: (text: string) => 
   const nowWhat = computed(() => { const n = nowInfo.value; return [n.title, n.channelName ?? n.channelHandle].filter(Boolean).join(' — ') })
   const nowState = computed(() => {
     const m = media.value
-    return !m ? '' : m.ended ? 'Ended' : !m.playing ? (m.time ? `Paused ${clockOf(m.time)}` : '') : m.duration ? `${clockOf(m.time)} / ${clockOf(m.duration)}` : ''
+    return !m ? '' : m.ended ? t('Ended') : !m.playing ? (m.time ? t('Paused {time}', { time: clockOf(m.time) }) : '') : m.duration ? `${clockOf(m.time)} / ${clockOf(m.duration)}` : ''
   })
   const nowLine = computed(() => [nowWhat.value, nowState.value].filter(Boolean).join(' · '))
 
@@ -71,8 +72,8 @@ export function useNowPlaying(o: { surface: () => any; snack: (text: string) => 
     if (r.ok) { pipOn.value = r.on; return }
     const why = String(r.error ?? r.reason)
     o.snack(/^unsupported|NotSupportedError/.test(why)
-      ? 'This GEM Layer’s browser doesn’t allow picture in picture.'
-      : /^no-video/.test(why) ? 'No video to float yet: play one first.' : `Picture in picture didn’t start (${why}).`)
+      ? t('This GEM Layer’s browser doesn’t allow picture in picture.')
+      : /^no-video/.test(why) ? t('No video to float yet: play one first.') : t('Picture in picture didn’t start ({why}).', { why }))
   }
 
   /** The player's next video (the rules' now "next": the ⏭ button's address), a youtube.com watch page only */

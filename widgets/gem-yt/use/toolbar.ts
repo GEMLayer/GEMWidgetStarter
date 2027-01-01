@@ -5,6 +5,7 @@
 import { computed, ref, shallowRef, watch, type Component, type Ref } from 'vue'
 import { isWatchUrl } from '../core/watchLayout'
 import { listPart, type ListTab } from '../parts/listTabs'
+import { t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 export type PanelView = 'video' | 'list'
 type Panel = { handle: { close(): void; update(p: Record<string, unknown>): void }; view: PanelView; tab: ListTab; el: HTMLElement | null; w: number; h: number }
@@ -38,14 +39,14 @@ export function useToolbar(o: {
   function panelProps(view: PanelView, tab: ListTab) {
     return {
       view, tab, watching: watchingVideo.value, title: stripTitle.value, queue: o.nowInfo.value.queue ?? null,
-      onBody: panelBody, onView: (v: PanelView) => setPanel(v, null), onTab: (t: ListTab) => setPanel(null, t),
+      onBody: panelBody, onView: (v: PanelView) => setPanel(v, null), onTab: (tab: ListTab) => setPanel(null, tab),
     }
   }
   function openPanel(view: PanelView, anchor: HTMLElement) {
     const ui = (o.sdk as any)?.ui?.()
     const s = o.surface()
     if (!s || !ui?.openPopover) return
-    if (typeof s.moveTo !== 'function') { o.snack('This GEM Layer can’t show the video in a panel yet.'); return }
+    if (typeof s.moveTo !== 'function') { o.snack(t('This GEM Layer can’t show the video in a panel yet.')); return }
     const old = panel.value
     if (old) old.handle.close()
     if (old && old.view === view) return
@@ -99,7 +100,7 @@ export function useToolbar(o: {
     const k = JSON.stringify(place)
     if (k === sent) return
     sent = k
-    void s.regions('youtube', place).then((r: any) => { if (r && !r.ok) o.status.value = `Panel: ${r.error ?? r.reason}` })
+    void s.regions('youtube', place).then((r: any) => { if (r && !r.ok) o.status.value = t('Panel: {why}', { why: r.error ?? r.reason }) })
   })
   // The panel's head follows what's playing
   watch(() => [watchingVideo.value, stripTitle.value, o.nowInfo.value.queue] as const, () => {

@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import type { Channel } from '../core/items'
 import type { CreatorCard } from '../parts/cards'
 import { rateText } from '../core/items'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import { tagNamed } from '../core/tags'
 import type { Mode, Page } from '../core/pages'
 import type { ChannelSort } from '../use/channelPage'
@@ -76,7 +77,7 @@ export function useCreators(d: CreatorsDeps) {
     void d.ledgerVersion.value
     return d.shownChannels.value.map(cardOf)
   })
-  const creatorsEmpty = computed(() => (d.hiddenHere.value ? `The filter and the search hide ${d.hiddenHere.value}: Show all.` : d.currentTag.value ? `No channel tagged “${d.currentTag.value.name}” yet: ＋ on a tile tags it.` : undefined))
+  const creatorsEmpty = computed(() => (d.hiddenHere.value ? tn('The filter and the search hide one: Show all.', 'The filter and the search hide {count}: Show all.', d.hiddenHere.value) : d.currentTag.value ? t('No channel tagged “{name}” yet: ＋ on a tile tags it.', { name: d.currentTag.value.name }) : undefined))
   function onCreatorsRange(ids: string[]) {
     if (d.mode.value !== 'creators') return
     const byId = new Map(d.channels.value.map(c => [c.id, c]))

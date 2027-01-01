@@ -11,21 +11,21 @@ export default {
   id: 'gem-yt',
   icon,   // NEW (2026-12-11): a picture the widget ships
   displayName: 'GEM YT',
-  version: '0.30.2',    // what changed in each version: CHANGELOG.md
+  version: '0.31.0',    // what changed in each version: CHANGELOG.md
   license: 'PolyForm-Noncommercial-1.0.0',
   Component: Widget,
   about: `# GEM YT
 
 YouTube in GEM Layer. Sign in once and every copy is signed in; ads and trackers are blocked by GEM Layer (the 🛡 in
-the bar: turn it off for this widget or for YouTube); a video's fullscreen fills your screen, and the sound goes on
+the bar: turn it off for this widget or for YouTube); a video’s fullscreen fills your screen, and the sound goes on
 when the widget is out of view.
 
-**GEM YT mode** (▦ GEM YT): **Feed** is what's new for you (since you were here, the latest from your channels, You
+**GEM YT mode** (▦ GEM YT): **Feed** is what’s new for you (since you were here, the latest from your channels, You
 may like without them); **Creators** shows every channel you follow as a tile (its banner, posting rhythm, topics, and
 your tags: ＋ to tag it; Show filters them, 💛 Encouraged included); **Discover**, the channels YouTube keeps
-suggesting that you don't follow. A channel opens on its own page (Latest | Popular, More videos); a video plays in
+suggesting that you don’t follow. A channel opens on its own page (Latest | Popular, More videos); a video plays in
 tiles (the video, Up next, comments, its channel). GEM Layer reads your YouTube pages for it (it asks you once) and
-keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube) is YouTube's own site: narrow, its mobile site; wide, the desktop one (Settings: always one or the other).`,
+keeps what it read for a while (⟳ reads again). **Standard mode** (▶ YouTube) is YouTube’s own site: narrow, its mobile site; wide, the desktop one (Settings: always one or the other).`,
 
   contexts: {
     grid: {

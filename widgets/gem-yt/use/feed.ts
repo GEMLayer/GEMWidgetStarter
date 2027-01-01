@@ -1,6 +1,7 @@
 // feed — 1.0, part 2: Feed (moved from Widget.vue, GEM YT 0.27.0: the same code, what it needs from the rest read through d)
 import type { Video, Channel } from '../core/items'
 import { agoShort, compact } from '../core/items'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { VideoCard, FeedSection } from '../parts/cards'
 import { computed, reactive, watch } from 'vue'
 import type { Mode } from '../core/pages'
@@ -38,7 +39,8 @@ export function useFeed(d: FeedDeps) {
     void d.loadFeed('feed:subscriptions', fresh, 16, d.OPEN)
     void d.loadFeed('feed:home', fresh, 16, d.OPEN)
   }
-  const agoOf = (v: Video) => { const t = d.time(v.published); return t !== undefined ? agoShort(t, d.now.value) : v.publishedText }
+  // YouTube's own words ("3 days ago") when the date couldn't be read: they stay in YouTube's language
+  const agoOf = (v: Video) => { const at = d.time(v.published); return at !== undefined ? agoShort(at, d.now.value) : v.publishedText }
   function videoCard(v: Video, c?: Channel): VideoCard {
     const avatarUrl = c?.avatar ?? v.channelAvatar
     return {
@@ -46,13 +48,14 @@ export function useFeed(d: FeedDeps) {
       coming: !!v.thumbnail && !d.pictures.has(v.thumbnail) && !d.noPicture.has(v.thumbnail),
       length: v.length, live: v.live, watched: v.watched, channelName: c?.name ?? v.channelName,
       avatar: avatarUrl ? d.pictures.get(avatarUrl) : undefined,
-      line: [agoOf(v), v.views !== undefined ? `${compact(v.views)} ${v.live ? 'watching' : v.views === 1 ? 'view' : 'views'}` : ''].filter(Boolean).join(' · '),
+      line: [agoOf(v), v.views !== undefined ? (v.live ? tn('{count} watching', '{count} watching', v.views, { count: compact(v.views) }) : tn('{count} view', '{count} views', v.views, { count: compact(v.views) })) : ''].filter(Boolean).join(' · '),
       channelId: c?.id,
     }
   }
   const feedSections = computed<FeedSection[]>(() => {
     const only = d.scopeIds.value
-    const tag = d.currentTag.value ? ` tagged “${d.currentTag.value.name}”` : ''
+    // 0.31.0: a whole sentence with the tag and one without (French word order: never glued)
+    const tagName = d.currentTag.value?.name
     const since = d.sinceVideos.value
     const latest = (d.feeds.get('feed:subscriptions') ?? [])
       .map(v => ({ v, c: d.followed.value(v) }))
@@ -60,18 +63,22 @@ export function useFeed(d: FeedDeps) {
     const mayLike = only ? [] : d.feedVideos('feed:home') ?? []
     return [
       ...(d.prevVisit.value ? [{
-        id: 'since', title: 'Since you were here',
-        note: since.length ? `${since.length} new from your channels${tag} since ${agoShort(d.prevVisit.value, d.now.value)}` : undefined,
+        id: 'since', title: t('Since you were here'),
+        note: since.length
+          ? tagName
+            ? tn('{count} new from your channels tagged “{name}” since {ago}', '{count} new from your channels tagged “{name}” since {ago}', since.length, { name: tagName, ago: agoShort(d.prevVisit.value, d.now.value) })
+            : tn('{count} new from your channels since {ago}', '{count} new from your channels since {ago}', since.length, { ago: agoShort(d.prevVisit.value, d.now.value) })
+          : undefined,
         cards: since.map(({ v }) => videoCard(v, d.followed.value(v))),
-        empty: `Nothing new from your channels${tag} since your last visit.`,
+        empty: tagName ? t('Nothing new from your channels tagged “{name}” since your last visit.', { name: tagName }) : t('Nothing new from your channels since your last visit.'),
       }] : []),
       {
-        id: 'latest', title: `Latest from your channels${tag}`, cards: latest.map(({ v, c }) => videoCard(v, c)),
-        empty: d.reading.has('feed:subscriptions') ? '' : 'Nothing yet: ⟳ reads YouTube again.', reading: d.reading.has('feed:subscriptions'),
+        id: 'latest', title: tagName ? t('Latest from your channels tagged “{name}”', { name: tagName }) : t('Latest from your channels'), cards: latest.map(({ v, c }) => videoCard(v, c)),
+        empty: d.reading.has('feed:subscriptions') ? '' : t('Nothing yet: ⟳ reads YouTube again.'), reading: d.reading.has('feed:subscriptions'),
       },
       ...(only ? [] : [{
-        id: 'mayLike', title: 'You may like', note: 'YouTube’s suggestions, without your own channels (Discover learns from them)',
-        cards: mayLike.map(v => videoCard(v)), empty: d.reading.has('feed:home') ? '' : 'Nothing yet: ⟳ reads YouTube again.', reading: d.reading.has('feed:home'),
+        id: 'mayLike', title: t('You may like'), note: t('YouTube’s suggestions, without your own channels (Discover learns from them)'),
+        cards: mayLike.map(v => videoCard(v)), empty: d.reading.has('feed:home') ? '' : t('Nothing yet: ⟳ reads YouTube again.'), reading: d.reading.has('feed:home'),
       }]),
     ]
   })

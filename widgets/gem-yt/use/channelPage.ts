@@ -6,6 +6,7 @@ import type { FeedSection, CreatorCard, VideoCard } from '../parts/cards'
 import { DEEP_KEEP } from '../core/memory'
 import type { Page } from '../core/pages'
 import type { Ref, Reactive } from 'vue'
+import { t, tn, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 // 0.9.4: Latest (the channel's videos page) or Popular (YouTube's own list of the channel's most watched: the playlist
 // UULP + its id; rules 2026.11.25.3: channel-popular). 0.10.1: or Oldest (the channel's videos page, GEM Layer's reader
@@ -51,9 +52,10 @@ export function useChannelPage(d: ChannelPageDeps) {
   const sortedBusy = ref<string | null>(null)
   const sortedFailed = reactive(new Set<string>())
   const sortKey = (sort: OtherSort, id: string) => `${sort}|${id}`
+  // 0.31.0: English here, translated where shown (channelSection)
   const SORT_WORDS: Record<OtherSort, { title: string; failed: string }> = {
-    popular: { title: 'Most watched', failed: 'YouTube didn’t give this channel’s most watched videos.' },
-    oldest: { title: 'Oldest first', failed: 'YouTube didn’t give this channel’s oldest videos (or this GEM Layer can’t choose an order on a page yet).' },
+    popular: { title: words('Most watched'), failed: words('YouTube didn’t give this channel’s most watched videos.') },
+    oldest: { title: words('Oldest first'), failed: words('YouTube didn’t give this channel’s oldest videos (or this GEM Layer can’t choose an order on a page yet).') },
   }
   const popularList = (c: Channel) => (/^UC[\w-]{22}$/.test(c.id) ? `UULP${c.id.slice(2)}` : null)
   async function loadSorted(c: Channel, sort: OtherSort, level = 0) {
@@ -107,9 +109,9 @@ export function useChannelPage(d: ChannelPageDeps) {
   const channelSorts = computed(() => {
     const c = viewedChannel.value
     return [
-      { id: 'latest', label: 'Latest' },
-      ...(c && popularList(c) ? [{ id: 'popular', label: 'Popular' }] : []),
-      ...(c && channelParam(c) ? [{ id: 'oldest', label: 'Oldest' }] : []),
+      { id: 'latest', label: t('Latest') },
+      ...(c && popularList(c) ? [{ id: 'popular', label: t('Popular') }] : []),
+      ...(c && channelParam(c) ? [{ id: 'oldest', label: t('Oldest') }] : []),
     ]
   })
   const channelSection = computed<FeedSection>(() => {
@@ -120,9 +122,9 @@ export function useChannelPage(d: ChannelPageDeps) {
       const list = sorted.get(k) ?? []
       const busy = sortedBusy.value === k && !list.length
       return {
-        id: `channel-${sort}`, title: SORT_WORDS[sort].title, note: list.length ? `${list.length} so far` : undefined,
+        id: `channel-${sort}`, title: t(SORT_WORDS[sort].title), note: list.length ? tn('{count} so far', '{count} so far', list.length) : undefined,
         cards: list.map(v => ({ ...d.videoCard(v, c), channelId: undefined })),
-        empty: busy ? '' : sortedFailed.has(k) ? SORT_WORDS[sort].failed : 'Not read yet.', reading: busy,
+        empty: busy ? '' : sortedFailed.has(k) ? t(SORT_WORDS[sort].failed) : t('Not read yet.'), reading: busy,
       }
     }
     const list = c ? d.videos.get(c.id) ?? [] : []
@@ -130,9 +132,9 @@ export function useChannelPage(d: ChannelPageDeps) {
     // what's remembered shows at once; "updating…" while it's read again behind
     const again = !!c && d.reading.has(c.id) && list.length > 0
     return {
-      id: 'channel', title: 'Videos', note: list.length ? `${list.length} so far${again ? ' · updating…' : ''}` : undefined,
+      id: 'channel', title: t('Videos'), note: list.length ? (again ? tn('{count} so far · updating…', '{count} so far · updating…', list.length) : tn('{count} so far', '{count} so far', list.length)) : undefined,
       cards: c ? list.map(v => ({ ...d.videoCard(v, c), channelId: undefined })) : [],
-      empty: busy ? '' : 'No videos read yet.', reading: busy,
+      empty: busy ? '' : t('No videos read yet.'), reading: busy,
     }
   })
   const channelMore = computed(() => {
@@ -142,12 +144,16 @@ export function useChannelPage(d: ChannelPageDeps) {
       const k = sortKey(sort, c.id)
       const n = sorted.get(k)?.length ?? 0
       if (!n || (sortedLevel.get(k) ?? 0) >= d.MORE_MAX || n >= DEEP_KEEP) return null
-      return { label: 'More videos', busy: sortedBusy.value === k }
+      return { label: t('More videos'), busy: sortedBusy.value === k }
     }
     if (!c || !(d.videos.get(c.id)?.length) || !d.canMore(c.id)) return null
-    return { label: 'More videos', busy: d.loadingMore.value === c.id }
+    return { label: t('More videos'), busy: d.loadingMore.value === c.id }
   })
-  const channelBackLabel = computed(() => `Back to ${d.PAGES.find(p => p.value === d.lastPage.value)?.label.replace(/^\S+\s/, '') ?? 'the page'}`)
+  // 0.31.0: the page's name without its icon (« ☰ Feed » → Feed), translated
+  const channelBackLabel = computed(() => {
+    const page = d.PAGES.find(p => p.value === d.lastPage.value)?.label.replace(/^\S+\s/, '')
+    return page ? t('Back to {page}', { page: t(page) }) : t('Back to the page')
+  })
   function closeChannel() { channelView.value = null; d.showPage(d.lastPage.value) }
   function channelMoreVideos() {
     const c = viewedChannel.value

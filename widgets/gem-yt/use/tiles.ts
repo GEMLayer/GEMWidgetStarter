@@ -10,6 +10,7 @@ import { defaultLayoutFor, isWatchUrl } from '../core/watchLayout'
 import type { WidgetSdk, GemContext, WidgetSettings } from 'gem/widgets'
 import type { Mode, Saved } from '../core/pages'
 import type { Ref } from 'vue'
+import { t, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 
 /** What Tiles needs from the rest of GEM YT (Widget.vue passes it, read when used). */
 export interface TilesDeps {
@@ -86,7 +87,7 @@ export function useTiles(d: TilesDeps) {
     if (!regionsShown && pageLook.value === 'themed') recolourTiles()
     regionsShown = true
     const r = await d.surface.regions('youtube', place)
-    if (!r.ok) d.status.value = `Tiles: ${r.error ?? r.reason}`
+    if (!r.ok) d.status.value = t('Tiles: {why}', { why: r.error ?? r.reason })
   }
   // Leaving the watch page (or ▤ Tiles off): the whole page again, in its own colours
   watch(showTiles, on => {
@@ -97,7 +98,7 @@ export function useTiles(d: TilesDeps) {
   const barHidden = computed(() => barFolded.value && d.mode.value === 'standard' && showTiles.value)
   function toggleBar() { barFolded.value = !barFolded.value; d.save({ barFolded: barFolded.value }) }
   function toggleTiles() {
-    if (!d.surface?.regions) { d.status.value = 'This GEM Layer can’t show YouTube in tiles yet (it needs page regions).'; return }
+    if (!d.surface?.regions) { d.status.value = t('This GEM Layer can’t show YouTube in tiles yet (it needs page regions).'); return }
     tilesOn.value = !tilesOn.value
     d.status.value = ''
     d.save({ tiles: tilesOn.value })
@@ -108,12 +109,17 @@ export function useTiles(d: TilesDeps) {
     // wide also as before (an older GEM YT reads that one)
     d.save({ watchLayouts: { ...layouts.value }, ...(layoutSize.value === 'wide' ? { watchLayout: l } : {}) })
   }
-  const SIZE_WORDS: Record<LayoutSize, string> = { wide: 'wide', medium: 'medium-sized', narrow: 'narrow' }
+  // 0.31.0: a whole sentence per size (French word order: never a glued word)
+  const SIZE_TOLD: Record<LayoutSize, string> = {
+    wide: words('GEM YT arranged the video’s tiles for a wide widget. Drag the lines and fold the panels as you like: this size remembers how you leave it.'),
+    medium: words('GEM YT arranged the video’s tiles for a medium-sized widget. Drag the lines and fold the panels as you like: this size remembers how you leave it.'),
+    narrow: words('GEM YT arranged the video’s tiles for a narrow widget. Drag the lines and fold the panels as you like: this size remembers how you leave it.'),
+  }
   watch(() => [layoutSize.value, showTiles.value] as const, ([size, on]) => {
     if (!on || compactPlayer.value || inToolbar.value || size === 'wide' || layouts.value[size] || sizesTold.value.includes(size)) return   // 0.16.0: not the compact player's
     sizesTold.value = [...sizesTold.value, size]
     d.save({ sizesTold: sizesTold.value })
-    d.snack(`GEM YT arranged the video’s tiles for a ${SIZE_WORDS[size]} widget. Drag the lines and fold the panels as you like: this size remembers how you leave it.`)
+    d.snack(t(SIZE_TOLD[size]))
   })
   return { tilesOn, barFolded, compactSaved, keepCompact, nowInfo, media, owner, watchNow, stopWatching, nowWhat, nowState, nowLine, canPip, pipState, togglePip, nextUrl, playNext, syncJob, hubGrid, watchLayout, layoutSize, layouts, sizesTold, showSizeLayout, currentUrl, compactPlayer, inToolbar, showTiles, placeRegions, barHidden, toggleBar, toggleTiles, setWatchLayout }
 }
