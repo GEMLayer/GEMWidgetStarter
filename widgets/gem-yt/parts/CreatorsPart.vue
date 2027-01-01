@@ -6,7 +6,8 @@
 // Says which tiles are in view (range), so Widget.vue asks their pictures and reads the channels it doesn't know yet.
 import { computed, inject, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { createListFlow, lanesFor, useVirtualFlow, observeSize, type WidgetSdk } from 'gem/widgets'
-import { agoShort, compact } from '../core/items'
+import { agoShort } from '../core/items'
+import { subscribers, t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
 import { openTagMenu, type TagMenu } from './tagMenu'
@@ -65,7 +66,7 @@ const rootStyle = computed(() => ({ height: `${vflow.lines.totalHeight.value + g
 function toTop() { scrollEl.value?.scrollTo({ top: 0 }) }
 defineExpose({ toTop })
 
-const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compact(c.subscribers)} subscribers` : '', c.latest !== undefined ? agoShort(c.latest, props.now) : '', c.rate ?? '']
+const caption = (c: CreatorCard) => [c.subscribers !== undefined ? subscribers(c.subscribers) : '', c.latest !== undefined ? agoShort(c.latest, props.now) : '', c.rate ?? '']
   .filter(Boolean).join(' · ')
 
 // ＋: the tag picker (parts/tagMenu.ts: shared with the Channel part)
@@ -90,16 +91,16 @@ onBeforeUnmount(() => { menu?.close() })
 <template>
   <!-- 0.30.1: a box for GEM Layer's scroll handle beside the list (its scrollbar gone); the layout's classes land on it -->
   <div class="ytw">
-  <div data-gem-skin="page" ref="scrollEl" class="creators" role="list" aria-label="Your creators">
-    <p v-if="!cards.length" class="empty">{{ empty ?? 'No channel here.' }}</p>
+  <div data-gem-skin="page" ref="scrollEl" class="creators" role="list" :aria-label="t('Your creators')">
+    <p v-if="!cards.length" class="empty">{{ empty ?? t('No channel here.') }}</p>
     <div class="content" :style="rootStyle">
       <div :ref="bindRows" class="cells" :style="cellsStyle">
         <article v-for="c in shown" :key="c.id" class="tile" :class="{ dim: c.dim && !c.ghost, ghost: c.ghost }" data-gem-skin="tile" :data-gem-key="c.id"
                  :data-gem-state="c.ghost ? 'inactive' : c.dim ? 'quiet' : undefined" role="listitem" tabindex="0"
-                 v-gem-tooltip="`${c.name}: open its videos`" @click="emit('open', c.id)" @keydown="onKey($event, c)">
+                 v-gem-tooltip="t('{name}: open its videos', { name: c.name })" @click="emit('open', c.id)" @keydown="onKey($event, c)">
           <div class="banner" data-gem-skin="banner" :data-gem-state="c.bannerComing && !c.banner ? 'loading' : undefined" :data-gem-value="c.banner"
                :style="c.banner ? { backgroundImage: `url(&quot;${c.banner}&quot;)` } : undefined">
-            <span v-if="c.flag" class="flag" data-gem-skin="flag" :data-gem-state="c.dim ? 'quiet' : undefined" v-gem-tooltip="c.ghost ? 'No video for two years and more' : undefined">{{ c.ghost ? `👻 ${c.flag}` : c.flag }}</span>
+            <span v-if="c.flag" class="flag" data-gem-skin="flag" :data-gem-state="c.dim ? 'quiet' : undefined" v-gem-tooltip="c.ghost ? t('No video for two years and more') : undefined">{{ c.ghost ? `👻 ${c.flag}` : c.flag }}</span>
           </div>
           <div class="head">
             <span class="avatar" data-gem-skin="avatar" :data-gem-value="c.avatar">
@@ -108,16 +109,16 @@ onBeforeUnmount(() => { menu?.close() })
             </span>
             <span class="who">
               <span class="name">{{ c.name }}</span>
-              <span class="line">{{ caption(c) || (c.reading ? 'Reading…' : c.handle ?? '') }}</span>
+              <span class="line">{{ caption(c) || (c.reading ? t('Reading…') : c.handle ?? '') }}</span>
             </span>
           </div>
-          <div class="bars" :aria-label="c.bars?.length ? 'Videos a week, the last 12 weeks' : undefined">
+          <div class="bars" :aria-label="c.bars?.length ? t('Videos a week, the last 12 weeks') : undefined">
             <i v-for="(b, i) in c.bars ?? []" :key="i" :class="{ unknown: b === null }" :style="{ height: `${b === null ? 12 : Math.max(6, b * 100)}%` }"></i>
           </div>
           <div class="chips" @click.stop>
-            <button v-for="t in c.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Show the channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
-            <button v-for="t in c.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
-            <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="`Tag ${c.name}`" :aria-label="`Tag ${c.name}`" @click="pickTags(c, $event)">＋</button>
+            <button v-for="g in c.tags" :key="g.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="t('Show the channels tagged {name}', { name: g.name })" @click="emit('showTag', g.id)">{{ g.name }}</button>
+            <button v-for="k in c.topics" :key="k" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="t('Show the channels about {topic}', { topic: k })" @click="emit('showTopic', k)">{{ k }}</button>
+            <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="t('Tag {name}', { name: c.name })" :aria-label="t('Tag {name}', { name: c.name })" @click="pickTags(c, $event)">＋</button>
           </div>
         </article>
       </div>

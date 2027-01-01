@@ -7,6 +7,7 @@
 import { computed, inject, reactive, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
 import { clock } from '../core/items'
+import { t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { FeedSection, VideoCard } from './cards'
 import { hubGap } from './hubGrid'
 
@@ -29,7 +30,7 @@ function showAll(s: FeedSection) {
   emit('shown', s.id, s.cards.length)
 }
 const visible = computed(() => props.sections.map(s => ({ s, cards: props.all || open.has(s.id) ? s.cards : s.cards.slice(0, FIRST) })))
-const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : '')
+const badge = (c: VideoCard) => (c.live ? t('LIVE') : c.length ? clock(c.length) : '')
 </script>
 
 <template>
@@ -40,12 +41,12 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
       <header class="head">
         <h2>{{ s.title }}</h2>
         <span v-if="s.note" class="note">{{ s.note }}</span>
-        <span v-if="s.reading" class="note">Reading…</span>
+        <span v-if="s.reading" class="note">{{ t('Reading…') }}</span>
       </header>
       <p v-if="!s.cards.length && !s.reading" class="empty">{{ s.empty }}</p>
       <div class="cards" :style="{ gap: `${gap}px` }">
         <article v-for="c in cards" :key="c.id" class="card" data-gem-skin="video-card" :data-gem-key="c.id">
-          <button class="thumb" data-gem-skin="thumb" :data-gem-state="c.coming && !c.thumb ? 'loading' : undefined" :data-gem-value="c.thumb" v-gem-tooltip="`Play ${c.title}`"
+          <button class="thumb" data-gem-skin="thumb" :data-gem-state="c.coming && !c.thumb ? 'loading' : undefined" :data-gem-value="c.thumb" v-gem-tooltip="t('Play {title}', { title: c.title })"
                   :style="c.thumb ? { backgroundImage: `url(&quot;${c.thumb}&quot;)` } : undefined" @click="emit('play', c.id)">
             <span v-if="badge(c)" class="badge" data-gem-skin="badge" :data-gem-state="c.live ? 'live' : undefined">{{ badge(c) }}</span>
             <span v-if="c.watched" class="watched" :style="{ width: `${Math.min(100, c.watched)}%` }"></span>
@@ -54,7 +55,7 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
             <span class="avatar" data-gem-skin="avatar" :data-gem-value="c.avatar"><img v-if="c.avatar" :src="c.avatar" alt="" draggable="false" /></span>
             <div class="text">
               <button class="title" data-gem-skin="video-title" v-gem-tooltip="c.title" @click="emit('play', c.id)">{{ c.title }}</button>
-              <button v-if="c.channelName && c.channelId" class="channel" data-gem-skin="channel-link" v-gem-tooltip="`${c.channelName}: its videos`" @click="emit('openChannel', c.channelId)">{{ c.channelName }}</button>
+              <button v-if="c.channelName && c.channelId" class="channel" data-gem-skin="channel-link" v-gem-tooltip="t('{name}: its videos', { name: c.channelName })" @click="emit('openChannel', c.channelId)">{{ c.channelName }}</button>
               <span v-else-if="c.channelName" class="channel plain">{{ c.channelName }}</span>
               <span v-if="c.line" class="line">{{ c.line }}</span>
             </div>
@@ -66,9 +67,9 @@ const badge = (c: VideoCard) => (c.live ? 'LIVE' : c.length ? clock(c.length) : 
           <div class="meta"><span class="avatar" data-gem-skin="avatar"></span><div class="text"><span class="bar"></span><span class="bar short"></span></div></div>
         </article>
       </div>
-      <button v-if="!all && !open.has(s.id) && s.cards.length > FIRST" class="more" data-gem-skin="more" @click="showAll(s)">Show all {{ s.cards.length }}</button>
+      <button v-if="!all && !open.has(s.id) && s.cards.length > FIRST" class="more" data-gem-skin="more" @click="showAll(s)">{{ tn('Show all {count}', 'Show all {count}', s.cards.length) }}</button>
     </section>
-    <button v-if="more" class="more" data-gem-skin="more" :disabled="more.busy" @click="emit('more')">{{ more.busy ? 'Reading…' : more.label }}</button>
+    <button v-if="more" class="more" data-gem-skin="more" :disabled="more.busy" @click="emit('more')">{{ more.busy ? t('Reading…') : more.label }}</button>
   </div>
     <gem-scroll-handle :view="viewEl" />
   </div>

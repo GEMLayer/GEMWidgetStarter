@@ -5,7 +5,8 @@
 // (its page, in Standard mode: follow it there) and Hide. The spacing is the hub grid's.
 import { inject, ref } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
-import { agoShort, compact } from '../core/items'
+import { agoShort } from '../core/items'
+import { subscribers, t, tn } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { DiscoverCard } from './cards'
 import { hubGap } from './hubGrid'
 
@@ -15,14 +16,18 @@ const emit = defineEmits<{ open: [id: string]; hide: [id: string]; hideBy: [by: 
 
 const sdk = inject<WidgetSdk>('widgetSdk')
 const gap = hubGap(sdk, 0, 40, 10)
-const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`)
-/** 0.13.0: why it's here: featured by your channels, suggested on your home page, or both */
+/** 0.13.0: why it's here: featured by your channels, suggested on your home page, or both (0.31.0: whole sentences) */
 function why(c: DiscoverCard, now: number): string {
   const parts: string[] = []
   const by = (c.featuredBy ?? []).map(b => b.name)
-  if (by.length) parts.push(`Featured by ${by.slice(0, 2).join(' and ')}${by.length > 2 ? ` and ${by.length - 2} more` : ''}`)
+  if (by.length === 1) parts.push(t('Featured by {a}', { a: by[0] }))
+  else if (by.length === 2) parts.push(t('Featured by {a} and {b}', { a: by[0], b: by[1] }))
+  else if (by.length > 2) parts.push(tn('Featured by {a}, {b} and {count} more', 'Featured by {a}, {b} and {count} more', by.length - 2, { a: by[0], b: by[1] }))
   // 0.13.3: the same shape for both reasons: who brought it
-  if (c.count > 0) parts.push(`Suggested by YouTube ${times(c.count)} · last ${agoShort(c.last, now)}`)
+  if (c.count > 0) {
+    const ago = agoShort(c.last, now)
+    parts.push(c.count === 2 ? t('Suggested by YouTube twice · last {ago}', { ago }) : tn('Suggested by YouTube once · last {ago}', 'Suggested by YouTube {count} times · last {ago}', c.count, { ago }))
+  }
   return parts.join(' · ')
 }
 /** 0.13.3: Hide: at once for a channel only YouTube suggests; with featured ones, GEM Layer's menu (this one, or all a creator features) */
@@ -31,11 +36,11 @@ function hideMenu(e: MouseEvent, c: DiscoverCard) {
   const ui = (sdk as any)?.ui?.()
   if (!by.length || !ui?.openMenu) { emit('hide', c.id); return }
   ui.openMenu({
-    at: e.currentTarget as HTMLElement, label: 'Hide',
+    at: e.currentTarget as HTMLElement, label: t('Hide'),
     items: [
-      { id: 'one', label: `Hide ${c.name}`, tooltip: 'Don’t show this channel again' },
+      { id: 'one', label: t('Hide {name}', { name: c.name }), tooltip: t('Don’t show this channel again') },
       { type: 'separator' },
-      ...by.map(b => ({ id: `by:${b.id}`, label: `Hide all featured by ${b.name}`, tooltip: `Now and later: the channels ${b.name} features` })),
+      ...by.map(b => ({ id: `by:${b.id}`, label: t('Hide all featured by {name}', { name: b.name }), tooltip: t('Now and later: the channels {name} features', { name: b.name }) })),
     ],
     onPick: (row: { id: string }) => {
       if (row.id === 'one') emit('hide', c.id)
@@ -52,24 +57,20 @@ const GEM_UNDER = 10_000
   <div class="ytw">
   <div ref="viewEl" data-gem-skin="page" class="discover" :style="{ padding: `${gap}px` }">
     <div class="intro">
-      <p>
-        Channels you don’t follow yet: the ones your channels feature, and the ones YouTube keeps suggesting on your
-        home page. GEM YT notes them as it reads your home page, and reads your channels’ featured channels slowly in
-        the background.
-      </p>
+      <p>{{ t('Channels you don’t follow yet: the ones your channels feature, and the ones YouTube keeps suggesting on your home page. GEM YT notes them as it reads your home page, and reads your channels’ featured channels slowly in the background.') }}</p>
       <span class="spacer"></span>
       <template v-if="hidden">
-        <span class="hint">{{ hidden }} hidden</span>
-        <button v-gem-tooltip="'Show the channels you hid again'" @click="emit('unhide')">Show them</button>
+        <span class="hint">{{ tn('{count} hidden', '{count} hidden', hidden) }}</span>
+        <button v-gem-tooltip="t('Show the channels you hid again')" @click="emit('unhide')">{{ t('Show them') }}</button>
       </template>
-      <button :disabled="learning" v-gem-tooltip="'Read your home page again for more suggestions'" @click="emit('refresh')">
-        {{ learning ? 'Reading your home page…' : '⟳ Look for more' }}
+      <button :disabled="learning" v-gem-tooltip="t('Read your home page again for more suggestions')" @click="emit('refresh')">
+        {{ learning ? t('Reading your home page…') : `⟳ ${t('Look for more')}` }}
       </button>
     </div>
     <p v-if="!cards.length" class="empty">
-      {{ learning ? 'Reading your home page…' : 'No suggestion yet: GEM YT learns them as it reads your home page (⟳ Look for more).' }}
+      {{ learning ? t('Reading your home page…') : t('No suggestion yet: GEM YT learns them as it reads your home page (⟳ Look for more).') }}
     </p>
-    <div class="cards" :style="{ gap: `${gap}px` }" role="list" aria-label="Suggested channels">
+    <div class="cards" :style="{ gap: `${gap}px` }" role="list" :aria-label="t('Suggested channels')">
       <article v-for="c in cards" :key="c.id" class="card" data-gem-skin="card" :data-gem-key="c.id" role="listitem">
         <div class="head">
           <span class="avatar" data-gem-skin="avatar" :data-gem-value="pictureOf(c.avatar)">
@@ -78,24 +79,24 @@ const GEM_UNDER = 10_000
           </span>
           <span class="who">
             <span class="name">{{ c.name }}</span>
-            <span class="line" v-gem-tooltip="c.featuredBy?.length ? `Featured by ${c.featuredBy.map(b => b.name).join(', ')}` : undefined">{{ why(c, now) }}</span>
+            <span class="line" v-gem-tooltip="c.featuredBy?.length ? t('Featured by {names}', { names: c.featuredBy.map(b => b.name).join(', ') }) : undefined">{{ why(c, now) }}</span>
             <span v-if="c.subscribers !== undefined" class="line subs">
-              {{ compact(c.subscribers) }} subscribers<span v-if="c.subscribers < GEM_UNDER" class="gem" v-gem-tooltip="'A hidden gem: under 10K subscribers'"> · 💎 hidden gem</span>
+              {{ subscribers(c.subscribers) }}<span v-if="c.subscribers < GEM_UNDER" class="gem" v-gem-tooltip="t('A hidden gem: under 10K subscribers')"> · 💎 {{ t('hidden gem') }}</span>
             </span>
           </span>
         </div>
         <div v-if="c.tags?.length" class="tags">
-          <span v-for="t in c.tags" :key="t.name" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Your tag on ${t.from}, who features it`">{{ t.name }}</span>
+          <span v-for="g in c.tags" :key="g.name" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="t('Your tag on {name}, who features it', { name: g.from })">{{ g.name }}</span>
         </div>
         <div v-if="c.videos.length" class="videos">
-          <button v-for="v in c.videos" :key="v.id" class="video" data-gem-skin="video" v-gem-tooltip="`Play ${v.title}`" @click="emit('play', v.id)">
+          <button v-for="v in c.videos" :key="v.id" class="video" data-gem-skin="video" v-gem-tooltip="t('Play {title}', { title: v.title })" @click="emit('play', v.id)">
             <span class="thumb" data-gem-skin="mini-thumb" :data-gem-value="pictureOf(v.thumbnail)" :style="pictureOf(v.thumbnail) ? { backgroundImage: `url(&quot;${pictureOf(v.thumbnail)}&quot;)` } : undefined"></span>
             <span class="title">{{ v.title }}</span>
           </button>
         </div>
         <div class="actions">
-          <button data-gem-control="button-primary" v-gem-tooltip="`${c.name}’s page on YouTube: follow it there`" @click="emit('open', c.id)">Open the channel</button>
-          <button v-gem-tooltip="c.featuredBy?.length ? 'Hide it, or all a creator features' : 'Don’t suggest it again'" @click="hideMenu($event, c)">{{ c.featuredBy?.length ? 'Hide ▾' : 'Hide' }}</button>
+          <button data-gem-control="button-primary" v-gem-tooltip="t('{name}’s page on YouTube: follow it there', { name: c.name })" @click="emit('open', c.id)">{{ t('Open the channel') }}</button>
+          <button v-gem-tooltip="c.featuredBy?.length ? t('Hide it, or all a creator features') : t('Don’t suggest it again')" @click="hideMenu($event, c)">{{ c.featuredBy?.length ? `${t('Hide')} ▾` : t('Hide') }}</button>
         </div>
       </article>
     </div>

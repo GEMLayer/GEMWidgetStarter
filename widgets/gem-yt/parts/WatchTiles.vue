@@ -22,6 +22,7 @@ import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
 import ChannelPart from './ChannelPart.vue'
 import { compact as compactNum } from '../core/items'
+import { percent, t, words } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import { likeShare, type Votes } from '../core/votes'
 import { hubGap } from './hubGrid'
 
@@ -169,8 +170,11 @@ const votesTip = computed(() => {
   const v = props.votes
   if (!v) return ''
   return {
-    content: `${v.likes.toLocaleString()} likes, about ${v.dislikes.toLocaleString()} dislikes${share.value !== null ? ` (${Math.round(share.value * 100)}% like it)` : ''}`,
-    detail: 'Dislikes are an estimate by Return YouTube Dislike (archived counts and its users’ votes): click for returnyoutubedislike.com.',
+    // 0.31.0: whole sentences, numbers as GEM Layer's language writes them
+    content: share.value !== null
+      ? t('{likes} likes, about {dislikes} dislikes ({share} like it)', { likes: v.likes.toLocaleString(), dislikes: v.dislikes.toLocaleString(), share: percent(Math.round(share.value * 100)) })
+      : t('{likes} likes, about {dislikes} dislikes', { likes: v.likes.toLocaleString(), dislikes: v.dislikes.toLocaleString() }),
+    detail: t('Dislikes are an estimate by Return YouTube Dislike (archived counts and its users’ votes): click for returnyoutubedislike.com.'),
   }
 })
 let sentKey = ''
@@ -185,41 +189,41 @@ watch(place, v => {
 const setLayout = (l: WatchLayout) => emit('update:layout', l)
 
 // 0.12.0 (2026-11-25): the tile menu (right-click a tab, or a tile's head): Detach, Attach to ▸, Close, ＋ Part ▸
-const TAB_TIP = 'Right-click: Detach, Attach to…, Close, ＋ Part'
-function tileMenu(e: MouseEvent, t: Tile, part: PartId = t.active) {
+const TAB_TIP = words('Right-click: Detach, Attach to…, Close, ＋ Part')   // 0.31.0: translated where shown
+function tileMenu(e: MouseEvent, tile: Tile, part: PartId = tile.active) {
   const ui = (sdk as any)?.ui?.()
   if (!ui?.openMenu) return
   e.preventDefault()
   const l = props.layout
-  const others = l.tiles.filter(x => x.id !== t.id)
+  const others = l.tiles.filter(x => x.id !== tile.id)
   const closed = l.closed ?? []
-  const alone = t.parts.length === 1
+  const alone = tile.parts.length === 1
   const items = [
-    { type: 'header', label: PART_LABELS[part] },
-    { id: 'detach', label: 'Detach', icon: '⧉', disabled: alone ? 'It’s alone in its tile' : !detachPart(l, t.id, part) ? 'No room to split this tile' : false,
-      tooltip: 'Its own tile: this one split in two' },
-    { id: 'attach', label: 'Attach to', icon: '⇥', disabled: others.length ? false : 'No other tile',
+    { type: 'header', label: t(PART_LABELS[part]) },
+    { id: 'detach', label: t('Detach'), icon: '⧉', disabled: alone ? t('It’s alone in its tile') : !detachPart(l, tile.id, part) ? t('No room to split this tile') : false,
+      tooltip: t('Its own tile: this one split in two') },
+    { id: 'attach', label: t('Attach to'), icon: '⇥', disabled: others.length ? false : t('No other tile'),
       children: others.map(x => ({ id: `to:${x.id}`, label: tileName(x),
-        disabled: alone && !attachPart(l, t.id, part, x.id) ? 'Its tile has no neighbour to take its place' : false })) },
-    { id: 'close', label: 'Close', icon: '✕', danger: false,
-      disabled: part === 'player' ? 'The video stays' : alone && !closePart(l, t.id, part) ? 'Its tile has no neighbour to take its place' : false,
-      tooltip: '＋ Part brings it back' },
+        disabled: alone && !attachPart(l, tile.id, part, x.id) ? t('Its tile has no neighbour to take its place') : false })) },
+    { id: 'close', label: t('Close'), icon: '✕', danger: false,
+      disabled: part === 'player' ? t('The video stays') : alone && !closePart(l, tile.id, part) ? t('Its tile has no neighbour to take its place') : false,
+      tooltip: t('＋ Part brings it back') },
     { type: 'separator' },
-    { id: 'add', label: '＋ Part', disabled: closed.length ? false : 'Every part is shown',
-      children: closed.map(c => ({ id: `add:${c}`, label: PART_LABELS[c], icon: PART_ICONS[c], detail: `In ${tileName(t)}` })) },
+    { id: 'add', label: t('＋ Part'), disabled: closed.length ? false : t('Every part is shown'),
+      children: closed.map(c => ({ id: `add:${c}`, label: t(PART_LABELS[c]), icon: PART_ICONS[c], detail: t('In {tile}', { tile: tileName(tile) }) })) },
   ]
   ui.openMenu({
-    at: e, items, label: `${PART_LABELS[part]} tile`,
+    at: e, items, label: t('{part} tile', { part: t(PART_LABELS[part]) }),
     onPick: (row: { id: string }) => {
       const id = row.id
-      const next = id === 'detach' ? detachPart(l, t.id, part)
-        : id === 'close' ? closePart(l, t.id, part)
-        : id.startsWith('to:') ? attachPart(l, t.id, part, id.slice(3))
-        : id.startsWith('add:') ? reopenPart(l, id.slice(4) as PartId, t.id)
+      const next = id === 'detach' ? detachPart(l, tile.id, part)
+        : id === 'close' ? closePart(l, tile.id, part)
+        : id.startsWith('to:') ? attachPart(l, tile.id, part, id.slice(3))
+        : id.startsWith('add:') ? reopenPart(l, id.slice(4) as PartId, tile.id)
         : undefined
       if (next === undefined) return
       if (next) setLayout(next)
-      else void ui.snack?.({ text: 'GEM YT can’t arrange the tiles that way (no neighbour fits that tile’s place).' })
+      else void ui.snack?.({ text: t('GEM YT can’t arrange the tiles that way (no neighbour fits that tile’s place).') })
     },
   })
 }
@@ -233,7 +237,7 @@ function fold(t: Tile) {
 function unfold(p: Placed) {
   setLayout(withTile(props.layout, p.tile.id, x => ({ ...x, panel: { ...x.panel!, folded: false, opened: p.by === 'layout' } })))
 }
-const stripLabel = (t: Tile) => t.parts.map(id => PART_LABELS[id]).join(' · ')
+const stripLabel = (tile: Tile) => tileName(tile)   // 0.31.0: translated (core/watchLayout.ts)
 
 // ── Splitters (between open tiles) ───────────────────────────────────────────────────────────────────────────
 const splitters = computed(() => {
@@ -283,7 +287,7 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
       <!-- A folded panel: its strip (click: open) -->
       <button v-if="p.state === 'folded'" class="strip" data-gem-skin="strip" :class="p.tile.panel?.edge === 'top' || p.tile.panel?.edge === 'bottom' ? 'across' : 'down'"
               :style="{ left: `${p.x}px`, top: `${p.y}px`, width: `${p.w}px`, height: `${p.h}px` }"
-              v-gem-tooltip="{ content: `Open ${stripLabel(p.tile)}`, detail: p.by === 'layout' ? 'Folded: no room' : undefined }" @click="unfold(p)">
+              v-gem-tooltip="{ content: t('Open {tile}', { tile: stripLabel(p.tile) }), detail: p.by === 'layout' ? t('Folded: no room') : undefined }" @click="unfold(p)">
         <span class="strip-icon">{{ p.tile.parts.includes('channel') && card?.avatar ? '' : PART_ICONS[p.tile.active] }}<img v-if="p.tile.parts.includes('channel') && card?.avatar" :src="card.avatar" alt="" /></span>
         <span class="strip-label">{{ stripLabel(p.tile) }}</span>
       </button>
@@ -294,8 +298,8 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
                right-click on the head still opens the tile menu) -->
           <div v-if="!(p.tile.parts.length === 1 && p.tile.parts[0] === 'player' && nowLine)" class="tabs" role="tablist" @wheel.passive="tabsWheel" :style="quickButton && quickButton.tile === p.tile.id && p.tile.active !== 'comments' ? { marginRight: `${quickButton.w + 8}px` } : undefined">
             <button v-for="part in p.tile.parts" :key="part" class="tab" data-gem-skin="tile-tab" :data-gem-state="p.tile.parts.length === 1 ? 'alone' : undefined" :class="{ only: p.tile.parts.length === 1 }"
-                    role="tab" :aria-selected="part === p.tile.active" v-gem-tooltip="TAB_TIP" @click="showPart(p.tile, part)"
-                    @contextmenu.stop="tileMenu($event, p.tile, part)">{{ PART_LABELS[part] }}<span v-if="part === 'queue' && queue" class="count" data-gem-skin="count">{{ queue }}</span></button>
+                    role="tab" :aria-selected="part === p.tile.active" v-gem-tooltip="t(TAB_TIP)" @click="showPart(p.tile, part)"
+                    @contextmenu.stop="tileMenu($event, p.tile, part)">{{ t(PART_LABELS[part]) }}<span v-if="part === 'queue' && queue" class="count" data-gem-skin="count">{{ queue }}</span></button>
           </div>
           <template v-if="p.tile.parts.includes('player') && nowLine">
             <gem-marquee class="now" :text="nowWhat || nowLine" :tip="true" />
@@ -308,48 +312,48 @@ function dragSplit(ev: PointerEvent, s: Splitter) {
               <span>👎 ~{{ compactNum(votes.dislikes) }}</span>
             </button>
             <button v-if="commentsHidden && !quickButton" class="quick" data-gem-skin="head-button" :data-gem-state="quick ? 'on' : undefined" :aria-pressed="!!quick"
-                    v-gem-tooltip="quick ? 'Close the comments over the video' : { content: 'Write a comment', detail: 'YouTube’s comments over the video, while you want them' }"
-                    @click="emit('quick', !quick)">{{ quick ? '✕ Comment' : '💬 Comment' }}</button>
+                    v-gem-tooltip="quick ? t('Close the comments over the video') : { content: t('Write a comment'), detail: t('YouTube’s comments over the video, while you want them') }"
+                    @click="emit('quick', !quick)">{{ quick ? `✕ ${t('Comment')}` : `💬 ${t('Comment')}` }}</button>
             <button v-if="pip !== null && pip !== undefined" class="quick pip" data-gem-skin="head-button" :data-gem-state="pip ? 'on' : undefined" :aria-pressed="!!pip"
-                    v-gem-tooltip="pip ? 'Bring the video back from its floating window' : { content: 'Picture in picture', detail: 'The video in a floating window, over everything, while you do something else' }"
+                    v-gem-tooltip="pip ? t('Bring the video back from its floating window') : { content: t('Picture in picture'), detail: t('The video in a floating window, over everything, while you do something else') }"
                     @click="emit('pip')">⧉</button>
             <button v-if="barFolded !== null && barFolded !== undefined" class="quick" data-gem-skin="head-button" :data-gem-state="barFolded ? 'on' : undefined" :aria-pressed="!!barFolded"
-                    v-gem-tooltip="barFolded ? { content: 'Show the bar', detail: 'Back, reload, Tiles, GEM YT…' } : { content: 'Fold the bar away', detail: 'More room for the video; this button brings it back' }"
+                    v-gem-tooltip="barFolded ? { content: t('Show the bar'), detail: t('Back, reload, Tiles, GEM YT…') } : { content: t('Fold the bar away'), detail: t('More room for the video; this button brings it back') }"
                     @click="emit('fold-bar')">{{ barFolded ? '▾' : '▴' }}</button>
           </template>
-          <button v-if="p.tile.panel && p.tile.panel.edge !== 'left' && p.tile.panel.edge !== 'right'" class="fold" data-gem-skin="fold" v-gem-tooltip="`Fold ${stripLabel(p.tile)}`" @click="fold(p.tile)">{{ p.tile.panel.edge === 'top' ? '︿' : '﹀' }}</button>
+          <button v-if="p.tile.panel && p.tile.panel.edge !== 'left' && p.tile.panel.edge !== 'right'" class="fold" data-gem-skin="fold" v-gem-tooltip="t('Fold {tile}', { tile: stripLabel(p.tile) })" @click="fold(p.tile)">{{ p.tile.panel.edge === 'top' ? '︿' : '﹀' }}</button>
         </div>
         <!-- Our parts in their tile; YouTube's are placed there by GEM Layer (nothing of ours under them) -->
         <div v-if="!PAGE_PARTS.has(p.tile.active)" class="body" data-gem-skin="tile-body"
              :style="{ left: `${p.x}px`, top: `${p.y + HEAD}px`, width: `${p.w}px`, height: `${Math.max(0, p.h - HEAD)}px` }">
           <ChannelPart v-if="p.tile.active === 'channel'" :card="card" :playing="playing" :tags="tags" :now="now" :compact="p.state === 'compact'" :short="p.h - HEAD < 110" :tiny="p.h - HEAD < 64" :tall="p.h - HEAD >= 190" :encouraged="encouraged"
-                       @open="emit('open', $event)" @open-handle="emit('openHandle', $event)" @toggle-tag="(t: string, c: string) => emit('toggleTag', t, c)"
+                       @open="emit('open', $event)" @open-handle="emit('openHandle', $event)" @toggle-tag="(tagId: string, c: string) => emit('toggleTag', tagId, c)"
                        @new-tag="emit('newTag', $event)" @show-tag="emit('showTag', $event)" @show-topic="emit('showTopic', $event)" @encourage="emit('encourage', $event)" />
         </div>
         <div v-else-if="p.tile.active === 'queue' && queueEmpty" class="body small" data-gem-skin="tile-body"
              :style="{ left: `${p.x}px`, top: `${p.y + HEAD}px`, width: `${p.w}px`, height: `${Math.max(0, p.h - HEAD)}px` }">
-          No queue yet. On any video, ⋮ › Add to queue: the videos play one after the other.
+          {{ t('No queue yet. On any video, ⋮ › Add to queue: the videos play one after the other.') }}
         </div>
         <div v-else-if="!place[p.tile.active]" class="body small" data-gem-skin="tile-body" :style="{ left: `${p.x}px`, top: `${p.y + HEAD}px`, width: `${p.w}px`, height: `${Math.max(0, p.h - HEAD)}px` }">
-          Too small to show {{ PART_LABELS[p.tile.active] }}
+          {{ t('Too small to show {part}', { part: t(PART_LABELS[p.tile.active]) }) }}
         </div>
       </template>
     </template>
     <!-- 0.7.1: 💬 Comment in the comments' tile (too small: its body's bottom right; another tab: its head) -->
     <button v-if="quickButton" class="quick placed" data-gem-skin="head-button" :data-gem-state="quick ? 'on' : undefined" :aria-pressed="!!quick"
             :style="{ left: `${quickButton.x}px`, top: `${quickButton.y}px`, width: `${quickButton.w}px`, height: `${QUICK_H}px` }"
-            v-gem-tooltip="quick ? 'Close the comments' : { content: 'Write a comment', detail: 'YouTube’s comments over the bottom of the video, while you want them' }"
-            :aria-label="quick ? 'Close the comments' : 'Comment'"
-            @click="emit('quick', !quick)">{{ quickButton.icon ? (quick ? '✕' : '💬') : quick ? '✕ Comment' : '💬 Comment' }}</button>
+            v-gem-tooltip="quick ? t('Close the comments') : { content: t('Write a comment'), detail: t('YouTube’s comments over the bottom of the video, while you want them') }"
+            :aria-label="quick ? t('Close the comments') : t('Comment')"
+            @click="emit('quick', !quick)">{{ quickButton.icon ? (quick ? '✕' : '💬') : quick ? `✕ ${t('Comment')}` : `💬 ${t('Comment')}` }}</button>
     <!-- 0.5.2: the panels' fold tabs (like GEM Layer's side panels' flaps) -->
-    <button v-for="t in foldTabs" :key="`tab-${t.p.tile.id}`" class="fold-tab" data-gem-skin="fold-tab" :class="t.right ? 'right' : 'left'"
-            :style="{ left: `${t.x}px`, top: `${t.y}px`, width: `${TAB_W}px`, height: `${t.h}px` }"
-            v-gem-tooltip="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"
-            :aria-label="t.p.state === 'folded' ? `Open ${stripLabel(t.p.tile)}` : `Fold ${stripLabel(t.p.tile)}`"
-            @click="t.p.state === 'folded' ? unfold(t.p) : fold(t.p.tile)">{{ (t.p.state === 'folded') === t.right ? '‹' : '›' }}</button>
+    <button v-for="ft in foldTabs" :key="`tab-${ft.p.tile.id}`" class="fold-tab" data-gem-skin="fold-tab" :class="ft.right ? 'right' : 'left'"
+            :style="{ left: `${ft.x}px`, top: `${ft.y}px`, width: `${TAB_W}px`, height: `${ft.h}px` }"
+            v-gem-tooltip="ft.p.state === 'folded' ? t('Open {tile}', { tile: stripLabel(ft.p.tile) }) : t('Fold {tile}', { tile: stripLabel(ft.p.tile) })"
+            :aria-label="ft.p.state === 'folded' ? t('Open {tile}', { tile: stripLabel(ft.p.tile) }) : t('Fold {tile}', { tile: stripLabel(ft.p.tile) })"
+            @click="ft.p.state === 'folded' ? unfold(ft.p) : fold(ft.p.tile)">{{ (ft.p.state === 'folded') === ft.right ? '‹' : '›' }}</button>
     <div v-for="sp in splitters" :key="sp.s.id" class="split" :class="sp.s.axis"
          :style="{ left: `${sp.x}px`, top: `${sp.y}px`, width: `${sp.w}px`, height: `${sp.h}px` }"
-         v-gem-tooltip="sp.s.axis === 'cols' ? 'Drag: wider / narrower' : 'Drag: taller / shorter'" @pointerdown="dragSplit($event, sp.s)"></div>
+         v-gem-tooltip="sp.s.axis === 'cols' ? t('Drag: wider / narrower') : t('Drag: taller / shorter')" @pointerdown="dragSplit($event, sp.s)"></div>
   </div>
 </template>
 

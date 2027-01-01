@@ -574,5 +574,6 @@
   "Top {inning}": "Haut de la {inning}",
   "Bottom {inning}": "Bas de la {inning}",
   "Middle {inning}": "Milieu de la {inning}",
-  "End {inning}": "Fin de la {inning}"
+  "End {inning}": "Fin de la {inning}",
+  "Built-in desk · {description}": "Rubrique intégrée · {description}"
 }

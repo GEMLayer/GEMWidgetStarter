@@ -5,7 +5,8 @@
 // page on YouTube for older ones). A video plays in the watch page's tiles.
 // 0.9.4 (2026-11-25): Latest | Popular (YouTube's own list of the channel's most watched).
 import { computed } from 'vue'
-import { agoShort, compact as compactNum } from '../core/items'
+import { agoShort } from '../core/items'
+import { subscribers, t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { CreatorCard, FeedSection } from './cards'
 import FeedPart from './FeedPart.vue'
 
@@ -25,7 +26,7 @@ const emit = defineEmits<{ back: []; play: [id: string]; more: []; openPage: [];
 const caption = computed(() => {
   const c = props.card
   if (!c) return ''
-  return [c.subscribers !== undefined ? `${compactNum(c.subscribers)} subscribers` : '', c.latest !== undefined ? `latest ${agoShort(c.latest, props.now)}` : '', c.rate ?? '']
+  return [c.subscribers !== undefined ? subscribers(c.subscribers) : '', c.latest !== undefined ? t('latest {ago}', { ago: agoShort(c.latest, props.now) }) : '', c.rate ?? '']
     .filter(Boolean).join(' · ')
 })
 </script>
@@ -37,17 +38,17 @@ const caption = computed(() => {
         <button class="back" data-gem-skin="back-button" v-gem-tooltip="backLabel" @click="emit('back')">‹</button>
         <span class="avatar" data-gem-skin="avatar"><img v-if="card?.avatar" :src="card.avatar" alt="" draggable="false" /><span v-else>{{ card?.name?.[0] ?? '?' }}</span></span>
         <div class="who">
-          <h2 v-gem-tooltip="card?.name">{{ card?.name ?? 'This channel' }}</h2>
+          <h2 v-gem-tooltip="card?.name">{{ card?.name ?? t('This channel') }}</h2>
           <span v-if="caption" class="line">{{ caption }}</span>
           <span v-if="card?.flag || card?.tags.length" class="chips">
             <span v-if="card?.flag" class="chip" data-gem-skin="banner-chip" data-gem-state="flag">{{ card.ghost ? `👻 ${card.flag}` : card.flag }}</span>
-            <span v-for="t in card?.tags ?? []" :key="t.id" class="chip" data-gem-skin="banner-chip">{{ t.name }}</span>
+            <span v-for="g in card?.tags ?? []" :key="g.id" class="chip" data-gem-skin="banner-chip">{{ g.name }}</span>
           </span>
         </div>
-        <button v-if="card?.handle" class="page" data-gem-skin="banner-button" v-gem-tooltip="'Its page on YouTube (in GEM YT’s Standard mode)'" @click="emit('openPage')">Its page ↗</button>
+        <button v-if="card?.handle" class="page" data-gem-skin="banner-button" v-gem-tooltip="t('Its page on YouTube (in GEM YT’s Standard mode)')" @click="emit('openPage')">{{ t('Its page') }} ↗</button>
       </div>
     </header>
-    <nav v-if="(sorts?.length ?? 0) > 1" class="sorts" aria-label="Order">
+    <nav v-if="(sorts?.length ?? 0) > 1" class="sorts" :aria-label="t('Order')">
       <button v-for="s in sorts" :key="s.id" class="sort" data-gem-skin="sort" :aria-pressed="s.id === sort" @click="emit('sort', s.id)">{{ s.label }}</button>
     </nav>
     <FeedPart class="list" :key="sort" :sections="[section]" all :more="more" @play="emit('play', $event)" @more="emit('more')" />

@@ -8,7 +8,8 @@
 // 0.28.0: a topic opens Creators on it, as on a Creators tile.
 import { inject, onBeforeUnmount, ref, watch } from 'vue'
 import type { WidgetSdk } from 'gem/widgets'
-import { agoShort, compact as compactNum } from '../core/items'
+import { agoShort } from '../core/items'
+import { subscribers, t } from '../words'   // NEW (0.31.0, GEM Layer's V3)
 import type { Tag } from '../core/tags'
 import type { CreatorCard } from './cards'
 import { openTagMenu, type TagMenu } from './tagMenu'
@@ -48,7 +49,7 @@ function pickTags(ev: MouseEvent) {
 watch(() => props.tags, () => menu?.update?.(), { deep: true })
 onBeforeUnmount(() => menu?.close())
 
-const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum(c.subscribers)} subscribers` : '', c.latest !== undefined ? `latest ${agoShort(c.latest, props.now)}` : '', c.rate ?? '']
+const caption = (c: CreatorCard) => [c.subscribers !== undefined ? subscribers(c.subscribers) : '', c.latest !== undefined ? t('latest {ago}', { ago: agoShort(c.latest, props.now) }) : '', c.rate ?? '']
   .filter(Boolean).join(' · ')
 </script>
 
@@ -63,32 +64,32 @@ const caption = (c: CreatorCard) => [c.subscribers !== undefined ? `${compactNum
       <div class="head">
         <span class="avatar" data-gem-skin="avatar"><img v-if="card.avatar" :src="card.avatar" alt="" draggable="false" /><template v-else>{{ card.name.slice(0, 1) }}</template></span>
         <span class="who">
-          <button class="name" data-gem-skin="channel-name" v-gem-tooltip="`${card.name}: its videos`" @click="emit('open', card.id)">{{ card.name }}</button>
+          <button class="name" data-gem-skin="channel-name" v-gem-tooltip="t('{name}: its videos', { name: card.name })" @click="emit('open', card.id)">{{ card.name }}</button>
           <span v-if="!tiny" class="line" v-gem-tooltip="caption(card)">{{ caption(card) }}</span>
           <span v-if="short && !tiny && card.flag" class="line flag-line">{{ card.ghost ? `👻 ${card.flag}` : card.flag }}</span>
         </span>
       </div>
-      <div v-if="card.bars?.length && !short" class="bars" aria-label="Videos a week, the last 12 weeks">
+      <div v-if="card.bars?.length && !short" class="bars" :aria-label="t('Videos a week, the last 12 weeks')">
         <i v-for="(b, i) in card.bars" :key="i" :class="{ unknown: b === null }" :style="{ height: `${b === null ? 12 : Math.max(6, b * 100)}%` }"></i>
       </div>
       <div v-if="!tiny" class="chips">
         <button v-if="encouraged != null" class="chip enc" data-gem-skin="encourage" :data-gem-state="encouraged ? 'on' : undefined" :class="{ on: encouraged }" :aria-pressed="!!encouraged"
-                v-gem-tooltip="encouraged ? `${card.name} is encouraged: its ads play. Click to stop` : { content: `Encourage ${card.name}`, detail: 'Let its ads play, so it earns from your views' }"
-                @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? '💛 Encouraged' : '💛 Encourage' }}</button>
-        <button v-for="t in card.tags" :key="t.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="`Your channels tagged ${t.name}`" @click="emit('showTag', t.id)">{{ t.name }}</button>
-        <button v-for="t in card.topics" :key="t" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="`Show the channels about ${t}`" @click="emit('showTopic', t)">{{ t }}</button>
-        <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="`Tag ${card.name}`" :aria-label="`Tag ${card.name}`" @click="pickTags">＋</button>
+                v-gem-tooltip="encouraged ? t('{name} is encouraged: its ads play. Click to stop', { name: card.name }) : { content: t('Encourage {name}', { name: card.name }), detail: t('Let its ads play, so it earns from your views') }"
+                @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? t('💛 Encouraged') : t('💛 Encourage') }}</button>
+        <button v-for="g in card.tags" :key="g.id" class="chip" data-gem-skin="tag-chip" v-gem-tooltip="t('Your channels tagged {name}', { name: g.name })" @click="emit('showTag', g.id)">{{ g.name }}</button>
+        <button v-for="k in card.topics" :key="k" class="chip" data-gem-skin="topic-chip" v-gem-tooltip="t('Show the channels about {topic}', { topic: k })" @click="emit('showTopic', k)">{{ k }}</button>
+        <button class="chip add" data-gem-skin="add-chip" v-gem-tooltip="t('Tag {name}', { name: card.name })" :aria-label="t('Tag {name}', { name: card.name })" @click="pickTags">＋</button>
       </div>
     </template>
     <div v-else-if="playing.name || playing.handle" class="stranger">
       <span class="name">{{ playing.name ?? playing.handle }}</span>
-      <span class="line">Not one of your channels.</span>
-      <button v-if="playing.handle" @click="emit('openHandle', playing.handle!)">Open its page</button>
+      <span class="line">{{ t('Not one of your channels.') }}</span>
+      <button v-if="playing.handle" @click="emit('openHandle', playing.handle!)">{{ t('Open its page') }}</button>
       <button v-if="encouraged != null" class="chip enc" data-gem-skin="encourage" :data-gem-state="encouraged ? 'on' : undefined" :class="{ on: encouraged }" :aria-pressed="!!encouraged"
-              v-gem-tooltip="encouraged ? 'Encouraged: its ads play. Click to stop' : 'Let its ads play, so it earns from your views'"
-              @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? '💛 Encouraged' : '💛 Encourage' }}</button>
+              v-gem-tooltip="encouraged ? t('Encouraged: its ads play. Click to stop') : t('Let its ads play, so it earns from your views')"
+              @click="emit('encourage', $event.currentTarget as HTMLElement)">{{ encouraged ? t('💛 Encouraged') : t('💛 Encourage') }}</button>
     </div>
-    <p v-else class="empty">The channel of the video playing shows here.</p>
+    <p v-else class="empty">{{ t('The channel of the video playing shows here.') }}</p>
   </div>
     <gem-scroll-handle :view="viewEl" />
   </div>

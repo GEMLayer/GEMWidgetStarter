@@ -88,8 +88,9 @@ function sourceSection(source: BugleSource): string {
         <p>{{ t('The GEM Bugle is a reader. Stories remain with their publishers; selecting a headline opens the original publication.') }}</p>
         <div v-if="sources.length" class="source-ledger">
           <article v-for="source in sources" :key="source.id">
-            <h3>{{ source.title }}</h3>
-            <p v-if="source.desk">Built-in desk · {{ source.description }}</p>
+            <!-- 0.30.2: a built-in desk's name and description are the Bugle's words (translated); a feed's are its own -->
+            <h3>{{ source.desk ? t(source.title) : source.title }}</h3>
+            <p v-if="source.desk">{{ t('Built-in desk · {description}', { description: source.description ? t(source.description) : '' }) }}</p>
             <p v-else>{{ sourceSection(source) }} · {{ source.display === 'summary' ? t('Headlines and feed excerpts') : t('Headlines only') }}</p>
             <p class="source-address">{{ source.siteUrl || source.feedUrl }}</p>
           </article>
